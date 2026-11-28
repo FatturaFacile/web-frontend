@@ -1959,6 +1959,20 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.EYEWEAR',
+        icon: 'fa-solid fa-glasses',
+        module: 'eyewear',
+        children: [
+          { key: 'NAV.EYEWEAR_DASHBOARD', route: '/eyewear/dashboard', icon: 'fa-solid fa-gauge-high', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_COLLECTION', route: '/eyewear/collection', icon: 'fa-solid fa-table-cells-large', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_BOM', route: '/eyewear/bom', icon: 'fa-solid fa-sitemap', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_LOTS', route: '/eyewear/lots', icon: 'fa-solid fa-industry', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_BAGS', route: '/eyewear/bags', icon: 'fa-solid fa-suitcase-rolling', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_TRADE_FAIR', route: '/eyewear/trade-fair', icon: 'fa-solid fa-barcode', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_COMPLIANCE', route: '/eyewear/compliance', icon: 'fa-solid fa-file-shield', module: 'eyewear' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',

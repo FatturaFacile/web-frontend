@@ -964,6 +964,15 @@ export const routes: Routes = [
       import('./features/ski-school/ski-school.routes').then((m) => m.SKI_SCHOOL_ROUTES),
   },
   {
+    path: 'eyewear',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('eyewear'), moduleGuard('eyewear')],
+    data: {
+      breadcrumb: 'NAV.EYEWEAR',
+      title: 'PAGE_TITLE.EYEWEAR_DASHBOARD',
+    },
+    loadChildren: () => import('./features/eyewear/eyewear.routes').then((m) => m.EYEWEAR_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,
