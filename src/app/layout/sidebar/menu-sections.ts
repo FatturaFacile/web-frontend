@@ -1973,6 +1973,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.EREPAIR',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'erepair',
+        children: [
+          { key: 'NAV.EREPAIR_INTAKE', route: '/repair/intake', icon: 'fa-solid fa-mobile-screen-button', module: 'erepair' },
+          { key: 'NAV.EREPAIR_BOARD', route: '/repair/board', icon: 'fa-solid fa-table-columns', module: 'erepair' },
+          { key: 'NAV.EREPAIR_PARTS', route: '/repair/parts', icon: 'fa-solid fa-microchip', module: 'erepair' },
+          { key: 'NAV.EREPAIR_NETWORK', route: '/repair/network', icon: 'fa-solid fa-handshake', module: 'erepair' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',

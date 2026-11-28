@@ -973,6 +973,28 @@ export const routes: Routes = [
     loadChildren: () => import('./features/eyewear/eyewear.routes').then((m) => m.EYEWEAR_ROUTES),
   },
   {
+    // Public tracking page behind the QR code of the repair receipt and the 1-click quote approval (Mod 396): no auth guard, the token
+    // selects the repair, no application shell. It must stay before the guarded `repair` module.
+    path: 'repair/track/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.EREPAIR_TRACKING' },
+    loadComponent: () =>
+      import('./features/electronics-repair/repair-public-tracking.component').then(
+        (m) => m.RepairPublicTrackingComponent,
+      ),
+  },
+  {
+    path: 'repair',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('erepair'), moduleGuard('erepair')],
+    data: {
+      breadcrumb: 'NAV.EREPAIR',
+      title: 'PAGE_TITLE.EREPAIR_BOARD',
+    },
+    loadChildren: () =>
+      import('./features/electronics-repair/electronics-repair.routes').then(
+        (m) => m.ELECTRONICS_REPAIR_ROUTES,
+      ),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

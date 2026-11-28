@@ -422,6 +422,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['eyewear.write', 'eyewear.*'],
     },
   },
+  // Smartphone, PC and electronics repair shops (Mod 396): counter staff and technicians write, finance reads and bills.
+  erepair: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'sales', 'technician'],
+    grants: {
+      read: ['erepair.read', 'erepair.write', 'erepair.*'],
+      write: ['erepair.write', 'erepair.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],
