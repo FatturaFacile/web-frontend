@@ -40,7 +40,12 @@ import { EwFeedback, EwOutcome, feedbackOf } from './eyewear.util';
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -54,7 +59,12 @@ import { EwFeedback, EwOutcome, feedbackOf } from './eyewear.util';
     <div class="toolbar">
       <label class="field" for="ew-doc-model">
         <span>{{ 'eyewear.column.model' | translate }}</span>
-        <nz-select nzId="ew-doc-model" nzAllowClear [(ngModel)]="modelId" (ngModelChange)="reload()">
+        <nz-select
+          nzId="ew-doc-model"
+          nzAllowClear
+          [(ngModel)]="modelId"
+          (ngModelChange)="reload()"
+        >
           @for (model of lookup.models(); track model.id) {
             <nz-option [nzValue]="model.id" [nzLabel]="model.code + ' ' + model.name"></nz-option>
           }
@@ -68,12 +78,21 @@ import { EwFeedback, EwOutcome, feedbackOf } from './eyewear.util';
         <span>{{ 'eyewear.field.locale' | translate }}</span>
         <nz-select nzId="ew-doc-locale" [(ngModel)]="locale">
           @for (code of locales; track code) {
-            <nz-option [nzValue]="code" [nzLabel]="'eyewear.locale.' + code | translate"></nz-option>
+            <nz-option
+              [nzValue]="code"
+              [nzLabel]="'eyewear.locale.' + code | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
       <span class="spacer"></span>
-      <button nz-button nzType="primary" data-test="generate" [disabled]="modelId === null" (click)="generate()">
+      <button
+        nz-button
+        nzType="primary"
+        data-test="generate"
+        [disabled]="modelId === null"
+        (click)="generate()"
+      >
         {{ 'eyewear.action.generateDocuments' | translate }}
       </button>
     </div>
@@ -104,7 +123,12 @@ import { EwFeedback, EwOutcome, feedbackOf } from './eyewear.util';
                 <td>{{ record.standard }}</td>
                 <td>{{ record.issued_on }}</td>
                 <td>
-                  <button nz-button nzSize="small" data-test="open-record" (click)="store.open(record.id)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    data-test="open-record"
+                    (click)="store.open(record.id)"
+                  >
                     {{ 'eyewear.action.open' | translate }}
                   </button>
                 </td>
@@ -133,7 +157,9 @@ import { EwFeedback, EwOutcome, feedbackOf } from './eyewear.util';
                 {{ 'eyewear.action.downloadLeaflet' | translate }}
               </button>
             }
-            <button nz-button (click)="store.close()">{{ 'eyewear.action.close' | translate }}</button>
+            <button nz-button (click)="store.close()">
+              {{ 'eyewear.action.close' | translate }}
+            </button>
           </div>
           <h4>{{ 'eyewear.section.udiLabels' | translate }}</h4>
           @for (label of record.udi_labels ?? []; track label.sku) {

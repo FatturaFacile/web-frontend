@@ -1,5 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -12,13 +19,7 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import {
-  EW_POP_TYPES,
-  EwCatalogColorway,
-  EwCatalogVariant,
-  EwPopRule,
-  EwPopType,
-} from '@core';
+import { EW_POP_TYPES, EwCatalogColorway, EwCatalogVariant, EwPopRule, EwPopType } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { EyewearContactSelectComponent } from './eyewear-contact-select.component';
 import { EwLookupStore, EwTradeFairStore } from './eyewear.stores';
@@ -88,7 +89,12 @@ function emptyPop(): PopForm {
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -168,7 +174,12 @@ function emptyPop(): PopForm {
                         · {{ 'eyewear.lens.' + variant.lens_type | translate }}
                       </span>
                       <span>{{ toNumber(variant.unit_price) | number: '1.2-2' }}</span>
-                      <button nz-button nzSize="small" data-test="add-variant" (click)="add(variant)">
+                      <button
+                        nz-button
+                        nzSize="small"
+                        data-test="add-variant"
+                        (click)="add(variant)"
+                      >
                         +
                       </button>
                     </div>
@@ -184,13 +195,19 @@ function emptyPop(): PopForm {
         <h3>{{ 'eyewear.section.order' | translate }}</h3>
         <label class="field" for="ew-tf-customer">
           <span>{{ 'eyewear.field.customer' | translate }}</span>
-          <app-eyewear-contact-select inputId="ew-tf-customer" [(value)]="customer"></app-eyewear-contact-select>
+          <app-eyewear-contact-select
+            inputId="ew-tf-customer"
+            [(value)]="customer"
+          ></app-eyewear-contact-select>
         </label>
         <label class="field" for="ew-tf-campaign">
           <span>{{ 'eyewear.field.campaign' | translate }}</span>
           <nz-select nzId="ew-tf-campaign" nzAllowClear [(ngModel)]="campaign">
             @for (name of campaigns(); track name) {
-              <nz-option [nzValue]="name" [nzLabel]="'eyewear.campaign.' + name | translate"></nz-option>
+              <nz-option
+                [nzValue]="name"
+                [nzLabel]="'eyewear.campaign.' + name | translate"
+              ></nz-option>
             }
           </nz-select>
         </label>
@@ -205,7 +222,8 @@ function emptyPop(): PopForm {
                     <div class="hint">
                       {{ 'eyewear.label.ready' | translate }} {{ line.ready_quantity }}
                       @if (line.production_quantity > 0) {
-                        · {{ 'eyewear.label.production' | translate }} {{ line.production_quantity }}
+                        · {{ 'eyewear.label.production' | translate }}
+                        {{ line.production_quantity }}
                         @if (line.eta) {
                           ({{ line.eta }})
                         }
@@ -220,7 +238,9 @@ function emptyPop(): PopForm {
                     ></nz-input-number>
                   </td>
                   <td>
-                    <button nz-button nzSize="small" nzDanger (click)="removeLine(line.id)">×</button>
+                    <button nz-button nzSize="small" nzDanger (click)="removeLine(line.id)">
+                      ×
+                    </button>
                   </td>
                 </tr>
               }
@@ -243,7 +263,15 @@ function emptyPop(): PopForm {
               <nz-progress [nzPercent]="percent(rule.progress)" nzSize="small"></nz-progress>
               @if (!rule.earned) {
                 <span class="hint">
-                  {{ 'eyewear.hint.popMissing' | translate: { quantity: rule.missing_quantity, amount: rule.missing_amount, models: rule.missing_models } }}
+                  {{
+                    'eyewear.hint.popMissing'
+                      | translate
+                        : {
+                            quantity: rule.missing_quantity,
+                            amount: rule.missing_amount,
+                            models: rule.missing_models,
+                          }
+                  }}
                 </span>
               }
             </div>
@@ -326,7 +354,12 @@ function emptyPop(): PopForm {
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-pop-code">
@@ -337,25 +370,44 @@ function emptyPop(): PopForm {
             <span>{{ 'eyewear.field.popType' | translate }}</span>
             <nz-select nzId="ew-pop-type" [(ngModel)]="pop.display_type">
               @for (type of popTypes; track type) {
-                <nz-option [nzValue]="type" [nzLabel]="'eyewear.popType.' + type | translate"></nz-option>
+                <nz-option
+                  [nzValue]="type"
+                  [nzLabel]="'eyewear.popType.' + type | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
           <label class="field" for="ew-pop-qty">
             <span>{{ 'eyewear.field.minQuantity' | translate }}</span>
-            <nz-input-number nzId="ew-pop-qty" [nzMin]="0" [(ngModel)]="pop.min_quantity"></nz-input-number>
+            <nz-input-number
+              nzId="ew-pop-qty"
+              [nzMin]="0"
+              [(ngModel)]="pop.min_quantity"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-pop-amount">
             <span>{{ 'eyewear.field.minAmount' | translate }}</span>
-            <nz-input-number nzId="ew-pop-amount" [nzMin]="0" [(ngModel)]="pop.min_amount"></nz-input-number>
+            <nz-input-number
+              nzId="ew-pop-amount"
+              [nzMin]="0"
+              [(ngModel)]="pop.min_amount"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-pop-models">
             <span>{{ 'eyewear.field.minModels' | translate }}</span>
-            <nz-input-number nzId="ew-pop-models" [nzMin]="1" [(ngModel)]="pop.min_distinct_models"></nz-input-number>
+            <nz-input-number
+              nzId="ew-pop-models"
+              [nzMin]="1"
+              [(ngModel)]="pop.min_distinct_models"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-pop-free">
             <span>{{ 'eyewear.field.freeUnits' | translate }}</span>
-            <nz-input-number nzId="ew-pop-free" [nzMin]="1" [(ngModel)]="pop.free_units"></nz-input-number>
+            <nz-input-number
+              nzId="ew-pop-free"
+              [nzMin]="1"
+              [(ngModel)]="pop.free_units"
+            ></nz-input-number>
           </label>
         </div>
       </ng-container>
@@ -384,11 +436,7 @@ export class EyewearTradeFairComponent implements OnInit {
   private editingPop: string | undefined;
 
   async ngOnInit(): Promise<void> {
-    await Promise.all([
-      this.lookup.load(),
-      this.store.loadCatalog(),
-      this.store.loadPopRules(),
-    ]);
+    await Promise.all([this.lookup.load(), this.store.loadCatalog(), this.store.loadPopRules()]);
   }
 
   protected reload(): Promise<void> {
@@ -427,7 +475,9 @@ export class EyewearTradeFairComponent implements OnInit {
   }
 
   protected add(variant: EwCatalogVariant): Promise<void> {
-    return this.store.setLines(addLine(this.store.lines(), { variant_id: variant.id, quantity: 1 }));
+    return this.store.setLines(
+      addLine(this.store.lines(), { variant_id: variant.id, quantity: 1 }),
+    );
   }
 
   /** The hang tag barcode scanner types the code and presses enter: the code is resolved by the API when the line is previewed. */
@@ -448,7 +498,9 @@ export class EyewearTradeFairComponent implements OnInit {
 
   protected setQuantity(variantId: string, quantity: number): Promise<void> {
     return this.store.setLines(
-      this.store.lines().map((line) => this.matches(line, variantId) ? { ...line, quantity } : line),
+      this.store
+        .lines()
+        .map((line) => (this.matches(line, variantId) ? { ...line, quantity } : line)),
     );
   }
 
@@ -462,7 +514,12 @@ export class EyewearTradeFairComponent implements OnInit {
       return line.variant_id === variantId;
     }
     const variant = this.store.preview()?.lines.find((row) => row.id === variantId);
-    return variant !== undefined && (line.barcode === variant.hangtag_barcode || line.barcode === variant.ean13 || line.barcode === variant.sku);
+    return (
+      variant !== undefined &&
+      (line.barcode === variant.hangtag_barcode ||
+        line.barcode === variant.ean13 ||
+        line.barcode === variant.sku)
+    );
   }
 
   protected async submit(): Promise<void> {
@@ -496,7 +553,10 @@ export class EyewearTradeFairComponent implements OnInit {
   }
 
   protected async savePop(): Promise<void> {
-    const outcome = await this.store.savePopRule({ ...this.pop, code: this.pop.code.trim() }, this.editingPop);
+    const outcome = await this.store.savePopRule(
+      { ...this.pop, code: this.pop.code.trim() },
+      this.editingPop,
+    );
     if (outcome.ok) {
       this.popOpen.set(false);
       this.feedback.set(feedbackOf(outcome, 'eyewear.message.popRuleSaved'));
@@ -506,6 +566,8 @@ export class EyewearTradeFairComponent implements OnInit {
   }
 
   protected async removePop(rule: EwPopRule): Promise<void> {
-    this.feedback.set(feedbackOf(await this.store.removePopRule(rule.id), 'eyewear.message.popRuleDeleted'));
+    this.feedback.set(
+      feedbackOf(await this.store.removePopRule(rule.id), 'eyewear.message.popRuleDeleted'),
+    );
   }
 }

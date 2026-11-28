@@ -23,7 +23,10 @@ export interface EwProblem {
   errors?: Record<string, string[]>;
 }
 
-export const EW_REGULATORY_CLASSES = ['MEDICAL_DEVICE_CLASS_I_MDR', 'PPE_SUNGLASSES_ISO12312'] as const;
+export const EW_REGULATORY_CLASSES = [
+  'MEDICAL_DEVICE_CLASS_I_MDR',
+  'PPE_SUNGLASSES_ISO12312',
+] as const;
 export type EwRegulatoryClass = (typeof EW_REGULATORY_CLASSES)[number];
 
 export const EW_MATERIALS = ['CELLULOSE_ACETATE', 'METAL', 'TITANIUM', 'INJECTION'] as const;
@@ -57,7 +60,14 @@ export const EW_BOM_TYPES = [
 ] as const;
 export type EwBomType = (typeof EW_BOM_TYPES)[number];
 
-export const EW_FINISHES = ['GOLD_24K', 'RUTHENIUM', 'PALLADIUM', 'ROSE_GOLD', 'BLACK_PVD', 'NONE'] as const;
+export const EW_FINISHES = [
+  'GOLD_24K',
+  'RUTHENIUM',
+  'PALLADIUM',
+  'ROSE_GOLD',
+  'BLACK_PVD',
+  'NONE',
+] as const;
 export type EwFinish = (typeof EW_FINISHES)[number];
 
 export const EW_STAGES = [

@@ -86,7 +86,15 @@ export function wipRow(id: string, overrides: Partial<EwWipRow> = {}): EwWipRow 
     subcontractor_id: id,
     subcontractor_name: `Workshop ${id}`,
     pieces: 120,
-    stages: [{ lot_id: 'l-1', lot_reference: 'LOT-2028-0001', stage: 'TUMBLING', quantity: 120, expected_end: '2028-03-01' }],
+    stages: [
+      {
+        lot_id: 'l-1',
+        lot_reference: 'LOT-2028-0001',
+        stage: 'TUMBLING',
+        quantity: 120,
+        expected_end: '2028-03-01',
+      },
+    ],
     ...overrides,
   };
 }
@@ -112,7 +120,17 @@ export function model(id: string, overrides: Partial<EwModel> = {}): EwModel {
     calibers_count: 1,
     colorways_count: 1,
     variants_count: 1,
-    calibers: [{ id: 'k-1', model_id: id, lens_width: 52, bridge: 18, temple_length: 145, base_curve: null, label: '52□18-145' }],
+    calibers: [
+      {
+        id: 'k-1',
+        model_id: id,
+        lens_width: 52,
+        bridge: 18,
+        temple_length: 145,
+        base_curve: null,
+        label: '52□18-145',
+      },
+    ],
     colorways: [
       {
         id: 'c-1',
@@ -190,7 +208,15 @@ export function bomMatrix(): EwBomMatrix {
         colorway_id: 'c-1',
         caliber_id: 'k-1',
         components: [
-          { rule_id: 'r-1', component_type: 'ACETATE_SHEET', component_code: 'MAZZ-M1001', thickness_mm: '6.00', yield_factor: '0.6200', galvanic_finish: null, mapped: true },
+          {
+            rule_id: 'r-1',
+            component_type: 'ACETATE_SHEET',
+            component_code: 'MAZZ-M1001',
+            thickness_mm: '6.00',
+            yield_factor: '0.6200',
+            galvanic_finish: null,
+            mapped: true,
+          },
         ],
       },
     ],
@@ -243,8 +269,27 @@ export function lot(id: string, overrides: Partial<EwLot> = {}): EwLot {
     shortfalls: [],
     stages: [
       lotStage('s-1'),
-      lotStage('s-2', { sequence: 2, stage: 'TUMBLING', status: 'IN_PROGRESS', quantity_in: 100, quantity_out: 0, scrap_quantity: 0, scrap_percent: '0.00', scrap_alert: false, subcontractor_name: 'Burattatura Bianchi' }),
-      lotStage('s-3', { sequence: 3, stage: 'CORE_WIRE_INSERTION', status: 'PENDING', quantity_in: 0, quantity_out: 0, scrap_quantity: 0, scrap_percent: '0.00', scrap_alert: false }),
+      lotStage('s-2', {
+        sequence: 2,
+        stage: 'TUMBLING',
+        status: 'IN_PROGRESS',
+        quantity_in: 100,
+        quantity_out: 0,
+        scrap_quantity: 0,
+        scrap_percent: '0.00',
+        scrap_alert: false,
+        subcontractor_name: 'Burattatura Bianchi',
+      }),
+      lotStage('s-3', {
+        sequence: 3,
+        stage: 'CORE_WIRE_INSERTION',
+        status: 'PENDING',
+        quantity_in: 0,
+        quantity_out: 0,
+        scrap_quantity: 0,
+        scrap_percent: '0.00',
+        scrap_alert: false,
+      }),
     ],
     transfers: [
       {
@@ -273,11 +318,41 @@ export function explosion(overrides: Partial<EwExplodeResult> = {}): EwExplodeRe
     lot: null,
     quantity_start: 110,
     requirements: [
-      { component_type: 'ACETATE_SHEET', component_code: 'MAZZ-M1001', description: null, thickness_mm: 6, unit: 'SHEET', galvanic_finish: null, required: 4, available: 2, shortfall: 2 },
-      { component_type: 'HINGE', component_code: 'HINGE-FLEX', description: null, thickness_mm: null, unit: 'PCS', galvanic_finish: null, required: 220, available: 500, shortfall: 0 },
+      {
+        component_type: 'ACETATE_SHEET',
+        component_code: 'MAZZ-M1001',
+        description: null,
+        thickness_mm: 6,
+        unit: 'SHEET',
+        galvanic_finish: null,
+        required: 4,
+        available: 2,
+        shortfall: 2,
+      },
+      {
+        component_type: 'HINGE',
+        component_code: 'HINGE-FLEX',
+        description: null,
+        thickness_mm: null,
+        unit: 'PCS',
+        galvanic_finish: null,
+        required: 220,
+        available: 500,
+        shortfall: 0,
+      },
     ],
     shortfalls: [
-      { component_type: 'ACETATE_SHEET', component_code: 'MAZZ-M1001', description: null, thickness_mm: 6, unit: 'SHEET', galvanic_finish: null, required: 4, available: 2, shortfall: 2 },
+      {
+        component_type: 'ACETATE_SHEET',
+        component_code: 'MAZZ-M1001',
+        description: null,
+        thickness_mm: 6,
+        unit: 'SHEET',
+        galvanic_finish: null,
+        required: 4,
+        available: 2,
+        shortfall: 2,
+      },
     ],
     eta: '2028-03-15',
     stages: [],
@@ -318,7 +393,11 @@ export function bag(id: string, overrides: Partial<EwBag> = {}): EwBag {
     commission_deduction: '0.00',
     items_count: 3,
     open_items_count: 3,
-    items: [bagItem('i-1'), bagItem('i-2', { tray_number: 2 }), bagItem('i-3', { tray_number: 2, status: 'RETURNED_GOOD' })],
+    items: [
+      bagItem('i-1'),
+      bagItem('i-2', { tray_number: 2 }),
+      bagItem('i-3', { tray_number: 2, status: 'RETURNED_GOOD' }),
+    ],
     ...overrides,
   };
 }
@@ -343,8 +422,32 @@ export function catalog(): EwCatalogModel[] {
           front_image_url: 'https://example.com/front.png',
           three_quarter_image_url: 'https://example.com/tq.png',
           variants: [
-            { id: 'v-1', sku: 'A-1', caliber_id: 'k-1', caliber_label: '52□18-145', lens_type: 'DEMO_LENS', ean13: null, hangtag_barcode: 'HT00000001', unit_price: '85.00', ready_stock: 8, next_lot_eta: null, availability: 'READY_TO_SHIP' },
-            { id: 'v-2', sku: 'A-2', caliber_id: 'k-2', caliber_label: '54□17-145', lens_type: 'DEMO_LENS', ean13: null, hangtag_barcode: 'HT00000002', unit_price: '85.00', ready_stock: 0, next_lot_eta: '2028-04-01', availability: 'IN_PRODUCTION' },
+            {
+              id: 'v-1',
+              sku: 'A-1',
+              caliber_id: 'k-1',
+              caliber_label: '52□18-145',
+              lens_type: 'DEMO_LENS',
+              ean13: null,
+              hangtag_barcode: 'HT00000001',
+              unit_price: '85.00',
+              ready_stock: 8,
+              next_lot_eta: null,
+              availability: 'READY_TO_SHIP',
+            },
+            {
+              id: 'v-2',
+              sku: 'A-2',
+              caliber_id: 'k-2',
+              caliber_label: '54□17-145',
+              lens_type: 'DEMO_LENS',
+              ean13: null,
+              hangtag_barcode: 'HT00000002',
+              unit_price: '85.00',
+              ready_stock: 0,
+              next_lot_eta: '2028-04-01',
+              availability: 'IN_PRODUCTION',
+            },
           ],
         },
       ],
@@ -355,14 +458,50 @@ export function catalog(): EwCatalogModel[] {
 export function orderPreview(overrides: Partial<EwOrderPreview> = {}): EwOrderPreview {
   return {
     lines: [
-      { id: 'v-1', sku: 'A-1', caliber_id: 'k-1', caliber_label: '52□18-145', lens_type: 'DEMO_LENS', ean13: null, hangtag_barcode: 'HT00000001', unit_price: '85.00', ready_stock: 8, next_lot_eta: null, availability: 'READY_TO_SHIP', quantity: 12, ready_quantity: 8, production_quantity: 4, eta: '2028-04-01' },
+      {
+        id: 'v-1',
+        sku: 'A-1',
+        caliber_id: 'k-1',
+        caliber_label: '52□18-145',
+        lens_type: 'DEMO_LENS',
+        ean13: null,
+        hangtag_barcode: 'HT00000001',
+        unit_price: '85.00',
+        ready_stock: 8,
+        next_lot_eta: null,
+        availability: 'READY_TO_SHIP',
+        quantity: 12,
+        ready_quantity: 8,
+        production_quantity: 4,
+        eta: '2028-04-01',
+      },
     ],
     total_quantity: 12,
     total_amount: 1020,
     distinct_models: 1,
     pop: [
-      { rule_id: 'p-1', code: 'COUVETTE_STANDARD', display_type: 'COUVETTE', free_units: 1, earned: true, progress: 1, missing_quantity: 0, missing_amount: 0, missing_models: 0 },
-      { rule_id: 'p-2', code: 'WINDOW_DISPLAY_STANDARD', display_type: 'WINDOW_DISPLAY', free_units: 1, earned: false, progress: 0.33, missing_quantity: 24, missing_amount: 1980, missing_models: 2 },
+      {
+        rule_id: 'p-1',
+        code: 'COUVETTE_STANDARD',
+        display_type: 'COUVETTE',
+        free_units: 1,
+        earned: true,
+        progress: 1,
+        missing_quantity: 0,
+        missing_amount: 0,
+        missing_models: 0,
+      },
+      {
+        rule_id: 'p-2',
+        code: 'WINDOW_DISPLAY_STANDARD',
+        display_type: 'WINDOW_DISPLAY',
+        free_units: 1,
+        earned: false,
+        progress: 0.33,
+        missing_quantity: 24,
+        missing_amount: 1980,
+        missing_models: 2,
+      },
     ],
     ...overrides,
   };
@@ -384,7 +523,10 @@ export function popRule(id: string, overrides: Partial<EwPopRule> = {}): EwPopRu
   };
 }
 
-export function record(id: string, overrides: Partial<EwComplianceRecord> = {}): EwComplianceRecord {
+export function record(
+  id: string,
+  overrides: Partial<EwComplianceRecord> = {},
+): EwComplianceRecord {
   return {
     id,
     model_id: 'm-1',
@@ -398,7 +540,18 @@ export function record(id: string, overrides: Partial<EwComplianceRecord> = {}):
     udi_labels_count: 1,
     leaflet_locales: [],
     udi_labels: [
-      { sku: 'A-1', ean13: '8051234000011', gtin14: '08051234000011', human_readable: '(01)08051234000011', data: '0108051234000011', hangtag: 'HT00000001', caliber: '52□18-145', colorway: 'C01', lens: 'DEMO_LENS', laser_left: null },
+      {
+        sku: 'A-1',
+        ean13: '8051234000011',
+        gtin14: '08051234000011',
+        human_readable: '(01)08051234000011',
+        data: '0108051234000011',
+        hangtag: 'HT00000001',
+        caliber: '52□18-145',
+        colorway: 'C01',
+        lens: 'DEMO_LENS',
+        laser_left: null,
+      },
     ],
     leaflet: null,
     ...overrides,

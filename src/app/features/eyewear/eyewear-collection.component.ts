@@ -127,7 +127,12 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -145,7 +150,12 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
       </label>
       <label class="field" for="ew-class">
         <span>{{ 'eyewear.filter.regulatoryClass' | translate }}</span>
-        <nz-select nzId="ew-class" nzAllowClear [(ngModel)]="classFilter" (ngModelChange)="reload()">
+        <nz-select
+          nzId="ew-class"
+          nzAllowClear
+          [(ngModel)]="classFilter"
+          (ngModelChange)="reload()"
+        >
           @for (value of classes; track value) {
             <nz-option
               [nzValue]="value"
@@ -179,14 +189,23 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
                 <td>{{ model.code }}</td>
                 <td>{{ model.brand }} {{ model.name }}</td>
                 <td>
-                  <nz-tag [nzColor]="model.regulatory_class === 'PPE_SUNGLASSES_ISO12312' ? 'gold' : 'blue'">
+                  <nz-tag
+                    [nzColor]="
+                      model.regulatory_class === 'PPE_SUNGLASSES_ISO12312' ? 'gold' : 'blue'
+                    "
+                  >
                     {{ 'eyewear.regulatoryClass.' + model.regulatory_class | translate }}
                   </nz-tag>
                 </td>
                 <td>{{ 'eyewear.material.' + model.material | translate }}</td>
                 <td>{{ model.variants_count ?? 0 }}</td>
                 <td>
-                  <button nz-button nzSize="small" data-test="open-model" (click)="store.open(model.id)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    data-test="open-model"
+                    (click)="store.open(model.id)"
+                  >
                     {{ 'eyewear.action.open' | translate }}
                   </button>
                 </td>
@@ -223,7 +242,9 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
           <h4 class="section-title">{{ 'eyewear.section.calibers' | translate }}</h4>
           <div class="pill-row" data-test="caliber-grid">
             @for (caliber of model.calibers; track caliber.id) {
-              <nz-tag nzMode="closeable" (nzOnClose)="removeCaliber(caliber.id)">{{ caliber.label }}</nz-tag>
+              <nz-tag nzMode="closeable" (nzOnClose)="removeCaliber(caliber.id)">{{
+                caliber.label
+              }}</nz-tag>
             }
           </div>
           <div class="toolbar">
@@ -279,13 +300,20 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
               <span>{{ 'eyewear.field.lensTypes' | translate }}</span>
               <nz-select nzId="ew-lenses" nzMode="multiple" [(ngModel)]="matrixLenses">
                 @for (lens of lensCodes(); track lens) {
-                  <nz-option [nzValue]="lens" [nzLabel]="'eyewear.lens.' + lens | translate"></nz-option>
+                  <nz-option
+                    [nzValue]="lens"
+                    [nzLabel]="'eyewear.lens.' + lens | translate"
+                  ></nz-option>
                 }
               </nz-select>
             </label>
             <label class="field" for="ew-price">
               <span>{{ 'eyewear.field.unitPrice' | translate }}</span>
-              <nz-input-number nzId="ew-price" [nzMin]="0" [(ngModel)]="matrixPrice"></nz-input-number>
+              <nz-input-number
+                nzId="ew-price"
+                [nzMin]="0"
+                [(ngModel)]="matrixPrice"
+              ></nz-input-number>
             </label>
           </div>
           <div class="toolbar">
@@ -295,7 +323,10 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
           </div>
           @if (store.lastMatrix(); as last) {
             <p class="hint" data-test="matrix-result">
-              {{ 'eyewear.message.matrixResult' | translate: { created: last.created, existing: last.existing } }}
+              {{
+                'eyewear.message.matrixResult'
+                  | translate: { created: last.created, existing: last.existing }
+              }}
             </p>
           }
 
@@ -305,7 +336,10 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
               <span>{{ 'eyewear.column.colorway' | translate }}</span>
               <nz-select nzId="ew-prev-color" [(ngModel)]="previewColorway">
                 @for (colorway of model.colorways; track colorway.id) {
-                  <nz-option [nzValue]="colorway.id" [nzLabel]="colorway.code + ' ' + colorway.name"></nz-option>
+                  <nz-option
+                    [nzValue]="colorway.id"
+                    [nzLabel]="colorway.code + ' ' + colorway.name"
+                  ></nz-option>
                 }
               </nz-select>
             </label>
@@ -321,7 +355,10 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
               <span>{{ 'eyewear.column.lens' | translate }}</span>
               <nz-select nzId="ew-prev-lens" nzAllowClear [(ngModel)]="previewLens">
                 @for (lens of lensCodes(); track lens) {
-                  <nz-option [nzValue]="lens" [nzLabel]="'eyewear.lens.' + lens | translate"></nz-option>
+                  <nz-option
+                    [nzValue]="lens"
+                    [nzLabel]="'eyewear.lens.' + lens | translate"
+                  ></nz-option>
                 }
               </nz-select>
             </label>
@@ -402,7 +439,12 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-code">
@@ -436,7 +478,10 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
             <span>{{ 'eyewear.field.material' | translate }}</span>
             <nz-select nzId="ew-form-material" [(ngModel)]="form.material">
               @for (value of materials; track value) {
-                <nz-option [nzValue]="value" [nzLabel]="'eyewear.material.' + value | translate"></nz-option>
+                <nz-option
+                  [nzValue]="value"
+                  [nzLabel]="'eyewear.material.' + value | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -456,7 +501,10 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
             <span>{{ 'eyewear.field.origin' | translate }}</span>
             <nz-select nzId="ew-origin" [(ngModel)]="form.country_of_origin">
               @for (value of origins; track value) {
-                <nz-option [nzValue]="value" [nzLabel]="'eyewear.origin.' + value | translate"></nz-option>
+                <nz-option
+                  [nzValue]="value"
+                  [nzLabel]="'eyewear.origin.' + value | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -487,7 +535,12 @@ const blank = (value: string): string | null => (value.trim() === '' ? null : va
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-cw-code">
@@ -628,7 +681,9 @@ export class EyewearCollectionComponent implements OnInit {
   }
 
   protected async removeModel(model: EwModel): Promise<void> {
-    this.feedback.set(feedbackOf(await this.store.remove(model.id), 'eyewear.message.modelDeleted'));
+    this.feedback.set(
+      feedbackOf(await this.store.remove(model.id), 'eyewear.message.modelDeleted'),
+    );
     await this.lookup.load(true);
   }
 
@@ -641,7 +696,9 @@ export class EyewearCollectionComponent implements OnInit {
   }
 
   protected async removeCaliber(id: string): Promise<void> {
-    this.feedback.set(feedbackOf(await this.store.removeCaliber(id), 'eyewear.message.caliberRemoved'));
+    this.feedback.set(
+      feedbackOf(await this.store.removeCaliber(id), 'eyewear.message.caliberRemoved'),
+    );
   }
 
   protected openColorwayForm(colorway: EwColorway | null): void {
@@ -684,7 +741,9 @@ export class EyewearCollectionComponent implements OnInit {
   }
 
   protected async removeColorway(id: string): Promise<void> {
-    this.feedback.set(feedbackOf(await this.store.removeColorway(id), 'eyewear.message.colorwayRemoved'));
+    this.feedback.set(
+      feedbackOf(await this.store.removeColorway(id), 'eyewear.message.colorwayRemoved'),
+    );
   }
 
   protected async generate(): Promise<void> {

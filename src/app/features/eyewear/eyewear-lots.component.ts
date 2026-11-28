@@ -99,7 +99,12 @@ function emptyLot(): LotForm {
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -113,9 +118,17 @@ function emptyLot(): LotForm {
     <div class="toolbar">
       <label class="field" for="ew-lot-status">
         <span>{{ 'eyewear.filter.status' | translate }}</span>
-        <nz-select nzId="ew-lot-status" nzAllowClear [(ngModel)]="statusFilter" (ngModelChange)="reload()">
+        <nz-select
+          nzId="ew-lot-status"
+          nzAllowClear
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="reload()"
+        >
           @for (status of statuses; track status) {
-            <nz-option [nzValue]="status" [nzLabel]="'eyewear.lotStatus.' + status | translate"></nz-option>
+            <nz-option
+              [nzValue]="status"
+              [nzLabel]="'eyewear.lotStatus.' + status | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
@@ -146,12 +159,19 @@ function emptyLot(): LotForm {
                 <td>{{ lot.model_name }} {{ lot.colorway_code }} {{ lot.caliber_label }}</td>
                 <td>{{ lot.quantity_planned }}</td>
                 <td>
-                  <nz-tag [nzColor]="statusColor(lot)">{{ 'eyewear.lotStatus.' + lot.status | translate }}</nz-tag>
+                  <nz-tag [nzColor]="statusColor(lot)">{{
+                    'eyewear.lotStatus.' + lot.status | translate
+                  }}</nz-tag>
                 </td>
                 <td><nz-progress [nzPercent]="progress(lot)" nzSize="small"></nz-progress></td>
                 <td>{{ lot.eta ?? '—' }}</td>
                 <td>
-                  <button nz-button nzSize="small" data-test="open-lot" (click)="store.open(lot.id)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    data-test="open-lot"
+                    (click)="store.open(lot.id)"
+                  >
                     {{ 'eyewear.action.open' | translate }}
                   </button>
                 </td>
@@ -172,7 +192,12 @@ function emptyLot(): LotForm {
           </p>
           <div class="toolbar">
             @for (format of formats; track format) {
-              <button nz-button nzSize="small" [attr.data-test]="'laser-' + format" (click)="exportLaser(lot, format)">
+              <button
+                nz-button
+                nzSize="small"
+                [attr.data-test]="'laser-' + format"
+                (click)="exportLaser(lot, format)"
+              >
                 {{ 'eyewear.laserFormat.' + format | translate }}
               </button>
             }
@@ -189,17 +214,28 @@ function emptyLot(): LotForm {
       <div class="pipeline" data-test="pipeline">
         @for (stage of lot.stages; track stage.id) {
           <div class="gate" data-test="gate" [class]="gateClass(stage)">
-            <span class="gate-title">{{ stage.sequence }}. {{ 'eyewear.stage.' + stage.stage | translate }}</span>
-            <nz-tag [nzColor]="stageColor(stage)">{{ 'eyewear.stageStatus.' + stage.status | translate }}</nz-tag>
+            <span class="gate-title"
+              >{{ stage.sequence }}. {{ 'eyewear.stage.' + stage.stage | translate }}</span
+            >
+            <nz-tag [nzColor]="stageColor(stage)">{{
+              'eyewear.stageStatus.' + stage.status | translate
+            }}</nz-tag>
             <span>{{ stage.subcontractor_name ?? ('eyewear.label.inHouse' | translate) }}</span>
             <span>{{ stage.quantity_in }} → {{ stage.quantity_out }}</span>
             @if (stage.status === 'DONE') {
               <nz-tag data-test="scrap-badge" [nzColor]="scrapTag(stage)">
-                {{ toNumber(stage.scrap_percent) | number: '1.0-2' }}% / {{ toNumber(stage.expected_scrap_percent) | number: '1.0-2' }}%
+                {{ toNumber(stage.scrap_percent) | number: '1.0-2' }}% /
+                {{ toNumber(stage.expected_scrap_percent) | number: '1.0-2' }}%
               </nz-tag>
             }
             @if (stage.status === 'IN_PROGRESS') {
-              <button nz-button nzSize="small" nzType="primary" data-test="complete-stage" (click)="openTransfer(stage)">
+              <button
+                nz-button
+                nzSize="small"
+                nzType="primary"
+                data-test="complete-stage"
+                (click)="openTransfer(stage)"
+              >
                 {{ 'eyewear.action.completeStage' | translate }}
               </button>
             }
@@ -257,14 +293,26 @@ function emptyLot(): LotForm {
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-lot-model">
             <span>{{ 'eyewear.column.model' | translate }}</span>
-            <nz-select nzId="ew-lot-model" [ngModel]="form.model_id" (ngModelChange)="selectModel($event)">
+            <nz-select
+              nzId="ew-lot-model"
+              [ngModel]="form.model_id"
+              (ngModelChange)="selectModel($event)"
+            >
               @for (model of lookup.models(); track model.id) {
-                <nz-option [nzValue]="model.id" [nzLabel]="model.code + ' ' + model.name"></nz-option>
+                <nz-option
+                  [nzValue]="model.id"
+                  [nzLabel]="model.code + ' ' + model.name"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -272,7 +320,10 @@ function emptyLot(): LotForm {
             <span>{{ 'eyewear.column.colorway' | translate }}</span>
             <nz-select nzId="ew-lot-colorway" [(ngModel)]="form.colorway_id">
               @for (colorway of colorways(); track colorway.id) {
-                <nz-option [nzValue]="colorway.id" [nzLabel]="colorway.code + ' ' + colorway.name"></nz-option>
+                <nz-option
+                  [nzValue]="colorway.id"
+                  [nzLabel]="colorway.code + ' ' + colorway.name"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -286,7 +337,11 @@ function emptyLot(): LotForm {
           </label>
           <label class="field" for="ew-lot-qty">
             <span>{{ 'eyewear.field.quantity' | translate }}</span>
-            <nz-input-number nzId="ew-lot-qty" [nzMin]="1" [(ngModel)]="form.quantity"></nz-input-number>
+            <nz-input-number
+              nzId="ew-lot-qty"
+              [nzMin]="1"
+              [(ngModel)]="form.quantity"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-lot-start">
             <span>{{ 'eyewear.field.plannedStart' | translate }}</span>
@@ -320,7 +375,9 @@ function emptyLot(): LotForm {
 
         @if (store.explosion(); as plan) {
           <p data-test="explosion-summary">
-            {{ 'eyewear.message.explosion' | translate: { start: plan.quantity_start, eta: plan.eta } }}
+            {{
+              'eyewear.message.explosion' | translate: { start: plan.quantity_start, eta: plan.eta }
+            }}
           </p>
           @if (plan.shortfalls.length > 0) {
             <nz-alert
@@ -374,22 +431,43 @@ function emptyLot(): LotForm {
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         @if (transferStage(); as stage) {
-          <p>{{ 'eyewear.stage.' + stage.stage | translate }} · {{ 'eyewear.label.piecesIn' | translate }} {{ stage.quantity_in }}</p>
+          <p>
+            {{ 'eyewear.stage.' + stage.stage | translate }} ·
+            {{ 'eyewear.label.piecesIn' | translate }} {{ stage.quantity_in }}
+          </p>
           <div class="form-grid">
             <label class="field" for="ew-xfer-out">
               <span>{{ 'eyewear.field.quantityOut' | translate }}</span>
-              <nz-input-number nzId="ew-xfer-out" [nzMin]="1" [nzMax]="stage.quantity_in" [(ngModel)]="quantityOut"></nz-input-number>
+              <nz-input-number
+                nzId="ew-xfer-out"
+                [nzMin]="1"
+                [nzMax]="stage.quantity_in"
+                [(ngModel)]="quantityOut"
+              ></nz-input-number>
             </label>
             <label class="field" for="ew-xfer-scrap">
               <span>{{ 'eyewear.field.scrapQuantity' | translate }}</span>
-              <input nz-input id="ew-xfer-scrap" readonly [value]="scrapOf(stage.quantity_in, quantityOut)" />
+              <input
+                nz-input
+                id="ew-xfer-scrap"
+                readonly
+                [value]="scrapOf(stage.quantity_in, quantityOut)"
+              />
             </label>
             <label class="field" for="ew-xfer-next">
               <span>{{ 'eyewear.field.nextWorkshop' | translate }}</span>
-              <app-eyewear-contact-select inputId="ew-xfer-next" [(value)]="nextWorkshop"></app-eyewear-contact-select>
+              <app-eyewear-contact-select
+                inputId="ew-xfer-next"
+                [(value)]="nextWorkshop"
+              ></app-eyewear-contact-select>
             </label>
             <label class="field" for="ew-xfer-direct">
               <span>{{ 'eyewear.field.directDelivery' | translate }}</span>

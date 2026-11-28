@@ -94,7 +94,12 @@ function emptyRule(): RuleForm {
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -108,7 +113,11 @@ function emptyRule(): RuleForm {
     <div class="toolbar">
       <label class="field" for="ew-bom-model">
         <span>{{ 'eyewear.column.model' | translate }}</span>
-        <nz-select nzId="ew-bom-model" [ngModel]="store.modelId()" (ngModelChange)="selectModel($event)">
+        <nz-select
+          nzId="ew-bom-model"
+          [ngModel]="store.modelId()"
+          (ngModelChange)="selectModel($event)"
+        >
           @for (model of lookup.models(); track model.id) {
             <nz-option [nzValue]="model.id" [nzLabel]="model.code + ' ' + model.name"></nz-option>
           }
@@ -129,7 +138,12 @@ function emptyRule(): RuleForm {
     <nz-spin [nzSpinning]="store.loading()">
       @if (store.matrix(); as matrix) {
         <h3 class="section-title">{{ 'eyewear.section.bomMatrix' | translate }}</h3>
-        <nz-table [nzData]="matrix.colorways" [nzShowPagination]="false" nzSize="small" data-test="bom-matrix">
+        <nz-table
+          [nzData]="matrix.colorways"
+          [nzShowPagination]="false"
+          nzSize="small"
+          data-test="bom-matrix"
+        >
           <thead>
             <tr>
               <th>{{ 'eyewear.column.colorway' | translate }}</th>
@@ -215,14 +229,22 @@ function emptyRule(): RuleForm {
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-rule-type">
             <span>{{ 'eyewear.field.componentType' | translate }}</span>
             <nz-select nzId="ew-rule-type" [(ngModel)]="form.component_type">
               @for (type of types; track type) {
-                <nz-option [nzValue]="type" [nzLabel]="'eyewear.bomType.' + type | translate"></nz-option>
+                <nz-option
+                  [nzValue]="type"
+                  [nzLabel]="'eyewear.bomType.' + type | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -234,7 +256,10 @@ function emptyRule(): RuleForm {
             <span>{{ 'eyewear.column.colorway' | translate }}</span>
             <nz-select nzId="ew-rule-colorway" nzAllowClear [(ngModel)]="form.colorway_id">
               @for (colorway of colorways(); track colorway.id) {
-                <nz-option [nzValue]="colorway.id" [nzLabel]="colorway.code + ' ' + colorway.name"></nz-option>
+                <nz-option
+                  [nzValue]="colorway.id"
+                  [nzLabel]="colorway.code + ' ' + colorway.name"
+                ></nz-option>
               }
             </nz-select>
           </label>
@@ -248,15 +273,31 @@ function emptyRule(): RuleForm {
           </label>
           <label class="field" for="ew-rule-thickness">
             <span>{{ 'eyewear.field.thickness' | translate }}</span>
-            <nz-input-number nzId="ew-rule-thickness" [nzMin]="0" [nzStep]="0.5" [(ngModel)]="form.thickness_mm"></nz-input-number>
+            <nz-input-number
+              nzId="ew-rule-thickness"
+              [nzMin]="0"
+              [nzStep]="0.5"
+              [(ngModel)]="form.thickness_mm"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-rule-qty">
             <span>{{ 'eyewear.field.quantityPerUnit' | translate }}</span>
-            <nz-input-number nzId="ew-rule-qty" [nzMin]="0" [nzStep]="0.01" [(ngModel)]="form.quantity_per_unit"></nz-input-number>
+            <nz-input-number
+              nzId="ew-rule-qty"
+              [nzMin]="0"
+              [nzStep]="0.01"
+              [(ngModel)]="form.quantity_per_unit"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-rule-yield">
             <span>{{ 'eyewear.field.yieldFactor' | translate }}</span>
-            <nz-input-number nzId="ew-rule-yield" [nzMin]="0.01" [nzMax]="1" [nzStep]="0.01" [(ngModel)]="form.yield_factor"></nz-input-number>
+            <nz-input-number
+              nzId="ew-rule-yield"
+              [nzMin]="0.01"
+              [nzMax]="1"
+              [nzStep]="0.01"
+              [(ngModel)]="form.yield_factor"
+            ></nz-input-number>
           </label>
           <label class="field" for="ew-rule-unit">
             <span>{{ 'eyewear.field.unit' | translate }}</span>
@@ -266,13 +307,20 @@ function emptyRule(): RuleForm {
             <span>{{ 'eyewear.field.galvanicFinish' | translate }}</span>
             <nz-select nzId="ew-rule-finish" nzAllowClear [(ngModel)]="form.galvanic_finish">
               @for (finish of finishes; track finish) {
-                <nz-option [nzValue]="finish" [nzLabel]="'eyewear.finish.' + finish | translate"></nz-option>
+                <nz-option
+                  [nzValue]="finish"
+                  [nzLabel]="'eyewear.finish.' + finish | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
           <label class="field" for="ew-rule-stock">
             <span>{{ 'eyewear.field.stockOnHand' | translate }}</span>
-            <nz-input-number nzId="ew-rule-stock" [nzMin]="0" [(ngModel)]="form.stock_on_hand"></nz-input-number>
+            <nz-input-number
+              nzId="ew-rule-stock"
+              [nzMin]="0"
+              [(ngModel)]="form.stock_on_hand"
+            ></nz-input-number>
           </label>
         </div>
       </ng-container>

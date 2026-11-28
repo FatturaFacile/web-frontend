@@ -128,7 +128,13 @@ describe('EyewearApiService', () => {
       () => service.transferStage('l1', { stage_id: 's1', quantity_out: 90 }),
       false,
     ],
-    ['downloadLaserJob', 'GET', 'lots/l1/laser-export', () => service.downloadLaserJob('l1', 'CSV'), true],
+    [
+      'downloadLaserJob',
+      'GET',
+      'lots/l1/laser-export',
+      () => service.downloadLaserJob('l1', 'CSV'),
+      true,
+    ],
     ['downloadDdt', 'GET', 'transfers/t1/ddt', () => service.downloadDdt('t1'), true],
     ['listBags', 'GET', 'sample-bags', () => service.listBags({ campaign: 'MIDO' }), false],
     ['getBag', 'GET', 'sample-bags/b1', () => service.getBag('b1'), false],
@@ -201,8 +207,20 @@ describe('EyewearApiService', () => {
       () => service.downloadDeclaration('d1', 'it'),
       true,
     ],
-    ['downloadUdiLabels', 'GET', 'compliance/d1/udi-labels', () => service.downloadUdiLabels('d1'), true],
-    ['downloadLeaflet', 'GET', 'compliance/d1/leaflet', () => service.downloadLeaflet('d1', 'de'), true],
+    [
+      'downloadUdiLabels',
+      'GET',
+      'compliance/d1/udi-labels',
+      () => service.downloadUdiLabels('d1'),
+      true,
+    ],
+    [
+      'downloadLeaflet',
+      'GET',
+      'compliance/d1/leaflet',
+      () => service.downloadLeaflet('d1', 'de'),
+      true,
+    ],
   ];
 
   it.each(cases)('%s calls %s %s', (_name, method, path, call, blob) => {

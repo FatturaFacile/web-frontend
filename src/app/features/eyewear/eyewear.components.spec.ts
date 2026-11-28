@@ -46,7 +46,14 @@ describe('eyewear screens', () => {
       laserPreview: vi.fn(() =>
         of(wrap({ left: 'LEFT STRING', right: 'RIGHT STRING', caliber: '52□18-145', sku: 'A-1' })),
       ),
-      listBomRules: vi.fn(() => of(wrap([bomRule('r-1'), bomRule('r-2', { component_type: 'HINGE', component_code: 'H1', colorway_id: null })]))),
+      listBomRules: vi.fn(() =>
+        of(
+          wrap([
+            bomRule('r-1'),
+            bomRule('r-2', { component_type: 'HINGE', component_code: 'H1', colorway_id: null }),
+          ]),
+        ),
+      ),
       getBomMatrix: vi.fn(() => of(wrap(bomMatrix()))),
       listLots: vi.fn(() => of(wrap([lot('l-1')], pageMeta))),
       getLot: vi.fn(() => of(wrap(lot('l-1')))),
@@ -68,7 +75,10 @@ describe('eyewear screens', () => {
           provide: CrmApiService,
           useValue: { getContacts: vi.fn(() => of({ data: [], meta: pageMeta })) },
         },
-        { provide: InventoryApiService, useValue: { getWarehouses: vi.fn(() => of({ data: [] })) } },
+        {
+          provide: InventoryApiService,
+          useValue: { getWarehouses: vi.fn(() => of({ data: [] })) },
+        },
         { provide: TranslateService, useValue: translateSpy() },
         provideNzIcons(icons),
       ],
@@ -97,7 +107,9 @@ describe('eyewear screens', () => {
   it('lists the models and opens one with its caliber grid, colorways and variants', async () => {
     const fixture = await render(EyewearCollectionComponent);
     const root = fixture.nativeElement as HTMLElement;
-    const component = fixture.componentInstance as unknown as { store: { open(id: string): Promise<void> } };
+    const component = fixture.componentInstance as unknown as {
+      store: { open(id: string): Promise<void> };
+    };
 
     expect(root.querySelectorAll('[data-test="model-row"]')).toHaveLength(2);
     expect(root.querySelector('[data-test="model-detail"]')).toBeNull();
@@ -126,7 +138,11 @@ describe('eyewear screens', () => {
     await component.previewLaser();
     fixture.detectChanges();
 
-    expect(api['laserPreview']).toHaveBeenCalledWith('m-1', { colorway_id: 'c-1', caliber_id: 'k-1', lens_type: null });
+    expect(api['laserPreview']).toHaveBeenCalledWith('m-1', {
+      colorway_id: 'c-1',
+      caliber_id: 'k-1',
+      lens_type: null,
+    });
     expect(root.querySelector('[data-test="laser-left"]')?.textContent).toContain('LEFT STRING');
     expect(root.querySelector('[data-test="laser-right"]')?.textContent).toContain('RIGHT STRING');
   });
@@ -134,7 +150,9 @@ describe('eyewear screens', () => {
   it('draws the colorway x caliber matrix and the rules of the selected model', async () => {
     const fixture = await render(EyewearBomComponent);
     const root = fixture.nativeElement as HTMLElement;
-    const component = fixture.componentInstance as unknown as { selectModel(id: string): Promise<void> };
+    const component = fixture.componentInstance as unknown as {
+      selectModel(id: string): Promise<void>;
+    };
 
     await component.selectModel('m-1');
     fixture.detectChanges();
@@ -148,7 +166,9 @@ describe('eyewear screens', () => {
   it('draws the stage gate pipeline with the scrap badge and the stage to complete', async () => {
     const fixture = await render(EyewearLotsComponent);
     const root = fixture.nativeElement as HTMLElement;
-    const component = fixture.componentInstance as unknown as { store: { open(id: string): Promise<void> } };
+    const component = fixture.componentInstance as unknown as {
+      store: { open(id: string): Promise<void> };
+    };
 
     expect(root.querySelectorAll('[data-test="lot-row"]')).toHaveLength(1);
 
@@ -169,20 +189,29 @@ describe('eyewear screens', () => {
       store: { explode(payload: unknown): Promise<unknown> };
     };
 
-    await component.store.explode({ model_id: 'm-1', colorway_id: 'c-1', caliber_id: 'k-1', quantity: 100 });
+    await component.store.explode({
+      model_id: 'm-1',
+      colorway_id: 'c-1',
+      caliber_id: 'k-1',
+      quantity: 100,
+    });
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
 
     // The modal renders in the overlay, outside the fixture.
-    expect(document.body.querySelectorAll('[data-test="requirement-row"]').length).toBeLessThanOrEqual(2);
+    expect(
+      document.body.querySelectorAll('[data-test="requirement-row"]').length,
+    ).toBeLessThanOrEqual(2);
     expect(api['explodeLot']).toHaveBeenCalled();
   });
 
   it('groups the pieces of a bag by tray and counts the positions', async () => {
     const fixture = await render(EyewearBagsComponent);
     const root = fixture.nativeElement as HTMLElement;
-    const component = fixture.componentInstance as unknown as { store: { open(id: string): Promise<void> } };
+    const component = fixture.componentInstance as unknown as {
+      store: { open(id: string): Promise<void> };
+    };
 
     expect(root.querySelectorAll('[data-test="bag-row"]')).toHaveLength(1);
 
@@ -209,7 +238,9 @@ describe('eyewear screens', () => {
     component.stage();
     fixture.detectChanges();
 
-    expect(root.querySelector('[data-test="pending-scans"]')?.textContent).toContain('eyewear.message.pendingScans');
+    expect(root.querySelector('[data-test="pending-scans"]')?.textContent).toContain(
+      'eyewear.message.pendingScans',
+    );
     expect(root.querySelector('[data-test="apply-scans"]')).not.toBeNull();
   });
 
@@ -249,7 +280,10 @@ describe('eyewear screens', () => {
 
   it('resolves a scanned hang tag into an order line', async () => {
     const fixture = await render(EyewearTradeFairComponent);
-    const component = fixture.componentInstance as unknown as { scanCode: string; scan(): Promise<void> };
+    const component = fixture.componentInstance as unknown as {
+      scanCode: string;
+      scan(): Promise<void>;
+    };
 
     component.scanCode = 'HT00000001';
     await component.scan();
@@ -261,7 +295,9 @@ describe('eyewear screens', () => {
   it('lists the declarations and opens the detail with the UDI labels', async () => {
     const fixture = await render(EyewearComplianceComponent);
     const root = fixture.nativeElement as HTMLElement;
-    const component = fixture.componentInstance as unknown as { store: { open(id: string): Promise<void> } };
+    const component = fixture.componentInstance as unknown as {
+      store: { open(id: string): Promise<void> };
+    };
 
     expect(root.querySelectorAll('[data-test="record-row"]')).toHaveLength(1);
 
@@ -270,6 +306,8 @@ describe('eyewear screens', () => {
 
     expect(root.querySelector('[data-test="download-declaration"]')).not.toBeNull();
     expect(root.querySelector('[data-test="download-leaflet"]')).toBeNull();
-    expect(root.querySelector('[data-test="udi-label"]')?.textContent).toContain('(01)08051234000011');
+    expect(root.querySelector('[data-test="udi-label"]')?.textContent).toContain(
+      '(01)08051234000011',
+    );
   });
 });

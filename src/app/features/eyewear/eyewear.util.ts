@@ -95,7 +95,9 @@ export function caliberLabel(parts: CaliberParts): string {
 
 /** Parses 52□18-145 and its keyboard variants (52 18 145, 52x18-145, 52-18-145); null when the text is not a caliber. */
 export function parseCaliber(text: string): CaliberParts | null {
-  const match = /^\s*(\d{2,3})\s*(?:□|\[\]|x|X|-|\s)\s*(\d{1,2})\s*[-\s]\s*(\d{2,3})\s*$/u.exec(text);
+  const match = /^\s*(\d{2,3})\s*(?:□|\[\]|x|X|-|\s)\s*(\d{1,2})\s*[-\s]\s*(\d{2,3})\s*$/u.exec(
+    text,
+  );
   if (match === null) {
     return null;
   }
@@ -145,7 +147,9 @@ export function lotProgress(stages: readonly EwLotStage[]): number {
   if (stages.length === 0) {
     return 0;
   }
-  return Math.round((stages.filter((stage) => stage.status === 'DONE').length * 100) / stages.length);
+  return Math.round(
+    (stages.filter((stage) => stage.status === 'DONE').length * 100) / stages.length,
+  );
 }
 
 /** The scrap of a finished stage against the expected one: `alert` above the variance limit, `warn` above the expectation. */
@@ -212,7 +216,9 @@ export function groupByTray(items: readonly EwBagItem[]): TrayGroup[] {
   for (const item of items) {
     trays.set(item.tray_number, [...(trays.get(item.tray_number) ?? []), item]);
   }
-  return [...trays.entries()].sort((a, b) => a[0] - b[0]).map(([tray, rows]) => ({ tray, items: rows }));
+  return [...trays.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([tray, rows]) => ({ tray, items: rows }));
 }
 
 export function countByStatus(items: readonly EwBagItem[]): Record<string, number> {
@@ -237,12 +243,17 @@ export function availabilityColor(availability: EwAvailability): string {
 }
 
 /** Adds a quantity to the lines of an order: the same variant or barcode raises the line instead of adding one. */
-export function addLine(lines: readonly EwOrderLineInput[], added: EwOrderLineInput): EwOrderLineInput[] {
+export function addLine(
+  lines: readonly EwOrderLineInput[],
+  added: EwOrderLineInput,
+): EwOrderLineInput[] {
   const same = (line: EwOrderLineInput): boolean =>
     (added.variant_id !== undefined && line.variant_id === added.variant_id) ||
     (added.barcode !== undefined && line.barcode === added.barcode);
   if (lines.some(same)) {
-    return lines.map((line) => (same(line) ? { ...line, quantity: line.quantity + added.quantity } : line));
+    return lines.map((line) =>
+      same(line) ? { ...line, quantity: line.quantity + added.quantity } : line,
+    );
   }
   return [...lines, added];
 }
@@ -258,5 +269,9 @@ export function popMissing(rule: {
   missing_amount: number;
   missing_models: number;
 }): { quantity: number; amount: number; models: number } {
-  return { quantity: rule.missing_quantity, amount: rule.missing_amount, models: rule.missing_models };
+  return {
+    quantity: rule.missing_quantity,
+    amount: rule.missing_amount,
+    models: rule.missing_models,
+  };
 }

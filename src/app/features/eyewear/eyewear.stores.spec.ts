@@ -83,7 +83,15 @@ describe('eyewear stores', () => {
         of(
           wrap({
             bag: bag('b-1', { status: 'RECONCILED' }),
-            summary: { counts: {}, returned: 2, outlet: 1, missing: 1, missing_cents: 8500, sold: 0, open: 0 },
+            summary: {
+              counts: {},
+              returned: 2,
+              outlet: 1,
+              missing: 1,
+              missing_cents: 8500,
+              sold: 0,
+              open: 0,
+            },
             invoice_id: 'inv-1',
           }),
         ),
@@ -111,7 +119,10 @@ describe('eyewear stores', () => {
         EwTradeFairStore,
         EwComplianceStore,
         { provide: EyewearApiService, useValue: api },
-        { provide: InventoryApiService, useValue: { getWarehouses: vi.fn(() => of({ data: [] })) } },
+        {
+          provide: InventoryApiService,
+          useValue: { getWarehouses: vi.fn(() => of({ data: [] })) },
+        },
       ],
     });
   });
@@ -206,7 +217,12 @@ describe('eyewear stores', () => {
     const store = TestBed.inject(EwLotsStore);
     api['launchLot'].mockReturnValueOnce(problem('material_shortfall', { count: 2 }));
 
-    const outcome = await store.launch({ model_id: 'm-1', colorway_id: 'c-1', caliber_id: 'k-1', quantity: 5 });
+    const outcome = await store.launch({
+      model_id: 'm-1',
+      colorway_id: 'c-1',
+      caliber_id: 'k-1',
+      quantity: 5,
+    });
 
     expect(outcome.errorKey).toBe('eyewear.error.material_shortfall');
     expect(outcome.params).toEqual({ count: '2' });

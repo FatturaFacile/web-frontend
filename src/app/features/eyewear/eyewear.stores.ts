@@ -60,27 +60,29 @@ export interface EwLookupState {
 export const EwLookupStore = signalStore(
   { providedIn: 'root' },
   withState<EwLookupState>({ reference: null, models: [], warehouses: [], loaded: false }),
-  withMethods((store, api = inject(EyewearApiService), inventory = inject(InventoryApiService)) => ({
-    load: async (force = false): Promise<void> => {
-      if (store.loaded() && !force) {
-        return;
-      }
-      try {
-        const [reference, models] = await Promise.all([
-          firstValueFrom(api.getReference()),
-          firstValueFrom(api.listModels({ is_active: true, per_page: 100 })),
-        ]);
-        patchState(store, { reference: reference.data, models: models.data, loaded: true });
-      } catch {
-        patchState(store, { reference: null, models: [], loaded: false });
-      }
-      try {
-        patchState(store, { warehouses: (await firstValueFrom(inventory.getWarehouses())).data });
-      } catch {
-        patchState(store, { warehouses: [] });
-      }
-    },
-  })),
+  withMethods(
+    (store, api = inject(EyewearApiService), inventory = inject(InventoryApiService)) => ({
+      load: async (force = false): Promise<void> => {
+        if (store.loaded() && !force) {
+          return;
+        }
+        try {
+          const [reference, models] = await Promise.all([
+            firstValueFrom(api.getReference()),
+            firstValueFrom(api.listModels({ is_active: true, per_page: 100 })),
+          ]);
+          patchState(store, { reference: reference.data, models: models.data, loaded: true });
+        } catch {
+          patchState(store, { reference: null, models: [], loaded: false });
+        }
+        try {
+          patchState(store, { warehouses: (await firstValueFrom(inventory.getWarehouses())).data });
+        } catch {
+          patchState(store, { warehouses: [] });
+        }
+      },
+    }),
+  ),
 );
 
 export interface EwDashboardState {
@@ -493,7 +495,9 @@ export const EwTradeFairStore = signalStore(
       },
       loadOrders: async (): Promise<void> => {
         try {
-          patchState(store, { orders: (await firstValueFrom(api.listOrders({ per_page: 25 }))).data });
+          patchState(store, {
+            orders: (await firstValueFrom(api.listOrders({ per_page: 25 }))).data,
+          });
         } catch {
           patchState(store, { orders: [] });
         }
@@ -565,7 +569,9 @@ export const EwComplianceStore = signalStore(
       close: (): void => patchState(store, { detail: null }),
       generate: async (payload: EwCompliancePayload): Promise<EwOutcome> => {
         const outcome = await attempt(async () => {
-          patchState(store, { detail: (await firstValueFrom(api.generateCompliance(payload))).data });
+          patchState(store, {
+            detail: (await firstValueFrom(api.generateCompliance(payload))).data,
+          });
         });
         await load();
         return outcome;

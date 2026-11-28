@@ -1,5 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -71,7 +78,12 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
     ></app-page-header>
 
     @if (store.error(); as error) {
-      <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="error | translate"></nz-alert>
+      <nz-alert
+        class="feedback"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="error | translate"
+      ></nz-alert>
     }
     @if (feedback(); as f) {
       <nz-alert
@@ -85,9 +97,17 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
     <div class="toolbar">
       <label class="field" for="ew-bag-status">
         <span>{{ 'eyewear.filter.status' | translate }}</span>
-        <nz-select nzId="ew-bag-status" nzAllowClear [(ngModel)]="statusFilter" (ngModelChange)="reload()">
+        <nz-select
+          nzId="ew-bag-status"
+          nzAllowClear
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="reload()"
+        >
           <nz-option nzValue="OPEN" [nzLabel]="'eyewear.bagStatus.OPEN' | translate"></nz-option>
-          <nz-option nzValue="RECONCILED" [nzLabel]="'eyewear.bagStatus.RECONCILED' | translate"></nz-option>
+          <nz-option
+            nzValue="RECONCILED"
+            [nzLabel]="'eyewear.bagStatus.RECONCILED' | translate"
+          ></nz-option>
         </nz-select>
       </label>
       <span class="spacer"></span>
@@ -114,7 +134,9 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
               <tr data-test="bag-row">
                 <td>{{ bag.reference }}</td>
                 <td>{{ bag.agent_name }}</td>
-                <td>{{ 'eyewear.campaign.' + bag.campaign | translate }} {{ bag.campaign_year }}</td>
+                <td>
+                  {{ 'eyewear.campaign.' + bag.campaign | translate }} {{ bag.campaign_year }}
+                </td>
                 <td>{{ bag.open_items_count ?? 0 }} / {{ bag.items_count ?? 0 }}</td>
                 <td>
                   <nz-tag [nzColor]="bag.status === 'OPEN' ? 'blue' : 'green'">{{
@@ -122,7 +144,12 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
                   }}</nz-tag>
                 </td>
                 <td>
-                  <button nz-button nzSize="small" data-test="open-bag" (click)="store.open(bag.id)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    data-test="open-bag"
+                    (click)="store.open(bag.id)"
+                  >
                     {{ 'eyewear.action.open' | translate }}
                   </button>
                 </td>
@@ -154,11 +181,19 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
                 <span>{{ 'eyewear.field.resolution' | translate }}</span>
                 <nz-select nzId="ew-scan-status" [(ngModel)]="scanStatus">
                   @for (status of resolvable; track status) {
-                    <nz-option [nzValue]="status" [nzLabel]="'eyewear.itemStatus.' + status | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="status"
+                      [nzLabel]="'eyewear.itemStatus.' + status | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </label>
-              <button nz-button data-test="stage-scan" [disabled]="scanCode.trim() === ''" (click)="stage()">
+              <button
+                nz-button
+                data-test="stage-scan"
+                [disabled]="scanCode.trim() === ''"
+                (click)="stage()"
+              >
                 {{ 'eyewear.action.scan' | translate }}
               </button>
             </div>
@@ -183,7 +218,7 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
                         returned: result.summary.returned,
                         outlet: result.summary.outlet,
                         missing: result.summary.missing,
-                        amount: (result.summary.missing_cents / 100 | number: '1.2-2')
+                        amount: (result.summary.missing_cents / 100 | number: '1.2-2') ?? '',
                       }
               }}
             </p>
@@ -205,7 +240,9 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
                   <td class="mono">{{ item.barcode }}</td>
                   <td>{{ toNumber(item.unit_price) | number: '1.2-2' }}</td>
                   <td>
-                    <nz-tag [nzColor]="color(item.status)">{{ 'eyewear.itemStatus.' + item.status | translate }}</nz-tag>
+                    <nz-tag [nzColor]="color(item.status)">{{
+                      'eyewear.itemStatus.' + item.status | translate
+                    }}</nz-tag>
                   </td>
                 </tr>
               }
@@ -230,7 +267,12 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <div class="form-grid">
           <label class="field" for="ew-bag-agent">
@@ -239,31 +281,56 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
           </label>
           <label class="field" for="ew-bag-contact">
             <span>{{ 'eyewear.field.agentContact' | translate }}</span>
-            <app-eyewear-contact-select inputId="ew-bag-contact" [(value)]="agentContact"></app-eyewear-contact-select>
+            <app-eyewear-contact-select
+              inputId="ew-bag-contact"
+              [(value)]="agentContact"
+            ></app-eyewear-contact-select>
           </label>
           <label class="field" for="ew-bag-campaign">
             <span>{{ 'eyewear.field.campaign' | translate }}</span>
             <nz-select nzId="ew-bag-campaign" [(ngModel)]="campaign">
               @for (name of campaigns(); track name) {
-                <nz-option [nzValue]="name" [nzLabel]="'eyewear.campaign.' + name | translate"></nz-option>
+                <nz-option
+                  [nzValue]="name"
+                  [nzLabel]="'eyewear.campaign.' + name | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
           <label class="field" for="ew-bag-year">
             <span>{{ 'eyewear.field.campaignYear' | translate }}</span>
-            <nz-input-number nzId="ew-bag-year" [nzMin]="2000" [nzMax]="2100" [(ngModel)]="campaignYear"></nz-input-number>
+            <nz-input-number
+              nzId="ew-bag-year"
+              [nzMin]="2000"
+              [nzMax]="2100"
+              [(ngModel)]="campaignYear"
+            ></nz-input-number>
           </label>
         </div>
         <h4 class="section-title">{{ 'eyewear.section.trays' | translate }}</h4>
         @for (row of rows(); track $index; let index = $index) {
           <div class="form-grid" data-test="bag-row-input">
-            <nz-select [ngModel]="row.variant_id" (ngModelChange)="setRow(index, { variant_id: $event })">
+            <nz-select
+              [ngModel]="row.variant_id"
+              (ngModelChange)="setRow(index, { variant_id: $event })"
+            >
               @for (variant of store.variants(); track variant.id) {
-                <nz-option [nzValue]="variant.id" [nzLabel]="variant.sku + ' (' + variant.stock_on_hand + ')'"></nz-option>
+                <nz-option
+                  [nzValue]="variant.id"
+                  [nzLabel]="variant.sku + ' (' + variant.stock_on_hand + ')'"
+                ></nz-option>
               }
             </nz-select>
-            <nz-input-number [ngModel]="row.tray_number" [nzMin]="1" (ngModelChange)="setRow(index, { tray_number: $event ?? 1 })"></nz-input-number>
-            <nz-input-number [ngModel]="row.quantity" [nzMin]="1" (ngModelChange)="setRow(index, { quantity: $event ?? 1 })"></nz-input-number>
+            <nz-input-number
+              [ngModel]="row.tray_number"
+              [nzMin]="1"
+              (ngModelChange)="setRow(index, { tray_number: $event ?? 1 })"
+            ></nz-input-number>
+            <nz-input-number
+              [ngModel]="row.quantity"
+              [nzMin]="1"
+              (ngModelChange)="setRow(index, { quantity: $event ?? 1 })"
+            ></nz-input-number>
           </div>
         }
         <button nz-button nzSize="small" data-test="add-row" (click)="addRow()">
@@ -282,7 +349,12 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
     >
       <ng-container *nzModalContent>
         @if (formError(); as f) {
-          <nz-alert class="feedback" nzType="error" nzShowIcon [nzMessage]="f.key | translate: f.params"></nz-alert>
+          <nz-alert
+            class="feedback"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="f.key | translate: f.params"
+          ></nz-alert>
         }
         <p class="hint">{{ 'eyewear.hint.closeBag' | translate }}</p>
         <div class="form-grid">
@@ -298,13 +370,19 @@ const resolvable = EW_ITEM_STATUSES.filter((status) => status !== 'IN_CONSIGNMEN
             <span>{{ 'eyewear.field.missingResolution' | translate }}</span>
             <nz-select nzId="ew-close-resolution" [(ngModel)]="missingResolution">
               @for (value of resolutions; track value) {
-                <nz-option [nzValue]="value" [nzLabel]="'eyewear.missingResolution.' + value | translate"></nz-option>
+                <nz-option
+                  [nzValue]="value"
+                  [nzLabel]="'eyewear.missingResolution.' + value | translate"
+                ></nz-option>
               }
             </nz-select>
           </label>
           <label class="field" for="ew-close-customer">
             <span>{{ 'eyewear.field.invoiceContact' | translate }}</span>
-            <app-eyewear-contact-select inputId="ew-close-customer" [(value)]="invoiceContact"></app-eyewear-contact-select>
+            <app-eyewear-contact-select
+              inputId="ew-close-customer"
+              [(value)]="invoiceContact"
+            ></app-eyewear-contact-select>
           </label>
           <label class="field" for="ew-close-jurisdiction">
             <span>{{ 'eyewear.field.jurisdiction' | translate }}</span>
@@ -374,11 +452,16 @@ export class EyewearBagsComponent implements OnInit {
   }
 
   protected addRow(): void {
-    this.rows.update((rows) => [...rows, { variant_id: null, tray_number: rows.at(-1)?.tray_number ?? 1, quantity: 1 }]);
+    this.rows.update((rows) => [
+      ...rows,
+      { variant_id: null, tray_number: rows.at(-1)?.tray_number ?? 1, quantity: 1 },
+    ]);
   }
 
   protected setRow(index: number, patch: Partial<BagRow>): void {
-    this.rows.update((rows) => rows.map((row, position) => (position === index ? { ...row, ...patch } : row)));
+    this.rows.update((rows) =>
+      rows.map((row, position) => (position === index ? { ...row, ...patch } : row)),
+    );
   }
 
   protected async assign(): Promise<void> {
@@ -389,7 +472,11 @@ export class EyewearBagsComponent implements OnInit {
       campaign_year: this.campaignYear,
       items: this.rows()
         .filter((row) => row.variant_id !== null)
-        .map((row) => ({ variant_id: row.variant_id ?? '', tray_number: row.tray_number, quantity: row.quantity })),
+        .map((row) => ({
+          variant_id: row.variant_id ?? '',
+          tray_number: row.tray_number,
+          quantity: row.quantity,
+        })),
     });
     if (outcome.ok) {
       this.assignOpen.set(false);
@@ -406,7 +493,10 @@ export class EyewearBagsComponent implements OnInit {
     if (barcode === '') {
       return;
     }
-    this.pending.update((list) => [...list.filter((row) => row.barcode !== barcode), { barcode, status: this.scanStatus }]);
+    this.pending.update((list) => [
+      ...list.filter((row) => row.barcode !== barcode),
+      { barcode, status: this.scanStatus },
+    ]);
     this.scanCode = '';
   }
 

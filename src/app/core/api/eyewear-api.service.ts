@@ -93,7 +93,10 @@ export class EyewearApiService {
   }
 
   addCaliber(modelId: string, payload: EwCaliberPayload): Envelope<EwCaliber> {
-    return this.http.post<EwEnvelope<EwCaliber>>(`${this.base}/models/${modelId}/calibers`, payload);
+    return this.http.post<EwEnvelope<EwCaliber>>(
+      `${this.base}/models/${modelId}/calibers`,
+      payload,
+    );
   }
 
   deleteCaliber(id: string): Envelope<null> {
@@ -236,7 +239,9 @@ export class EyewearApiService {
     return this.http.post<EwEnvelope<EwOrderPreview>>(`${this.base}/trade-fair/preview`, { lines });
   }
 
-  listOrders(filters: { campaign?: string; search?: string; per_page?: number } = {}): Envelope<EwOrder[]> {
+  listOrders(
+    filters: { campaign?: string; search?: string; per_page?: number } = {},
+  ): Envelope<EwOrder[]> {
     return this.http.get<EwEnvelope<EwOrder[]>>(`${this.base}/trade-fair/orders`, {
       params: toHttpParams({ ...filters }),
     });
@@ -273,7 +278,10 @@ export class EyewearApiService {
   }
 
   generateCompliance(payload: EwCompliancePayload): Envelope<EwComplianceRecord> {
-    return this.http.post<EwEnvelope<EwComplianceRecord>>(`${this.base}/compliance/generate`, payload);
+    return this.http.post<EwEnvelope<EwComplianceRecord>>(
+      `${this.base}/compliance/generate`,
+      payload,
+    );
   }
 
   downloadDeclaration(id: string, locale: string): Observable<Blob> {

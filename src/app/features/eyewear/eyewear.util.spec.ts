@@ -98,7 +98,9 @@ describe('eyewear util', () => {
 
   it('wraps a write in an outcome and a feedback message', async () => {
     const ok = await attempt(() => Promise.resolve(1));
-    const failed = await attempt(() => Promise.reject(new HttpErrorResponse({ error: { code: 'bag_closed' } })));
+    const failed = await attempt(() =>
+      Promise.reject(new HttpErrorResponse({ error: { code: 'bag_closed' } })),
+    );
 
     expect(feedbackOf(ok, 'eyewear.message.modelSaved')).toEqual({
       type: 'success',
@@ -117,7 +119,11 @@ describe('eyewear util', () => {
   });
 
   it('measures the progress of a lot and finds the stage in progress', () => {
-    const stages = [stage(), stage({ id: 's2', status: 'IN_PROGRESS' }), stage({ id: 's3', status: 'PENDING' })];
+    const stages = [
+      stage(),
+      stage({ id: 's2', status: 'IN_PROGRESS' }),
+      stage({ id: 's3', status: 'PENDING' }),
+    ];
 
     expect(lotProgress(stages)).toBe(33);
     expect(lotProgress([])).toBe(0);
