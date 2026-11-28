@@ -944,6 +944,26 @@ export const routes: Routes = [
       import('./features/olive-mill/olive-mill.routes').then((m) => m.OLIVE_MILL_ROUTES),
   },
   {
+    // Public booking stepper of the ski school (Mod 286): no auth guard, the slug of the school selects the company, no application shell.
+    // It must stay before the guarded `ski-school` module so the public path is not captured by it.
+    path: 'ski-school/book/:slug',
+    data: { publicPage: true, title: 'PAGE_TITLE.SKI_SCHOOL_BOOKING' },
+    loadComponent: () =>
+      import('./features/ski-school/ski-school-public-booking.component').then(
+        (m) => m.SkiSchoolPublicBookingComponent,
+      ),
+  },
+  {
+    path: 'ski-school',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('ski_school'), moduleGuard('ski_school')],
+    data: {
+      breadcrumb: 'NAV.SKI_SCHOOL',
+      title: 'PAGE_TITLE.SKI_SCHOOL_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/ski-school/ski-school.routes').then((m) => m.SKI_SCHOOL_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

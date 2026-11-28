@@ -1947,6 +1947,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SKI_SCHOOL',
+        icon: 'fa-solid fa-person-skiing',
+        module: 'ski_school',
+        children: [
+          { key: 'NAV.SKI_SCHOOL_DASHBOARD', route: '/ski-school/dashboard', icon: 'fa-solid fa-gauge-high', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_PLANNING', route: '/ski-school/planning', icon: 'fa-solid fa-table-cells', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_COURSES', route: '/ski-school/courses', icon: 'fa-solid fa-people-group', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_INSTRUCTORS', route: '/ski-school/instructors', icon: 'fa-solid fa-id-badge', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_PAYOUTS', route: '/ski-school/payouts', icon: 'fa-solid fa-file-invoice-dollar', module: 'ski_school' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',
