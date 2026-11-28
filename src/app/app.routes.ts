@@ -964,6 +964,15 @@ export const routes: Routes = [
       import('./features/ski-school/ski-school.routes').then((m) => m.SKI_SCHOOL_ROUTES),
   },
   {
+    path: 'equine',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
+    data: {
+      breadcrumb: 'NAV.EQUINE',
+      title: 'PAGE_TITLE.EQUINE_DASHBOARD',
+    },
+    loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

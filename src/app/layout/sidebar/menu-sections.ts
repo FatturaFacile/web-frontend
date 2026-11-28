@@ -1959,6 +1959,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.EQUINE',
+        icon: 'fa-solid fa-horse',
+        module: 'equine',
+        children: [
+          { key: 'NAV.EQUINE_DASHBOARD', route: '/equine', icon: 'fa-solid fa-gauge-high', module: 'equine' },
+          { key: 'NAV.EQUINE_DOSSIERS', route: '/equine/dossiers', icon: 'fa-solid fa-horse-head', module: 'equine' },
+          { key: 'NAV.EQUINE_CLINICAL', route: '/equine/clinical', icon: 'fa-solid fa-stethoscope', module: 'equine' },
+          { key: 'NAV.EQUINE_REPRODUCTION', route: '/equine/reproduction', icon: 'fa-solid fa-snowflake', module: 'equine' },
+          { key: 'NAV.EQUINE_STABLE', route: '/equine/stable', icon: 'fa-solid fa-warehouse', module: 'equine' },
+          { key: 'NAV.EQUINE_BILLING', route: '/equine/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'equine' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',
