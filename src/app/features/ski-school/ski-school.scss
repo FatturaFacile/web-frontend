@@ -1,0 +1,263 @@
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  opacity: 0.7;
+}
+
+.muted {
+  opacity: 0.5;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lang-badges {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* Planning board: one row per instructor, one column per slot (30 or 55 minutes). */
+.board {
+  overflow-x: auto;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 6px;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 200px repeat(var(--slots), minmax(44px, 1fr));
+  align-items: stretch;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  min-width: calc(200px + var(--slots) * 44px);
+}
+
+.board-head {
+  position: sticky;
+  top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.board-name {
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.board-slot {
+  border-left: 1px solid rgba(128, 128, 128, 0.12);
+  padding: 4px 2px;
+  min-height: 40px;
+  font-size: 10px;
+  text-align: center;
+  background: transparent;
+  cursor: pointer;
+
+  &.busy {
+    background: rgba(128, 128, 128, 0.12);
+    cursor: not-allowed;
+  }
+
+  &:hover:not(.busy) {
+    background: rgba(24, 144, 255, 0.12);
+  }
+}
+
+.board-block {
+  align-self: stretch;
+  margin: 2px 1px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  z-index: 1;
+  border: 1px solid transparent;
+
+  &.lesson {
+    background: rgba(24, 144, 255, 0.2);
+    border-color: #1890ff;
+  }
+
+  &.completed {
+    background: rgba(82, 196, 26, 0.2);
+    border-color: #52c41a;
+  }
+
+  &.course {
+    background: rgba(114, 46, 209, 0.18);
+    border-color: #722ed1;
+    cursor: default;
+  }
+
+  &.blackout {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(245, 34, 45, 0.15),
+      rgba(245, 34, 45, 0.15) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+    border-color: #f5222d;
+    cursor: default;
+  }
+}
+
+.unassigned-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 140px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+
+  &.rejected {
+    opacity: 0.55;
+  }
+}
+
+.load-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.2);
+  overflow: hidden;
+
+  > i {
+    display: block;
+    height: 100%;
+    background: #1890ff;
+  }
+}
+
+/* Level board: one column per level group. */
+.level-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.level-group {
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-top-width: 4px;
+  border-radius: 6px;
+  padding: 8px;
+
+  &.over {
+    border-color: #f5222d;
+  }
+}
+
+.student-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.25);
+}
+
+.stepper-card {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.slot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.addon-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 90px 110px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.course-card {
+  cursor: pointer;
+  margin-bottom: 8px;
+
+  &.selected {
+    border-color: #1890ff;
+  }
+}
+
+.wide {
+  width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+button.board-block {
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+}

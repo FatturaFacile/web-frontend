@@ -153,6 +153,7 @@ export * from './api/swiss-ebill-api.service';
 export * from './api/foreign-vat-refund-api.service';
 export * from './api/bonded-warehouses-api.service';
 export * from './api/olive-mill-api.service';
+export * from './api/ski-school-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';
 export * from './api/franchise-network-api.service';

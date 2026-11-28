@@ -404,6 +404,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['olive_mill.write', 'olive_mill.*'],
     },
   },
+  // Ski schools, alpine guides and outdoor centres (Mod 286): finance and operations managers write; sales and HR read.
+  ski_school: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'hr'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['ski_school.read', 'ski_school.write', 'ski_school.*'],
+      write: ['ski_school.write', 'ski_school.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],
