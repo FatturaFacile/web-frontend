@@ -413,6 +413,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['ski_school.write', 'ski_school.*'],
     },
   },
+  // Eyewear manufacturing, subcontracting, sample bags and UDI (Mod 378): finance, warehouse, operations and sales write; purchasing reads.
+  eyewear: {
+    read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+    write: [...FINANCE, 'warehouse', 'operations_manager', 'sales'],
+    grants: {
+      read: ['eyewear.read', 'eyewear.write', 'eyewear.*'],
+      write: ['eyewear.write', 'eyewear.*'],
+    },
+  },
   // Smartphone, PC and electronics repair shops (Mod 396): counter staff and technicians write, finance reads and bills.
   erepair: {
     read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],

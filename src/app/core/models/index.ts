@@ -161,6 +161,7 @@ export * from './foreign-vat-refund.model';
 export * from './bonded-warehouses.model';
 export * from './olive-mill.model';
 export * from './ski-school.model';
+export * from './eyewear.model';
 export * from './electronics-repair.model';
 export * from './equine.models';
 export * from './green-care.model';

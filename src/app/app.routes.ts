@@ -964,6 +964,15 @@ export const routes: Routes = [
       import('./features/ski-school/ski-school.routes').then((m) => m.SKI_SCHOOL_ROUTES),
   },
   {
+    path: 'eyewear',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('eyewear'), moduleGuard('eyewear')],
+    data: {
+      breadcrumb: 'NAV.EYEWEAR',
+      title: 'PAGE_TITLE.EYEWEAR_DASHBOARD',
+    },
+    loadChildren: () => import('./features/eyewear/eyewear.routes').then((m) => m.EYEWEAR_ROUTES),
+  },
+  {
     // Public tracking page behind the QR code of the repair receipt and the 1-click quote approval (Mod 396): no auth guard, the token
     // selects the repair, no application shell. It must stay before the guarded `repair` module.
     path: 'repair/track/:token',
