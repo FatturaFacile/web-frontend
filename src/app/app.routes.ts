@@ -733,6 +733,21 @@ export const routes: Routes = [
       import('./features/dairy-cheese/dairy-cheese.routes').then((m) => m.DAIRY_CHEESE_ROUTES),
   },
   {
+    path: 'beekeeping',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('beekeeping'),
+      moduleGuard('beekeeping'),
+    ],
+    data: {
+      breadcrumb: 'NAV.BEEKEEPING',
+      title: 'PAGE_TITLE.BEEKEEPING_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/beekeeping/beekeeping.routes').then((m) => m.BEEKEEPING_ROUTES),
+  },
+  {
     path: 'expense-management',
     canActivate: [
       authGuard,

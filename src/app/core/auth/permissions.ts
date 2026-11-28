@@ -671,6 +671,25 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['adventure_parks.invoice', 'adventure_parks.*'],
     },
   },
+  // Beekeeping and honey production (Mod 296): owners, administrators, accountants and members (field staff) read and
+  // maintain apiaries, hives, the veterinary register and the honey lots; the agricultural tax profile is the `tax`
+  // ability (owners, administrators and accountants).
+  beekeeping: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'member'],
+    write: ['owner', 'admin', 'accountant', 'member'],
+    grants: {
+      read: ['beekeeping.read', 'beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+    },
+  },
+  beekeeping_tax: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.tax', 'beekeeping.*'],
+    },
+  },
   // Dunning and debt collection (Mod 014): finance and sales managers read the proposals and the notices; sending, the
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {

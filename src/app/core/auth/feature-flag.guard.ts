@@ -76,6 +76,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   withholding_recipients: { issue: 602, routePrefix: '/withholding-recipients' },
   adventure_parks: { issue: 545, routePrefix: '/adventure-parks' },
   dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
+  beekeeping: { issue: 542, routePrefix: '/beekeeping' },
 };
 
 /**

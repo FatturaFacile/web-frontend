@@ -662,6 +662,49 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.BEEKEEPING',
+        icon: 'fa-solid fa-seedling',
+        module: 'beekeeping',
+        children: [
+          {
+            key: 'NAV.BEEKEEPING_DASHBOARD',
+            route: '/beekeeping',
+            icon: 'fa-solid fa-map-location-dot',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HIVES',
+            route: '/beekeeping/hives',
+            icon: 'fa-solid fa-cubes',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_VARROA',
+            route: '/beekeeping/varroa',
+            icon: 'fa-solid fa-notes-medical',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_COMPLIANCE',
+            route: '/beekeeping/compliance',
+            icon: 'fa-solid fa-truck-moving',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HONEY',
+            route: '/beekeeping/honey',
+            icon: 'fa-solid fa-droplet',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_TAX',
+            route: '/beekeeping/tax',
+            icon: 'fa-solid fa-percent',
+            module: 'beekeeping',
+          },
+        ],
+      },
     ],
   },
   {
