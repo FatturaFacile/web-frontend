@@ -691,6 +691,21 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'dairy-cheese',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('dairy_cheese'),
+      moduleGuard('dairy_cheese'),
+    ],
+    data: {
+      breadcrumb: 'NAV.DAIRY_CHEESE',
+      title: 'PAGE_TITLE.DAIRY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/dairy-cheese/dairy-cheese.routes').then((m) => m.DAIRY_CHEESE_ROUTES),
+  },
+  {
     path: 'expense-management',
     canActivate: [
       authGuard,
@@ -825,7 +840,9 @@ export const routes: Routes = [
       title: 'PAGE_TITLE.SUBCONTRACTING_DASHBOARD',
     },
     loadChildren: () =>
-      import('./features/subcontracting/subcontracting.routes').then((m) => m.SUBCONTRACTING_ROUTES),
+      import('./features/subcontracting/subcontracting.routes').then(
+        (m) => m.SUBCONTRACTING_ROUTES,
+      ),
   },
   {
     path: 'down-payments',
@@ -887,16 +904,24 @@ export const routes: Routes = [
       title: 'PAGE_TITLE.BONDED_WAREHOUSES_DASHBOARD',
     },
     loadChildren: () =>
-      import('./features/bonded-warehouses/bonded-warehouses.routes').then((m) => m.BONDED_WAREHOUSES_ROUTES),
+      import('./features/bonded-warehouses/bonded-warehouses.routes').then(
+        (m) => m.BONDED_WAREHOUSES_ROUTES,
+      ),
   },
   {
     path: 'green-care',
-    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('green_care'), moduleGuard('green_care')],
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('green_care'),
+      moduleGuard('green_care'),
+    ],
     data: {
       breadcrumb: 'NAV.GREEN_CARE',
       title: 'PAGE_TITLE.GREEN_CARE_DASHBOARD',
     },
-    loadChildren: () => import('./features/green-care/green-care.routes').then((m) => m.GREEN_CARE_ROUTES),
+    loadChildren: () =>
+      import('./features/green-care/green-care.routes').then((m) => m.GREEN_CARE_ROUTES),
   },
   {
     path: 'franchise-network',
@@ -1410,7 +1435,9 @@ export const routes: Routes = [
     path: 'approve/:token',
     data: { publicPage: true, title: 'workflows.token.title' },
     loadComponent: () =>
-      import('./features/workflows/approval-token-confirm.page').then((m) => m.ApprovalTokenConfirmPageComponent),
+      import('./features/workflows/approval-token-confirm.page').then(
+        (m) => m.ApprovalTokenConfirmPageComponent,
+      ),
   },
   {
     // Public customer satisfaction survey (Mod 245): no auth guard, the unguessable token is the credential, no application shell.

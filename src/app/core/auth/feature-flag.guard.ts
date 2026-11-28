@@ -74,6 +74,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   distribution: { issue: 271, routePrefix: '/distribution' },
   green_care: { issue: 372, routePrefix: '/green-care' },
   withholding_recipients: { issue: 602, routePrefix: '/withholding-recipients' },
+  dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
 };
 
 /**

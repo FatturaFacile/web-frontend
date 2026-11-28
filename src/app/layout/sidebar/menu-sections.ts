@@ -594,6 +594,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.DAIRY_CHEESE',
+        icon: 'fa-solid fa-cheese',
+        module: 'dairy_cheese',
+        children: [
+          {
+            key: 'NAV.DAIRY_CHEESE_DASHBOARD',
+            route: '/dairy-cheese',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COLLECTION',
+            route: '/dairy-cheese/collection',
+            icon: 'fa-solid fa-truck-droplet',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_VAT_BATCHES',
+            route: '/dairy-cheese/vat-batches',
+            icon: 'fa-solid fa-mortar-pestle',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_CELLAR',
+            route: '/dairy-cheese/cellar',
+            icon: 'fa-solid fa-warehouse',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COMPLIANCE',
+            route: '/dairy-cheese/compliance',
+            icon: 'fa-solid fa-file-shield',
+            module: 'dairy_cheese',
+          },
+        ],
+      },
     ],
   },
   {
