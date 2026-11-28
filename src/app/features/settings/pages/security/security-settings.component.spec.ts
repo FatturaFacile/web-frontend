@@ -52,7 +52,7 @@ describe('SecuritySettingsComponent', () => {
     // The dictionaries are answered from the seeded API dictionaries; the API mock answers synchronously.
     const answerTranslations = () =>
       http
-        .match((req) => req.url.includes('/translations/'))
+        .match((req) => req.url.includes('/i18n/dictionary'))
         .forEach((req) => req.flush({ success: true, translations: dictionary(req.request.url.slice(-2)) }));
     const loading = TestBed.inject(I18nService).setLanguage(language);
     answerTranslations();

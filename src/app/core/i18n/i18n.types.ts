@@ -19,6 +19,57 @@ export function regionOfCountry(country: string | null | undefined): Translation
   return code === 'CH' || code === 'IT' ? code : null;
 }
 
+/** Locales of the localization engine: the Swiss languages, Italian for Italy and neutral English. */
+export type SupportedLocale = 'it-CH' | 'de-CH' | 'fr-CH' | 'it-IT' | 'en';
+
+export const SUPPORTED_LOCALES: readonly SupportedLocale[] = ['it-CH', 'de-CH', 'fr-CH', 'it-IT', 'en'];
+
+export function isSupportedLocale(value: string | null | undefined): value is SupportedLocale {
+  return SUPPORTED_LOCALES.includes(value as SupportedLocale);
+}
+
+/** The language of a locale (`de-CH` -> `de`). */
+export function localeLanguage(locale: SupportedLocale): SupportedLanguage {
+  return locale.split('-')[0] as SupportedLanguage;
+}
+
+/** The region of a locale (`de-CH` -> `CH`, `en` -> null). */
+export function localeRegion(locale: SupportedLocale): TranslationRegion | null {
+  const region = locale.split('-')[1];
+  return region === 'CH' || region === 'IT' ? region : null;
+}
+
+/** The locale of a language in a region: German and French are Swiss, Italian follows the region (Italy by default). */
+export function toSupportedLocale(language: SupportedLanguage, region: TranslationRegion | null): SupportedLocale {
+  switch (language) {
+    case 'en':
+      return 'en';
+    case 'de':
+      return 'de-CH';
+    case 'fr':
+      return 'fr-CH';
+    case 'it':
+    default:
+      return region === 'CH' ? 'it-CH' : 'it-IT';
+  }
+}
+
+/**
+ * The document locale a contact's language stands for: a full locale is kept, a bare language (`de`) takes the region of
+ * the contact's country. Null when the contact has no document language (the company default applies).
+ */
+export function documentLocaleOf(contactLanguage: string | null | undefined, country: string | null | undefined): SupportedLocale | null {
+  if (!contactLanguage) {
+    return null;
+  }
+  if (isSupportedLocale(contactLanguage)) {
+    return contactLanguage;
+  }
+  const language = contactLanguage.split('-')[0]?.toLowerCase();
+  const supported = SUPPORTED_LANGUAGES.find((option) => option.code === language)?.code;
+  return supported ? toSupportedLocale(supported, regionOfCountry(country)) : null;
+}
+
 export interface LanguageOption {
   readonly code: SupportedLanguage;
   readonly label: string;

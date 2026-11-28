@@ -182,6 +182,7 @@ export * from './api/resource-api.service';
 export * from './api/sales-cycle-api.service';
 export * from './api/billing-api.service';
 export * from './api/catalog-api.service';
+export * from './api/localization-api.service';
 export * from './api/customs-codes-api.service';
 export * from './api/foreign-trade-api.service';
 export * from './lookups/customs-origin.utils';

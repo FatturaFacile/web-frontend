@@ -20,9 +20,10 @@ import {
   ProductBrand,
   ProductCategory,
   SdiTermsCode,
+  TranslatableResourceSlug,
   UnitOfMeasure,
 } from '@core';
-import { PageHeaderComponent, TranslatePipe, ModalActionsDirective, IconActionDirective, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { PageHeaderComponent, TranslatableFieldsComponent, TranslatePipe, ModalActionsDirective, IconActionDirective, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 
 const DECIMAL = /^\d+(\.\d{1,2})?$/;
 
@@ -67,6 +68,7 @@ const emptyTerm = (): TermDraft => ({
     NzTableModule,
     NzTabsModule,
     PageHeaderComponent,
+    TranslatableFieldsComponent,
     TranslatePipe,
   ],
   templateUrl: './catalog-master-data.component.html',
@@ -97,6 +99,16 @@ export class CatalogMasterDataComponent {
   protected simpleName = '';
   protected simpleCode = '';
   protected simpleParent: string | null = null;
+
+  /** Per-locale texts of the edited category / unit (brands have none, and a record must exist before it is translated). */
+  protected readonly simpleTranslatable = computed<{ resource: TranslatableResourceSlug; id: string } | null>(() => {
+    const id = this.editingId();
+    const kind = this.simpleOpen();
+    if (!id || (kind !== 'category' && kind !== 'unit')) {
+      return null;
+    }
+    return { resource: kind === 'category' ? 'product-categories' : 'units-of-measure', id };
+  });
 
   constructor() {
     this.loadAll();

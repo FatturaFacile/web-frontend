@@ -118,6 +118,11 @@ export class InvoiceApiService {
     return this.http.get(`${this.url}/${id}/download-qr-bill`, { responseType: 'blob' });
   }
 
+  /** The Italian translation print ("Stampa traduzione italiana", Art. 21 DPR 633/72) of an issued foreign-language invoice. */
+  downloadItalianTranslation(id: string): Observable<Blob> {
+    return this.http.get(`${this.url}/${id}/italian-translation-print`, { responseType: 'blob' });
+  }
+
   convertProforma(id: string): Observable<ApiResponse<InvoiceResource>> {
     return this.http.post<ApiResponse<InvoiceResource>>(`${this.url}/${id}/convert-proforma`, {});
   }
