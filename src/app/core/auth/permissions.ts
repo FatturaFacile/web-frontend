@@ -459,7 +459,13 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // pushes, billing), the area manager runs the store audits, the franchisee owner and manager use the portal of their own store.
   franchise_network: {
     read: ANY_MEMBER,
-    write: [...FINANCE, 'franchise_director', 'area_manager', 'franchisee_owner', 'franchisee_manager'],
+    write: [
+      ...FINANCE,
+      'franchise_director',
+      'area_manager',
+      'franchisee_owner',
+      'franchisee_manager',
+    ],
     grants: {
       read: [
         'franchise_network.read',
@@ -515,13 +521,26 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'corporate_conventions.bill',
         'corporate_conventions.*',
       ],
-      write: ['corporate_conventions.write', 'corporate_conventions.bill', 'corporate_conventions.*'],
+      write: [
+        'corporate_conventions.write',
+        'corporate_conventions.bill',
+        'corporate_conventions.*',
+      ],
     },
   },
   // Product catalog (Mod 052): every member reads; stock, purchasing, sales and finance roles maintain the catalog.
   product_catalog: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'accountant', 'warehouse', 'purchasing', 'sales', 'sales_manager', 'member'],
+    write: [
+      'owner',
+      'admin',
+      'accountant',
+      'warehouse',
+      'purchasing',
+      'sales',
+      'sales_manager',
+      'member',
+    ],
     grants: {
       read: ['product_catalog.read', 'product_catalog.write', 'product_catalog.*'],
       write: ['product_catalog.write', 'product_catalog.*'],
@@ -643,6 +662,43 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['withholding_recipients.settle', 'withholding_recipients.*'],
     },
   },
+  // Adventure parks and educational farms (Mod 299): managers and operators run the dressing desk, the PPE register and the
+  // school bookings; generating the FatturaPA of a school trip is the `invoice` ability (owners, administrators, accountants).
+  adventure_parks: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'manager', 'operator'],
+    write: ['owner', 'admin', 'accountant', 'manager', 'operator'],
+    grants: {
+      read: ['adventure_parks.read', 'adventure_parks.write', 'adventure_parks.*'],
+      write: ['adventure_parks.write', 'adventure_parks.*'],
+    },
+  },
+  adventure_parks_invoice: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['adventure_parks.invoice', 'adventure_parks.*'],
+      write: ['adventure_parks.invoice', 'adventure_parks.*'],
+    },
+  },
+  // Beekeeping and honey production (Mod 296): owners, administrators, accountants and members (field staff) read and
+  // maintain apiaries, hives, the veterinary register and the honey lots; the agricultural tax profile is the `tax`
+  // ability (owners, administrators and accountants).
+  beekeeping: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'member'],
+    write: ['owner', 'admin', 'accountant', 'member'],
+    grants: {
+      read: ['beekeeping.read', 'beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+    },
+  },
+  beekeeping_tax: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.tax', 'beekeeping.*'],
+    },
+  },
   // Dunning and debt collection (Mod 014): finance and sales managers read the proposals and the notices; sending, the
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {
@@ -676,6 +732,38 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   resource_planning: {
     read: ['owner', 'admin', 'hr', 'project_manager', 'production', 'member', 'accountant'],
     write: ['owner', 'admin', 'hr', 'project_manager', 'production'],
+  },
+  // Dairy, cooperative creamery and alpine pasture vertical (Mod 298): production and quality staff keep the milk intake, the vat
+  // batches and the cellar; settlements (`settle`) and the DBMilch.ch / SIAN filings (`regulatory`) are narrower abilities.
+  dairy_cheese: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
+    write: ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+    grants: {
+      read: [
+        'dairy_cheese.read',
+        'dairy_cheese.write',
+        'dairy_cheese.settle',
+        'dairy_cheese.regulatory',
+        'dairy_cheese.*',
+      ],
+      write: ['dairy_cheese.write', 'dairy_cheese.*'],
+    },
+  },
+  dairy_cheese_settle: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['dairy_cheese.settle', 'dairy_cheese.*'],
+      write: ['dairy_cheese.settle', 'dairy_cheese.*'],
+    },
+  },
+  dairy_cheese_regulatory: {
+    read: ['owner', 'admin', 'accountant', 'production'],
+    write: ['owner', 'admin', 'accountant', 'production'],
+    grants: {
+      read: ['dairy_cheese.regulatory', 'dairy_cheese.*'],
+      write: ['dairy_cheese.regulatory', 'dairy_cheese.*'],
+    },
   },
   artisanal_gelato: {
     read: ANY_MEMBER,
@@ -853,12 +941,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'esterometro.send',
         'esterometro.*',
       ],
-      write: [
-        'esterometro.write',
-        'esterometro.manage',
-        'esterometro.send',
-        'esterometro.*',
-      ],
+      write: ['esterometro.write', 'esterometro.manage', 'esterometro.send', 'esterometro.*'],
     },
   },
   fiduciary_portal: {

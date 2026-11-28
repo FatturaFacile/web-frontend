@@ -594,6 +594,117 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.ADVENTURE_PARKS',
+        icon: 'fa-solid fa-person-hiking',
+        module: 'adventure_parks',
+        children: [
+          {
+            key: 'NAV.ADVENTURE_PARKS_DASHBOARD',
+            route: '/adventure-parks',
+            icon: 'fa-solid fa-table-cells',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_DRESSING_DESK',
+            route: '/adventure-parks/dressing-desk',
+            icon: 'fa-solid fa-barcode',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_PPE',
+            route: '/adventure-parks/ppe',
+            icon: 'fa-solid fa-helmet-safety',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_SCHOOL_TRIPS',
+            route: '/adventure-parks/school-trips',
+            icon: 'fa-solid fa-school',
+            module: 'adventure_parks',
+          },
+        ],
+      },
+      {
+        key: 'NAV.DAIRY_CHEESE',
+        icon: 'fa-solid fa-cheese',
+        module: 'dairy_cheese',
+        children: [
+          {
+            key: 'NAV.DAIRY_CHEESE_DASHBOARD',
+            route: '/dairy-cheese',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COLLECTION',
+            route: '/dairy-cheese/collection',
+            icon: 'fa-solid fa-truck-droplet',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_VAT_BATCHES',
+            route: '/dairy-cheese/vat-batches',
+            icon: 'fa-solid fa-mortar-pestle',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_CELLAR',
+            route: '/dairy-cheese/cellar',
+            icon: 'fa-solid fa-warehouse',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COMPLIANCE',
+            route: '/dairy-cheese/compliance',
+            icon: 'fa-solid fa-file-shield',
+            module: 'dairy_cheese',
+          },
+        ],
+      },
+      {
+        key: 'NAV.BEEKEEPING',
+        icon: 'fa-solid fa-seedling',
+        module: 'beekeeping',
+        children: [
+          {
+            key: 'NAV.BEEKEEPING_DASHBOARD',
+            route: '/beekeeping',
+            icon: 'fa-solid fa-map-location-dot',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HIVES',
+            route: '/beekeeping/hives',
+            icon: 'fa-solid fa-cubes',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_VARROA',
+            route: '/beekeeping/varroa',
+            icon: 'fa-solid fa-notes-medical',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_COMPLIANCE',
+            route: '/beekeeping/compliance',
+            icon: 'fa-solid fa-truck-moving',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HONEY',
+            route: '/beekeeping/honey',
+            icon: 'fa-solid fa-droplet',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_TAX',
+            route: '/beekeeping/tax',
+            icon: 'fa-solid fa-percent',
+            module: 'beekeeping',
+          },
+        ],
+      },
     ],
   },
   {
