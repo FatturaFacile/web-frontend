@@ -705,6 +705,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.SOLAR_OM',
+        icon: 'fa-solid fa-solar-panel',
+        module: 'solar_om',
+        children: [
+          {
+            key: 'NAV.SOLAR_OM_DASHBOARD',
+            route: '/solar-om',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_TWIN',
+            route: '/solar-om/twin',
+            icon: 'fa-solid fa-sitemap',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_THERMOGRAPHY',
+            route: '/solar-om/thermography',
+            icon: 'fa-solid fa-temperature-high',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_WASHING',
+            route: '/solar-om/washing',
+            icon: 'fa-solid fa-droplet',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_COMPLIANCE',
+            route: '/solar-om/compliance',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'solar_om',
+          },
+        ],
+      },
     ],
   },
   {

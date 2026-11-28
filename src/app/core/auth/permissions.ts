@@ -708,6 +708,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['beekeeping.tax', 'beekeeping.*'],
     },
   },
+  // Solar PV and BESS O&M (Mod 397): finance, operations managers, technicians and members read and maintain plants,
+  // telemetry, thermography, washing and the regulatory calendar; invoices are the `bill` ability (finance only).
+  solar_om: {
+    read: [...FINANCE, 'accountant_readonly', 'operations_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'technician', 'member'],
+    grants: {
+      read: ['solar_om.read', 'solar_om.write', 'solar_om.bill', 'solar_om.*'],
+      write: ['solar_om.write', 'solar_om.bill', 'solar_om.*'],
+    },
+  },
+  solar_om_billing: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['solar_om.bill', 'solar_om.*'],
+      write: ['solar_om.bill', 'solar_om.*'],
+    },
+  },
   // Dunning and debt collection (Mod 014): finance and sales managers read the proposals and the notices; sending, the
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {

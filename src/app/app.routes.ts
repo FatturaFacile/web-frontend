@@ -748,6 +748,20 @@ export const routes: Routes = [
       import('./features/beekeeping/beekeeping.routes').then((m) => m.BEEKEEPING_ROUTES),
   },
   {
+    path: 'solar-om',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('solar_om'),
+      moduleGuard('solar_om'),
+    ],
+    data: {
+      breadcrumb: 'NAV.SOLAR_OM',
+      title: 'PAGE_TITLE.SOLAR_OM_DASHBOARD',
+    },
+    loadChildren: () => import('./features/solar-om/solar-om.routes').then((m) => m.SOLAR_OM_ROUTES),
+  },
+  {
     path: 'expense-management',
     canActivate: [
       authGuard,
