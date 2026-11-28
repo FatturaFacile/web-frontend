@@ -395,6 +395,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['swiss_ebill.write', 'swiss_ebill.*'],
     },
   },
+  // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
+  olive_mill: {
+    read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+    write: [...FINANCE, 'warehouse', 'operations_manager'],
+    grants: {
+      read: ['olive_mill.read', 'olive_mill.write', 'olive_mill.*'],
+      write: ['olive_mill.write', 'olive_mill.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],

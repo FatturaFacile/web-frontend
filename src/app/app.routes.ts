@@ -934,6 +934,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'olive-mill',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('olive_mill'), moduleGuard('olive_mill')],
+    data: {
+      breadcrumb: 'NAV.OLIVE_MILL',
+      title: 'PAGE_TITLE.OLIVE_MILL_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/olive-mill/olive-mill.routes').then((m) => m.OLIVE_MILL_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,
