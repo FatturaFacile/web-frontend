@@ -691,6 +691,21 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'beekeeping',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('beekeeping'),
+      moduleGuard('beekeeping'),
+    ],
+    data: {
+      breadcrumb: 'NAV.BEEKEEPING',
+      title: 'PAGE_TITLE.BEEKEEPING_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/beekeeping/beekeeping.routes').then((m) => m.BEEKEEPING_ROUTES),
+  },
+  {
     path: 'expense-management',
     canActivate: [
       authGuard,
