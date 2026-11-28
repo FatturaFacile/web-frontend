@@ -24,6 +24,8 @@ export interface InvoiceResource {
   issue_date: string;
   due_date: string | null;
   status: InvoiceStatus;
+  /** Document locale, frozen when the invoice is created and editable only while it is a draft. */
+  locale?: string | null;
   subtotal: number;
   tax_amount: number;
   total: number;
@@ -127,6 +129,8 @@ export interface InvoiceLineItemPayload {
  */
 export interface CreateInvoicePayload {
   contact_id: string;
+  /** Document locale (it-CH, de-CH, fr-CH, it-IT, en); omitted = the contact language, else the company default. */
+  locale?: string | null;
   invoice_type: InvoiceType;
   date: string;
   due_date?: string | null;

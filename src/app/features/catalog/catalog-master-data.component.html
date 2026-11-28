@@ -222,6 +222,10 @@
       </div>
     </div>
     <label for="catalog-master-data-field" nzId="catalog-master-data-field" nz-checkbox [(ngModel)]="termDraft.end_of_month">{{ 'CAT.END_OF_MONTH' | translate }}</label>
+    @if (editingTerm(); as term) {
+      <h4 class="translations-title">{{ 'translatable.title' | translate }}</h4>
+      <app-translatable-fields resource="payment-terms" [resourceId]="term.id" [canWrite]="canWrite()"></app-translatable-fields>
+    }
   </ng-container>
 </nz-modal>
 
@@ -265,6 +269,10 @@
           }
         }
       </nz-select>
+    }
+    @if (simpleTranslatable(); as target) {
+      <h4 class="translations-title">{{ 'translatable.title' | translate }}</h4>
+      <app-translatable-fields [resource]="target.resource" [resourceId]="target.id" [canWrite]="canWrite()"></app-translatable-fields>
     }
   </ng-container>
 </nz-modal>

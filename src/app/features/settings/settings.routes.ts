@@ -224,6 +224,20 @@ export const SETTINGS_ROUTES: Routes = [
       import('./pages/lookup-translations/lookup-translations.component').then((m) => m.LookupTranslationsComponent),
   },
   {
+    path: 'localization',
+    canActivate: [moduleGuard('system', 'read')],
+    data: { breadcrumb: 'settings.localization.title', title: 'settings.localization.title' },
+    loadComponent: () =>
+      import('./pages/localization/localization-settings.component').then((m) => m.LocalizationSettingsComponent),
+  },
+  {
+    path: 'translations',
+    canActivate: [moduleGuard('system', 'read')],
+    data: { breadcrumb: 'settings.translations.title', title: 'settings.translations.title' },
+    loadComponent: () =>
+      import('./pages/translations/translations-editor.component').then((m) => m.TranslationsEditorComponent),
+  },
+  {
     path: 'privacy/compliance',
     canActivate: [moduleGuard('system', 'read')],
     data: { breadcrumb: 'RES.PAGE.PRIVACY_COMPLIANCE', title: 'RES.PAGE.PRIVACY_COMPLIANCE', page: PRIVACY_COMPLIANCE_PAGE },

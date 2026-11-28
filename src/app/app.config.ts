@@ -27,7 +27,7 @@ import { idempotencyInterceptor } from '@core/interceptors/idempotency.intercept
 import { optimisticLockInterceptor } from '@core/interceptors/optimistic-lock.interceptor';
 import { paginatedResponseInterceptor } from '@core/interceptors/paginated-response.interceptor';
 import { tenantAuthInterceptor } from '@core/interceptors/tenant-auth.interceptor';
-import { I18nService, PageTitleStrategy } from '@core/i18n';
+import { DynamicLocaleId, I18nService, PageTitleStrategy } from '@core/i18n';
 import { DisplayPreferencesService, ThemeService } from '@core/theme';
 import { PwaUpdateService } from '@core/pwa';
 import { TelemetryErrorHandler } from '@core/telemetry/telemetry-error-handler';
@@ -48,7 +48,8 @@ export const appConfig: ApplicationConfig = {
     // Angular's DatePipe/DecimalPipe are pure and inject LOCALE_ID once, so the id is resolved
     // from the persisted language at bootstrap. Runtime switches are handled by the signal-aware
     // app pipes (appCurrency, appDecimal, appDate, money).
-    { provide: LOCALE_ID, useFactory: () => inject(I18nService).currentLanguage() },
+    // The token is a String whose value follows the active locale (DynamicLocaleId), so runtime switches reach them too.
+    { provide: LOCALE_ID, useFactory: () => new DynamicLocaleId(inject(I18nService)) },
     provideRouter(routes),
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideHttpClient(

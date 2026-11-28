@@ -24,10 +24,10 @@ describe('TranslatePipe', () => {
   /** Answers every pending translations request with the dictionary of its language. */
   const answerApi = (): void =>
     http
-      .match((req) => req.url.includes('/translations/'))
+      .match((req) => req.url.endsWith('/i18n/dictionary'))
       .forEach((req) => {
-        const language = req.request.url.split('/').pop()?.split('?')[0] ?? 'en';
-        req.flush({ locale: language, translations: API_DICTIONARIES[language] ?? {} });
+        const language = req.request.params.get('locale') ?? 'en';
+        req.flush({ data: { locale: language, version_hash: `hash-${language}`, entries: API_DICTIONARIES[language] ?? {} } });
       });
 
   const switchTo = async (language: 'en' | 'it' | 'de' | 'fr'): Promise<void> => {

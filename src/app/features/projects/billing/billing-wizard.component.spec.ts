@@ -50,7 +50,7 @@ async function render(contract: BillingContract | null) {
   ref.setInput('contract', contract);
   fixture.detectChanges();
   http
-    .match((request) => request.url.includes('/translations/'))
+    .match((request) => request.url.includes('/i18n/dictionary'))
     .forEach((request) => request.flush({ translations: {} }));
 
   return { fixture, ref, http, element: fixture.nativeElement as HTMLElement };

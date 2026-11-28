@@ -3984,6 +3984,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'settings.localization.nav',
+            route: '/settings/localization',
+            icon: 'fa-solid fa-language',
+            module: 'system',
+          },
+          {
+            key: 'settings.translations.nav',
+            route: '/settings/translations',
+            icon: 'fa-solid fa-spell-check',
+            module: 'system',
+          },
+          {
             key: 'Webhook',
             route: '/settings/webhooks',
             icon: 'fa-solid fa-satellite-dish',

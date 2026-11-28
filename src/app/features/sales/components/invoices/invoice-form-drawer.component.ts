@@ -33,6 +33,7 @@ import {
 import {
   CompetencePeriodPickerComponent,
   DocumentCurrencyRateFieldComponent,
+  DocumentLocaleSelectComponent,
   IconActionDirective,
   isValidRate,
   ModalActionsDirective,
@@ -47,6 +48,7 @@ import {
   CatalogApiService,
   ClientApiService,
   contactDisplayName,
+  documentLocaleOf,
   I18nService,
   InvoiceDetailResource,
   InvoiceItemResource,
@@ -127,6 +129,7 @@ function toIsoDate(d: Date): string {
     CrossBorderFieldsComponent,
     CompetencePeriodPickerComponent,
     DocumentCurrencyRateFieldComponent,
+    DocumentLocaleSelectComponent,
     TranslatePipe,
   ],
   templateUrl: './invoice-form-drawer.component.html',
@@ -164,6 +167,8 @@ export class InvoiceFormDrawerComponent {
 
   readonly form = this.fb.group({
     contact_id: this.fb.control('', Validators.required),
+    /** Document locale, frozen on creation; null = the company default. */
+    locale: new FormControl<string | null>(null),
     invoice_type: this.fb.control<InvoiceType>('standard', Validators.required),
     date: new FormControl<Date | null>(null, Validators.required),
     due_date: new FormControl<Date | null>(null, endsNotBefore('date', { dateOnly: true })),
@@ -207,7 +212,7 @@ export class InvoiceFormDrawerComponent {
       startWith(''),
       switchMap((search) =>
         this.clientApi.list({ search, per_page: 20 }).pipe(
-          map((res) => res.data.map((c) => ({ label: contactDisplayName(c), value: c.id, country: c.country }))),
+          map((res) => res.data.map((c) => ({ label: contactDisplayName(c), value: c.id, country: c.country, documentLanguage: c.document_language }))),
           catchError(() => of([])),
         ),
       ),
@@ -221,7 +226,7 @@ export class InvoiceFormDrawerComponent {
     if (!id || fetched.some((o) => o.value === id)) {
       return fetched;
     }
-    return [{ label: tpl?.contact ? contactDisplayName(tpl.contact) : id, value: id, country: tpl?.contact?.country }, ...fetched];
+    return [{ label: tpl?.contact ? contactDisplayName(tpl.contact) : id, value: id, country: tpl?.contact?.country, documentLanguage: tpl?.contact?.document_language }, ...fetched];
   });
   /** The counterparty is in another country than the jurisdiction of the invoice: customs data is mandatory. */
   protected readonly crossBorder = computed(() => {
@@ -260,6 +265,12 @@ export class InvoiceFormDrawerComponent {
         this.reset();
         this.loadFiscalPreferences();
       }
+    });
+
+    // A new document starts in the language of its contact; the user can still change it while the invoice is a draft.
+    this.form.controls.contact_id.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
+      const contact = this.contactOptions().find((option) => option.value === id);
+      this.form.controls.locale.setValue(documentLocaleOf(contact?.documentLanguage, contact?.country));
     });
 
     this.form.controls.jurisdiction.valueChanges
@@ -377,6 +388,7 @@ export class InvoiceFormDrawerComponent {
     const currency = tpl?.currency ?? 'CHF';
     this.form.reset({
       contact_id: tpl?.contact?.id ?? tpl?.contact_id ?? '',
+      locale: tpl?.locale ?? null,
       invoice_type: tpl?.invoice_type ?? 'standard',
       payment_term_id: tpl?.payment_term_id ?? '',
       currency,
@@ -486,6 +498,7 @@ export class InvoiceFormDrawerComponent {
     }
     const payload: CreateInvoicePayload = {
       contact_id: v.contact_id,
+      ...(v.locale ? { locale: v.locale } : {}),
       invoice_type: v.invoice_type,
       date: toIsoDate(v.date),
       due_date: v.due_date ? toIsoDate(v.due_date) : null,

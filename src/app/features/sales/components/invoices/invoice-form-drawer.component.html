@@ -30,6 +30,15 @@
         </nz-form-item>
 
         <nz-form-item>
+          <app-document-locale-select
+            inputId="locale"
+            status="draft"
+            [locale]="form.controls.locale.value"
+            (localeChange)="form.controls.locale.setValue($event)"
+          />
+        </nz-form-item>
+
+        <nz-form-item>
           <nz-form-label nzFor="payment_term_id">{{
             "SALES.INVOICES.FORM.PAYMENT_TERM" | translate
           }}</nz-form-label>

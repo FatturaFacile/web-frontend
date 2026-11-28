@@ -22,6 +22,8 @@ export interface ContactResource {
   type: ContactType;
   legal_type?: ContactLegalType | null;
   country: string;
+  /** Language the contact receives documents in (frozen on a document when it is created). */
+  document_language?: string | null;
   company_name: string | null;
   first_name: string | null;
   last_name: string | null;

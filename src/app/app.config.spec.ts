@@ -28,7 +28,7 @@ describe('appConfig dependency graph', () => {
   // I18nService swallows load errors (including NG0200), so assert the request actually left.
   it('lets I18nService load its dictionary through the interceptor chain', () => {
     TestBed.inject(I18nService);
-    expect(httpTesting.match((req) => req.url.includes('/translations/')).length).toBeGreaterThan(0);
+    expect(httpTesting.match((req) => req.url.includes('/i18n/dictionary')).length).toBeGreaterThan(0);
   });
 
   it.each([
