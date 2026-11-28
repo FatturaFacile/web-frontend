@@ -986,6 +986,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'equine',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
+    data: {
+      breadcrumb: 'NAV.EQUINE',
+      title: 'PAGE_TITLE.EQUINE_DASHBOARD',
+    },
+    loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

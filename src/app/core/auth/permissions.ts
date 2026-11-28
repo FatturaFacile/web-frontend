@@ -422,6 +422,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['erepair.write', 'erepair.*'],
     },
   },
+  // Equine veterinary clinics, riding schools and stables (Mod 377): finance and operations managers write; sales reads.
+  equine: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['equine.read', 'equine.write', 'equine.*'],
+      write: ['equine.write', 'equine.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],
