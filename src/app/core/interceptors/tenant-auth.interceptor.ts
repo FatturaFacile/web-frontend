@@ -38,6 +38,7 @@ export const tenantAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const isPublicPortal =
     req.url.includes('/public/careers/') ||
     req.url.includes('/ski-school/public/') ||
+    req.url.includes('/erepair/public/') ||
     req.url.includes('/public/rfq-portal/') ||
     req.url.includes('/procurement/purchase-requisitions/one-click-action') ||
     req.url.includes('/portal/');
@@ -111,6 +112,7 @@ export const tenantAuthInterceptor: HttpInterceptorFn = (req, next) => {
           req.url.includes('/supplier-self-service/') ||
           req.url.includes('/public/rfq-portal/') ||
           req.url.includes('/ski-school/public/') ||
+          req.url.includes('/erepair/public/') ||
           req.url.includes('/procurement/purchase-requisitions/one-click-action');
 
         if (err.status === 401) {
