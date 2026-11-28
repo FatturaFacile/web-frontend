@@ -7,7 +7,7 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { DairyAuthority, DairySubmission } from '@core';
+import { DairyAuthority, DairySubmission, TranslateService } from '@core';
 import { downloadBlob, TranslatePipe } from '@shared';
 import { ComplianceStore } from './compliance.store';
 import { enumKey, isPeriod, statusColor } from './dairy-cheese.util';
@@ -102,7 +102,7 @@ import { DairyFeedback } from './dairy-feedback';
           nzType="error"
           nzShowIcon
           [nzMessage]="'DAIRY.FILING.INVALID' | translate"
-          [nzDescription]="preview.errors.join(' · ')"
+          [nzDescription]="issues(preview.errors)"
         ></nz-alert>
       }
       @if (preview.warnings.length > 0) {
@@ -111,7 +111,7 @@ import { DairyFeedback } from './dairy-feedback';
           nzType="warning"
           nzShowIcon
           [nzMessage]="'DAIRY.FILING.WARNINGS' | translate"
-          [nzDescription]="preview.warnings.join(' · ')"
+          [nzDescription]="issues(preview.warnings)"
         ></nz-alert>
       }
 
@@ -169,7 +169,7 @@ import { DairyFeedback } from './dairy-feedback';
                   statusKey(submission.status) | translate
                 }}</nz-tag>
                 @if (submission.validation_errors.length > 0) {
-                  <span class="errors">{{ submission.validation_errors.join(' · ') }}</span>
+                  <span class="errors">{{ issues(submission.validation_errors) }}</span>
                 }
               </td>
               <td>
@@ -246,6 +246,18 @@ export class FilingPanelComponent {
 
   readonly store = inject(ComplianceStore);
   private readonly feedback = inject(DairyFeedback);
+  private readonly translate = inject(TranslateService);
+
+  /** Translates the issue codes of a validation (`period_open`, `breeder_bdm_missing:BR-01`) into one line. */
+  protected issues(codes: readonly string[]): string {
+    return codes
+      .map((issue) => {
+        const [code, reference] = issue.split(':', 2);
+        const text = this.translate.instant(`DAIRY.ISSUE.${code.toUpperCase()}`);
+        return reference ? `${text} ${reference}` : text;
+      })
+      .join(' · ');
+  }
 
   protected readonly format = signal<'xml' | 'csv'>('xml');
 

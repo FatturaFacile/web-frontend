@@ -690,8 +690,8 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Dairy, cooperative creamery and alpine pasture vertical (Mod 298): production and quality staff keep the milk intake, the vat
   // batches and the cellar; settlements (`settle`) and the DBMilch.ch / SIAN filings (`regulatory`) are narrower abilities.
   dairy_cheese: {
-    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'technician'],
-    write: ['owner', 'admin', 'production', 'technician'],
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
+    write: ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
     grants: {
       read: [
         'dairy_cheese.read',
