@@ -1823,6 +1823,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.OLIVE_MILL',
+        icon: 'fa-solid fa-oil-can',
+        module: 'olive_mill',
+        children: [
+          { key: 'NAV.OLIVE_MILL_DASHBOARD', route: '/olive-mill/dashboard', icon: 'fa-solid fa-gauge-high', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_DELIVERIES', route: '/olive-mill/deliveries', icon: 'fa-solid fa-weight-scale', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SCHEDULE', route: '/olive-mill/schedule', icon: 'fa-solid fa-calendar-days', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SETTLEMENTS', route: '/olive-mill/settlements', icon: 'fa-solid fa-scale-balanced', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_TANKS', route: '/olive-mill/tanks', icon: 'fa-solid fa-database', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SIAN', route: '/olive-mill/sian', icon: 'fa-solid fa-satellite-dish', module: 'olive_mill' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',
