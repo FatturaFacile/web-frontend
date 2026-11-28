@@ -691,6 +691,33 @@ export const routes: Routes = [
       ),
   },
   {
+    // Public pre-check-in / kiosk waiver wizard (Mod 299): no auth guard, the unguessable ticket token is the credential, no
+    // application shell. It must stay before the guarded `adventure-parks` module so the token path is not captured by it.
+    path: 'adventure-parks/waiver/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.ADVENTURE_PARKS_WAIVER' },
+    loadComponent: () =>
+      import('./features/adventure-parks/waiver-wizard.component').then(
+        (m) => m.WaiverWizardComponent,
+      ),
+  },
+  {
+    path: 'adventure-parks',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('adventure_parks'),
+      moduleGuard('adventure_parks'),
+    ],
+    data: {
+      breadcrumb: 'NAV.ADVENTURE_PARKS',
+      title: 'PAGE_TITLE.ADVENTURE_PARKS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/adventure-parks/adventure-parks.routes').then(
+        (m) => m.ADVENTURE_PARKS_ROUTES,
+      ),
+  },
+  {
     path: 'expense-management',
     canActivate: [
       authGuard,

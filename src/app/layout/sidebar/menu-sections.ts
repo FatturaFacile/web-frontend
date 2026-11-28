@@ -594,6 +594,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.ADVENTURE_PARKS',
+        icon: 'fa-solid fa-person-hiking',
+        module: 'adventure_parks',
+        children: [
+          {
+            key: 'NAV.ADVENTURE_PARKS_DASHBOARD',
+            route: '/adventure-parks',
+            icon: 'fa-solid fa-table-cells',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_DRESSING_DESK',
+            route: '/adventure-parks/dressing-desk',
+            icon: 'fa-solid fa-barcode',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_PPE',
+            route: '/adventure-parks/ppe',
+            icon: 'fa-solid fa-helmet-safety',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_SCHOOL_TRIPS',
+            route: '/adventure-parks/school-trips',
+            icon: 'fa-solid fa-school',
+            module: 'adventure_parks',
+          },
+        ],
+      },
     ],
   },
   {
