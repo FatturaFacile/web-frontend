@@ -41,9 +41,10 @@ const LONG_FIELDS = new Set(['description', 'invoice_clause', 'body']);
                 <span class="tab-title" [attr.data-locale]="locale.locale">
                   {{ localeLabelKey(locale.locale) | translate }}
                   <nz-badge
-                    [nzCount]="localeProgress(locale.locale).percent + '%'"
+                    [nzCount]="percentTpl"
                     [nzStyle]="{ backgroundColor: localeProgress(locale.locale).percent === 100 ? '#52c41a' : '#faad14' }"
                   ></nz-badge>
+                  <ng-template #percentTpl>{{ localeProgress(locale.locale).percent }}%</ng-template>
                 </span>
               </ng-template>
               @for (field of translations.fields; track field) {
