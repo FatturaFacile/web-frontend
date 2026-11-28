@@ -139,6 +139,7 @@ export * from './api/withholding-recipients-api.service';
 export * from './api/adventure-parks-api.service';
 export * from './api/dairy-cheese-api.service';
 export * from './api/beekeeping-api.service';
+export * from './api/solar-om-api.service';
 export * from './api/expense-management-api.service';
 export * from './api/gdo-trade-terms-api.service';
 export * from './api/statutory-financials-api.service';

@@ -77,6 +77,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   adventure_parks: { issue: 545, routePrefix: '/adventure-parks' },
   dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
   beekeeping: { issue: 542, routePrefix: '/beekeeping' },
+  solar_om: { issue: 643, routePrefix: '/solar-om' },
 };
 
 /**
