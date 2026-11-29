@@ -2021,6 +2021,16 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CUTTING',
+        icon: 'fa-solid fa-scissors',
+        module: 'cutting',
+        children: [
+          { key: 'NAV.CUTTING_JOBS', route: '/cutting', icon: 'fa-solid fa-table-list', module: 'cutting' },
+          { key: 'NAV.CUTTING_REMNANTS', route: '/cutting/remnants', icon: 'fa-solid fa-cubes-stacked', module: 'cutting' },
+          { key: 'NAV.CUTTING_STOCK', route: '/cutting/stock', icon: 'fa-solid fa-ruler-horizontal', module: 'cutting' },
+        ],
+      },
+      {
         key: 'NAV.EQUINE',
         icon: 'fa-solid fa-horse',
         module: 'equine',
