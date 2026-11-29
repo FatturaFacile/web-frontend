@@ -1018,6 +1018,21 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'pool-wellness',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('pool_wellness'),
+      moduleGuard('pool_wellness'),
+    ],
+    data: {
+      breadcrumb: 'NAV.POOL_WELLNESS',
+      title: 'PAGE_TITLE.POOL_WELLNESS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/pool-wellness/pool-wellness.routes').then((m) => m.POOL_WELLNESS_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,
