@@ -305,7 +305,7 @@ export class NotaryRepertoryComponent implements OnInit {
   protected readonly returnMonth = signal(new Date().getMonth() + 1);
   protected readonly returnFeedback = signal<NtFeedback | null>(null);
 
-  protected readonly series = computed(
+  protected readonly series = computed<NtRepertorySeries[]>(
     () => this.lookup.catalogs()?.repertory_series ?? ['atti_tra_vivi', 'ultima_volonta', 'protesti'],
   );
   protected readonly seriesIndex = computed(() => Math.max(0, this.series().indexOf(this.selected())));

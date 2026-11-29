@@ -79,7 +79,7 @@ import { deadlineColor, riskColor, toNumber } from './notary.util';
           <nz-card data-test="kpi-balance">
             <nz-statistic
               [nzTitle]="'NOTARY.UI.kpi.dedicatedBalance' | translate"
-              [nzValue]="balance(dashboard.kpis.dedicated_account_balance) | currency: 'EUR'"
+              [nzValue]="(balance(dashboard.kpis.dedicated_account_balance) | currency: 'EUR') ?? ''"
             ></nz-statistic>
           </nz-card>
           <nz-card data-test="kpi-mui">

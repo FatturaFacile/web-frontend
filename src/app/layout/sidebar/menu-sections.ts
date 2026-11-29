@@ -2417,6 +2417,42 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-sliders',
             module: 'wms',
           },
+          {
+            key: 'NAV.WMS_ENT_CENTER',
+            route: '/wms/enterprise/center',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_MAP',
+            route: '/wms/enterprise/map',
+            icon: 'fa-solid fa-map',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_UNITS',
+            route: '/wms/enterprise/load-units',
+            icon: 'fa-solid fa-pallet',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_PUTAWAY',
+            route: '/wms/enterprise/putaway',
+            icon: 'fa-solid fa-dolly',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_STOCK',
+            route: '/wms/enterprise/stock',
+            icon: 'fa-solid fa-boxes-stacked',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_DISPATCH',
+            route: '/wms/enterprise/dispatch',
+            icon: 'fa-solid fa-truck-fast',
+            module: 'wms',
+          },
         ],
       },
       {

@@ -194,3 +194,4 @@ export * from './time-travel.model';
 export * from './esterometro.model';
 export * from './localization.model';
 export * from './wave-picking.models';
+export * from './wms-enterprise.models';

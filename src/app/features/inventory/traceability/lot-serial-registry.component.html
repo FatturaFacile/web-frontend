@@ -4,12 +4,13 @@
 />
 
 <nz-card>
-  <nz-tabset [(nzSelectedIndex)]="activeTabIndex">
+  <nz-tabs [(nzSelectedIndex)]="activeTabIndex">
     <!-- TAB 1: LOT REGISTRY -->
     <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_LOTS' | translate">
       <div class="flex flex-wrap gap-3 mb-4 items-center justify-between">
         <div class="flex flex-wrap gap-2 items-center">
-          <nz-input-group [nzSuffix]="lotSearchIcon" style="width: 300px">
+          <nz-input-wrapper style="width: 300px">
+            <nz-icon nzInputSuffix nzType="search" />
             <input
               nz-input
               [ngModel]="lotSearch()"
@@ -17,8 +18,7 @@
               (keyup.enter)="loadLots()"
               [placeholder]="'INVENTORY.TRACEABILITY.SEARCH_LOTS' | translate"
             />
-          </nz-input-group>
-          <ng-template #lotSearchIcon><span nz-icon nzType="search"></span></ng-template>
+          </nz-input-wrapper>
 
           <nz-select
             style="width: 190px"
@@ -164,7 +164,8 @@
     <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_SERIALS' | translate">
       <div class="flex flex-wrap gap-3 mb-4 items-center justify-between">
         <div class="flex flex-wrap gap-2 items-center">
-          <nz-input-group [nzSuffix]="serialSearchIcon" style="width: 280px">
+          <nz-input-wrapper style="width: 280px">
+            <nz-icon nzInputSuffix nzType="search" />
             <input
               nz-input
               [ngModel]="serialSearch()"
@@ -172,8 +173,7 @@
               (keyup.enter)="loadSerials()"
               [placeholder]="'INVENTORY.TRACEABILITY.SEARCH_SERIALS' | translate"
             />
-          </nz-input-group>
-          <ng-template #serialSearchIcon><span nz-icon nzType="search"></span></ng-template>
+          </nz-input-wrapper>
 
           <nz-select
             style="width: 170px"
@@ -623,7 +623,7 @@
         <nz-empty />
       }
     </nz-tab>
-  </nz-tabset>
+  </nz-tabs>
 </nz-card>
 
 <!-- DETAIL DRAWER -->

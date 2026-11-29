@@ -24,6 +24,12 @@ export const WMS_ROUTES: Routes = [
     loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PICKING_ROUTES),
   },
   {
+    path: 'enterprise',
+    data: { breadcrumb: 'NAV.WMS_ENT' },
+    loadChildren: () =>
+      import('../wms-enterprise/wms-enterprise.routes').then((m) => m.WMS_ENTERPRISE_ROUTES),
+  },
+  {
     path: 'packing',
     data: { breadcrumb: 'NAV.WMS_PACKING' },
     loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PACKING_ROUTES),
