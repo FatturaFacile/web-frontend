@@ -1,12 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
+import { NzI18nService } from 'ng-zorro-antd/i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
+
+/** What GET /i18n/dictionary answers: the envelope with the entries and their version hash. */
+const dictionary = (locale: string, entries: Record<string, unknown>, hash = 'h1') => ({
+  success: true,
+  message: 'ok',
+  data: { locale, version_hash: hash, entries },
+});
 
 describe('I18nService', () => {
   let service: I18nService;
   let httpTesting: HttpTestingController;
+
+  const dictionaryRequests = (locale: string): TestRequest[] =>
+    httpTesting.match((req) => req.url.endsWith('/i18n/dictionary') && req.params.get('locale') === locale);
+  const expectDictionary = (locale: string): TestRequest =>
+    httpTesting.expectOne((req) => req.url.endsWith('/i18n/dictionary') && req.params.get('locale') === locale);
 
   beforeEach(() => {
     localStorage.setItem('lang', 'it');
@@ -22,48 +35,38 @@ describe('I18nService', () => {
     localStorage.removeItem('lang');
   });
 
-  it('uses the API dictionary when the translations call succeeds', async () => {
-    httpTesting.expectOne((req) => req.url.endsWith('/translations/it')).flush({
-      locale: 'it',
-      translations: { 'NAV.DASHBOARD': 'Dashboard API' },
-    });
+  it('uses the API dictionary when the dictionary call succeeds', async () => {
+    expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard API' }, 'abc'));
 
     await vi.waitFor(() => expect(service.translate('NAV.DASHBOARD')).toBe('Dashboard API'));
+    expect(service.versionHash()).toBe('abc');
+    expect(service.dictionary()).toEqual({ 'NAV.DASHBOARD': 'Dashboard API' });
     expect(httpTesting.match('/assets/i18n/it.json')).toHaveLength(0);
   });
 
-  it('has no bundled fallback: the keys are shown while the translations call fails', async () => {
-    httpTesting
-      .expectOne((req) => req.url.endsWith('/translations/it'))
-      .error(new ProgressEvent('error'));
+  it('has no bundled fallback: the keys are shown while the dictionary call fails', async () => {
+    expectDictionary('it').error(new ProgressEvent('error'));
 
     await vi.waitFor(() => expect(service.translate('NAV.DASHBOARD')).toBe('NAV.DASHBOARD'));
     expect(httpTesting.match('/assets/i18n/it.json')).toHaveLength(0);
   });
 
-  it('does not request any static file when the API returns no translations', async () => {
-    httpTesting
-      .expectOne((req) => req.url.endsWith('/translations/it'))
-      .flush({ locale: 'it', translations: {} });
+  it('does not request any static file when the API returns no entries', async () => {
+    expectDictionary('it').flush(dictionary('it', {}));
 
     await vi.waitFor(() => expect(service.translate('NAV.DASHBOARD')).toBe('NAV.DASHBOARD'));
     expect(httpTesting.match((req) => req.url.includes('/assets/i18n/'))).toHaveLength(0);
   });
 
   it('resolves hierarchical dot-notation keys and supports instant() with params', async () => {
-    httpTesting.expectOne((req) => req.url.endsWith('/translations/it')).flush({
-      locale: 'it',
-      translations: {
+    expectDictionary('it').flush(
+      dictionary('it', {
         cases: {
-          errors: {
-            loadFailed: 'Errore nel caricamento pratiche',
-          },
-          deleteModal: {
-            content: 'Sei sicuro di voler eliminare la pratica {id}?',
-          },
+          errors: { loadFailed: 'Errore nel caricamento pratiche' },
+          deleteModal: { content: 'Sei sicuro di voler eliminare la pratica {id}?' },
         },
-      },
-    });
+      }),
+    );
 
     await vi.waitFor(() => {
       expect(service.instant('cases.errors.loadFailed')).toBe('Errore nel caricamento pratiche');
@@ -76,15 +79,11 @@ describe('I18nService', () => {
   it('returns an empty dictionary and asks the API again on the next call after a failure', async () => {
     const result = service.loadDictionary('de');
 
-    httpTesting
-      .expectOne((req) => req.url.endsWith('/translations/de'))
-      .error(new ProgressEvent('error'));
+    expectDictionary('de').error(new ProgressEvent('error'));
     await expect(result).resolves.toEqual({});
 
     const retry = service.loadDictionary('de');
-    httpTesting
-      .expectOne((req) => req.url.endsWith('/translations/de'))
-      .flush({ locale: 'de', translations: { 'NAV.DASHBOARD': 'Übersicht' } });
+    expectDictionary('de').flush(dictionary('de', { 'NAV.DASHBOARD': 'Übersicht' }));
     await expect(retry).resolves.toEqual({ 'NAV.DASHBOARD': 'Übersicht' });
   });
 
@@ -92,13 +91,10 @@ describe('I18nService', () => {
     const p1 = service.loadDictionary('fr');
     const p2 = service.loadDictionary('fr');
 
-    const requests = httpTesting.match((req) => req.url.endsWith('/translations/fr'));
+    const requests = dictionaryRequests('fr');
     expect(requests).toHaveLength(1);
 
-    requests[0].flush({
-      locale: 'fr',
-      translations: { 'NAV.DASHBOARD': 'Tableau de bord' },
-    });
+    requests[0].flush(dictionary('fr', { 'NAV.DASHBOARD': 'Tableau de bord' }));
 
     const [res1, res2] = await Promise.all([p1, p2]);
     expect(res1).toEqual({ 'NAV.DASHBOARD': 'Tableau de bord' });
@@ -128,10 +124,7 @@ describe('I18nService', () => {
 
       // Secondo tentativo: l'API risponde
       httpTesting.match(() => true).forEach((req) =>
-        req.flush({
-          locale: req.request.url.endsWith('/it') ? 'it' : 'en',
-          translations: { 'NAV.DASHBOARD': 'Ok' },
-        }),
+        req.flush(dictionary(req.request.params.get('locale') ?? 'en', { 'NAV.DASHBOARD': 'Ok' })),
       );
       await vi.advanceTimersByTimeAsync(0);
       await waiting;
@@ -139,5 +132,125 @@ describe('I18nService', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('message formatting', () => {
+    beforeEach(async () => {
+      expectDictionary('it').flush(
+        dictionary('it', {
+          'invoices.count': '{count, plural, =0 {Nessuna fattura} one {# fattura} other {# fatture}}',
+          'invoices.owner': '{count, plural, one {# fattura di {name}} other {# fatture di {name}}}',
+          'greeting': 'Ciao {name}, hai {unread} messaggi',
+        }),
+      );
+      await vi.waitFor(() => expect(service.translate('greeting')).not.toBe('greeting'));
+    });
+
+    it('selects the ICU plural form for the active language', () => {
+      expect(service.translate('invoices.count', { count: 0 })).toBe('Nessuna fattura');
+      expect(service.translate('invoices.count', { count: 1 })).toBe('1 fattura');
+      expect(service.translate('invoices.count', { count: 5 })).toBe('5 fatture');
+    });
+
+    it('interpolates placeholders nested in a plural branch', () => {
+      expect(service.translate('invoices.owner', { count: 2, name: 'Rossi' })).toBe('2 fatture di Rossi');
+    });
+
+    it('leaves a missing placeholder as written, logs a warning and never throws', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      expect(service.translate('greeting', { name: 'Anna' })).toBe('Ciao Anna, hai {unread} messaggi');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toContain('unread');
+
+      // The same missing placeholder is not logged again.
+      service.translate('greeting', { name: 'Bea' });
+      expect(warn).toHaveBeenCalledTimes(1);
+      warn.mockRestore();
+    });
+
+    it('keeps a plural without its count uninterpolated', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      expect(service.translate('invoices.count', {})).toContain('{count, plural');
+      warn.mockRestore();
+    });
+  });
+
+  describe('version hash and ETag caching', () => {
+    it('revalidates a cached dictionary with If-None-Match and keeps it on 304', async () => {
+      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard' }, 'v1'));
+      await vi.waitFor(() => expect(service.versionHash()).toBe('v1'));
+      httpTesting.match(() => true);
+
+      const revalidation = service.revalidate('it');
+      const request = expectDictionary('it');
+      expect(request.request.headers.get('If-None-Match')).toBe('"v1"');
+      request.flush(null, { status: 304, statusText: 'Not Modified' });
+
+      await expect(revalidation).resolves.toEqual({ 'NAV.DASHBOARD': 'Dashboard' });
+      expect(service.translate('NAV.DASHBOARD')).toBe('Dashboard');
+      expect(service.versionHash()).toBe('v1');
+    });
+
+    it('replaces the dictionary and the hash when the API answers 200 with a new version', async () => {
+      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard' }, 'v1'));
+      await vi.waitFor(() => expect(service.versionHash()).toBe('v1'));
+      httpTesting.match(() => true);
+
+      const revalidation = service.revalidate('it');
+      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Cruscotto' }, 'v2'));
+
+      await revalidation;
+      expect(service.translate('NAV.DASHBOARD')).toBe('Cruscotto');
+      expect(service.versionHash()).toBe('v2');
+    });
+
+    it('does not call the API again for a dictionary that is already cached', async () => {
+      expectDictionary('it').flush(dictionary('it', { a: 'b' }));
+      await vi.waitFor(() => expect(service.dictionary()).toEqual({ a: 'b' }));
+      httpTesting.match(() => true);
+
+      await service.loadDictionary('it');
+      expect(dictionaryRequests('it')).toHaveLength(0);
+    });
+  });
+
+  describe('instant locale switch', () => {
+    it('switches language, region and NG-ZORRO locale without reloading and persists for a signed-in user', async () => {
+      httpTesting.match(() => true).forEach((req) => req.flush(dictionary(req.request.params.get('locale') ?? 'en', { k: 'v' })));
+      const nz = TestBed.inject(NzI18nService);
+      const setLocale = vi.spyOn(nz, 'setLocale');
+
+      const switching = service.switchLocale('de-CH', { persist: true });
+      expect(service.currentLanguage()).toBe('de');
+      expect(service.locale()).toBe('de-CH');
+      expect(setLocale).toHaveBeenCalledTimes(1);
+      expect(String(setLocale.mock.calls[0][0].locale)).toBe('de');
+
+      // German is loaded for the regional variant, then the choice is saved on the profile.
+      await vi.waitFor(() => expect(dictionaryRequests('de-CH').length + dictionaryRequests('de').length).toBeGreaterThan(0));
+      httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).forEach((req) =>
+        req.flush(dictionary(req.request.params.get('locale') ?? 'de', { k: 'Wert' })),
+      );
+      const profile = await vi.waitFor(() => httpTesting.expectOne((req) => req.url.endsWith('/profile/locale')));
+      expect(profile.request.method).toBe('PUT');
+      expect(profile.request.body).toEqual({ locale: 'de-CH' });
+      profile.flush({ success: true, message: 'ok', data: { locale: 'de-CH' } });
+
+      await switching;
+      expect(document.documentElement.lang).toBe('de');
+    });
+
+    it('does not call the profile endpoint for a visitor who is not signed in', async () => {
+      httpTesting.match(() => true).forEach((req) => req.flush(dictionary(req.request.params.get('locale') ?? 'en', { k: 'v' })));
+
+      const switching = service.switchLocale('fr-CH');
+      await vi.waitFor(() => expect(httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).length).toBeGreaterThanOrEqual(0));
+      httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).forEach((req) => req.flush(dictionary('fr', { k: 'v' })));
+      await switching;
+
+      expect(httpTesting.match((req) => req.url.endsWith('/profile/locale'))).toHaveLength(0);
+      expect(service.locale()).toBe('fr-CH');
+    });
   });
 });

@@ -1,0 +1,188 @@
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  opacity: 0.7;
+}
+
+.muted {
+  opacity: 0.5;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.mono {
+  font-family: 'DejaVu Sans Mono', Consolas, monospace;
+  font-size: 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  nz-select,
+  nz-input-number {
+    width: 100%;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Stage gate pipeline of a production lot: one block per subcontracting stage. */
+.pipeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.gate {
+  position: relative;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-top-width: 4px;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &.done {
+    border-top-color: #52c41a;
+  }
+
+  &.active {
+    border-top-color: #1890ff;
+    background: rgba(24, 144, 255, 0.08);
+  }
+
+  &.pending {
+    border-top-color: rgba(128, 128, 128, 0.5);
+    opacity: 0.75;
+  }
+
+  &.alert {
+    border-color: #f5222d;
+  }
+}
+
+.gate-title {
+  font-weight: 600;
+}
+
+/* Matrix of the bill of materials and the trade fair grid. */
+.matrix-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.pill {
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 14px;
+  padding: 2px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+
+  &.selected {
+    border-color: #1890ff;
+    background: rgba(24, 144, 255, 0.12);
+  }
+}
+
+.colorway-card {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  img {
+    width: 96px;
+    height: 48px;
+    object-fit: contain;
+    background: rgba(128, 128, 128, 0.08);
+    border-radius: 4px;
+  }
+}
+
+.variant-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto 70px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+}
+
+.tray {
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 12px;
+}
+
+.layout-two {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,16 +1,24 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { registerLocaleData } from '@angular/common';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { en_US, it_IT, de_DE, fr_FR, NzI18nService } from 'ng-zorro-antd/i18n';
+import { de_DE, en_US, fr_FR, it_IT, NzI18nService } from 'ng-zorro-antd/i18n';
+import type { NzI18nInterface } from 'ng-zorro-antd/i18n';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '@env';
+import { formatMessage, MessageParams } from './icu-message';
 import {
   dictionaryLocale,
+  localeLanguage,
+  localeRegion,
   resolveInitialLanguage,
   SupportedLanguage,
+  SupportedLocale,
+  toSupportedLocale,
   TranslationRegion,
   SUPPORTED_LANGUAGES,
   TranslationDictionary,
 } from './i18n.types';
+import { RegionalFormatOverrides } from './regional-format';
 
 function getInitialTenantId(): string {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -19,9 +27,17 @@ function getInitialTenantId(): string {
   return '';
 }
 
-interface ApiResponseTranslations {
+/** Body of GET /i18n/dictionary (inside the `{ success, message, data }` envelope). */
+interface DictionaryData {
   locale: string;
-  translations: TranslationDictionary;
+  version_hash: string;
+  entries: TranslationDictionary;
+}
+
+/** Answer of the dictionary endpoint: the envelope, or the bare `{ translations }` of the legacy endpoint. */
+interface DictionaryResponse {
+  data?: DictionaryData;
+  translations?: TranslationDictionary;
 }
 
 function resolveTranslation(
@@ -44,6 +60,27 @@ function resolveTranslation(
   return typeof current === 'string' ? current : undefined;
 }
 
+/** Angular locale data of the Swiss variants, loaded when the first user switches to one of them. */
+const ANGULAR_LOCALE_LOADERS: Readonly<Partial<Record<SupportedLocale, () => Promise<{ default: unknown }>>>> = {
+  'it-CH': () => import('@angular/common/locales/it-CH'),
+  'de-CH': () => import('@angular/common/locales/de-CH'),
+  'fr-CH': () => import('@angular/common/locales/fr-CH'),
+};
+
+function nzLocaleOf(language: SupportedLanguage): NzI18nInterface {
+  switch (language) {
+    case 'it':
+      return it_IT;
+    case 'de':
+      return de_DE;
+    case 'fr':
+      return fr_FR;
+    case 'en':
+    default:
+      return en_US;
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -60,12 +97,21 @@ export class I18nService {
   readonly region = signal<TranslationRegion | null>(null);
   readonly dictionaryLocale = computed(() => dictionaryLocale(this.currentLanguage(), this.region()));
 
+  /** The active locale (`de-CH`, `it-IT`, `en`, ...): language and region together. */
+  readonly locale = computed<SupportedLocale>(() => toSupportedLocale(this.currentLanguage(), this.region()));
+
+  /** Tenant overrides of the number and date formats; null means the regional defaults. */
+  readonly formatOverrides = signal<RegionalFormatOverrides | null>(null);
+
   // Cache in memoria dei dizionari per lingua
   private readonly dictionaries = signal<Record<string, TranslationDictionary>>({});
+  /** ETag (version hash) of every cached dictionary, sent back as If-None-Match when it is revalidated. */
+  private readonly hashes = signal<Record<string, string>>({});
 
   // Tracciamento chiavi di traduzione mancanti e catena di fallback configurabile
   readonly missingKeys = new Set<string>();
   readonly fallbackChain: SupportedLanguage[] = ['en', 'it'];
+  private readonly warnedPlaceholders = new Set<string>();
 
   // Richieste HTTP in corso per deduplicare chiamate concorrenti dello stesso tenant
   private readonly inFlightRequests = new Map<string, Promise<TranslationDictionary>>();
@@ -74,6 +120,15 @@ export class I18nService {
     // The regional variant is complete (it derives from its language); until it is loaded the language itself is shown.
     const dictionaries = this.dictionaries();
     return dictionaries[this.dictionaryLocale()] ?? dictionaries[this.currentLanguage()] ?? {};
+  });
+
+  /** The dictionary being displayed (alias of {@link currentDictionary}). */
+  readonly dictionary = this.currentDictionary;
+
+  /** Version hash of the displayed dictionary, null until it is loaded. */
+  readonly versionHash = computed<string | null>(() => {
+    const hashes = this.hashes();
+    return hashes[this.dictionaryLocale()] ?? hashes[this.currentLanguage()] ?? null;
   });
 
   constructor() {
@@ -151,6 +206,7 @@ export class I18nService {
     // Invalida la cache in memoria e le richieste in sospeso per il nuovo tenant
     this.inFlightRequests.clear();
     this.dictionaries.set({});
+    this.hashes.set({});
     void this.loadInitialTranslations().then(() => this.loadRegional());
   }
 
@@ -171,13 +227,71 @@ export class I18nService {
     return this.loadDictionary(lang);
   }
 
+  /**
+   * Switches the interface to a locale at runtime, without reloading the page: the dictionary (cached ones are
+   * revalidated with If-None-Match), the NG-ZORRO locale and the Angular locale data follow, and for a signed-in user
+   * the choice is saved on the profile.
+   */
+  async switchLocale(locale: SupportedLocale, options: { persist?: boolean } = {}): Promise<TranslationDictionary> {
+    const language = localeLanguage(locale);
+    const region = localeRegion(locale);
+    this.region.set(region);
+    const dictionary = this.setLanguage(language);
+
+    await this.registerAngularLocale(locale);
+    this.revalidate(this.dictionaryLocale());
+
+    if (options.persist) {
+      await this.persistLocale(locale);
+    }
+    return dictionary;
+  }
+
+  /** Saves the locale on the profile of the signed-in user (PUT /profile/locale); a failure never blocks the switch. */
+  async persistLocale(locale: SupportedLocale): Promise<void> {
+    try {
+      await firstValueFrom(this.http.put(`${this.apiUrl}/profile/locale`, { locale }));
+    } catch (error) {
+      console.warn(`Impossibile salvare la lingua ${locale} sul profilo`, error);
+    }
+  }
+
+  private async registerAngularLocale(locale: SupportedLocale): Promise<void> {
+    const load = ANGULAR_LOCALE_LOADERS[locale];
+    if (!load) {
+      return;
+    }
+    try {
+      const module = await load();
+      registerLocaleData(module.default as Parameters<typeof registerLocaleData>[0], locale);
+    } catch (error) {
+      console.warn(`Dati di locale Angular non disponibili per ${locale}`, error);
+    }
+  }
+
+  /** Overrides applied by the formatting pipes (settings/localization); null restores the regional defaults. */
+  setFormatOverrides(overrides: RegionalFormatOverrides | null): void {
+    this.formatOverrides.set(overrides);
+  }
+
   /** Loads a dictionary: a language (it, en, de, fr) or a regional variant of it (it-CH, de-CH, fr-CH, it-IT). */
   loadDictionary(lang: string): Promise<TranslationDictionary> {
     const existing = this.dictionaries()[lang];
     if (existing) {
       return Promise.resolve(existing);
     }
+    return this.requestDictionary(lang);
+  }
 
+  /** Asks the API again for a cached dictionary with its ETag: a 304 keeps the cache, a 200 replaces it. */
+  revalidate(lang: string): Promise<TranslationDictionary> {
+    if (!this.dictionaries()[lang]) {
+      return this.loadDictionary(lang);
+    }
+    return this.requestDictionary(lang);
+  }
+
+  private requestDictionary(lang: string): Promise<TranslationDictionary> {
     const tenantId = this.currentTenantId();
     const flightKey = `${lang}:${tenantId}`;
     const inFlight = this.inFlightRequests.get(flightKey);
@@ -185,27 +299,29 @@ export class I18nService {
       return inFlight;
     }
 
-    const endpoint = `${this.apiUrl}/translations/${lang}`;
-    const params = new HttpParams().set('tenant_id', tenantId);
-    const headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
+    const endpoint = `${this.apiUrl}/i18n/dictionary`;
+    const params = new HttpParams().set('locale', lang);
+    let headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
+    const knownHash = this.hashes()[lang];
+    const cached = this.dictionaries()[lang];
+    if (knownHash && cached) {
+      headers = headers.set('If-None-Match', `"${knownHash}"`);
+    }
 
-    const requestPromise = (async () => {
+    const requestPromise = (async (): Promise<TranslationDictionary> => {
       try {
         const res = await firstValueFrom(
-          this.http.get<ApiResponseTranslations | TranslationDictionary>(endpoint, { params, headers })
+          this.http.get<DictionaryResponse>(endpoint, { params, headers, observe: 'response' })
         );
-
-        // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
-        const dict = (res as ApiResponseTranslations)?.translations;
-        if (!dict || typeof dict !== 'object' || Object.keys(dict).length === 0) {
-          throw new Error('Risposta traduzioni vuota o non valida');
-        }
-        this.dictionaries.update((curr) => ({ ...curr, [lang]: dict }));
-        return dict;
+        return this.storeDictionary(lang, res);
       } catch (error) {
+        // 304: the dictionary did not change since the hash we sent
+        if (error instanceof HttpErrorResponse && error.status === 304 && cached) {
+          return cached;
+        }
         // Il dizionario non viene memorizzato: la prossima richiesta riprova
         console.error(`Impossibile caricare le traduzioni per la lingua ${lang} e tenant ${tenantId}`, error);
-        return {};
+        return cached ?? {};
       } finally {
         this.inFlightRequests.delete(flightKey);
       }
@@ -213,6 +329,27 @@ export class I18nService {
 
     this.inFlightRequests.set(flightKey, requestPromise);
     return requestPromise;
+  }
+
+  private storeDictionary(lang: string, res: HttpResponse<DictionaryResponse>): TranslationDictionary {
+    const cached = this.dictionaries()[lang];
+    if (res.status === 304 && cached) {
+      return cached;
+    }
+
+    // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
+    const body = res.body;
+    const dict = body?.data?.entries ?? body?.translations;
+    if (!dict || typeof dict !== 'object' || Object.keys(dict).length === 0) {
+      throw new Error('Risposta traduzioni vuota o non valida');
+    }
+
+    const hash = body?.data?.version_hash ?? res.headers.get('ETag')?.replace(/^W\//, '').replaceAll('"', '') ?? null;
+    this.dictionaries.update((curr) => ({ ...curr, [lang]: dict }));
+    if (hash) {
+      this.hashes.update((curr) => ({ ...curr, [lang]: hash }));
+    }
+    return dict;
   }
 
   async saveTranslation(key: string, value: string): Promise<void> {
@@ -249,7 +386,7 @@ export class I18nService {
     }
   }
 
-  translate(key: string, params?: Record<string, string | number>): string {
+  translate(key: string, params?: MessageParams): string {
     if (!key) return '';
 
     const dict = this.currentDictionary();
@@ -269,15 +406,9 @@ export class I18nService {
     if (resolved === undefined) {
       this.missingKeys.add(key);
     }
-    let text = resolved ?? key;
+    const text = resolved ?? key;
 
-    if (params) {
-      for (const [paramKey, paramVal] of Object.entries(params)) {
-        text = text.replace(new RegExp(`\\{${paramKey}}`, 'g'), String(paramVal));
-      }
-    }
-
-    return text;
+    return params ? this.interpolate(key, text, params, this.locale()) : text;
   }
 
   /** Text of a key in the dictionary of a given language (not the active one), e.g. a document printed in another language. */
@@ -285,28 +416,26 @@ export class I18nService {
     return resolveTranslation(this.dictionaries()[lang], key) ?? key;
   }
 
-  instant(key: string, params?: Record<string, string | number>): string {
+  instant(key: string, params?: MessageParams): string {
     return this.translate(key, params);
   }
 
-  private syncNzLocale(lang: SupportedLanguage): void {
-    if (!this.nzI18n) return;
-
-    switch (lang) {
-      case 'it':
-        this.nzI18n.setLocale(it_IT);
-        break;
-      case 'de':
-        this.nzI18n.setLocale(de_DE);
-        break;
-      case 'fr':
-        this.nzI18n.setLocale(fr_FR);
-        break;
-      case 'en':
-      default:
-        this.nzI18n.setLocale(en_US);
-        break;
+  /** `{name}` placeholders and ICU plurals; a placeholder without a parameter stays as written and is logged once. */
+  private interpolate(key: string, text: string, params: MessageParams, locale: string): string {
+    if (!text.includes('{')) {
+      return text;
     }
+    return formatMessage(text, params, locale, (name) => {
+      const id = `${key}:${name}`;
+      if (!this.warnedPlaceholders.has(id)) {
+        this.warnedPlaceholders.add(id);
+        console.warn(`Parametro "${name}" mancante per la traduzione "${key}"`);
+      }
+    });
+  }
+
+  private syncNzLocale(lang: SupportedLanguage): void {
+    this.nzI18n?.setLocale(nzLocaleOf(lang));
   }
 }
 

@@ -1,3 +1,4 @@
+import { EbillTransmissionStatus } from './swiss-ebill.model';
 import { QueryFilterParams } from './api.models';
 import { ContactResource } from './client.model';
 import { CustomsOriginType } from './customs-codes.model';
@@ -23,6 +24,8 @@ export interface InvoiceResource {
   issue_date: string;
   due_date: string | null;
   status: InvoiceStatus;
+  /** Document locale, frozen when the invoice is created and editable only while it is a draft. */
+  locale?: string | null;
   subtotal: number;
   tax_amount: number;
   total: number;
@@ -31,6 +34,10 @@ export interface InvoiceResource {
   jurisdiction?: Jurisdiction;
   invoice_type?: InvoiceType;
   payment_status?: PaymentStatus;
+  /** Swiss eBill transmission summary (Mod 025). */
+  ebill_status?: EbillTransmissionStatus | null;
+  ebill_transmission_id?: string | null;
+  ebill_last_event_at?: string | null;
   contact_id?: string;
   contact?: ContactResource | null;
   client?: ContactResource | null;
@@ -122,6 +129,8 @@ export interface InvoiceLineItemPayload {
  */
 export interface CreateInvoicePayload {
   contact_id: string;
+  /** Document locale (it-CH, de-CH, fr-CH, it-IT, en); omitted = the contact language, else the company default. */
+  locale?: string | null;
   invoice_type: InvoiceType;
   date: string;
   due_date?: string | null;
@@ -152,6 +161,10 @@ export interface CreateInvoicePayload {
 /** Query params of `GET /sales/invoices`. */
 export interface InvoiceFilterParams extends QueryFilterParams {
   payment_status?: PaymentStatus;
+  /** Swiss eBill transmission summary (Mod 025). */
+  ebill_status?: EbillTransmissionStatus | null;
+  ebill_transmission_id?: string | null;
+  ebill_last_event_at?: string | null;
   jurisdiction?: Jurisdiction;
 }
 

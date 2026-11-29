@@ -107,7 +107,6 @@ jobs:
           node scripts/test-ci-sharded.mjs --merge-only
 
   build:
-    needs: validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -130,7 +129,6 @@ jobs:
         run: pnpm run build --configuration production
 
   e2e:
-    needs: validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

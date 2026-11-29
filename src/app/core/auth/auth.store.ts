@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { I18nService, resolveInitialLanguage, SupportedLanguage } from '../i18n';
+import { I18nService, resolveInitialLanguage, SupportedLanguage, toSupportedLocale } from '../i18n';
 import { UiPreferencesService } from '../theme/ui-preferences.service';
 
 export interface Tenant {
@@ -383,7 +383,8 @@ export const AuthStore = signalStore(
     },
     setLocale(activeLocale: SupportedLanguage): void {
       patchState(store, { activeLocale });
-      void i18n.setLanguage(activeLocale);
+      // Instant switch (no reload); a signed-in user's choice is also saved on the profile (PUT /profile/locale).
+      void i18n.switchLocale(toSupportedLocale(activeLocale, i18n.region()), { persist: store.isAuthenticated() });
     },
     setTwoFactorSetupRequired(required: boolean): void {
       patchState(store, { twoFactorSetupRequired: required });

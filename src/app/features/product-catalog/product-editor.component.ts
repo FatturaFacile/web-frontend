@@ -4,7 +4,7 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { PermissionsService, TranslateService } from '@core';
-import { TranslatePipe } from '@shared';
+import { TranslatableFieldsComponent, TranslatePipe } from '@shared';
 import { KitBuilderComponent } from './kit-builder.component';
 import { ProductEditorStore } from './product-editor.store';
 import { PRODUCT_CATALOG_MODULE } from './product-catalog.util';
@@ -24,6 +24,7 @@ import { VariantMatrixComponent } from './variant-matrix.component';
     NzSpinModule,
     NzTabsModule,
     ProductGeneralFormComponent,
+    TranslatableFieldsComponent,
     TranslatePipe,
     UomPackagingComponent,
     VariantMatrixComponent,
@@ -62,6 +63,11 @@ import { VariantMatrixComponent } from './variant-matrix.component';
           }
           <nz-tab [nzTitle]="'productCatalog.tab.units' | translate">
             <app-pc-uom-packaging [canWrite]="canWrite"></app-pc-uom-packaging>
+          </nz-tab>
+          <nz-tab [nzTitle]="'translatable.tab' | translate">
+            <ng-template nz-tab>
+              <app-translatable-fields resource="products" [resourceId]="product.id" [canWrite]="canWrite"></app-translatable-fields>
+            </ng-template>
           </nz-tab>
         }
       </nz-tabs>

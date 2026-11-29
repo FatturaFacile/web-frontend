@@ -537,6 +537,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'crisis-monitoring',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.CRISIS_MONITORING', title: 'PAGE_TITLE.CRISIS_MONITORING' },
+    loadChildren: () =>
+      import('./features/crisis-monitoring/crisis-monitoring.routes').then(
+        (m) => m.CRISIS_MONITORING_ROUTES,
+      ),
+  },
+  {
     path: 'payables',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PAYABLES', title: 'PAGE_TITLE.PAYABLES_ITEMS' },
@@ -616,6 +625,15 @@ export const routes: Routes = [
       import('./features/italian-vat/italian-vat.routes').then((m) => m.ITALIAN_VAT_ROUTES),
   },
   {
+    path: 'esterometro',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('esterometro', 'read')],
+    data: { breadcrumb: 'NAV.ESTEROMETRO', title: 'ESTEROMETRO.TITLE' },
+    loadComponent: () =>
+      import('./features/esterometro/esterometro-workspace.component').then(
+        (m) => m.EsterometroWorkspaceComponent,
+      ),
+  },
+  {
     path: 'swiss-vat',
     canActivate: [
       authGuard,
@@ -654,6 +672,94 @@ export const routes: Routes = [
       import('./features/agent-commissions/agent-commissions.routes').then(
         (m) => m.AGENT_COMMISSIONS_ROUTES,
       ),
+  },
+  {
+    path: 'withholding-recipients',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('withholding_recipients'),
+      moduleGuard('withholding_recipients'),
+    ],
+    data: {
+      breadcrumb: 'NAV.WITHHOLDING_RECIPIENTS',
+      title: 'PAGE_TITLE.WITHHOLDING_RECIPIENTS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/withholding-recipients/withholding-recipients.routes').then(
+        (m) => m.WITHHOLDING_RECIPIENTS_ROUTES,
+      ),
+  },
+  {
+    // Public pre-check-in / kiosk waiver wizard (Mod 299): no auth guard, the unguessable ticket token is the credential, no
+    // application shell. It must stay before the guarded `adventure-parks` module so the token path is not captured by it.
+    path: 'adventure-parks/waiver/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.ADVENTURE_PARKS_WAIVER' },
+    loadComponent: () =>
+      import('./features/adventure-parks/waiver-wizard.component').then(
+        (m) => m.WaiverWizardComponent,
+      ),
+  },
+  {
+    path: 'adventure-parks',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('adventure_parks'),
+      moduleGuard('adventure_parks'),
+    ],
+    data: {
+      breadcrumb: 'NAV.ADVENTURE_PARKS',
+      title: 'PAGE_TITLE.ADVENTURE_PARKS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/adventure-parks/adventure-parks.routes').then(
+        (m) => m.ADVENTURE_PARKS_ROUTES,
+      ),
+  },
+  {
+    path: 'dairy-cheese',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('dairy_cheese'),
+      moduleGuard('dairy_cheese'),
+    ],
+    data: {
+      breadcrumb: 'NAV.DAIRY_CHEESE',
+      title: 'PAGE_TITLE.DAIRY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/dairy-cheese/dairy-cheese.routes').then((m) => m.DAIRY_CHEESE_ROUTES),
+  },
+  {
+    path: 'beekeeping',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('beekeeping'),
+      moduleGuard('beekeeping'),
+    ],
+    data: {
+      breadcrumb: 'NAV.BEEKEEPING',
+      title: 'PAGE_TITLE.BEEKEEPING_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/beekeeping/beekeeping.routes').then((m) => m.BEEKEEPING_ROUTES),
+  },
+  {
+    path: 'solar-om',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('solar_om'),
+      moduleGuard('solar_om'),
+    ],
+    data: {
+      breadcrumb: 'NAV.SOLAR_OM',
+      title: 'PAGE_TITLE.SOLAR_OM_DASHBOARD',
+    },
+    loadChildren: () => import('./features/solar-om/solar-om.routes').then((m) => m.SOLAR_OM_ROUTES),
   },
   {
     path: 'expense-management',
@@ -778,6 +884,234 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'subcontracting',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('subcontracting'),
+      moduleGuard('subcontracting'),
+    ],
+    data: {
+      breadcrumb: 'NAV.SUBCONTRACTING',
+      title: 'PAGE_TITLE.SUBCONTRACTING_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/subcontracting/subcontracting.routes').then(
+        (m) => m.SUBCONTRACTING_ROUTES,
+      ),
+  },
+  {
+    path: 'down-payments',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('down_payments'),
+      moduleGuard('down_payments'),
+    ],
+    data: {
+      breadcrumb: 'NAV.DOWN_PAYMENTS',
+      title: 'PAGE_TITLE.DOWN_PAYMENTS_CHAINS',
+    },
+    loadChildren: () =>
+      import('./features/down-payments/down-payments.routes').then((m) => m.DOWN_PAYMENTS_ROUTES),
+  },
+  {
+    path: 'swiss-ebill',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('swiss_ebill'),
+      moduleGuard('swiss_ebill'),
+    ],
+    data: {
+      breadcrumb: 'NAV.SWISS_EBILL',
+      title: 'PAGE_TITLE.SWISS_EBILL_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/swiss-ebill/swiss-ebill.routes').then((m) => m.SWISS_EBILL_ROUTES),
+  },
+  {
+    path: 'foreign-vat-refund',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('foreign_vat_refund'),
+      moduleGuard('foreign_vat_refund'),
+    ],
+    data: {
+      breadcrumb: 'NAV.FOREIGN_VAT_REFUND',
+      title: 'PAGE_TITLE.FOREIGN_VAT_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/foreign-vat-refund/foreign-vat-refund.routes').then(
+        (m) => m.FOREIGN_VAT_REFUND_ROUTES,
+      ),
+  },
+  {
+    path: 'olive-mill',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('olive_mill'), moduleGuard('olive_mill')],
+    data: {
+      breadcrumb: 'NAV.OLIVE_MILL',
+      title: 'PAGE_TITLE.OLIVE_MILL_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/olive-mill/olive-mill.routes').then((m) => m.OLIVE_MILL_ROUTES),
+  },
+  {
+    // Public booking stepper of the ski school (Mod 286): no auth guard, the slug of the school selects the company, no application shell.
+    // It must stay before the guarded `ski-school` module so the public path is not captured by it.
+    path: 'ski-school/book/:slug',
+    data: { publicPage: true, title: 'PAGE_TITLE.SKI_SCHOOL_BOOKING' },
+    loadComponent: () =>
+      import('./features/ski-school/ski-school-public-booking.component').then(
+        (m) => m.SkiSchoolPublicBookingComponent,
+      ),
+  },
+  {
+    path: 'ski-school',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('ski_school'), moduleGuard('ski_school')],
+    data: {
+      breadcrumb: 'NAV.SKI_SCHOOL',
+      title: 'PAGE_TITLE.SKI_SCHOOL_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/ski-school/ski-school.routes').then((m) => m.SKI_SCHOOL_ROUTES),
+  },
+  {
+    path: 'eyewear',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('eyewear'), moduleGuard('eyewear')],
+    data: {
+      breadcrumb: 'NAV.EYEWEAR',
+      title: 'PAGE_TITLE.EYEWEAR_DASHBOARD',
+    },
+    loadChildren: () => import('./features/eyewear/eyewear.routes').then((m) => m.EYEWEAR_ROUTES),
+  },
+  {
+    // Public tracking page behind the QR code of the repair receipt and the 1-click quote approval (Mod 396): no auth guard, the token
+    // selects the repair, no application shell. It must stay before the guarded `repair` module.
+    path: 'repair/track/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.EREPAIR_TRACKING' },
+    loadComponent: () =>
+      import('./features/electronics-repair/repair-public-tracking.component').then(
+        (m) => m.RepairPublicTrackingComponent,
+      ),
+  },
+  {
+    path: 'repair',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('erepair'), moduleGuard('erepair')],
+    data: {
+      breadcrumb: 'NAV.EREPAIR',
+      title: 'PAGE_TITLE.EREPAIR_BOARD',
+    },
+    loadChildren: () =>
+      import('./features/electronics-repair/electronics-repair.routes').then(
+        (m) => m.ELECTRONICS_REPAIR_ROUTES,
+      ),
+  },
+  {
+    path: 'cutting',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('cutting'), moduleGuard('cutting')],
+    data: {
+      breadcrumb: 'NAV.CUTTING',
+      title: 'PAGE_TITLE.CUTTING_JOBS',
+    },
+    loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
+  },
+  {
+    path: 'equine',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
+    data: {
+      breadcrumb: 'NAV.EQUINE',
+      title: 'PAGE_TITLE.EQUINE_DASHBOARD',
+    },
+    loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
+  },
+  {
+    path: 'statistical-surveys',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('statistical_surveys'),
+      moduleGuard('statistical_surveys'),
+    ],
+    data: {
+      breadcrumb: 'NAV.STATSURVEYS',
+      title: 'PAGE_TITLE.STATSURVEYS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/statistical-surveys/statistical-surveys.routes').then(
+        (m) => m.STATISTICAL_SURVEYS_ROUTES,
+      ),
+  },
+  {
+    path: 'pool-wellness',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('pool_wellness'),
+      moduleGuard('pool_wellness'),
+    ],
+    data: {
+      breadcrumb: 'NAV.POOL_WELLNESS',
+      title: 'PAGE_TITLE.POOL_WELLNESS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/pool-wellness/pool-wellness.routes').then((m) => m.POOL_WELLNESS_ROUTES),
+  },
+  {
+    path: 'notary',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('notary'), moduleGuard('notary')],
+    data: {
+      breadcrumb: 'NAV.NOTARY',
+      title: 'PAGE_TITLE.NOTARY_DASHBOARD',
+    },
+    loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
+  },
+  {
+    // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
+    // so that a patient (who has no access to the practice module) can open the portal.
+    path: 'nutrition',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('nutrition')],
+    data: {
+      breadcrumb: 'NAV.NUTRITION',
+      title: 'PAGE_TITLE.NUTRITION_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
+  },
+  {
+    path: 'bonded-warehouses',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('bonded_warehouses'),
+      moduleGuard('bonded_warehouses'),
+    ],
+    data: {
+      breadcrumb: 'NAV.BONDED_WAREHOUSES',
+      title: 'PAGE_TITLE.BONDED_WAREHOUSES_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/bonded-warehouses/bonded-warehouses.routes').then(
+        (m) => m.BONDED_WAREHOUSES_ROUTES,
+      ),
+  },
+  {
+    path: 'green-care',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('green_care'),
+      moduleGuard('green_care'),
+    ],
+    data: {
+      breadcrumb: 'NAV.GREEN_CARE',
+      title: 'PAGE_TITLE.GREEN_CARE_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/green-care/green-care.routes').then((m) => m.GREEN_CARE_ROUTES),
+  },
+  {
     path: 'franchise-network',
     canActivate: [
       authGuard,
@@ -793,6 +1127,21 @@ export const routes: Routes = [
       import('./features/franchise-network/franchise-network.routes').then(
         (m) => m.FRANCHISE_NETWORK_ROUTES,
       ),
+  },
+  {
+    path: 'distribution',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('distribution'),
+      moduleGuard('distribution'),
+    ],
+    data: {
+      breadcrumb: 'NAV.DISTRIBUTION',
+      title: 'PAGE_TITLE.DISTRIBUTION_OVERVIEW',
+    },
+    loadChildren: () =>
+      import('./features/distribution/distribution.routes').then((m) => m.DISTRIBUTION_ROUTES),
   },
   {
     path: 'signatures',
@@ -894,6 +1243,13 @@ export const routes: Routes = [
       import('./features/security/audit-trail/audit-trail.routes').then(
         (m) => m.AUDIT_TRAIL_ROUTES,
       ),
+  },
+  {
+    path: 'observability',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.OBSERVABILITY', title: 'PAGE_TITLE.CONNECTOR_STATUS' },
+    loadChildren: () =>
+      import('./features/observability/observability.routes').then((m) => m.OBSERVABILITY_ROUTES),
   },
   {
     path: 'security-center',
@@ -1267,7 +1623,9 @@ export const routes: Routes = [
     path: 'approve/:token',
     data: { publicPage: true, title: 'workflows.token.title' },
     loadComponent: () =>
-      import('./features/workflows/approval-token-confirm.page').then((m) => m.ApprovalTokenConfirmPageComponent),
+      import('./features/workflows/approval-token-confirm.page').then(
+        (m) => m.ApprovalTokenConfirmPageComponent,
+      ),
   },
   {
     // Public customer satisfaction survey (Mod 245): no auth guard, the unguessable token is the credential, no application shell.

@@ -65,10 +65,19 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   passenger_transport: { issue: 422, routePrefix: '/passenger-transport' },
   van_sales_and_field_force: { issue: 479, routePrefix: '/van-selling' },
   customer_satisfaction: { issue: 491, routePrefix: '/customer-satisfaction' },
+  subcontracting: { issue: 270, routePrefix: '/subcontracting' },
+  down_payments: { issue: 449, routePrefix: '/down-payments' },
   sales_bounded_context: { issue: 139, routePrefix: '/sales/omnichannel-pipeline' },
   franchise_network: { issue: 490, routePrefix: '/franchise-network' },
   corporate_conventions: { issue: 604, routePrefix: '/sales/corporate-conventions' },
   product_catalog: { issue: 248, routePrefix: '/product-catalog' },
+  distribution: { issue: 271, routePrefix: '/distribution' },
+  green_care: { issue: 372, routePrefix: '/green-care' },
+  withholding_recipients: { issue: 602, routePrefix: '/withholding-recipients' },
+  adventure_parks: { issue: 545, routePrefix: '/adventure-parks' },
+  dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
+  beekeeping: { issue: 542, routePrefix: '/beekeeping' },
+  solar_om: { issue: 643, routePrefix: '/solar-om' },
 };
 
 /**

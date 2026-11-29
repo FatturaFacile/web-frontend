@@ -1,0 +1,114 @@
+/* Colours come from the design tokens (light and dark themes); status is always shown with an icon and a text too. */
+$wp-danger: var(--ff-color-danger, var(--ant-color-error));
+$wp-warning: var(--ff-color-warning, var(--ant-color-warning));
+$wp-success: var(--ff-color-success, var(--ant-color-success));
+$wp-primary: var(--ff-color-primary, var(--ant-color-primary));
+$wp-border: var(--ff-color-border, var(--ant-color-border));
+$wp-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+$wp-surface: var(--ff-color-surface, var(--ant-color-bg-container));
+$wp-text: var(--ff-color-text, var(--ant-color-text));
+
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: $wp-muted;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+
+  .field.wide {
+    min-width: 260px;
+  }
+
+  nz-select,
+  input[nz-input] {
+    width: 100%;
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.progress-cell {
+  min-width: 140px;
+}
+
+.tag-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.map-frame {
+  overflow: auto;
+  border: 1px solid $wp-border;
+  border-radius: 8px;
+  background: $wp-surface;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 520px;
+  }
+}
+
+.slot-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.slot-card {
+  border: 1px solid $wp-border;
+  border-radius: 8px;
+  padding: 12px;
+
+  .barcode {
+    font-weight: 600;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.operator-select {
+  min-width: 150px;
+}
+
+.progress-cell {
+  min-width: 140px;
+}

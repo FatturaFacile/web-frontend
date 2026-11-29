@@ -9,7 +9,10 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { TimeTravelContextService } from '@core/services/time-travel-context.service';
+import { TimeTravelPanelComponent } from '../time-travel/time-travel-panel.component';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
@@ -35,9 +38,11 @@ import {
   InventoryAdjustmentItem,
   InventoryApiService,
   InventoryCountSessionItem,
+  LotTraceabilityApiService,
   ProductFilterParams,
   ProductItem,
   StockLevelItem,
+  StockLotDto,
   StockMovementFilterParams,
   StockMovementItem,
   StockValuationAtDate,
@@ -88,6 +93,7 @@ function differentFromSourceBin(control: AbstractControl): ValidationErrors | nu
   selector: 'app-inventory',
   styleUrl: './inventory.component.scss',
   imports: [
+    TimeTravelPanelComponent,
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     IconActionDirective,
@@ -98,6 +104,7 @@ function differentFromSourceBin(control: AbstractControl): ValidationErrors | nu
     DecimalPipe,
     MoneyPipe,
     NzCardModule,
+    NzAlertModule,
     NzDatePickerModule,
     NzTabsModule,
     NzTableModule,
@@ -122,8 +129,10 @@ function differentFromSourceBin(control: AbstractControl): ValidationErrors | nu
   templateUrl: './inventory.component.html',
 })
 export class InventoryComponent implements OnInit {
+  protected readonly timeTravel = inject(TimeTravelContextService);
   protected readonly authStore = inject(AuthStore);
   private readonly inventoryApi = inject(InventoryApiService);
+  private readonly lotTraceabilityApi = inject(LotTraceabilityApiService);
   private readonly message = inject(NzMessageService);
   private readonly translate = inject(TranslateService);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -190,6 +199,12 @@ export class InventoryComponent implements OnInit {
 
   /** Bins of the warehouse picked in the open transfer or adjustment modal. */
   readonly bins = signal<WarehouseBinItem[]>([]);
+  readonly transferLots = signal<StockLotDto[]>([]);
+  readonly transferLotRestricted = computed(() => {
+    const lotId = this.transferForm.controls.lot_id.value;
+    const lot = this.transferLots().find((l) => l.id === lotId);
+    return lot ? ['quarantine', 'blocked', 'expired'].includes(lot.compliance_status) : false;
+  });
 
   readonly transferForm = this.fb.group({
     stock_item_id: this.fb.control('', [Validators.required]),
@@ -197,6 +212,7 @@ export class InventoryComponent implements OnInit {
     quantity: this.fb.control(1, [Validators.required, Validators.min(0.0001)]),
     source_bin_id: this.fb.control('', [Validators.required]),
     destination_bin_id: this.fb.control('', [Validators.required, differentFromSourceBin]),
+    lot_id: this.fb.control(''),
     notes: this.fb.control('', [Validators.maxLength(1000)]),
   });
 
@@ -465,9 +481,13 @@ export class InventoryComponent implements OnInit {
       quantity: 1,
       source_bin_id: '',
       destination_bin_id: '',
+      lot_id: '',
       notes: '',
     });
     this.loadBins(firstWh);
+    this.lotTraceabilityApi.listLots({ per_page: 50 }).subscribe({
+      next: (res) => this.transferLots.set(res.data ?? []),
+    });
     this.transferModalVisible.set(true);
   }
 
@@ -486,6 +506,7 @@ export class InventoryComponent implements OnInit {
       movement_type: 'INTERNAL_TRANSFER',
       source_bin_id: formVal.source_bin_id,
       destination_bin_id: formVal.destination_bin_id,
+      stock_lot_id: formVal.lot_id || undefined,
       notes: formVal.notes || undefined,
     };
 

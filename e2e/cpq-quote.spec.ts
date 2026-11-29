@@ -19,11 +19,11 @@ const json = (data: unknown, status = 200) => ({ status, contentType: 'applicati
 
 /** The app waits for its translations before it starts: serve a minimal dictionary for every language. */
 async function mockTranslations(page: Page): Promise<void> {
-  await page.route('**/api/v1/translations/*', (route) =>
+  await page.route('**/api/v1/i18n/dictionary*', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ translations: { 'CPQ.SIGN.TITLE': 'Quote signature', 'CPQ.BUILDER.TITLE': 'Quote' } }),
+      body: JSON.stringify({ data: { locale: 'en', version_hash: 'e2e', entries: { 'CPQ.SIGN.TITLE': 'Quote signature', 'CPQ.BUILDER.TITLE': 'Quote' } } }),
     }),
   );
 }

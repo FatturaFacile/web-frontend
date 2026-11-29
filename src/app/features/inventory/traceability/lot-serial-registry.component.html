@@ -1,0 +1,812 @@
+<app-page-header
+  [title]="'INVENTORY.TRACEABILITY.TITLE' | translate"
+  [subtitle]="'INVENTORY.TRACEABILITY.SUBTITLE' | translate"
+/>
+
+<nz-card>
+  <nz-tabs [(nzSelectedIndex)]="activeTabIndex">
+    <!-- TAB 1: LOT REGISTRY -->
+    <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_LOTS' | translate">
+      <div class="flex flex-wrap gap-3 mb-4 items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+          <nz-input-wrapper style="width: 300px">
+            <nz-icon nzInputSuffix nzType="search" />
+            <input
+              nz-input
+              [ngModel]="lotSearch()"
+              (ngModelChange)="lotSearch.set($event)"
+              (keyup.enter)="loadLots()"
+              [placeholder]="'INVENTORY.TRACEABILITY.SEARCH_LOTS' | translate"
+            />
+          </nz-input-wrapper>
+
+          <nz-select
+            style="width: 190px"
+            [ngModel]="lotComplianceFilter()"
+            (ngModelChange)="lotComplianceFilter.set($event); loadLots()"
+            [nzPlaceHolder]="'INVENTORY.TRACEABILITY.FILTER_COMPLIANCE' | translate"
+            nzAllowClear
+          >
+            <nz-option nzValue="" [nzLabel]="'INVENTORY.TRACEABILITY.FILTER_ALL' | translate" />
+            <nz-option nzValue="released" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_RELEASED' | translate" />
+            <nz-option nzValue="quarantine" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_QUARANTINE' | translate" />
+            <nz-option nzValue="blocked" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_BLOCKED' | translate" />
+            <nz-option nzValue="expired" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_EXPIRED' | translate" />
+          </nz-select>
+
+          <button nz-button nzType="default" (click)="loadLots()">
+            <span nz-icon nzType="reload"></span>
+          </button>
+        </div>
+      </div>
+
+      <nz-table
+        #lotsTable
+        [nzData]="lots()"
+        [nzLoading]="lotsLoading()"
+        [nzPageSize]="15"
+        nzSize="middle"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_ITEM' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_SUPPLIER' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_PRODUCTION_DATE' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_EXPIRATION_DATE' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_COA' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_STOCK' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_COMPLIANCE' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lot of lotsTable.data; track lot.id) {
+            <tr>
+              <td>
+                <button type="button" nz-button nzType="link" class="font-semibold p-0" (click)="inspectLot(lot)">
+                  {{ lot.lot_number }}
+                </button>
+              </td>
+              <td>
+                <div>{{ lot.sku || '-' }}</div>
+                <div class="text-xs text-gray-500">{{ lot.item_name || '' }}</div>
+              </td>
+              <td>
+                <div>{{ lot.supplier_name || '-' }}</div>
+                @if (lot.supplier_lot_number) {
+                  <div class="text-xs text-gray-500">{{ lot.supplier_lot_number }}</div>
+                }
+              </td>
+              <td>{{ (lot.production_date || lot.manufacturing_date) | date: 'yyyy-MM-dd' }}</td>
+              <td>{{ lot.expiration_date | date: 'yyyy-MM-dd' }}</td>
+              <td>
+                @if (lot.has_coa) {
+                  <button nz-button nzType="link" nzSize="small" (click)="downloadCoa(lot)">
+                    <span nz-icon nzType="file-pdf"></span>
+                    {{ lot.coa_reference || ('INVENTORY.TRACEABILITY.ACTION_DOWNLOAD_COA' | translate) }}
+                  </button>
+                } @else {
+                  <span class="text-xs text-gray-400">{{ lot.coa_reference || '-' }}</span>
+                }
+              </td>
+              <td>
+                <span>{{ (lot.on_hand_quantity ?? '0') | number: '1.0-2' }}</span>
+                <span class="text-gray-400"> / </span>
+                <span class="text-green-700">{{ (lot.available_quantity ?? '0') | number: '1.0-2' }}</span>
+              </td>
+              <td>
+                <nz-tag [nzColor]="complianceColor(lot.compliance_status)">
+                  {{ complianceLabelKey(lot.compliance_status) | translate }}
+                </nz-tag>
+              </td>
+              <td>
+                <div class="flex gap-1">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    nz-tooltip
+                    [nzTooltipTitle]="'INVENTORY.TRACEABILITY.ACTION_INSPECT' | translate"
+                    (click)="inspectLot(lot)"
+                  >
+                    <span nz-icon nzType="eye"></span>
+                  </button>
+                  <button
+                    nz-button
+                    nzSize="small"
+                    nz-tooltip
+                    [nzTooltipTitle]="'INVENTORY.TRACEABILITY.ACTION_GENEALOGY' | translate"
+                    (click)="openGenealogy('lot', lot.id)"
+                  >
+                    <span nz-icon nzType="apartment"></span>
+                  </button>
+                  <button
+                    nz-button
+                    nzSize="small"
+                    nz-tooltip
+                    [nzTooltipTitle]="'INVENTORY.TRACEABILITY.ACTION_RECALL' | translate"
+                    (click)="openRecall('lot', lot.id)"
+                  >
+                    <span nz-icon nzType="file-protect"></span>
+                  </button>
+                  @if (lot.compliance_status === 'released') {
+                    <button
+                      nz-button
+                      nzSize="small"
+                      nzDanger
+                      nz-tooltip
+                      [nzTooltipTitle]="'INVENTORY.TRACEABILITY.ACTION_BLOCK' | translate"
+                      (click)="openBlockModal('lot', lot.id, lot.lot_number)"
+                    >
+                      <span nz-icon nzType="stop"></span>
+                    </button>
+                  } @else {
+                    <button
+                      nz-button
+                      nzSize="small"
+                      nzType="primary"
+                      nz-tooltip
+                      [nzTooltipTitle]="'INVENTORY.TRACEABILITY.ACTION_RELEASE' | translate"
+                      (click)="releaseLot(lot)"
+                    >
+                      <span nz-icon nzType="check-circle"></span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <!-- TAB 2: SERIAL REGISTRY -->
+    <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_SERIALS' | translate">
+      <div class="flex flex-wrap gap-3 mb-4 items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+          <nz-input-wrapper style="width: 280px">
+            <nz-icon nzInputSuffix nzType="search" />
+            <input
+              nz-input
+              [ngModel]="serialSearch()"
+              (ngModelChange)="serialSearch.set($event)"
+              (keyup.enter)="loadSerials()"
+              [placeholder]="'INVENTORY.TRACEABILITY.SEARCH_SERIALS' | translate"
+            />
+          </nz-input-wrapper>
+
+          <nz-select
+            style="width: 170px"
+            [ngModel]="serialLifecycleFilter()"
+            (ngModelChange)="serialLifecycleFilter.set($event); loadSerials()"
+            [nzPlaceHolder]="'INVENTORY.TRACEABILITY.FILTER_LIFECYCLE' | translate"
+            nzAllowClear
+          >
+            <nz-option nzValue="" [nzLabel]="'INVENTORY.TRACEABILITY.FILTER_ALL' | translate" />
+            <nz-option nzValue="in_stock" [nzLabel]="'INVENTORY.TRACEABILITY.SERIAL_IN_STOCK' | translate" />
+            <nz-option nzValue="reserved" [nzLabel]="'INVENTORY.TRACEABILITY.SERIAL_RESERVED' | translate" />
+            <nz-option nzValue="shipped" [nzLabel]="'INVENTORY.TRACEABILITY.SERIAL_SHIPPED' | translate" />
+            <nz-option nzValue="returned" [nzLabel]="'INVENTORY.TRACEABILITY.SERIAL_RETURNED' | translate" />
+          </nz-select>
+
+          <nz-select
+            style="width: 170px"
+            [ngModel]="serialComplianceFilter()"
+            (ngModelChange)="serialComplianceFilter.set($event); loadSerials()"
+            [nzPlaceHolder]="'INVENTORY.TRACEABILITY.FILTER_COMPLIANCE' | translate"
+            nzAllowClear
+          >
+            <nz-option nzValue="" [nzLabel]="'INVENTORY.TRACEABILITY.FILTER_ALL' | translate" />
+            <nz-option nzValue="released" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_RELEASED' | translate" />
+            <nz-option nzValue="quarantine" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_QUARANTINE' | translate" />
+            <nz-option nzValue="blocked" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_BLOCKED' | translate" />
+          </nz-select>
+        </div>
+
+        <div class="flex gap-2 items-center">
+          <input
+            nz-input
+            style="width: 240px"
+            [ngModel]="warrantyLookupInput()"
+            (ngModelChange)="warrantyLookupInput.set($event)"
+            (keyup.enter)="lookupWarranty()"
+            [placeholder]="'INVENTORY.TRACEABILITY.WARRANTY_LOOKUP_PLACEHOLDER' | translate"
+          />
+          <button nz-button nzType="primary" (click)="lookupWarranty()">
+            <span nz-icon nzType="safety-certificate"></span>
+          </button>
+        </div>
+      </div>
+
+      <nz-table
+        #serialsTable
+        [nzData]="serials()"
+        [nzLoading]="serialsLoading()"
+        [nzPageSize]="15"
+        nzSize="middle"
+      >
+        <thead>
+          <tr>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_SERIAL_NUMBER' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_ITEM' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_LOCATION' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.FILTER_LIFECYCLE' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_COMPLIANCE' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_CUSTOMER_DDT' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_WARRANTY' | translate }}</th>
+            <th>{{ 'INVENTORY.TRACEABILITY.COL_ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sn of serialsTable.data; track sn.id) {
+            <tr>
+              <td>
+                <button type="button" nz-button nzType="link" class="font-semibold p-0" (click)="inspectSerial(sn)">
+                  {{ sn.serial_number }}
+                </button>
+              </td>
+              <td>
+                <div>{{ sn.sku || '-' }}</div>
+                <div class="text-xs text-gray-500">{{ sn.item_name || '' }}</div>
+              </td>
+              <td>{{ sn.lot_number || '-' }}</td>
+              <td>
+                <div>{{ sn.warehouse_name || '-' }}</div>
+                @if (sn.bin_code) {
+                  <div class="text-xs text-gray-500">{{ sn.bin_code }}</div>
+                }
+              </td>
+              <td>
+                <nz-tag>{{ serialLifecycleLabelKey(sn.status) | translate }}</nz-tag>
+              </td>
+              <td>
+                <nz-tag [nzColor]="complianceColor(sn.compliance_status)">
+                  {{ complianceLabelKey(sn.compliance_status) | translate }}
+                </nz-tag>
+              </td>
+              <td>
+                <div>{{ sn.customer_name || '-' }}</div>
+                @if (sn.ddt_number) {
+                  <div class="text-xs text-gray-500">{{ sn.ddt_number }} {{ sn.invoice_number ? ('/ ' + sn.invoice_number) : '' }}</div>
+                }
+              </td>
+              <td>
+                @if (sn.warranty_end_date) {
+                  <nz-tag [nzColor]="sn.warranty_active ? 'blue' : 'default'">
+                    {{ (sn.warranty_active ? 'INVENTORY.TRACEABILITY.WARRANTY_ACTIVE' : 'INVENTORY.TRACEABILITY.WARRANTY_EXPIRED') | translate }}
+                    ({{ sn.warranty_end_date }})
+                  </nz-tag>
+                } @else {
+                  <span class="text-xs text-gray-400">{{ 'INVENTORY.TRACEABILITY.WARRANTY_NONE' | translate }}</span>
+                }
+              </td>
+              <td>
+                <div class="flex gap-1">
+                  <button nz-button nzSize="small" (click)="inspectSerial(sn)">
+                    <span nz-icon nzType="eye"></span>
+                  </button>
+                  <button nz-button nzSize="small" (click)="openGenealogy('serial', sn.id)">
+                    <span nz-icon nzType="apartment"></span>
+                  </button>
+                  @if (sn.compliance_status === 'released') {
+                    <button nz-button nzSize="small" nzDanger (click)="openBlockModal('serial', sn.id, sn.serial_number)">
+                      <span nz-icon nzType="stop"></span>
+                    </button>
+                  } @else {
+                    <button nz-button nzSize="small" nzType="primary" (click)="releaseSerial(sn)">
+                      <span nz-icon nzType="check-circle"></span>
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <!-- TAB 3: BIDIRECTIONAL GENEALOGY EXPLORER (DAG) -->
+    <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_GENEALOGY' | translate">
+      <div class="flex flex-wrap gap-3 mb-4 items-center">
+        <nz-select
+          style="width: 140px"
+          [ngModel]="graphTargetType()"
+          (ngModelChange)="graphTargetType.set($event); graphTargetId.set('')"
+        >
+          <nz-option nzValue="lot" [nzLabel]="'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate" />
+          <nz-option nzValue="serial" [nzLabel]="'INVENTORY.TRACEABILITY.COL_SERIAL_NUMBER' | translate" />
+        </nz-select>
+
+        @if (graphTargetType() === 'lot') {
+          <nz-select
+            style="width: 280px"
+            nzShowSearch
+            [ngModel]="graphTargetId()"
+            (ngModelChange)="graphTargetId.set($event); loadGraph()"
+          >
+            @for (lot of lots(); track lot.id) {
+              <nz-option [nzValue]="lot.id" [nzLabel]="lot.lot_number + (lot.sku ? ' (' + lot.sku + ')' : '')" />
+            }
+          </nz-select>
+        } @else {
+          <nz-select
+            style="width: 280px"
+            nzShowSearch
+            [ngModel]="graphTargetId()"
+            (ngModelChange)="graphTargetId.set($event); loadGraph()"
+          >
+            @for (sn of serials(); track sn.id) {
+              <nz-option [nzValue]="sn.id" [nzLabel]="sn.serial_number + (sn.sku ? ' (' + sn.sku + ')' : '')" />
+            }
+          </nz-select>
+        }
+
+        <nz-select
+          style="width: 280px"
+          [ngModel]="graphDirection()"
+          (ngModelChange)="graphDirection.set($event); loadGraph()"
+        >
+          <nz-option nzValue="both" [nzLabel]="'INVENTORY.TRACEABILITY.DAG_DIRECTION_BOTH' | translate" />
+          <nz-option nzValue="backward" [nzLabel]="'INVENTORY.TRACEABILITY.DAG_DIRECTION_BACKWARD' | translate" />
+          <nz-option nzValue="forward" [nzLabel]="'INVENTORY.TRACEABILITY.DAG_DIRECTION_FORWARD' | translate" />
+        </nz-select>
+
+        <button nz-button nzType="primary" [nzLoading]="graphLoading()" (click)="loadGraph()">
+          <span nz-icon nzType="apartment"></span>
+          {{ 'INVENTORY.TRACEABILITY.ACTION_GENEALOGY' | translate }}
+        </button>
+      </div>
+
+      @if (graphData(); as graph) {
+        <div nz-row [nzGutter]="16" class="mb-4">
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.total_nodes" [nzTitle]="'INVENTORY.TRACEABILITY.DAG_METRIC_NODES' | translate" />
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.upstream_depth" [nzTitle]="'INVENTORY.TRACEABILITY.DAG_METRIC_UPSTREAM' | translate" />
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.downstream_depth" [nzTitle]="'INVENTORY.TRACEABILITY.DAG_METRIC_DOWNSTREAM' | translate" />
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.affected_customers_count" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_CUSTOMERS' | translate" />
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.blocked_or_quarantined_count" [nzTitle]="'INVENTORY.TRACEABILITY.STATUS_BLOCKED' | translate" />
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-statistic [nzValue]="graph.summary.elapsed_ms" nzTitle="ms" />
+          </div>
+        </div>
+
+        <div class="dag-board">
+          <div class="dag-column">
+            <div class="dag-column-title">{{ 'INVENTORY.TRACEABILITY.DAG_STAGE_UPSTREAM' | translate }}</div>
+            @for (node of upstreamNodes(); track node.id) {
+              <div class="dag-node-card" [class.dag-node-restricted]="isNodeRestricted(node)">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-semibold">{{ node.label }}</div>
+                    <div class="text-xs text-gray-500">{{ node.node_type }} {{ node.sku ? ('· ' + node.sku) : '' }}</div>
+                  </div>
+                  <nz-tag [nzColor]="complianceColor(node.compliance_status)">
+                    {{ complianceLabelKey(node.compliance_status) | translate }}
+                  </nz-tag>
+                </div>
+                @if (node.sublabel || node.date) {
+                  <div class="text-xs text-gray-600 mt-1">{{ node.sublabel }} {{ node.date ? ('· ' + node.date) : '' }}</div>
+                }
+                <div class="flex gap-1 mt-2">
+                  @if (node.node_type === 'raw_lot' || node.node_type === 'intermediate_lot' || node.node_type === 'finished_lot') {
+                    <button nz-button nzSize="small" (click)="inspectGraphNode(node)">
+                      <span nz-icon nzType="eye"></span>
+                    </button>
+                    <button nz-button nzSize="small" nzDanger (click)="openBlockModal('lot', node.entity_id, node.label)">
+                      <span nz-icon nzType="stop"></span>
+                    </button>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <nz-empty [nzNotFoundContent]="'INVENTORY.TRACEABILITY.DAG_NO_EDGES' | translate" />
+            }
+          </div>
+
+          <div class="dag-column">
+            <div class="dag-column-title">{{ 'INVENTORY.TRACEABILITY.DAG_STAGE_ROOT' | translate }}</div>
+            @for (node of rootNodes(); track node.id) {
+              <div class="dag-node-card dag-node-root" [class.dag-node-restricted]="isNodeRestricted(node)">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-semibold text-base">{{ node.label }}</div>
+                    <div class="text-xs text-gray-500">{{ node.sku || '' }} {{ node.item_name ? ('— ' + node.item_name) : '' }}</div>
+                  </div>
+                  <nz-tag [nzColor]="complianceColor(node.compliance_status)">
+                    {{ complianceLabelKey(node.compliance_status) | translate }}
+                  </nz-tag>
+                </div>
+                @if (node.date || node.expiration_date) {
+                  <div class="text-xs text-gray-600 mt-2">
+                    {{ node.date || '' }} {{ node.expiration_date ? ('→ ' + node.expiration_date) : '' }}
+                  </div>
+                }
+                <div class="flex gap-2 mt-3">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    nzDanger
+                    (click)="openBlockModal(graph.root.type === 'serial' ? 'serial' : 'lot', node.entity_id, node.label)"
+                  >
+                    <span nz-icon nzType="stop"></span>
+                    {{ 'INVENTORY.TRACEABILITY.ACTION_BLOCK' | translate }}
+                  </button>
+                  <button
+                    nz-button
+                    nzSize="small"
+                    (click)="openRecall(graph.root.type === 'serial' ? 'serial' : 'lot', node.entity_id)"
+                  >
+                    <span nz-icon nzType="file-protect"></span>
+                    {{ 'INVENTORY.TRACEABILITY.ACTION_RECALL' | translate }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="dag-column">
+            <div class="dag-column-title">{{ 'INVENTORY.TRACEABILITY.DAG_STAGE_DOWNSTREAM' | translate }}</div>
+            @for (node of downstreamNodes(); track node.id) {
+              <div class="dag-node-card" [class.dag-node-restricted]="isNodeRestricted(node)">
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    <div class="font-semibold">{{ node.label }}</div>
+                    <div class="text-xs text-gray-500">{{ node.node_type }} {{ node.sku ? ('· ' + node.sku) : '' }}</div>
+                  </div>
+                  <nz-tag [nzColor]="complianceColor(node.compliance_status)">
+                    {{ complianceLabelKey(node.compliance_status) | translate }}
+                  </nz-tag>
+                </div>
+                @if (node.sublabel || node.quantity) {
+                  <div class="text-xs text-gray-600 mt-1">
+                    {{ node.sublabel || '' }} {{ node.quantity ? ('· Qty: ' + node.quantity) : '' }}
+                  </div>
+                }
+                <div class="flex gap-1 mt-2">
+                  @if (node.node_type === 'serial' || node.node_type === 'intermediate_lot' || node.node_type === 'finished_lot') {
+                    <button nz-button nzSize="small" (click)="inspectGraphNode(node)">
+                      <span nz-icon nzType="eye"></span>
+                    </button>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <nz-empty [nzNotFoundContent]="'INVENTORY.TRACEABILITY.DAG_NO_EDGES' | translate" />
+            }
+          </div>
+        </div>
+      } @else {
+        <nz-empty />
+      }
+    </nz-tab>
+
+    <!-- TAB 4: RECALL MANAGEMENT & REGULATORY DOSSIER -->
+    <nz-tab [nzTitle]="'INVENTORY.TRACEABILITY.TAB_RECALL' | translate">
+      <div class="flex flex-wrap gap-3 mb-4 items-center justify-between">
+        <div class="flex flex-wrap gap-2 items-center">
+          <nz-select
+            style="width: 280px"
+            nzShowSearch
+            [ngModel]="recallSubjectId()"
+            (ngModelChange)="recallSubjectType.set('lot'); recallSubjectId.set($event); loadRecallDossier()"
+          >
+            @for (lot of lots(); track lot.id) {
+              <nz-option [nzValue]="lot.id" [nzLabel]="lot.lot_number + (lot.sku ? ' (' + lot.sku + ')' : '')" />
+            }
+          </nz-select>
+
+          <button nz-button nzType="default" [nzLoading]="recallLoading()" (click)="loadRecallDossier()">
+            <span nz-icon nzType="reload"></span>
+          </button>
+
+          <button nz-button nzDanger [nzLoading]="recallLoading()" (click)="triggerRecallQuarantine()">
+            <span nz-icon nzType="stop"></span>
+            {{ 'INVENTORY.TRACEABILITY.RECALL_TRIGGER_QUARANTINE' | translate }}
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <button nz-button (click)="exportRecall('csv')" [disabled]="!recallDossier()">
+            <span nz-icon nzType="file-excel"></span>
+            {{ 'INVENTORY.TRACEABILITY.RECALL_EXPORT_CSV' | translate }}
+          </button>
+          <button nz-button nzType="primary" (click)="exportRecall('pdf')" [disabled]="!recallDossier()">
+            <span nz-icon nzType="file-pdf"></span>
+            {{ 'INVENTORY.TRACEABILITY.RECALL_EXPORT_PDF' | translate }}
+          </button>
+        </div>
+      </div>
+
+      @if (recallDossier(); as dossier) {
+        <div nz-row [nzGutter]="16" class="mb-6">
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.total_received" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_RECEIVED' | translate" />
+            </nz-card>
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.total_consumed_in_production" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_CONSUMED' | translate" />
+            </nz-card>
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.total_shipped" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_SHIPPED' | translate" />
+            </nz-card>
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.remaining_on_hand" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_REMAINING' | translate" />
+            </nz-card>
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.quarantined_or_blocked_qty" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_BLOCKED' | translate" />
+            </nz-card>
+          </div>
+          <div nz-col [nzSpan]="4">
+            <nz-card nzSize="small">
+              <nz-statistic [nzValue]="dossier.kpis.affected_customers_count" [nzTitle]="'INVENTORY.TRACEABILITY.RECALL_KPI_CUSTOMERS' | translate" />
+            </nz-card>
+          </div>
+        </div>
+
+        <nz-divider [nzText]="'INVENTORY.TRACEABILITY.RECALL_CUSTOMERS_TITLE' | translate" nzOrientation="left" />
+        <nz-table [nzData]="dossier.customer_deliveries" nzSize="small" [nzShowPagination]="false" class="mb-6">
+          <thead>
+            <tr>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_CUSTOMER_DDT' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_DDT' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_INVOICE' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_ITEM' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_QTY' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of dossier.customer_deliveries; track row.ddt_id + (row.lot_id || '')) {
+              <tr>
+                <td>
+                  <div class="font-medium">{{ row.customer_name }}</div>
+                  <div class="text-xs text-gray-500">{{ row.customer_vat || '' }}</div>
+                </td>
+                <td>{{ row.ddt_number }} ({{ row.ddt_date }})</td>
+                <td>{{ row.invoice_number ? (row.invoice_number + ' (' + row.invoice_date + ')') : '-' }}</td>
+                <td>{{ row.lot_number || '-' }}</td>
+                <td>{{ row.sku || '' }} {{ row.item_name || '' }}</td>
+                <td class="font-semibold">{{ row.quantity_delivered }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+
+        <nz-divider [nzText]="'INVENTORY.TRACEABILITY.RECALL_STOCK_TITLE' | translate" nzOrientation="left" />
+        <nz-table [nzData]="dossier.warehouse_breakdown" nzSize="small" [nzShowPagination]="false">
+          <thead>
+            <tr>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_LOCATION' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_COMPLIANCE' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_ON_HAND' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_RESERVED' | translate }}</th>
+              <th>{{ 'INVENTORY.TRACEABILITY.COL_AVAILABLE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of dossier.warehouse_breakdown; track (row.lot_id || '') + (row.warehouse_bin_id || '')) {
+              <tr>
+                <td>{{ row.lot_number || '-' }}</td>
+                <td>{{ row.warehouse_name || row.warehouse_id }} / {{ row.bin_code || row.bin_barcode }}</td>
+                <td>
+                  <nz-tag [nzColor]="complianceColor(row.compliance_status)">
+                    {{ complianceLabelKey(row.compliance_status) | translate }}
+                  </nz-tag>
+                </td>
+                <td>{{ row.on_hand }}</td>
+                <td>{{ row.reserved }}</td>
+                <td>{{ row.available }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      } @else {
+        <nz-empty />
+      }
+    </nz-tab>
+  </nz-tabs>
+</nz-card>
+
+<!-- DETAIL DRAWER -->
+<nz-drawer
+  [nzVisible]="drawerVisible()"
+  [nzWidth]="620"
+  [nzTitle]="selectedLot()?.lot_number ?? selectedSerial()?.serial_number ?? ''"
+  (nzOnClose)="closeDrawer()"
+>
+  <ng-container *nzDrawerContent>
+    @if (selectedLot(); as lot) {
+      <nz-descriptions nzBordered [nzColumn]="1" nzSize="small">
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate">
+          {{ lot.lot_number }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_ITEM' | translate">
+          {{ lot.sku }} — {{ lot.item_name }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_COMPLIANCE' | translate">
+          <nz-tag [nzColor]="complianceColor(lot.compliance_status)">
+            {{ complianceLabelKey(lot.compliance_status) | translate }}
+          </nz-tag>
+          @if (lot.block_reason) {
+            <div class="text-xs text-red-600 mt-1">{{ lot.block_reason }}</div>
+          }
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_SUPPLIER' | translate">
+          {{ lot.supplier_name || '-' }} {{ lot.supplier_lot_number ? ('(' + lot.supplier_lot_number + ')') : '' }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_COA' | translate">
+          <div class="flex items-center gap-2">
+            @if (lot.has_coa) {
+              <button nz-button nzSize="small" (click)="downloadCoa(lot)">
+                <span nz-icon nzType="download"></span>
+                {{ lot.coa_original_name || ('INVENTORY.TRACEABILITY.ACTION_DOWNLOAD_COA' | translate) }}
+              </button>
+            }
+            <label class="ant-btn ant-btn-sm cursor-pointer">
+              <span nz-icon nzType="upload"></span>
+              {{ 'INVENTORY.TRACEABILITY.ACTION_UPLOAD_COA' | translate }}
+              <input type="file" accept=".pdf,.png,.jpg,.jpeg" class="hidden" (change)="onCoaFileSelected($event, lot)" />
+            </label>
+          </div>
+        </nz-descriptions-item>
+      </nz-descriptions>
+
+      <div class="flex gap-2 mt-4">
+        <button nz-button (click)="openGenealogy('lot', lot.id); closeDrawer()">
+          <span nz-icon nzType="apartment"></span>
+          {{ 'INVENTORY.TRACEABILITY.ACTION_GENEALOGY' | translate }}
+        </button>
+        <button nz-button (click)="openRecall('lot', lot.id); closeDrawer()">
+          <span nz-icon nzType="file-protect"></span>
+          {{ 'INVENTORY.TRACEABILITY.ACTION_RECALL' | translate }}
+        </button>
+        @if (lot.compliance_status === 'released') {
+          <button nz-button nzDanger (click)="openBlockModal('lot', lot.id, lot.lot_number)">
+            <span nz-icon nzType="stop"></span>
+            {{ 'INVENTORY.TRACEABILITY.ACTION_BLOCK' | translate }}
+          </button>
+        } @else {
+          <button nz-button nzType="primary" (click)="releaseLot(lot)">
+            <span nz-icon nzType="check-circle"></span>
+            {{ 'INVENTORY.TRACEABILITY.ACTION_RELEASE' | translate }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (selectedSerial(); as sn) {
+      <nz-descriptions nzBordered [nzColumn]="1" nzSize="small">
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_SERIAL_NUMBER' | translate">
+          {{ sn.serial_number }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_ITEM' | translate">
+          {{ sn.sku }} — {{ sn.item_name }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_COMPLIANCE' | translate">
+          <nz-tag [nzColor]="complianceColor(sn.compliance_status)">
+            {{ complianceLabelKey(sn.compliance_status) | translate }}
+          </nz-tag>
+          @if (sn.block_reason) {
+            <div class="text-xs text-red-600 mt-1">{{ sn.block_reason }}</div>
+          }
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_CUSTOMER_DDT' | translate">
+          {{ sn.customer_name || '-' }} {{ sn.ddt_number ? ('· ' + sn.ddt_number) : '' }} {{ sn.invoice_number ? ('· ' + sn.invoice_number) : '' }}
+        </nz-descriptions-item>
+        <nz-descriptions-item [nzTitle]="'INVENTORY.TRACEABILITY.COL_WARRANTY' | translate">
+          {{ sn.warranty_start_date || '-' }} → {{ sn.warranty_end_date || '-' }}
+          @if (sn.warranty_days_remaining !== null && sn.warranty_days_remaining !== undefined) {
+            ({{ sn.warranty_days_remaining }} {{ 'INVENTORY.TRACEABILITY.WARRANTY_DAYS_LEFT' | translate }})
+          }
+        </nz-descriptions-item>
+      </nz-descriptions>
+
+      <nz-divider [nzText]="'INVENTORY.TRACEABILITY.WARRANTY_EDIT' | translate" nzOrientation="left" />
+      <form nz-form [formGroup]="warrantyForm" (ngSubmit)="saveWarranty()" nzLayout="vertical">
+        <div nz-row [nzGutter]="12">
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>{{ 'INVENTORY.TRACEABILITY.WARRANTY_MONTHS' | translate }}</nz-form-label>
+              <nz-form-control>
+                <nz-input-number formControlName="warranty_months" [nzMin]="1" [nzMax]="240" style="width: 100%" />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>{{ 'INVENTORY.TRACEABILITY.WARRANTY_START' | translate }}</nz-form-label>
+              <nz-form-control>
+                <input nz-input type="date" formControlName="warranty_start_date" />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col [nzSpan]="8">
+            <nz-form-item>
+              <nz-form-label>{{ 'INVENTORY.TRACEABILITY.WARRANTY_END' | translate }}</nz-form-label>
+              <nz-form-control>
+                <input nz-input type="date" formControlName="warranty_end_date" />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <button nz-button nzType="primary" type="submit">
+          {{ 'INVENTORY.TRACEABILITY.WARRANTY_EDIT' | translate }}
+        </button>
+      </form>
+    }
+  </ng-container>
+</nz-drawer>
+
+<!-- 1-CLICK PRECAUTIONARY BLOCK MODAL -->
+<nz-modal
+  [(nzVisible)]="blockModalVisible"
+  [nzTitle]="'INVENTORY.TRACEABILITY.BLOCK_MODAL_TITLE' | translate"
+  [nzOkText]="'INVENTORY.TRACEABILITY.BLOCK_CONFIRM_BTN' | translate"
+  nzOkType="primary"
+  [nzOkDanger]="true"
+  [nzOkLoading]="blockSubmitting()"
+  (nzOnCancel)="blockModalVisible.set(false)"
+  (nzOnOk)="submitBlock()"
+>
+  <ng-container *nzModalContent>
+    <nz-alert
+      nzType="warning"
+      nzShowIcon
+      [nzMessage]="blockTargetLabel()"
+      [nzDescription]="'INVENTORY.TRACEABILITY.BLOCK_MODAL_WARNING' | translate"
+      class="mb-4"
+    />
+
+    <form nz-form [formGroup]="blockForm" nzLayout="vertical">
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'INVENTORY.TRACEABILITY.BLOCK_STATUS_LABEL' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="compliance_status">
+            <nz-option nzValue="blocked" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_BLOCKED' | translate" />
+            <nz-option nzValue="quarantine" [nzLabel]="'INVENTORY.TRACEABILITY.STATUS_QUARANTINE' | translate" />
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <nz-form-label nzRequired>{{ 'INVENTORY.TRACEABILITY.BLOCK_REASON_LABEL' | translate }}</nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            rows="3"
+            formControlName="reason"
+            [placeholder]="'INVENTORY.TRACEABILITY.BLOCK_REASON_PLACEHOLDER' | translate"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+
+      @if (blockTargetType() === 'lot') {
+        <nz-form-item>
+          <div class="flex items-center gap-2">
+            <nz-switch formControlName="cascade_downstream" />
+            <span>{{ 'INVENTORY.TRACEABILITY.BLOCK_CASCADE_LABEL' | translate }}</span>
+          </div>
+        </nz-form-item>
+      }
+    </form>
+  </ng-container>
+</nz-modal>

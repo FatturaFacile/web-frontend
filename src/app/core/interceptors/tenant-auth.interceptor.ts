@@ -37,6 +37,8 @@ export const tenantAuthInterceptor: HttpInterceptorFn = (req, next) => {
   // session token or a stale tenant id of a logged-in visitor to them.
   const isPublicPortal =
     req.url.includes('/public/careers/') ||
+    req.url.includes('/ski-school/public/') ||
+    req.url.includes('/erepair/public/') ||
     req.url.includes('/public/rfq-portal/') ||
     req.url.includes('/procurement/purchase-requisitions/one-click-action') ||
     req.url.includes('/portal/');
@@ -109,6 +111,8 @@ export const tenantAuthInterceptor: HttpInterceptorFn = (req, next) => {
           // The supplier self-service & public RFQ portal endpoints use token auth: a 401 must not end the staff session.
           req.url.includes('/supplier-self-service/') ||
           req.url.includes('/public/rfq-portal/') ||
+          req.url.includes('/ski-school/public/') ||
+          req.url.includes('/erepair/public/') ||
           req.url.includes('/procurement/purchase-requisitions/one-click-action');
 
         if (err.status === 401) {

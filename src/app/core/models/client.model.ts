@@ -1,3 +1,4 @@
+import { EbillChannelType, EbillParticipantStatus } from './swiss-ebill.model';
 import { QueryFilterParams } from './api.models';
 import { HierarchyType } from './customer-360.model';
 
@@ -21,6 +22,8 @@ export interface ContactResource {
   type: ContactType;
   legal_type?: ContactLegalType | null;
   country: string;
+  /** Language the contact receives documents in (frozen on a document when it is created). */
+  document_language?: string | null;
   company_name: string | null;
   first_name: string | null;
   last_name: string | null;
@@ -29,6 +32,12 @@ export interface ContactResource {
   vat_number: string | null;
   fiscal_code: string | null;
   uid_number: string | null;
+  /** Swiss eBill enrollment (Mod 025), read-only: changed through the participant directory. */
+  ebill_recipient_id?: string | null;
+  ebill_status?: EbillParticipantStatus;
+  ebill_channel_type?: EbillChannelType | null;
+  ebill_verified_at?: string | null;
+  ebill_opt_in_preferred?: boolean;
   eori_number?: string | null;
   default_incoterm?: string | null;
   sdi_code: string | null;

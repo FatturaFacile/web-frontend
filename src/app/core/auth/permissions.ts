@@ -326,6 +326,208 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['customer_satisfaction.write', 'customer_satisfaction.*'],
     },
   },
+  // Subcontracting (Mod 065): finance reads and exports the Art. 53 register; production, procurement and operations plan, dispatch
+  // and receive. The fine-grained subcontracting.* permissions refine the actions (see SubcontractingPolicy in the API).
+  subcontracting: {
+    read: [
+      ...FINANCE_READERS,
+      'production',
+      'procurement_manager',
+      'operations_manager',
+      'sales_manager',
+      'technician',
+    ],
+    write: [...FINANCE, 'production', 'procurement_manager', 'operations_manager'],
+    grants: {
+      read: [
+        'subcontracting.view',
+        'subcontracting.read',
+        'subcontracting.write',
+        'subcontracting.create',
+        'subcontracting.dispatch',
+        'subcontracting.receive',
+        'subcontracting.ledger.export',
+        'subcontracting.*',
+      ],
+      write: [
+        'subcontracting.write',
+        'subcontracting.create',
+        'subcontracting.dispatch',
+        'subcontracting.receive',
+        'subcontracting.*',
+      ],
+    },
+  },
+  // Down-payment chains (Mod 203): sales plans and emits, finance resolves the deposits, settles and credits the advances.
+  // DownPaymentPolicy in the API adds the fine-grained down_payments.* permissions.
+  down_payments: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager'],
+    write: [...FINANCE, 'sales_manager'],
+    grants: {
+      read: [
+        'down_payments.view',
+        'down_payments.read',
+        'down_payments.write',
+        'down_payments.create',
+        'down_payments.emit',
+        'down_payments.deposit.resolve',
+        'down_payments.settle',
+        'down_payments.credit_note',
+        'down_payments.*',
+      ],
+      write: [
+        'down_payments.write',
+        'down_payments.create',
+        'down_payments.emit',
+        'down_payments.deposit.resolve',
+        'down_payments.settle',
+        'down_payments.credit_note',
+        'down_payments.*',
+      ],
+    },
+  },
+  // Swiss eBill (Mod 025): finance reads and writes (settings, sending, recall); sales roles follow the delivery state of their invoices.
+  swiss_ebill: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager'],
+    write: [...FINANCE, 'sales_manager'],
+    grants: {
+      read: ['swiss_ebill.read', 'swiss_ebill.write', 'swiss_ebill.*'],
+      write: ['swiss_ebill.write', 'swiss_ebill.*'],
+    },
+  },
+  // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
+  olive_mill: {
+    read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+    write: [...FINANCE, 'warehouse', 'operations_manager'],
+    grants: {
+      read: ['olive_mill.read', 'olive_mill.write', 'olive_mill.*'],
+      write: ['olive_mill.write', 'olive_mill.*'],
+    },
+  },
+  // Ski schools, alpine guides and outdoor centres (Mod 286): finance and operations managers write; sales and HR read.
+  ski_school: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'hr'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['ski_school.read', 'ski_school.write', 'ski_school.*'],
+      write: ['ski_school.write', 'ski_school.*'],
+    },
+  },
+  // Eyewear manufacturing, subcontracting, sample bags and UDI (Mod 378): finance, warehouse, operations and sales write; purchasing reads.
+  eyewear: {
+    read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+    write: [...FINANCE, 'warehouse', 'operations_manager', 'sales'],
+    grants: {
+      read: ['eyewear.read', 'eyewear.write', 'eyewear.*'],
+      write: ['eyewear.write', 'eyewear.*'],
+    },
+  },
+  // Smartphone, PC and electronics repair shops (Mod 396): counter staff and technicians write, finance reads and bills.
+  erepair: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'sales', 'technician'],
+    grants: {
+      read: ['erepair.read', 'erepair.write', 'erepair.*'],
+      write: ['erepair.write', 'erepair.*'],
+    },
+  },
+  // 1D / 2D cutting stock and nesting optimizer (Mod 359): finance and operations managers plan; production roles execute the cuts.
+  cutting: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician', 'member'],
+    grants: {
+      read: ['cutting.read', 'cutting.write', 'cutting.*'],
+      write: ['cutting.write', 'cutting.*'],
+    },
+  },
+  // Equine veterinary clinics, riding schools and stables (Mod 377): finance and operations managers write; sales reads.
+  equine: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['equine.read', 'equine.write', 'equine.*'],
+      write: ['equine.write', 'equine.*'],
+    },
+  },
+  // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
+  statistical_surveys: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
+      write: ['statistical_surveys.write', 'statistical_surveys.*'],
+    },
+  },
+  // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.
+  pool_wellness: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['pool_wellness.read', 'pool_wellness.write', 'pool_wellness.*'],
+      write: ['pool_wellness.write', 'pool_wellness.*'],
+    },
+  },
+  // Notary offices (Mod 361): finance and operations managers write; sales and members read.
+  notary: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['notary.read', 'notary.write', 'notary.*'],
+      write: ['notary.write', 'notary.*'],
+    },
+  },
+  // Nutrition practice (Mod 270): finance and operations managers write every patient record.
+  nutrition: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['nutrition.read', 'nutrition.write', 'nutrition.*'],
+      write: ['nutrition.write', 'nutrition.*'],
+    },
+  },
+  // Patient app of the nutrition practice: a patient (member) reaches the own record only, the API enforces it.
+  nutrition_patient: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+      write: ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+    },
+  },
+  // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
+  bonded_warehouses: {
+    read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],
+    write: [...FINANCE, 'customs'],
+    grants: {
+      read: ['bonded_warehouses.read', 'bonded_warehouses.write', 'bonded_warehouses.*'],
+      write: ['bonded_warehouses.write', 'bonded_warehouses.*'],
+    },
+  },
+  // Foreign VAT refund (Mod 227): finance roles work on the ledger, claims and mandates; purchasing and operations managers read.
+  foreign_vat_refund: {
+    read: [...FINANCE_READERS, 'procurement_manager', 'operations_manager'],
+    write: FINANCE,
+    grants: {
+      read: ['foreign_vat_refund.read', 'foreign_vat_refund.write', 'foreign_vat_refund.*'],
+      write: ['foreign_vat_refund.write', 'foreign_vat_refund.*'],
+    },
+  },
+  // Green space maintenance (Mod 126): operations, service and crew roles work on sites, contracts, routes, diary and slips.
+  green_care: {
+    read: [
+      ...FINANCE_READERS,
+      'operations_manager',
+      'service_manager',
+      'technician',
+      'project_manager',
+      'member',
+    ],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician', 'member'],
+    grants: {
+      read: ['green_care.read', 'green_care.write', 'green_care.*'],
+      write: ['green_care.write', 'green_care.*'],
+    },
+  },
   passenger_transport_finance: {
     read: FINANCE_READERS,
     write: FINANCE,
@@ -334,11 +536,26 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['passenger_transport.bill', 'passenger_transport.*'],
     },
   },
+  // Distribution, multi-warehouse and transfers (DRP, Issue #271): every member reads; the warehouse and purchasing roles plan and move stock.
+  distribution: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'warehouse', 'purchasing', 'operations_manager', 'member'],
+    grants: {
+      read: ['distribution.read', 'distribution.write', 'distribution.*'],
+      write: ['distribution.write', 'distribution.*'],
+    },
+  },
   // Franchise network governance (Mod 244): every member reads; the franchise director governs the network (agreements, formulas,
   // pushes, billing), the area manager runs the store audits, the franchisee owner and manager use the portal of their own store.
   franchise_network: {
     read: ANY_MEMBER,
-    write: [...FINANCE, 'franchise_director', 'area_manager', 'franchisee_owner', 'franchisee_manager'],
+    write: [
+      ...FINANCE,
+      'franchise_director',
+      'area_manager',
+      'franchisee_owner',
+      'franchisee_manager',
+    ],
     grants: {
       read: [
         'franchise_network.read',
@@ -394,13 +611,26 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'corporate_conventions.bill',
         'corporate_conventions.*',
       ],
-      write: ['corporate_conventions.write', 'corporate_conventions.bill', 'corporate_conventions.*'],
+      write: [
+        'corporate_conventions.write',
+        'corporate_conventions.bill',
+        'corporate_conventions.*',
+      ],
     },
   },
   // Product catalog (Mod 052): every member reads; stock, purchasing, sales and finance roles maintain the catalog.
   product_catalog: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'accountant', 'warehouse', 'purchasing', 'sales', 'sales_manager', 'member'],
+    write: [
+      'owner',
+      'admin',
+      'accountant',
+      'warehouse',
+      'purchasing',
+      'sales',
+      'sales_manager',
+      'member',
+    ],
     grants: {
       read: ['product_catalog.read', 'product_catalog.write', 'product_catalog.*'],
       write: ['product_catalog.write', 'product_catalog.*'],
@@ -476,6 +706,8 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   payables_approval: { read: FINANCE_READERS, write: MANAGERS },
   // Cash flow forecasting and liquidity planning (Mod 017): finance reads and plans, the crisis indicators are board matter.
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
+  // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
+  crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
   // Sales commissions and agent management (Mod 041): commissions are part of someone's pay. Owners, administrators,
   // accountants and sales managers read and maintain the conditions; the approval, invoicing and payment of a statement,
   // the fiscal parameters and the compliance exports are the `settle` ability, reserved to finance.
@@ -490,6 +722,89 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'agent_commissions.*',
       ],
       write: ['agent_commissions.write', 'agent_commissions.settle', 'agent_commissions.*'],
+    },
+  },
+  // Withholding taxes on commissions, royalties, occasional work and amateur sports (Mod 356): finance and HR read and
+  // maintain the registry and the declarations; posting, the F24 / UniEmens flows and the annual CU are the `settle`
+  // ability (owners, administrators and accountants).
+  withholding_recipients: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'hr_manager', 'hr'],
+    write: ['owner', 'admin', 'accountant', 'hr_manager', 'hr'],
+    grants: {
+      read: [
+        'withholding_recipients.read',
+        'withholding_recipients.write',
+        'withholding_recipients.settle',
+        'withholding_recipients.*',
+      ],
+      write: [
+        'withholding_recipients.write',
+        'withholding_recipients.settle',
+        'withholding_recipients.*',
+      ],
+    },
+  },
+  withholding_recipients_settle: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['withholding_recipients.settle', 'withholding_recipients.*'],
+      write: ['withholding_recipients.settle', 'withholding_recipients.*'],
+    },
+  },
+  // Adventure parks and educational farms (Mod 299): managers and operators run the dressing desk, the PPE register and the
+  // school bookings; generating the FatturaPA of a school trip is the `invoice` ability (owners, administrators, accountants).
+  adventure_parks: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'manager', 'operator'],
+    write: ['owner', 'admin', 'accountant', 'manager', 'operator'],
+    grants: {
+      read: ['adventure_parks.read', 'adventure_parks.write', 'adventure_parks.*'],
+      write: ['adventure_parks.write', 'adventure_parks.*'],
+    },
+  },
+  adventure_parks_invoice: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['adventure_parks.invoice', 'adventure_parks.*'],
+      write: ['adventure_parks.invoice', 'adventure_parks.*'],
+    },
+  },
+  // Beekeeping and honey production (Mod 296): owners, administrators, accountants and members (field staff) read and
+  // maintain apiaries, hives, the veterinary register and the honey lots; the agricultural tax profile is the `tax`
+  // ability (owners, administrators and accountants).
+  beekeeping: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'member'],
+    write: ['owner', 'admin', 'accountant', 'member'],
+    grants: {
+      read: ['beekeeping.read', 'beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.write', 'beekeeping.tax', 'beekeeping.*'],
+    },
+  },
+  beekeeping_tax: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['beekeeping.tax', 'beekeeping.*'],
+      write: ['beekeeping.tax', 'beekeeping.*'],
+    },
+  },
+  // Solar PV and BESS O&M (Mod 397): finance, operations managers, technicians and members read and maintain plants,
+  // telemetry, thermography, washing and the regulatory calendar; invoices are the `bill` ability (finance only).
+  solar_om: {
+    read: [...FINANCE, 'accountant_readonly', 'operations_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'technician', 'member'],
+    grants: {
+      read: ['solar_om.read', 'solar_om.write', 'solar_om.bill', 'solar_om.*'],
+      write: ['solar_om.write', 'solar_om.bill', 'solar_om.*'],
+    },
+  },
+  solar_om_billing: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['solar_om.bill', 'solar_om.*'],
+      write: ['solar_om.bill', 'solar_om.*'],
     },
   },
   // Dunning and debt collection (Mod 014): finance and sales managers read the proposals and the notices; sending, the
@@ -525,6 +840,38 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   resource_planning: {
     read: ['owner', 'admin', 'hr', 'project_manager', 'production', 'member', 'accountant'],
     write: ['owner', 'admin', 'hr', 'project_manager', 'production'],
+  },
+  // Dairy, cooperative creamery and alpine pasture vertical (Mod 298): production and quality staff keep the milk intake, the vat
+  // batches and the cellar; settlements (`settle`) and the DBMilch.ch / SIAN filings (`regulatory`) are narrower abilities.
+  dairy_cheese: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
+    write: ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+    grants: {
+      read: [
+        'dairy_cheese.read',
+        'dairy_cheese.write',
+        'dairy_cheese.settle',
+        'dairy_cheese.regulatory',
+        'dairy_cheese.*',
+      ],
+      write: ['dairy_cheese.write', 'dairy_cheese.*'],
+    },
+  },
+  dairy_cheese_settle: {
+    read: FINANCE,
+    write: FINANCE,
+    grants: {
+      read: ['dairy_cheese.settle', 'dairy_cheese.*'],
+      write: ['dairy_cheese.settle', 'dairy_cheese.*'],
+    },
+  },
+  dairy_cheese_regulatory: {
+    read: ['owner', 'admin', 'accountant', 'production'],
+    write: ['owner', 'admin', 'accountant', 'production'],
+    grants: {
+      read: ['dairy_cheese.regulatory', 'dairy_cheese.*'],
+      write: ['dairy_cheese.regulatory', 'dairy_cheese.*'],
+    },
   },
   artisanal_gelato: {
     read: ANY_MEMBER,
@@ -688,6 +1035,21 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'data_migration.rollback',
         'data_migration.*',
       ],
+    },
+  },
+  esterometro: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'esterometro.read',
+        'esterometro.view',
+        'esterometro.write',
+        'esterometro.manage',
+        'esterometro.send',
+        'esterometro.*',
+      ],
+      write: ['esterometro.write', 'esterometro.manage', 'esterometro.send', 'esterometro.*'],
     },
   },
   fiduciary_portal: {

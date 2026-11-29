@@ -18,6 +18,8 @@ export interface MenuItem {
     module?: string;
     permission?: string;
     roles?: readonly string[];
+    /** Only platform administrators (`is_platform_admin`) see the entry. */
+    platformAdmin?: boolean;
   }[];
 }
 
@@ -312,6 +314,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'invoicing',
           },
           {
+            key: 'NAV.DOWN_PAYMENTS_CHAINS',
+            route: '/down-payments/chains',
+            icon: 'fa-solid fa-hand-holding-dollar',
+            module: 'down_payments',
+          },
+          {
             key: 'NAV.SC_PLANS',
             route: '/sales/billing/plans',
             icon: 'fa-solid fa-calendar-check',
@@ -561,6 +569,179 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.WITHHOLDING_RECIPIENTS',
+        icon: 'fa-solid fa-percent',
+        module: 'withholding_recipients',
+        children: [
+          {
+            key: 'NAV.WITHHOLDING_RECIPIENTS_DASHBOARD',
+            route: '/withholding-recipients',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'withholding_recipients',
+          },
+          {
+            key: 'NAV.WITHHOLDING_RECIPIENTS_SIMULATOR',
+            route: '/withholding-recipients/simulator',
+            icon: 'fa-solid fa-calculator',
+            module: 'withholding_recipients',
+          },
+          {
+            key: 'NAV.WITHHOLDING_RECIPIENTS_SETTLEMENTS',
+            route: '/withholding-recipients/settlements',
+            icon: 'fa-solid fa-file-export',
+            module: 'withholding_recipients',
+          },
+        ],
+      },
+      {
+        key: 'NAV.ADVENTURE_PARKS',
+        icon: 'fa-solid fa-person-hiking',
+        module: 'adventure_parks',
+        children: [
+          {
+            key: 'NAV.ADVENTURE_PARKS_DASHBOARD',
+            route: '/adventure-parks',
+            icon: 'fa-solid fa-table-cells',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_DRESSING_DESK',
+            route: '/adventure-parks/dressing-desk',
+            icon: 'fa-solid fa-barcode',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_PPE',
+            route: '/adventure-parks/ppe',
+            icon: 'fa-solid fa-helmet-safety',
+            module: 'adventure_parks',
+          },
+          {
+            key: 'NAV.ADVENTURE_PARKS_SCHOOL_TRIPS',
+            route: '/adventure-parks/school-trips',
+            icon: 'fa-solid fa-school',
+            module: 'adventure_parks',
+          },
+        ],
+      },
+      {
+        key: 'NAV.DAIRY_CHEESE',
+        icon: 'fa-solid fa-cheese',
+        module: 'dairy_cheese',
+        children: [
+          {
+            key: 'NAV.DAIRY_CHEESE_DASHBOARD',
+            route: '/dairy-cheese',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COLLECTION',
+            route: '/dairy-cheese/collection',
+            icon: 'fa-solid fa-truck-droplet',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_VAT_BATCHES',
+            route: '/dairy-cheese/vat-batches',
+            icon: 'fa-solid fa-mortar-pestle',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_CELLAR',
+            route: '/dairy-cheese/cellar',
+            icon: 'fa-solid fa-warehouse',
+            module: 'dairy_cheese',
+          },
+          {
+            key: 'NAV.DAIRY_CHEESE_COMPLIANCE',
+            route: '/dairy-cheese/compliance',
+            icon: 'fa-solid fa-file-shield',
+            module: 'dairy_cheese',
+          },
+        ],
+      },
+      {
+        key: 'NAV.BEEKEEPING',
+        icon: 'fa-solid fa-seedling',
+        module: 'beekeeping',
+        children: [
+          {
+            key: 'NAV.BEEKEEPING_DASHBOARD',
+            route: '/beekeeping',
+            icon: 'fa-solid fa-map-location-dot',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HIVES',
+            route: '/beekeeping/hives',
+            icon: 'fa-solid fa-cubes',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_VARROA',
+            route: '/beekeeping/varroa',
+            icon: 'fa-solid fa-notes-medical',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_COMPLIANCE',
+            route: '/beekeeping/compliance',
+            icon: 'fa-solid fa-truck-moving',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_HONEY',
+            route: '/beekeeping/honey',
+            icon: 'fa-solid fa-droplet',
+            module: 'beekeeping',
+          },
+          {
+            key: 'NAV.BEEKEEPING_TAX',
+            route: '/beekeeping/tax',
+            icon: 'fa-solid fa-percent',
+            module: 'beekeeping',
+          },
+        ],
+      },
+      {
+        key: 'NAV.SOLAR_OM',
+        icon: 'fa-solid fa-solar-panel',
+        module: 'solar_om',
+        children: [
+          {
+            key: 'NAV.SOLAR_OM_DASHBOARD',
+            route: '/solar-om',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_TWIN',
+            route: '/solar-om/twin',
+            icon: 'fa-solid fa-sitemap',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_THERMOGRAPHY',
+            route: '/solar-om/thermography',
+            icon: 'fa-solid fa-temperature-high',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_WASHING',
+            route: '/solar-om/washing',
+            icon: 'fa-solid fa-droplet',
+            module: 'solar_om',
+          },
+          {
+            key: 'NAV.SOLAR_OM_COMPLIANCE',
+            route: '/solar-om/compliance',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'solar_om',
+          },
+        ],
+      },
     ],
   },
   {
@@ -577,6 +758,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-droplet',
         route: '/liquidity-planning',
         module: 'liquidity_planning',
+      },
+      {
+        key: 'NAV.CRISIS_MONITORING',
+        icon: 'fa-solid fa-triangle-exclamation',
+        route: '/crisis-monitoring',
+        module: 'crisis_monitoring',
       },
       {
         key: 'AI_FORECAST.NAV',
@@ -716,6 +903,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'statutory_financials',
       },
       {
+        key: 'NAV.STATSURVEYS',
+        icon: 'fa-solid fa-chart-pie',
+        module: 'statistical_surveys',
+        children: [
+          {
+            key: 'NAV.STATSURVEYS_DASHBOARD',
+            route: '/statistical-surveys',
+            icon: 'fa-solid fa-list-check',
+            module: 'statistical_surveys',
+          },
+          {
+            key: 'NAV.STATSURVEYS_MAPPINGS',
+            route: '/statistical-surveys/mappings',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'statistical_surveys',
+          },
+        ],
+      },
+      {
         key: 'NAV.INTERCOMPANY',
         icon: 'fa-solid fa-diagram-project',
         module: 'intercompany',
@@ -786,6 +992,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/italian-vat/cu',
             icon: 'fa-solid fa-file-pdf',
             module: 'italian_vat',
+          },
+          {
+            key: 'NAV.ESTEROMETRO',
+            route: '/italian-vat/esterometro',
+            icon: 'fa-solid fa-file-invoice',
+            module: 'esterometro',
           },
         ],
       },
@@ -1513,6 +1725,73 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.DISTRIBUTION',
+        icon: 'fa-solid fa-truck-ramp-box',
+        module: 'distribution',
+        children: [
+          {
+            key: 'NAV.DISTRIBUTION_OVERVIEW',
+            route: '/distribution/overview',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_NETWORK',
+            route: '/distribution/network',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_TRANSFERS',
+            route: '/distribution/transfers',
+            icon: 'fa-solid fa-truck-ramp-box',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_IN_TRANSIT',
+            route: '/distribution/in-transit',
+            icon: 'fa-solid fa-truck-fast',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_REPLENISHMENT',
+            route: '/distribution/replenishment',
+            icon: 'fa-solid fa-rotate',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_PROPOSALS',
+            route: '/distribution/proposals',
+            icon: 'fa-solid fa-list-check',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_DRP',
+            route: '/distribution/drp',
+            icon: 'fa-solid fa-table-cells',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_CONSIGNMENT',
+            route: '/distribution/consignment',
+            icon: 'fa-solid fa-handshake',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_CHANNELS',
+            route: '/distribution/channels',
+            icon: 'fa-solid fa-shop',
+            module: 'distribution',
+          },
+          {
+            key: 'NAV.DISTRIBUTION_ATP',
+            route: '/distribution/atp',
+            icon: 'fa-solid fa-boxes-packing',
+            module: 'distribution',
+          },
+        ],
+      },
+      {
         key: 'NAV.FRANCHISE_NETWORK',
         icon: 'fa-solid fa-store',
         module: 'franchise_network',
@@ -1632,6 +1911,276 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/customer-satisfaction/dispatches',
             icon: 'fa-solid fa-paper-plane',
             module: 'customer_satisfaction',
+          },
+        ],
+      },
+      {
+        key: 'NAV.SUBCONTRACTING',
+        icon: 'fa-solid fa-people-carry-box',
+        module: 'subcontracting',
+        children: [
+          {
+            key: 'NAV.SUBCONTRACTING_DASHBOARD',
+            route: '/subcontracting/dashboard',
+            icon: 'fa-solid fa-warehouse',
+            module: 'subcontracting',
+          },
+          {
+            key: 'NAV.SUBCONTRACTING_ORDERS',
+            route: '/subcontracting/orders',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'subcontracting',
+          },
+          {
+            key: 'NAV.SUBCONTRACTING_REGISTER',
+            route: '/subcontracting/register',
+            icon: 'fa-solid fa-book',
+            module: 'subcontracting',
+          },
+        ],
+      },
+      {
+        key: 'NAV.SWISS_EBILL',
+        icon: 'fa-solid fa-file-invoice',
+        module: 'swiss_ebill',
+        children: [
+          {
+            key: 'NAV.SWISS_EBILL_DASHBOARD',
+            route: '/swiss-ebill/dashboard',
+            icon: 'fa-solid fa-chart-line',
+            module: 'swiss_ebill',
+          },
+          {
+            key: 'NAV.SWISS_EBILL_SETTINGS',
+            route: '/swiss-ebill/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'swiss_ebill',
+          },
+        ],
+      },
+      {
+        key: 'NAV.FOREIGN_VAT_REFUND',
+        icon: 'fa-solid fa-earth-europe',
+        module: 'foreign_vat_refund',
+        children: [
+          {
+            key: 'NAV.FOREIGN_VAT_DASHBOARD',
+            route: '/foreign-vat-refund/dashboard',
+            icon: 'fa-solid fa-chart-line',
+            module: 'foreign_vat_refund',
+          },
+          {
+            key: 'NAV.FOREIGN_VAT_LEDGER',
+            route: '/foreign-vat-refund/ledger',
+            icon: 'fa-solid fa-book',
+            module: 'foreign_vat_refund',
+          },
+          {
+            key: 'NAV.FOREIGN_VAT_CLAIMS',
+            route: '/foreign-vat-refund/claims',
+            icon: 'fa-solid fa-folder-open',
+            module: 'foreign_vat_refund',
+          },
+          {
+            key: 'NAV.FOREIGN_VAT_CONFIG',
+            route: '/foreign-vat-refund/configuration',
+            icon: 'fa-solid fa-sliders',
+            module: 'foreign_vat_refund',
+          },
+        ],
+      },
+      {
+        key: 'NAV.OLIVE_MILL',
+        icon: 'fa-solid fa-oil-can',
+        module: 'olive_mill',
+        children: [
+          { key: 'NAV.OLIVE_MILL_DASHBOARD', route: '/olive-mill/dashboard', icon: 'fa-solid fa-gauge-high', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_DELIVERIES', route: '/olive-mill/deliveries', icon: 'fa-solid fa-weight-scale', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SCHEDULE', route: '/olive-mill/schedule', icon: 'fa-solid fa-calendar-days', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SETTLEMENTS', route: '/olive-mill/settlements', icon: 'fa-solid fa-scale-balanced', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_TANKS', route: '/olive-mill/tanks', icon: 'fa-solid fa-database', module: 'olive_mill' },
+          { key: 'NAV.OLIVE_MILL_SIAN', route: '/olive-mill/sian', icon: 'fa-solid fa-satellite-dish', module: 'olive_mill' },
+        ],
+      },
+      {
+        key: 'NAV.SKI_SCHOOL',
+        icon: 'fa-solid fa-person-skiing',
+        module: 'ski_school',
+        children: [
+          { key: 'NAV.SKI_SCHOOL_DASHBOARD', route: '/ski-school/dashboard', icon: 'fa-solid fa-gauge-high', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_PLANNING', route: '/ski-school/planning', icon: 'fa-solid fa-table-cells', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_COURSES', route: '/ski-school/courses', icon: 'fa-solid fa-people-group', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_INSTRUCTORS', route: '/ski-school/instructors', icon: 'fa-solid fa-id-badge', module: 'ski_school' },
+          { key: 'NAV.SKI_SCHOOL_PAYOUTS', route: '/ski-school/payouts', icon: 'fa-solid fa-file-invoice-dollar', module: 'ski_school' },
+        ],
+      },
+      {
+        key: 'NAV.EYEWEAR',
+        icon: 'fa-solid fa-glasses',
+        module: 'eyewear',
+        children: [
+          { key: 'NAV.EYEWEAR_DASHBOARD', route: '/eyewear/dashboard', icon: 'fa-solid fa-gauge-high', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_COLLECTION', route: '/eyewear/collection', icon: 'fa-solid fa-table-cells-large', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_BOM', route: '/eyewear/bom', icon: 'fa-solid fa-sitemap', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_LOTS', route: '/eyewear/lots', icon: 'fa-solid fa-industry', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_BAGS', route: '/eyewear/bags', icon: 'fa-solid fa-suitcase-rolling', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_TRADE_FAIR', route: '/eyewear/trade-fair', icon: 'fa-solid fa-barcode', module: 'eyewear' },
+          { key: 'NAV.EYEWEAR_COMPLIANCE', route: '/eyewear/compliance', icon: 'fa-solid fa-file-shield', module: 'eyewear' },
+        ],
+      },
+      {
+        key: 'NAV.EREPAIR',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'erepair',
+        children: [
+          { key: 'NAV.EREPAIR_INTAKE', route: '/repair/intake', icon: 'fa-solid fa-mobile-screen-button', module: 'erepair' },
+          { key: 'NAV.EREPAIR_BOARD', route: '/repair/board', icon: 'fa-solid fa-table-columns', module: 'erepair' },
+          { key: 'NAV.EREPAIR_PARTS', route: '/repair/parts', icon: 'fa-solid fa-microchip', module: 'erepair' },
+          { key: 'NAV.EREPAIR_NETWORK', route: '/repair/network', icon: 'fa-solid fa-handshake', module: 'erepair' },
+        ],
+      },
+      {
+        key: 'NAV.CUTTING',
+        icon: 'fa-solid fa-scissors',
+        module: 'cutting',
+        children: [
+          { key: 'NAV.CUTTING_JOBS', route: '/cutting', icon: 'fa-solid fa-table-list', module: 'cutting' },
+          { key: 'NAV.CUTTING_REMNANTS', route: '/cutting/remnants', icon: 'fa-solid fa-cubes-stacked', module: 'cutting' },
+          { key: 'NAV.CUTTING_STOCK', route: '/cutting/stock', icon: 'fa-solid fa-ruler-horizontal', module: 'cutting' },
+        ],
+      },
+      {
+        key: 'NAV.EQUINE',
+        icon: 'fa-solid fa-horse',
+        module: 'equine',
+        children: [
+          { key: 'NAV.EQUINE_DASHBOARD', route: '/equine', icon: 'fa-solid fa-gauge-high', module: 'equine' },
+          { key: 'NAV.EQUINE_DOSSIERS', route: '/equine/dossiers', icon: 'fa-solid fa-horse-head', module: 'equine' },
+          { key: 'NAV.EQUINE_CLINICAL', route: '/equine/clinical', icon: 'fa-solid fa-stethoscope', module: 'equine' },
+          { key: 'NAV.EQUINE_REPRODUCTION', route: '/equine/reproduction', icon: 'fa-solid fa-snowflake', module: 'equine' },
+          { key: 'NAV.EQUINE_STABLE', route: '/equine/stable', icon: 'fa-solid fa-warehouse', module: 'equine' },
+          { key: 'NAV.EQUINE_BILLING', route: '/equine/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'equine' },
+        ],
+      },
+      {
+        key: 'NAV.POOL_WELLNESS',
+        icon: 'fa-solid fa-person-swimming',
+        module: 'pool_wellness',
+        children: [
+          { key: 'NAV.POOL_WELLNESS_DASHBOARD', route: '/pool-wellness', icon: 'fa-solid fa-gauge-high', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_INSTALLATIONS', route: '/pool-wellness/installations', icon: 'fa-solid fa-water-ladder', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_CALCULATOR', route: '/pool-wellness/calculator', icon: 'fa-solid fa-flask-vial', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_CONTRACTS', route: '/pool-wellness/contracts', icon: 'fa-solid fa-file-signature', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_VISITS', route: '/pool-wellness/visits', icon: 'fa-solid fa-route', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_REGISTER', route: '/pool-wellness/register', icon: 'fa-solid fa-clipboard-list', module: 'pool_wellness' },
+        ],
+      },
+      {
+        key: 'NAV.NOTARY',
+        icon: 'fa-solid fa-stamp',
+        module: 'notary',
+        children: [
+          { key: 'NAV.NOTARY_DASHBOARD', route: '/notary', icon: 'fa-solid fa-gauge-high', module: 'notary' },
+          { key: 'NAV.NOTARY_SIMULATOR', route: '/notary/simulator', icon: 'fa-solid fa-calculator', module: 'notary' },
+          { key: 'NAV.NOTARY_DOSSIERS', route: '/notary/dossiers', icon: 'fa-solid fa-folder-open', module: 'notary' },
+          { key: 'NAV.NOTARY_REPERTORY', route: '/notary/repertory', icon: 'fa-solid fa-book', module: 'notary' },
+          { key: 'NAV.NOTARY_LEDGER', route: '/notary/ledger', icon: 'fa-solid fa-building-columns', module: 'notary' },
+        ],
+      },
+      {
+        key: 'NAV.NUTRITION',
+        icon: 'fa-solid fa-apple-whole',
+        module: 'nutrition',
+        children: [
+          { key: 'NAV.NUTRITION_DASHBOARD', route: '/nutrition', icon: 'fa-solid fa-gauge-high', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_PATIENTS', route: '/nutrition/patients', icon: 'fa-solid fa-users', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_BILLING_PROFILE', route: '/nutrition/billing-profile', icon: 'fa-solid fa-file-invoice-dollar', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_PORTAL', route: '/nutrition/my', icon: 'fa-solid fa-mobile-screen', module: 'nutrition_patient' },
+        ],
+      },
+      {
+        key: 'NAV.BONDED_WAREHOUSES',
+        icon: 'fa-solid fa-warehouse',
+        module: 'bonded_warehouses',
+        children: [
+          {
+            key: 'NAV.BONDED_WAREHOUSES_DASHBOARD',
+            route: '/bonded-warehouses/dashboard',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'bonded_warehouses',
+          },
+          {
+            key: 'NAV.BONDED_WAREHOUSES_MRN_LEDGER',
+            route: '/bonded-warehouses/mrn-ledger',
+            icon: 'fa-solid fa-book',
+            module: 'bonded_warehouses',
+          },
+          {
+            key: 'NAV.BONDED_WAREHOUSES_VAT_REGISTER',
+            route: '/bonded-warehouses/vat-register',
+            icon: 'fa-solid fa-file-invoice',
+            module: 'bonded_warehouses',
+          },
+          {
+            key: 'NAV.BONDED_WAREHOUSES_AEO',
+            route: '/bonded-warehouses/aeo',
+            icon: 'fa-solid fa-shield-halved',
+            module: 'bonded_warehouses',
+          },
+          {
+            key: 'NAV.BONDED_WAREHOUSES_AUTHORIZATIONS',
+            route: '/bonded-warehouses/authorizations',
+            icon: 'fa-solid fa-stamp',
+            module: 'bonded_warehouses',
+          },
+        ],
+      },
+      {
+        key: 'NAV.GREEN_CARE',
+        icon: 'fa-solid fa-seedling',
+        module: 'green_care',
+        children: [
+          {
+            key: 'NAV.GREEN_CARE_DASHBOARD',
+            route: '/green-care/dashboard',
+            icon: 'fa-solid fa-chart-line',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_SITES',
+            route: '/green-care/sites',
+            icon: 'fa-solid fa-tree',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_CONTRACTS',
+            route: '/green-care/contracts',
+            icon: 'fa-solid fa-file-contract',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_PLANNER',
+            route: '/green-care/planner',
+            icon: 'fa-solid fa-route',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_CREWS',
+            route: '/green-care/crews',
+            icon: 'fa-solid fa-people-group',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_TREATMENTS',
+            route: '/green-care/treatments',
+            icon: 'fa-solid fa-flask',
+            module: 'green_care',
+          },
+          {
+            key: 'NAV.GREEN_CARE_WASTE',
+            route: '/green-care/waste',
+            icon: 'fa-solid fa-recycle',
+            module: 'green_care',
           },
         ],
       },
@@ -1859,6 +2408,60 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.WMS_DOCKS',
             route: '/wms/docks',
             icon: 'fa-solid fa-truck-ramp-box',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PICKING_WAVES',
+            route: '/wms/picking/waves',
+            icon: 'fa-solid fa-route',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PACKING_WORKBENCH',
+            route: '/wms/packing/workbench',
+            icon: 'fa-solid fa-box-open',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PICKING_SETTINGS',
+            route: '/wms/picking/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_CENTER',
+            route: '/wms/enterprise/center',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_MAP',
+            route: '/wms/enterprise/map',
+            icon: 'fa-solid fa-map',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_UNITS',
+            route: '/wms/enterprise/load-units',
+            icon: 'fa-solid fa-pallet',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_PUTAWAY',
+            route: '/wms/enterprise/putaway',
+            icon: 'fa-solid fa-dolly',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_STOCK',
+            route: '/wms/enterprise/stock',
+            icon: 'fa-solid fa-boxes-stacked',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_ENT_DISPATCH',
+            route: '/wms/enterprise/dispatch',
+            icon: 'fa-solid fa-truck-fast',
             module: 'wms',
           },
         ],
@@ -3437,6 +4040,23 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
     key: 'NAV.SECTION_SYSTEM',
     items: [
       {
+        key: 'NAV.OBSERVABILITY',
+        icon: 'fa-solid fa-heart-pulse',
+        children: [
+          {
+            key: 'NAV.CONNECTOR_STATUS',
+            route: '/observability/connectors',
+            icon: 'fa-solid fa-plug-circle-check',
+          },
+          {
+            key: 'NAV.OBSERVABILITY_PROFILER',
+            route: '/observability/profiler',
+            icon: 'fa-solid fa-gauge-high',
+            platformAdmin: true,
+          },
+        ],
+      },
+      {
         key: 'SECURITY_CENTER.NAV.TITLE',
         icon: 'fa-solid fa-shield-halved',
         roles: SECURITY_CENTER_ROLES,
@@ -3567,6 +4187,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'AI_COG.NAV_SETTINGS',
             route: '/settings/ai',
             icon: 'fa-solid fa-robot',
+            module: 'system',
+          },
+          {
+            key: 'settings.localization.nav',
+            route: '/settings/localization',
+            icon: 'fa-solid fa-language',
+            module: 'system',
+          },
+          {
+            key: 'settings.translations.nav',
+            route: '/settings/translations',
+            icon: 'fa-solid fa-spell-check',
             module: 'system',
           },
           {

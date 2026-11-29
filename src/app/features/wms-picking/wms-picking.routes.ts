@@ -1,0 +1,38 @@
+import { Routes } from '@angular/router';
+
+/** `/wms/picking/*`: wave console, wave detail, guided execution and settings. */
+export const WMS_PICKING_ROUTES: Routes = [
+  {
+    path: 'waves',
+    data: { breadcrumb: 'NAV.WMS_PICKING_WAVES', title: 'PAGE_TITLE.WMS_PICKING_WAVES' },
+    loadComponent: () => import('./wave-console.component').then((m) => m.WaveConsoleComponent),
+  },
+  {
+    path: 'waves/:id',
+    data: { breadcrumb: 'NAV.WMS_PICKING_WAVE', title: 'PAGE_TITLE.WMS_PICKING_WAVE' },
+    loadComponent: () => import('./wave-detail.component').then((m) => m.WaveDetailComponent),
+  },
+  {
+    path: 'execute/:taskId',
+    data: { breadcrumb: 'NAV.WMS_PICKING_EXECUTE', title: 'PAGE_TITLE.WMS_PICKING_EXECUTE' },
+    loadComponent: () => import('./pick-execution.component').then((m) => m.PickExecutionComponent),
+  },
+  {
+    path: 'settings',
+    data: { breadcrumb: 'NAV.WMS_PICKING_SETTINGS', title: 'PAGE_TITLE.WMS_PICKING_SETTINGS' },
+    loadComponent: () =>
+      import('./picking-settings.component').then((m) => m.PickingSettingsComponent),
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'waves' },
+];
+
+/** `/wms/packing/*`: the packing workbench. */
+export const WMS_PACKING_ROUTES: Routes = [
+  {
+    path: 'workbench',
+    data: { breadcrumb: 'NAV.WMS_PACKING_WORKBENCH', title: 'PAGE_TITLE.WMS_PACKING_WORKBENCH' },
+    loadComponent: () =>
+      import('./packing-workbench.component').then((m) => m.PackingWorkbenchComponent),
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'workbench' },
+];

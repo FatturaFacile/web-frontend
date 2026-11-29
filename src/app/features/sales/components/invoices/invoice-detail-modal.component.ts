@@ -3,12 +3,15 @@ import { Component, computed, effect, inject, input, model, signal, untracked } 
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { catchError, map, of } from 'rxjs';
-import { AuthStore, CatalogApiService, DocumentEmailRecord, InvoiceApiService, InvoiceDetailResource } from '@core';
-import { IconActionDirective, ModalActionsDirective, MoneyPipe, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { AuthStore, CatalogApiService, DocumentEmailRecord, I18nService, InvoiceApiService, InvoiceDetailResource, PermissionsService } from '@core';
+import { EbillInvoicePanelComponent } from '../../../swiss-ebill/ebill-invoice-panel.component';
+import { SWISS_EBILL_MODULE } from '../../../swiss-ebill/swiss-ebill.util';
+import { downloadBlob, IconActionDirective, ModalActionsDirective, MoneyPipe, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { RecordHistoryTabComponent } from '../../../settings/pages/audit/record-history-tab.component';
 import { CrossBorderReadinessComponent } from '../../../customs/cross-border/cross-border-readiness.component';
 import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoice-origin-declaration.component';
@@ -36,6 +39,7 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
     InvoiceOriginDeclarationComponent,
     CrossBorderReadinessComponent,
     RecordHistoryTabComponent,
+    EbillInvoicePanelComponent,
   ],
   template: `
     <nz-modal appModalActions
@@ -54,6 +58,11 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
             <nz-descriptions-item [nzTitle]="'SALES.INVOICES.FORM.CURRENCY' | translate">
               {{ inv.currency }}
             </nz-descriptions-item>
+            @if (inv.locale) {
+              <nz-descriptions-item [nzTitle]="'document.locale.label' | translate">
+                {{ localeLabelKey(inv.locale) | translate }}
+              </nz-descriptions-item>
+            }
             <nz-descriptions-item [nzTitle]="'SALES.INVOICES.FORM.PAYMENT_TERM' | translate">
               {{ paymentTermLabel() || '-' }}
             </nz-descriptions-item>
@@ -123,6 +132,10 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
             <app-cross-border-readiness [invoiceId]="inv.id" />
             <app-invoice-origin-declaration [invoice]="inv" />
           }
+          @if (showEbill && inv.status !== 'draft') {
+            <h4 class="emails-title">{{ 'NAV.SWISS_EBILL' | translate }}</h4>
+            <app-ebill-invoice-panel [invoiceId]="inv.id" />
+          }
           <h4 class="emails-title">{{ 'SALES.INVOICES.DETAIL.EMAILS' | translate }}</h4>
           <nz-table appGridExport #emailTable [nzData]="emails()" [nzFrontPagination]="false" nzSize="small" [nzLoading]="emailsLoading()">
             <thead>
@@ -153,6 +166,11 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
         }
       </ng-container>
       <ng-template #footer>
+        @if (canPrintItalianTranslation()) {
+          <button nz-button type="button" data-testid="print-italian-translation" (click)="printItalianTranslation()">
+            {{ 'document.translation.print_italian' | translate }}
+          </button>
+        }
         <button nz-button appIconAction="close" nzType="primary" type="button" (click)="open.set(false)"></button>
       </ng-template>
     </nz-modal>
@@ -162,6 +180,10 @@ export class InvoiceDetailModalComponent {
   private readonly authStore = inject(AuthStore);
   private readonly catalogApi = inject(CatalogApiService);
   private readonly invoiceApi = inject(InvoiceApiService);
+  private readonly message = inject(NzMessageService);
+  private readonly i18n = inject(I18nService);
+  /** The eBill block shows to members who may read the Swiss eBill module. */
+  protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
 
   readonly open = model(false);
   readonly invoice = input<InvoiceDetailResource | null>(null);
@@ -214,4 +236,33 @@ export class InvoiceDetailModalComponent {
     const term = this.paymentTerms().find((t) => t.id === id);
     return term ? `${term.code} - ${term.name}` : '';
   });
+
+  /**
+   * "Stampa traduzione italiana": an Italian company must be able to print the Italian translation of an issued invoice
+   * written in another language (Art. 21 DPR 633/72), so the action shows for those invoices only.
+   */
+  protected readonly canPrintItalianTranslation = computed(() => {
+    const inv = this.invoice();
+    return (
+      !!inv?.locale &&
+      inv.status !== 'draft' &&
+      !inv.locale.toLowerCase().startsWith('it') &&
+      this.authStore.activeJurisdiction() === 'IT'
+    );
+  });
+
+  protected localeLabelKey(locale: string): string {
+    return `common.locale.${locale.replace('-', '_')}`;
+  }
+
+  protected printItalianTranslation(): void {
+    const inv = this.invoice();
+    if (!inv) {
+      return;
+    }
+    this.invoiceApi.downloadItalianTranslation(inv.id).subscribe({
+      next: (blob) => downloadBlob(blob, `${inv.invoice_number}-it.pdf`),
+      error: () => this.message.error(this.i18n.translate('document.translation.print_failed')),
+    });
+  }
 }

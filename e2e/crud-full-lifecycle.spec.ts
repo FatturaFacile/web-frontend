@@ -155,7 +155,8 @@ async function authenticateAgainstLiveBackend(
     }
     if (
       req.method() === 'GET' &&
-      (url.includes('/api/v1/translations/') ||
+      (url.includes('/api/v1/i18n/dictionary') ||
+        url.includes('/api/v1/translations/') ||
         url.includes('/api/v1/user/preferences') ||
         url.includes('/api/v1/tenant/branding'))
     ) {

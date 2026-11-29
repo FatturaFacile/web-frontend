@@ -57,7 +57,7 @@ describe('SsClockComponent', () => {
     httpMock
       .expectOne(`${me}/clock-settings`)
       .flush({ success: true, message: '', data: { geolocation_enabled: false, privacy_notice_acknowledged: false } });
-    httpMock.match((r) => r.url.includes('/translations/')).forEach((t) => t.flush({ locale: 'en', translations: {} }));
+    httpMock.match((r) => r.url.includes('/i18n/dictionary')).forEach((t) => t.flush({ locale: 'en', translations: {} }));
   }
 
   it('loads today events on init and derives Off state when no events', () => {
