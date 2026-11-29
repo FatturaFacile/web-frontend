@@ -440,6 +440,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['equine.write', 'equine.*'],
     },
   },
+  // Notary offices (Mod 361): finance and operations managers write; sales and members read.
+  notary: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['notary.read', 'notary.write', 'notary.*'],
+      write: ['notary.write', 'notary.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],

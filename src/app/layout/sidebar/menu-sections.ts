@@ -2034,6 +2034,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.NOTARY',
+        icon: 'fa-solid fa-stamp',
+        module: 'notary',
+        children: [
+          { key: 'NAV.NOTARY_DASHBOARD', route: '/notary', icon: 'fa-solid fa-gauge-high', module: 'notary' },
+          { key: 'NAV.NOTARY_SIMULATOR', route: '/notary/simulator', icon: 'fa-solid fa-calculator', module: 'notary' },
+          { key: 'NAV.NOTARY_DOSSIERS', route: '/notary/dossiers', icon: 'fa-solid fa-folder-open', module: 'notary' },
+          { key: 'NAV.NOTARY_REPERTORY', route: '/notary/repertory', icon: 'fa-solid fa-book', module: 'notary' },
+          { key: 'NAV.NOTARY_LEDGER', route: '/notary/ledger', icon: 'fa-solid fa-building-columns', module: 'notary' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',

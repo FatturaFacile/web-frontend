@@ -1018,6 +1018,15 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'notary',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('notary'), moduleGuard('notary')],
+    data: {
+      breadcrumb: 'NAV.NOTARY',
+      title: 'PAGE_TITLE.NOTARY_DASHBOARD',
+    },
+    loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,
