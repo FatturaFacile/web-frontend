@@ -1,5 +1,6 @@
-import { Component, effect, inject, input, model, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzGridModule } from 'ng-zorro-antd/grid';
@@ -12,7 +13,9 @@ import {
   CoreDeliveryNote,
   CoreDocumentLine,
   DeliveryNoteFromDocumentPayload,
+  LotTraceabilityApiService,
   SalesCycleApiService,
+  StockLotDto,
   TransportBy,
 } from '@core';
 import { ModalActionsDirective, TranslatePipe } from '@shared';
@@ -41,6 +44,7 @@ const TRANSPORT_BY: TransportBy[] = ['sender', 'recipient', 'carrier'];
     NzInputModule,
     NzSelectModule,
     NzCheckboxModule,
+    NzAlertModule,
     TranslatePipe,
   ],
   template: `
@@ -48,7 +52,7 @@ const TRANSPORT_BY: TransportBy[] = ['sender', 'recipient', 'carrier'];
       [nzVisible]="visible()"
       [nzTitle]="'SC.DDT.NEW' | translate"
       [nzOkLoading]="saving()"
-      [nzOkDisabled]="form.invalid"
+      [nzOkDisabled]="form.invalid || hasRestrictedBatchSelected()"
       nzWidth="860px"
       (nzOnCancel)="visible.set(false)"
       okAction="create"
@@ -179,6 +183,14 @@ const TRANSPORT_BY: TransportBy[] = ['sender', 'recipient', 'carrier'];
           </label>
           @if (partial()) {
             <p class="hint">{{ 'SC.DDT.PARTIAL_HINT' | translate }}</p>
+            @if (hasRestrictedBatchSelected()) {
+              <nz-alert
+                nzType="warning"
+                nzShowIcon
+                [nzMessage]="'INVENTORY.TRACEABILITY.GUARD_RESTRICTED_WARNING' | translate"
+                style="margin-bottom: 12px"
+              />
+            }
             @for (item of source().items; track item.id) {
               <div class="partial-line">
                 <span class="desc">{{ item.description }}</span>
@@ -191,6 +203,25 @@ const TRANSPORT_BY: TransportBy[] = ['sender', 'recipient', 'carrier'];
                   [ngModel]="quantities()[item.id ?? ''] ?? ''"
                   (ngModelChange)="setQuantity(item.id ?? '', $event)"
                 />
+                <nz-select
+                  nzAllowClear
+                  nzShowSearch
+                  style="min-width: 150px"
+                  [nzPlaceHolder]="'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate"
+                  [ngModel]="batchNumbers()[item.id ?? ''] ?? null"
+                  (ngModelChange)="setBatchNumber(item.id ?? '', $event)"
+                >
+                  @for (lot of releasedLots(); track lot.id) {
+                    <nz-option [nzValue]="lot.lot_number" [nzLabel]="lot.lot_number" />
+                  }
+                </nz-select>
+                <input
+                  nz-input
+                  style="max-width: 150px"
+                  [placeholder]="'INVENTORY.TRACEABILITY.COL_SERIAL_NUMBER' | translate"
+                  [ngModel]="serialNumbers()[item.id ?? ''] ?? ''"
+                  (ngModelChange)="setSerialNumber(item.id ?? '', $event)"
+                />
               </div>
             }
           }
@@ -202,6 +233,7 @@ const TRANSPORT_BY: TransportBy[] = ['sender', 'recipient', 'carrier'];
 export class DeliveryNoteFormModalComponent {
   protected readonly lookups = inject(SalesLookupsService);
   private readonly api = inject(SalesCycleApiService);
+  private readonly lotApi = inject(LotTraceabilityApiService);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly message = inject(NzMessageService);
 
@@ -213,6 +245,19 @@ export class DeliveryNoteFormModalComponent {
   protected readonly saving = signal(false);
   protected readonly partial = signal(false);
   protected readonly quantities = signal<Record<string, string>>({});
+  protected readonly batchNumbers = signal<Record<string, string>>({});
+  protected readonly serialNumbers = signal<Record<string, string>>({});
+  protected readonly availableLots = signal<StockLotDto[]>([]);
+  protected readonly releasedLots = computed(() =>
+    this.availableLots().filter((l) => l.compliance_status === 'released'),
+  );
+  protected readonly hasRestrictedBatchSelected = computed(() => {
+    const selected = Object.values(this.batchNumbers()).filter(Boolean);
+    return selected.some((bn) => {
+      const match = this.availableLots().find((l) => l.lot_number === bn);
+      return match ? ['quarantine', 'blocked', 'expired'].includes(match.compliance_status) : false;
+    });
+  });
 
   protected readonly form = this.fb.group({
     warehouse_id: [''],
@@ -235,15 +280,28 @@ export class DeliveryNoteFormModalComponent {
     effect(() => {
       if (this.visible()) {
         this.lookups.load();
+        this.lotApi.listLots({ per_page: 50 }).subscribe({
+          next: (res) => this.availableLots.set(res.data ?? []),
+        });
         this.form.reset();
         this.partial.set(false);
         this.quantities.set({});
+        this.batchNumbers.set({});
+        this.serialNumbers.set({});
       }
     });
   }
 
   protected setQuantity(itemId: string, value: string): void {
     this.quantities.update((q) => ({ ...q, [itemId]: value }));
+  }
+
+  protected setBatchNumber(itemId: string, value: string): void {
+    this.batchNumbers.update((b) => ({ ...b, [itemId]: value ?? '' }));
+  }
+
+  protected setSerialNumber(itemId: string, value: string): void {
+    this.serialNumbers.update((s) => ({ ...s, [itemId]: value ?? '' }));
   }
 
   protected submit(): void {
@@ -256,11 +314,14 @@ export class DeliveryNoteFormModalComponent {
     const lines = this.partial()
       ? source.items
           .filter((item) => item.id && this.quantities()[item.id])
-          .map((item) =>
-            source.kind === 'order'
-              ? { sales_order_item_id: item.id, quantity: this.quantities()[item.id ?? ''] }
-              : { quote_item_id: item.id, quantity: this.quantities()[item.id ?? ''] },
-          )
+          .map((item) => {
+            const id = item.id ?? '';
+            const batch = this.batchNumbers()[id] || undefined;
+            const serial = this.serialNumbers()[id] || undefined;
+            return source.kind === 'order'
+              ? { sales_order_item_id: id, quantity: this.quantities()[id], batch_number: batch, serial_number: serial }
+              : { quote_item_id: id, quantity: this.quantities()[id], batch_number: batch, serial_number: serial };
+          })
       : null;
     const payload: DeliveryNoteFromDocumentPayload = {
       lines,

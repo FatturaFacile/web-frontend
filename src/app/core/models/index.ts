@@ -18,6 +18,7 @@ export * from './dashboard-layout.model';
 export * from './document-branding.model';
 export * from './inventory.model';
 export * from './inventory-count.model';
+export * from './lot-traceability.models';
 export * from './procurement.model';
 export * from './construction.model';
 export * from './professionals.model';
