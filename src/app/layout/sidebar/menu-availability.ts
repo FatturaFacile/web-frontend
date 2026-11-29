@@ -264,6 +264,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/tender-management',
   '/tender-management/vault',
   '/tender-management/benchmarks',
+  '/statistical-surveys',
+  '/statistical-surveys/mappings',
   '/statutory-financials',
   '/finance/currencies',
   '/finance/currencies/revaluation',
