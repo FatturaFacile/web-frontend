@@ -566,6 +566,30 @@
       <p class="desc-text">{{ 'INVENTORY.TRANSFER_HINT' | translate }}</p>
 
       <nz-form-item>
+        <nz-form-label>{{ 'INVENTORY.TRACEABILITY.COL_LOT_NUMBER' | translate }}</nz-form-label>
+        <nz-form-control>
+          <nz-select formControlName="lot_id" nzAllowClear nzShowSearch>
+            @for (l of transferLots(); track l.id) {
+              <nz-option
+                [nzValue]="l.id"
+                [nzLabel]="l.lot_number + (l.sku ? ' (' + l.sku + ')' : '')"
+                [nzDisabled]="l.compliance_status !== 'released'"
+              ></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      @if (transferLotRestricted()) {
+        <nz-alert
+          nzType="warning"
+          nzShowIcon
+          [nzMessage]="'INVENTORY.TRACEABILITY.GUARD_RESTRICTED_WARNING' | translate"
+          class="mb-3"
+        />
+      }
+
+      <nz-form-item>
         <nz-form-label>{{ 'INVENTORY.COL_NOTES' | translate }}</nz-form-label>
         <nz-form-control [nzErrorTip]="errorTip(transferForm, 'notes')">
           <textarea nz-input formControlName="notes" rows="2"></textarea>

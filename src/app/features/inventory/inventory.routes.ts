@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { LOTS_PAGE, STOCK_REPORTS_PAGE } from './wms/lots-reports.page';
+import { STOCK_REPORTS_PAGE } from './wms/lots-reports.page';
 import { INVENTORY_SERVICES_PAGE, STOCK_ITEMS_PAGE } from './wms/items-service.page';
 import { OUTBOUND_PAGE } from './wms/outbound.page';
 import { COUNTING_PAGE, REPLENISHMENT_PAGE, TRANSFERS_PAGE } from './wms/stock-flows.page';
@@ -36,7 +36,18 @@ export const INVENTORY_ROUTES: Routes = [
   wmsRoute('transfers', 'Trasferimenti', TRANSFERS_PAGE),
   wmsRoute('counting', 'Inventari ciclici', COUNTING_PAGE),
   wmsRoute('replenishment', 'Riordino', REPLENISHMENT_PAGE),
-  wmsRoute('lots', 'Lotti & Richiami', LOTS_PAGE),
+  {
+    path: 'lots',
+    data: { breadcrumb: 'NAV.WMS_LOTS', title: 'PAGE_TITLE.WMS_LOTS' },
+    loadComponent: () =>
+      import('./traceability/lot-serial-registry.component').then((m) => m.LotSerialRegistryComponent),
+  },
+  {
+    path: 'traceability',
+    data: { breadcrumb: 'NAV.WMS_TRACEABILITY', title: 'PAGE_TITLE.WMS_LOTS' },
+    loadComponent: () =>
+      import('./traceability/lot-serial-registry.component').then((m) => m.LotSerialRegistryComponent),
+  },
   wmsRoute('items', 'Anagrafica articoli', STOCK_ITEMS_PAGE),
   wmsRoute('reports', 'Valorizzazione & KPI', STOCK_REPORTS_PAGE),
   wmsRoute('valuation-costing', 'Costing & Libro inventari', VALUATION_COSTING_PAGE),
