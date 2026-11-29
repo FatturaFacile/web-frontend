@@ -476,6 +476,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['notary.write', 'notary.*'],
     },
   },
+  // Nutrition practice (Mod 270): finance and operations managers write every patient record.
+  nutrition: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['nutrition.read', 'nutrition.write', 'nutrition.*'],
+      write: ['nutrition.write', 'nutrition.*'],
+    },
+  },
+  // Patient app of the nutrition practice: a patient (member) reaches the own record only, the API enforces it.
+  nutrition_patient: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+      write: ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],

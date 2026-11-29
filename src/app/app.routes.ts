@@ -1068,6 +1068,18 @@ export const routes: Routes = [
     loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
   },
   {
+    // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
+    // so that a patient (who has no access to the practice module) can open the portal.
+    path: 'nutrition',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('nutrition')],
+    data: {
+      breadcrumb: 'NAV.NUTRITION',
+      title: 'PAGE_TITLE.NUTRITION_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

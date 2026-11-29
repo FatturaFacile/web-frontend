@@ -2088,6 +2088,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.NUTRITION',
+        icon: 'fa-solid fa-apple-whole',
+        module: 'nutrition',
+        children: [
+          { key: 'NAV.NUTRITION_DASHBOARD', route: '/nutrition', icon: 'fa-solid fa-gauge-high', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_PATIENTS', route: '/nutrition/patients', icon: 'fa-solid fa-users', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_BILLING_PROFILE', route: '/nutrition/billing-profile', icon: 'fa-solid fa-file-invoice-dollar', module: 'nutrition' },
+          { key: 'NAV.NUTRITION_PORTAL', route: '/nutrition/my', icon: 'fa-solid fa-mobile-screen', module: 'nutrition_patient' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',
