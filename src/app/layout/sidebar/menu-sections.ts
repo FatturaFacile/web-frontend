@@ -2358,6 +2358,24 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-truck-ramp-box',
             module: 'wms',
           },
+          {
+            key: 'NAV.WMS_PICKING_WAVES',
+            route: '/wms/picking/waves',
+            icon: 'fa-solid fa-route',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PACKING_WORKBENCH',
+            route: '/wms/packing/workbench',
+            icon: 'fa-solid fa-box-open',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PICKING_SETTINGS',
+            route: '/wms/picking/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'wms',
+          },
         ],
       },
       {

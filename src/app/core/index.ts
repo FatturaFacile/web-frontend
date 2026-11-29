@@ -241,3 +241,4 @@ export * from './api/scheduled-report-api.service';
 export * from './models/scheduled-report.model';
 export * from './api/esterometro-api.service';
 export * from './models/esterometro.model';
+export * from './api/wave-picking-api.service';

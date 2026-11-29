@@ -39,6 +39,6 @@ describe('WMS screens', () => {
   });
 
   it('lazy routes cover the dashboard and the four pages', () => {
-    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'docks']);
+    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'docks', 'picking', 'packing']);
   });
 });

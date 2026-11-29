@@ -18,4 +18,14 @@ export const WMS_ROUTES: Routes = [
   pageRoute('slotting', 'NAV.WMS_SLOTTING', 'PAGE_TITLE.WMS_SLOTTING', WMS_SLOTTING_PAGE),
   pageRoute('cross-dock', 'NAV.WMS_CROSS_DOCK', 'PAGE_TITLE.WMS_CROSS_DOCK', WMS_CROSS_DOCK_PAGE),
   pageRoute('docks', 'NAV.WMS_DOCKS', 'PAGE_TITLE.WMS_DOCKS', WMS_DOCKS_PAGE),
+  {
+    path: 'picking',
+    data: { breadcrumb: 'NAV.WMS_PICKING' },
+    loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PICKING_ROUTES),
+  },
+  {
+    path: 'packing',
+    data: { breadcrumb: 'NAV.WMS_PACKING' },
+    loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PACKING_ROUTES),
+  },
 ];
