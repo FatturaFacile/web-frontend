@@ -159,6 +159,7 @@ export * from './api/eyewear-api.service';
 export * from './api/electronics-repair-api.service';
 export * from './api/equine-api.service';
 export * from './api/pool-wellness-api.service';
+export * from './api/notary-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';
 export * from './api/franchise-network-api.service';
