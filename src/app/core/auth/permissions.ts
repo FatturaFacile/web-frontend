@@ -440,6 +440,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['equine.write', 'equine.*'],
     },
   },
+  // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.
+  pool_wellness: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['pool_wellness.read', 'pool_wellness.write', 'pool_wellness.*'],
+      write: ['pool_wellness.write', 'pool_wellness.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],
