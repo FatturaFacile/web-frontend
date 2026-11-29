@@ -1,0 +1,217 @@
+/* Colours come from the design tokens (light and dark themes); a bucket is always shown with an icon and a text too. */
+$we-danger: var(--ff-color-danger, var(--ant-color-error));
+$we-warning: var(--ff-color-warning, var(--ant-color-warning));
+$we-success: var(--ff-color-success, var(--ant-color-success));
+$we-primary: var(--ff-color-primary, var(--ant-color-primary));
+$we-info: var(--ff-color-info, var(--ant-color-info));
+$we-border: var(--ff-color-border, var(--ant-color-border));
+$we-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+$we-surface: var(--ff-color-surface, var(--ant-color-bg-container));
+$we-text: var(--ff-color-text, var(--ant-color-text));
+
+.hint {
+  color: $we-muted;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.mono {
+  font-family: var(--ff-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}
+
+/* --- Warehouse map: one tile per bin, colour by bucket --- */
+
+.we-map {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.we-zone {
+  border: 1px solid $we-border;
+  border-radius: 8px;
+  padding: 12px;
+  background: $we-surface;
+}
+
+.we-zone__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.we-aisles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.we-rack {
+  border: 1px dashed $we-border;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.we-rack__title {
+  font-size: 12px;
+  color: $we-muted;
+  margin-bottom: 4px;
+}
+
+.we-level {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.we-level__label {
+  width: 28px;
+  font-size: 11px;
+  color: $we-muted;
+  text-align: right;
+}
+
+.we-bin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 34px;
+  border: 1px solid $we-border;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  color: $we-text;
+  background: $we-surface;
+
+  &:focus-visible {
+    outline: 2px solid $we-primary;
+    outline-offset: 2px;
+  }
+
+  &.is-selected {
+    outline: 2px solid $we-primary;
+  }
+}
+
+.we-bucket {
+  --we-bucket: transparent;
+  background: color-mix(in srgb, var(--we-bucket) 30%, transparent);
+  border-color: var(--we-bucket);
+}
+
+.we-bucket--empty,
+.we-bucket--free,
+.we-bucket--none,
+.we-bucket--unknown {
+  --we-bucket: #{$we-border};
+}
+
+.we-bucket--low,
+.we-bucket--ambient,
+.we-bucket--c {
+  --we-bucket: #{$we-success};
+}
+
+.we-bucket--medium,
+.we-bucket--chilled,
+.we-bucket--b {
+  --we-bucket: #{$we-info};
+}
+
+.we-bucket--high,
+.we-bucket--warm {
+  --we-bucket: #{$we-warning};
+}
+
+.we-bucket--full,
+.we-bucket--blocked,
+.we-bucket--a {
+  --we-bucket: #{$we-danger};
+}
+
+.we-bucket--frozen {
+  --we-bucket: #{$we-primary};
+}
+
+.we-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+
+  .we-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .we-swatch {
+    width: 18px;
+    height: 14px;
+    border: 1px solid $we-border;
+    border-radius: 3px;
+  }
+}
+
+.we-score {
+  display: grid;
+  grid-template-columns: 110px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.we-scan {
+  max-width: 520px;
+}
+
+.we-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

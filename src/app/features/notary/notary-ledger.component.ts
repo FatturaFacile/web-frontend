@@ -168,19 +168,19 @@ type LedgerDialog = 'payment' | 'debit' | 'release' | 'interest' | 'remit' | nul
           <nz-card data-test="kpi-balance">
             <nz-statistic
               [nzTitle]="'NOTARY.UI.ledger.accountBalance' | translate"
-              [nzValue]="amount(reconciliation.totals.dedicated_account_balance) | currency: 'EUR'"
+              [nzValue]="(amount(reconciliation.totals.dedicated_account_balance) | currency: 'EUR') ?? ''"
             ></nz-statistic>
           </nz-card>
           <nz-card data-test="kpi-sum">
             <nz-statistic
               [nzTitle]="'NOTARY.UI.ledger.sumOfDossiers' | translate"
-              [nzValue]="amount(reconciliation.totals.sum_of_dossiers) | currency: 'EUR'"
+              [nzValue]="(amount(reconciliation.totals.sum_of_dossiers) | currency: 'EUR') ?? ''"
             ></nz-statistic>
           </nz-card>
           <nz-card data-test="kpi-difference">
             <nz-statistic
               [nzTitle]="'NOTARY.UI.ledger.difference' | translate"
-              [nzValue]="amount(reconciliation.totals.difference) | currency: 'EUR'"
+              [nzValue]="(amount(reconciliation.totals.difference) | currency: 'EUR') ?? ''"
             ></nz-statistic>
             <nz-tag data-test="reconciled" [nzColor]="reconciliation.totals.reconciled ? 'green' : 'red'">{{
               (reconciliation.totals.reconciled

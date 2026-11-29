@@ -38,7 +38,7 @@ describe('WMS screens', () => {
     expect(visibleFor('completed')).toEqual([]);
   });
 
-  it('lazy routes cover the dashboard and the four pages', () => {
-    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'docks', 'picking', 'packing']);
+  it('lazy routes cover the dashboard, the pages and the enterprise area', () => {
+    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'docks', 'picking', 'enterprise', 'packing']);
   });
 });
