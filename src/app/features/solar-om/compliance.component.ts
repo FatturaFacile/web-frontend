@@ -102,7 +102,7 @@ interface Dialog {
 
     <div class="toolbar">
       <app-solar-plant-picker
-        allowClear
+        [allowClear]="true"
         [plants]="store.plants()"
         [value]="store.plantId()"
         (changed)="selectPlant($event)"

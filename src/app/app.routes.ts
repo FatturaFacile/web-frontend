@@ -1009,6 +1009,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'cutting',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('cutting'), moduleGuard('cutting')],
+    data: {
+      breadcrumb: 'NAV.CUTTING',
+      title: 'PAGE_TITLE.CUTTING_JOBS',
+    },
+    loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {

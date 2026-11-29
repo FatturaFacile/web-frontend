@@ -161,6 +161,7 @@ export * from './api/equine-api.service';
 export * from './api/statistical-surveys-api.service';
 export * from './api/pool-wellness-api.service';
 export * from './api/notary-api.service';
+export * from './api/cutting-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';
 export * from './api/franchise-network-api.service';
