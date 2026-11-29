@@ -13,7 +13,6 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { TranslateService } from '@core';
-import { BankingApiService } from '@core/api/banking-api.service';
 import { InvoiceApiService } from '@core/api/invoice-api.service';
 import { ProcurementApiService } from '@core/api/procurement-api.service';
 import {

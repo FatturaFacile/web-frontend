@@ -248,7 +248,7 @@ describe('subcontracting stores', () => {
 
       const save = vi.fn();
       vi.stubGlobal('URL', { createObjectURL: () => 'blob:x', revokeObjectURL: vi.fn() });
-      vi.spyOn(document, 'createElement').mockReturnValue({ click: save, set href(_v: string) {}, set download(_v: string) {} } as unknown as HTMLAnchorElement);
+      vi.spyOn(document, 'createElement').mockReturnValue({ click: save, href: '', download: '' } as unknown as HTMLAnchorElement);
       api.exportRegister.mockReturnValue(of(new Blob(['x'])));
 
       const outcome = await store.exportRegister('csv');

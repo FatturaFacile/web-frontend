@@ -81,7 +81,14 @@ describe('HoneyComponent', () => {
   }
 
   it('lists the batches with the moisture colour and the quality warnings', async () => {
-    const text = ((await render()).nativeElement as HTMLElement).textContent ?? '';
+    const fixture = await render();
+    const root = fixture.nativeElement as HTMLElement;
+    // Only the active tab is rendered: open the batches tab (second one) first.
+    root.querySelectorAll<HTMLElement>('.ant-tabs-tab')[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = root.textContent ?? '';
 
     expect(text).toContain('HNY-2026-ACA-001');
     expect(text).toContain('HNY-2026-CHE-001');

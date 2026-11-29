@@ -173,6 +173,8 @@ describe('ski school screens', () => {
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }
@@ -255,7 +257,7 @@ describe('ski school screens', () => {
     expect(root.querySelector('[data-test="capacity-warning"]')).not.toBeNull();
     expect((root.querySelector('[data-test="transfer"]') as HTMLButtonElement).disabled).toBe(true);
 
-    component.select('e-1', null);
+    // Swapping the two students keeps both groups within their capacity.
     component.select('e-3', 'c-1');
     fixture.detectChanges();
 

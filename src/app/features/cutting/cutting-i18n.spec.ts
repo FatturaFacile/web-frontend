@@ -54,20 +54,23 @@ function derivedKeys(): string[] {
   const values = (prefix: string, list: readonly string[]) =>
     list.map((value) => `${prefix}${value}`);
 
+  // A value shared by two enumerations (e.g. `Executed`) is one dictionary key.
   return [
-    ...values('CUTTING.V.', [
-      ...CUT_OPTIMIZATION_TYPES,
-      ...CUT_JOB_STATUSES,
-      ...CUT_SOURCE_TYPES,
-      ...CUT_GRAIN_DIRECTIONS,
-      ...CUT_REMNANT_STATUSES,
-      ...CUT_EXECUTION_STATUSES,
-      ...CUT_STOCK_KINDS,
-      'PROFILE',
-      'REMNANT',
+    ...new Set([
+      ...values('CUTTING.V.', [
+        ...CUT_OPTIMIZATION_TYPES,
+        ...CUT_JOB_STATUSES,
+        ...CUT_SOURCE_TYPES,
+        ...CUT_GRAIN_DIRECTIONS,
+        ...CUT_REMNANT_STATUSES,
+        ...CUT_EXECUTION_STATUSES,
+        ...CUT_STOCK_KINDS,
+        'PROFILE',
+        'REMNANT',
+      ]),
+      ...values('CUTTING.UI.export.', CUT_EXPORT_FORMATS),
+      ...values('CUTTING.UI.defect.type_', DEFECT_TYPES),
     ]),
-    ...values('CUTTING.UI.export.', CUT_EXPORT_FORMATS),
-    ...values('CUTTING.UI.defect.type_', DEFECT_TYPES),
   ];
 }
 

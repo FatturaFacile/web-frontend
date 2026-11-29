@@ -318,6 +318,7 @@ type GroundKey = 'hard_ground' | 'soft_ground';
                   <tr data-test="projection-row">
                     <td>{{ 'EQUINE.PPE.PROJECTION.' + projection.code | translate }}</td>
                     <td>
+                      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                       <label
                         nz-checkbox
                         [nzDisabled]="locked()"

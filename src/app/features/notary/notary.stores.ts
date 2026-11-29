@@ -103,7 +103,7 @@ export const NotarySimulatorStore = signalStore(
     let sequence = 0;
 
     return {
-      quote: async (payload: NtQuotePayload): Promise<void> => {
+      requestQuote: async (payload: NtQuotePayload): Promise<void> => {
         const current = ++sequence;
         patchState(store, { loading: true, error: null });
         try {

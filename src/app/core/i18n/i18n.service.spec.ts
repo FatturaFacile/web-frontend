@@ -228,10 +228,13 @@ describe('I18nService', () => {
       expect(String(setLocale.mock.calls[0][0].locale)).toBe('de');
 
       // German is loaded for the regional variant, then the choice is saved on the profile.
-      await vi.waitFor(() => expect(dictionaryRequests('de-CH').length + dictionaryRequests('de').length).toBeGreaterThan(0));
-      httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).forEach((req) =>
-        req.flush(dictionary(req.request.params.get('locale') ?? 'de', { k: 'Wert' })),
-      );
+      // HttpTestingController.match() removes what it returns: keep the requests to answer them.
+      const pending: TestRequest[] = [];
+      await vi.waitFor(() => {
+        pending.push(...httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')));
+        expect(pending.length).toBeGreaterThan(0);
+      });
+      pending.forEach((req) => req.flush(dictionary(req.request.params.get('locale') ?? 'de', { k: 'Wert' })));
       const profile = await vi.waitFor(() => httpTesting.expectOne((req) => req.url.endsWith('/profile/locale')));
       expect(profile.request.method).toBe('PUT');
       expect(profile.request.body).toEqual({ locale: 'de-CH' });
@@ -245,8 +248,12 @@ describe('I18nService', () => {
       httpTesting.match(() => true).forEach((req) => req.flush(dictionary(req.request.params.get('locale') ?? 'en', { k: 'v' })));
 
       const switching = service.switchLocale('fr-CH');
-      await vi.waitFor(() => expect(httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).length).toBeGreaterThanOrEqual(0));
-      httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')).forEach((req) => req.flush(dictionary('fr', { k: 'v' })));
+      const pending: TestRequest[] = [];
+      await vi.waitFor(() => {
+        pending.push(...httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')));
+        expect(pending.length).toBeGreaterThan(0);
+      });
+      pending.forEach((req) => req.flush(dictionary('fr', { k: 'v' })));
       await switching;
 
       expect(httpTesting.match((req) => req.url.endsWith('/profile/locale'))).toHaveLength(0);

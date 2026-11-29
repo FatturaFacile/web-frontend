@@ -88,7 +88,8 @@ describe('notary util', () => {
       expect(blankToNull('  ')).toBeNull();
       expect(blankToNull(' a ')).toBe('a');
       expect(toIsoDate(new Date(2028, 2, 5))).toBe('2028-03-05');
-      expect(toCents(10.005 + 0.1)).toBe(1010);
+      // 10.105 euro is 1010.5 cents: half a cent rounds up.
+      expect(toCents(10.005 + 0.1)).toBe(1011);
     });
 
     it('computes the bounds of a month, leap years included', () => {
@@ -161,7 +162,7 @@ describe('notary util', () => {
       const draft = {
         ...blankQuoteDraft(),
         price: 250000,
-        scenario: 'residential' as const,
+        scenario: 'seconda_casa' as const,
         previous_home_tax_paid: 900,
       };
 

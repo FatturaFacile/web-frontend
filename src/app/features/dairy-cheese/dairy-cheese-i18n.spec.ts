@@ -33,7 +33,18 @@ import {
 } from '../../../testing/seeded-dictionaries';
 
 /** Prefixes the code completes with a value (an enum value, an API code): derivedKeys() lists the full keys. */
-const DYNAMIC_PREFIXES = ['DAIRY.ENUM', 'DAIRY.ERROR', 'DAIRY.FLAG'];
+const DYNAMIC_PREFIXES = ['DAIRY.ENUM', 'DAIRY.ERROR', 'DAIRY.FLAG', 'DAIRY.ISSUE'];
+
+/** Issue codes of a filing validation (the part before the colon of an issue), as the API answers them. */
+const FILING_ISSUE_CODES = [
+  'period_open',
+  'no_movements',
+  'period_invalid',
+  'breeder_bdm_missing',
+  'breeder_cuaa_missing',
+  'quarantined_milk',
+  'quality_test_missing',
+];
 
 const DEADLINE_STATUSES = ['pending', 'generated', 'submitted', 'overdue'];
 const SETTLEMENT_LINES = [...DAIRY_PRICING_COMPONENTS, 'base'];
@@ -89,6 +100,7 @@ function derivedKeys(): string[] {
     ...enums('deadline_status', DEADLINE_STATUSES),
     ...values('DAIRY', 'flag', DAIRY_QUALITY_FLAGS),
     ...values('DAIRY', 'error', DAIRY_ERROR_CODES),
+    ...values('DAIRY', 'issue', FILING_ISSUE_CODES),
     ...values('DAIRY.SETTLEMENT', 'line', SETTLEMENT_LINES),
     'NAV.DAIRY_CHEESE',
     'NAV.DAIRY_CHEESE_DASHBOARD',

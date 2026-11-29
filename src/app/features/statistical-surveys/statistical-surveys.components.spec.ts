@@ -29,7 +29,7 @@ import {
   SvySubmissionComponent,
   draftOfSubmission,
 } from './statistical-surveys-submission.component';
-import { SvyDrilldownStore, SvyRunStore } from './statistical-surveys.stores';
+import { SvyCatalogStore, SvyDrilldownStore, SvyRunStore } from './statistical-surveys.stores';
 import {
   catalog,
   dashboard,
@@ -108,6 +108,8 @@ describe('statistical surveys screens', () => {
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }
@@ -618,7 +620,8 @@ describe('statistical surveys screens', () => {
       const fixture = TestBed.createComponent(SvyObligationFormComponent);
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
-      await fixture.whenStable();
+      // The form reads the catalog its host page loads: load it the same way.
+      await TestBed.inject(SvyCatalogStore).load();
       const component = fixture.componentInstance as unknown as {
         patch(change: object): void;
         onSurvey(code: string): void;

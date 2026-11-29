@@ -149,11 +149,20 @@ describe('ComplianceComponent', () => {
   });
 
   it('lists the census declarations and the movements with their document number', async () => {
-    const text =
-      ((await render(ComplianceComponent)).nativeElement as HTMLElement).textContent ?? '';
+    const fixture = await render(ComplianceComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    const censusText = root.textContent ?? '';
 
-    expect(text).toContain('2026-11-01');
-    expect(text).toContain('beekeeping.censusStatus.draft');
+    expect(censusText).toContain('2026-11-01');
+    expect(censusText).toContain('beekeeping.censusStatus.draft');
+
+    // Only the active tab is rendered: open the movements tab (second one).
+    root.querySelectorAll<HTMLElement>('.ant-tabs-tab')[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = root.textContent ?? '';
+
     expect(text).toContain('MOV-2026-0001');
     expect(text).toContain('beekeeping.movementKind.nomadism');
   });

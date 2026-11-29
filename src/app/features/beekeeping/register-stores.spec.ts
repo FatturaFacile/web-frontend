@@ -396,7 +396,7 @@ describe('TaxStore', () => {
   });
 
   it('quotes the VAT of a sale', async () => {
-    const result = await store.quote({
+    const result = await store.requestQuote({
       country: 'IT',
       product_kind: 'honey',
       sale_channel: 'direct',

@@ -114,6 +114,7 @@ export function payloadOfRows(rows: readonly ShareRow[]): EqSharePayload[] {
                 ></nz-input-number>
               </td>
               <td>
+                <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                 <label
                   nz-checkbox
                   [ngModel]="row.manager"

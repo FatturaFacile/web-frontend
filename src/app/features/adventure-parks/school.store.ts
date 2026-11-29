@@ -82,7 +82,7 @@ export const SchoolStore = signalStore(
         await load();
       },
       /** The live calculator: free and charged teachers, picnic seats and the total of a draft (the latest answer wins). */
-      async quote(params: ApQuoteParams): Promise<void> {
+      async requestQuote(params: ApQuoteParams): Promise<void> {
         const ticket = ++quoteSequence;
         try {
           const response = await firstValueFrom(api.quoteSchoolBooking(params));

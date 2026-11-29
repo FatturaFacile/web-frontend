@@ -437,6 +437,7 @@ interface InterventionForm {
             }
           </nz-select>
         </label>
+        <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
         <label nz-checkbox name="refresh_weather" [(ngModel)]="optimizeWeather">{{ 'greenCare.planner.refreshWeather' | translate }}</label>
 
         @if (store.lastOptimize(); as result) {

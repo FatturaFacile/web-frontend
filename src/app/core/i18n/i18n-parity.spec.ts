@@ -9,8 +9,32 @@ const dictionaries = seededDictionaries as Record<Language, Record<string, strin
 /** Words that are spelled the same in English and French (loan words and cognates). */
 const SAME_IN_FRENCH = new Set(['NAV.DOCS']);
 
-/** Placeholders such as `{number}` must survive the translation. */
-const placeholders = (text: string): string[] => [...text.matchAll(/\{\w+}/g)].map((m) => m[0]).sort();
+/**
+ * Placeholders such as `{number}` must survive the translation. For an ICU argument such as
+ * `{days, plural, one {# day} other {# days}}` only the argument name counts: the branch texts are translated.
+ */
+const placeholders = (text: string): string[] => {
+  const names: string[] = [];
+  let depth = 0;
+  let start = -1;
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === '{') {
+      if (depth === 0) {
+        start = index + 1;
+      }
+      depth++;
+    } else if (text[index] === '}' && depth > 0) {
+      depth--;
+      if (depth === 0) {
+        const name = /^\w+/.exec(text.slice(start, index));
+        if (name) {
+          names.push(`{${name[0]}}`);
+        }
+      }
+    }
+  }
+  return names.sort();
+};
 
 describe.skipIf(!hasSeededDictionaries)('translation dictionaries', () => {
   it('Italian and English carry the same keys', () => {

@@ -47,6 +47,7 @@ import {
             nzButtonStyle="solid"
           >
             @for (option of tools; track option) {
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label nz-radio-button [nzValue]="option">{{
                 'EQUINE.UI.silhouette.tool.' + option | translate
               }}</label>
@@ -65,6 +66,7 @@ import {
         <p class="hint">{{ 'EQUINE.UI.silhouette.hint' | translate }}</p>
       }
 
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
       <svg
         class="silhouette-canvas"
         viewBox="0 0 100 100"

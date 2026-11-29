@@ -119,8 +119,10 @@ import { VarroaStore } from './varroa.store';
         nzType="warning"
         nzShowIcon
         [nzMessage]="'beekeeping.varroa.locksTitle' | translate"
-      >
-        <div nzDescription>
+        [nzDescription]="locksDescription"
+      ></nz-alert>
+      <ng-template #locksDescription>
+        <div>
           @for (lock of varroa.locks(); track lock.hive_id) {
             <nz-tag nzColor="red"
               >🔒 {{ lock.hive_code }} ·
@@ -130,7 +132,7 @@ import { VarroaStore } from './varroa.store';
             >
           }
         </div>
-      </nz-alert>
+      </ng-template>
     }
 
     @if (canWrite) {
@@ -246,6 +248,7 @@ import { VarroaStore } from './varroa.store';
               (ngModelChange)="patch({ withdrawal_days: $event })"
             />
           </label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label
             nz-checkbox
             [ngModel]="form().whole_apiary"

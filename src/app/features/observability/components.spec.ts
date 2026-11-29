@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +53,8 @@ describe('ConnectorStatusBannerComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ConnectorStatusStore, useValue: store },
+        // Without animations NG-ZORRO emits the alert close at once instead of after the leave transition.
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: I18nService, useValue: i18n },
       ],
     });
@@ -95,6 +97,7 @@ describe('ConnectorStatusBannerComponent', () => {
     const fixture = create(store);
 
     (fixture.nativeElement.querySelector('.ant-alert-close-icon') as HTMLElement).click();
+    fixture.detectChanges();
 
     expect(store.dismiss).toHaveBeenCalledTimes(1);
   });

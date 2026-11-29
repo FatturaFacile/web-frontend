@@ -51,7 +51,8 @@ export const TaxStore = signalStore(
       patchState(store, { saving: false, profile: result.value ?? store.profile() });
       return result;
     },
-    async quote(payload: BeTaxQuotePayload): Promise<BeResult<BeTaxQuote>> {
+    // Not named `quote`: that would shadow the `quote` state signal.
+    async requestQuote(payload: BeTaxQuotePayload): Promise<BeResult<BeTaxQuote>> {
       patchState(store, { saving: true });
       const result = await attempt(async () => (await firstValueFrom(api.quoteTax(payload))).data);
       patchState(store, { saving: false, quote: result.value });
