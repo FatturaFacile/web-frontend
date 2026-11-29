@@ -903,6 +903,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'statutory_financials',
       },
       {
+        key: 'NAV.STATSURVEYS',
+        icon: 'fa-solid fa-chart-pie',
+        module: 'statistical_surveys',
+        children: [
+          {
+            key: 'NAV.STATSURVEYS_DASHBOARD',
+            route: '/statistical-surveys',
+            icon: 'fa-solid fa-list-check',
+            module: 'statistical_surveys',
+          },
+          {
+            key: 'NAV.STATSURVEYS_MAPPINGS',
+            route: '/statistical-surveys/mappings',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'statistical_surveys',
+          },
+        ],
+      },
+      {
         key: 'NAV.INTERCOMPANY',
         icon: 'fa-solid fa-diagram-project',
         module: 'intercompany',

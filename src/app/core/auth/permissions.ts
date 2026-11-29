@@ -440,6 +440,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['equine.write', 'equine.*'],
     },
   },
+  // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
+  statistical_surveys: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
+      write: ['statistical_surveys.write', 'statistical_surveys.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],

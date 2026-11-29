@@ -1018,6 +1018,23 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'statistical-surveys',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('statistical_surveys'),
+      moduleGuard('statistical_surveys'),
+    ],
+    data: {
+      breadcrumb: 'NAV.STATSURVEYS',
+      title: 'PAGE_TITLE.STATSURVEYS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/statistical-surveys/statistical-surveys.routes').then(
+        (m) => m.STATISTICAL_SURVEYS_ROUTES,
+      ),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,
