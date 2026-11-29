@@ -1035,6 +1035,30 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'pool-wellness',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('pool_wellness'),
+      moduleGuard('pool_wellness'),
+    ],
+    data: {
+      breadcrumb: 'NAV.POOL_WELLNESS',
+      title: 'PAGE_TITLE.POOL_WELLNESS_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/pool-wellness/pool-wellness.routes').then((m) => m.POOL_WELLNESS_ROUTES),
+  },
+  {
+    path: 'notary',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('notary'), moduleGuard('notary')],
+    data: {
+      breadcrumb: 'NAV.NOTARY',
+      title: 'PAGE_TITLE.NOTARY_DASHBOARD',
+    },
+    loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

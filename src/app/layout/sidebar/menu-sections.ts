@@ -2053,6 +2053,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.POOL_WELLNESS',
+        icon: 'fa-solid fa-person-swimming',
+        module: 'pool_wellness',
+        children: [
+          { key: 'NAV.POOL_WELLNESS_DASHBOARD', route: '/pool-wellness', icon: 'fa-solid fa-gauge-high', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_INSTALLATIONS', route: '/pool-wellness/installations', icon: 'fa-solid fa-water-ladder', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_CALCULATOR', route: '/pool-wellness/calculator', icon: 'fa-solid fa-flask-vial', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_CONTRACTS', route: '/pool-wellness/contracts', icon: 'fa-solid fa-file-signature', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_VISITS', route: '/pool-wellness/visits', icon: 'fa-solid fa-route', module: 'pool_wellness' },
+          { key: 'NAV.POOL_WELLNESS_REGISTER', route: '/pool-wellness/register', icon: 'fa-solid fa-clipboard-list', module: 'pool_wellness' },
+        ],
+      },
+      {
+        key: 'NAV.NOTARY',
+        icon: 'fa-solid fa-stamp',
+        module: 'notary',
+        children: [
+          { key: 'NAV.NOTARY_DASHBOARD', route: '/notary', icon: 'fa-solid fa-gauge-high', module: 'notary' },
+          { key: 'NAV.NOTARY_SIMULATOR', route: '/notary/simulator', icon: 'fa-solid fa-calculator', module: 'notary' },
+          { key: 'NAV.NOTARY_DOSSIERS', route: '/notary/dossiers', icon: 'fa-solid fa-folder-open', module: 'notary' },
+          { key: 'NAV.NOTARY_REPERTORY', route: '/notary/repertory', icon: 'fa-solid fa-book', module: 'notary' },
+          { key: 'NAV.NOTARY_LEDGER', route: '/notary/ledger', icon: 'fa-solid fa-building-columns', module: 'notary' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',

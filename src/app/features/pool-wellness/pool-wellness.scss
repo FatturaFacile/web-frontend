@@ -1,0 +1,324 @@
+/* Colours come from the design tokens (light and dark themes); status is always shown with an icon and a text too. */
+$pw-danger: var(--ff-color-danger, var(--ant-color-error));
+$pw-danger-bg: var(--ff-color-danger-bg, var(--ant-color-error-bg));
+$pw-warning: var(--ff-color-warning, var(--ant-color-warning));
+$pw-success: var(--ff-color-success, var(--ant-color-success));
+$pw-primary: var(--ff-color-primary, var(--ant-color-primary));
+$pw-border: var(--ff-color-border, var(--ant-color-border));
+$pw-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: $pw-muted;
+}
+
+.error {
+  color: $pw-danger;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+
+  .grow {
+    flex: 1 1 260px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    color: $pw-muted;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+
+  &.single {
+    grid-template-columns: 1fr;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-alert {
+  border-left: 6px solid $pw-danger;
+}
+
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Weekly route board: one column of cards per zone. */
+.week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zone-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.zone-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid $pw-border;
+  border-radius: 8px;
+}
+
+.zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid $pw-border;
+  border-left-width: 4px;
+  border-radius: 6px;
+
+  &.status-COMPLETED {
+    border-left-color: $pw-success;
+  }
+
+  &.status-PLANNED {
+    border-left-color: $pw-primary;
+  }
+
+  &.status-CANCELLED {
+    border-left-color: $pw-muted;
+    opacity: 0.75;
+  }
+}
+
+/* Langelier saturation index gauge. */
+.lsi-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lsi-svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.lsi-band-corrosive {
+  stroke: $pw-warning;
+}
+
+.lsi-band-balanced {
+  stroke: $pw-success;
+}
+
+.lsi-band-scale {
+  stroke: $pw-primary;
+}
+
+.lsi-needle {
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: transform 0.25s ease;
+  transform-origin: 100px 100px;
+}
+
+.lsi-hub {
+  fill: currentcolor;
+}
+
+.lsi-tick {
+  font-size: 9px;
+  fill: currentcolor;
+}
+
+.lsi-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.lsi-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lsi-needle {
+    transition: none;
+  }
+}
+
+/* Calculator. */
+.calc-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 5fr) minmax(320px, 7fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.parameter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid $pw-border;
+
+  .parameter-name {
+    flex: 1 1 160px;
+    font-weight: 600;
+  }
+}
+
+.out-of-spec {
+  background: $pw-danger-bg;
+}
+
+.action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.dose-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid $pw-border;
+}
+
+.json-box {
+  width: 100%;
+  min-height: 120px;
+  font-family: var(--ff-font-mono, monospace);
+}
+
+/* Visit execution. */
+.checklist-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-bottom: 1px solid $pw-border;
+}
+
+.consumable-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding: 8px 0;
+  border-bottom: 1px solid $pw-border;
+}
+
+.photo-preview {
+  max-width: 100%;
+  max-height: 140px;
+  border-radius: 6px;
+  border: 1px solid $pw-border;
+}
+
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mono {
+  font-family: var(--ff-font-mono, monospace);
+}
+
+/* Print-style visit report. */
+.report-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tablet friendly: single column layouts. */
+@media (max-width: 1024px) {
+  .calc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zone-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
