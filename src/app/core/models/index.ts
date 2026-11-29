@@ -193,3 +193,4 @@ export * from './observability.model';
 export * from './time-travel.model';
 export * from './esterometro.model';
 export * from './localization.model';
+export * from './wave-picking.models';
