@@ -26,7 +26,7 @@ describe('LotTraceabilityApiService', () => {
       expect(res.data[0].lot_number).toBe('LOT-01');
     });
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/v1/inventory/lots'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/inventory/lots'));
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('search')).toBe('LOT-01');
     expect(req.request.params.get('compliance_status')).toBe('blocked');
@@ -42,7 +42,7 @@ describe('LotTraceabilityApiService', () => {
       expect(res.compliance_status).toBe('blocked');
     });
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/v1/inventory/lots/lot-1/block'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/inventory/lots/lot-1/block'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       reason: 'Contamination',
@@ -57,7 +57,7 @@ describe('LotTraceabilityApiService', () => {
       expect(graph.direction).toBe('both');
     });
 
-    const graphReq = httpMock.expectOne((r) => r.url.endsWith('/v1/inventory/lots/lot-1/graph'));
+    const graphReq = httpMock.expectOne((r) => r.url.endsWith('/inventory/lots/lot-1/graph'));
     expect(graphReq.request.params.get('direction')).toBe('both');
     graphReq.flush({ root: { id: 'lot-1' }, direction: 'both', nodes: [], edges: [], summary: { total_nodes: 0 } });
 
@@ -65,7 +65,7 @@ describe('LotTraceabilityApiService', () => {
       expect(blob).toBeInstanceOf(Blob);
     });
 
-    const exportReq = httpMock.expectOne((r) => r.url.endsWith('/v1/inventory/lots/lot-1/recall/export'));
+    const exportReq = httpMock.expectOne((r) => r.url.endsWith('/inventory/lots/lot-1/recall/export'));
     expect(exportReq.request.params.get('format')).toBe('pdf');
     exportReq.flush(new Blob(['pdf'], { type: 'application/pdf' }));
   });

@@ -14,7 +14,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class LotTraceabilityApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/v1/inventory`;
+  private readonly baseUrl = `${environment.apiBaseUrl}/inventory`;
 
   listLots(params?: Record<string, string | number | boolean | undefined | null>): Observable<PaginatedResponse<StockLotDto>> {
     let httpParams = new HttpParams();
