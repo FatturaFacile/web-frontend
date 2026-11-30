@@ -494,6 +494,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
     },
   },
+  // Outpatient surgery clinic (Mod 309): finance and operations managers work the whole clinic.
+  surgery_clinic: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+      write: ['surgery_clinic.write', 'surgery_clinic.*'],
+    },
+  },
+  // Doctor portal of the clinic: a doctor (member) reaches the own surgeries and fees only, the API enforces it.
+  surgery_clinic_doctor: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+      write: ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+    },
+  },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
   bonded_warehouses: {
     read: [...FINANCE_READERS, 'customs', 'warehouse', 'operations_manager'],

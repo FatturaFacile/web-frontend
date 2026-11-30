@@ -1080,6 +1080,18 @@ export const routes: Routes = [
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
   },
   {
+    // The clinic pages carry `moduleGuard('surgery_clinic')` and the doctor portal `moduleGuard('surgery_clinic_doctor')` inside the child routes,
+    // so that a doctor (who has no access to the clinic management) can open the portal.
+    path: 'surgery-clinic',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('surgery_clinic')],
+    data: {
+      breadcrumb: 'NAV.SURGERY_CLINIC',
+      title: 'PAGE_TITLE.SURGERY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/surgery-clinic/surgery-clinic.routes').then((m) => m.SURGERY_CLINIC_ROUTES),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

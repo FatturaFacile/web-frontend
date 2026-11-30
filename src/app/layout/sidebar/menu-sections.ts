@@ -2099,6 +2099,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SURGERY_CLINIC',
+        icon: 'fa-solid fa-user-doctor',
+        module: 'surgery_clinic',
+        children: [
+          { key: 'NAV.SURGERY_DASHBOARD', route: '/surgery-clinic', icon: 'fa-solid fa-gauge-high', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_BOARD', route: '/surgery-clinic/board', icon: 'fa-solid fa-table-cells', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_FEES', route: '/surgery-clinic/fees', icon: 'fa-solid fa-scale-balanced', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_MASTER_DATA', route: '/surgery-clinic/master-data', icon: 'fa-solid fa-sliders', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_DOCTOR_PORTAL', route: '/surgery-clinic/doctor-portal', icon: 'fa-solid fa-stethoscope', module: 'surgery_clinic_doctor' },
+        ],
+      },
+      {
         key: 'NAV.BONDED_WAREHOUSES',
         icon: 'fa-solid fa-warehouse',
         module: 'bonded_warehouses',
