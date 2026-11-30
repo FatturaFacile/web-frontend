@@ -2063,6 +2063,20 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PRIVATE_SECURITY',
+        icon: 'fa-solid fa-user-shield',
+        module: 'private_security_vigilance',
+        children: [
+          { key: 'NAV.PRIVATE_SECURITY_OPERATIONS', route: '/private-security', icon: 'fa-solid fa-tower-broadcast', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_GUARDS', route: '/private-security/guards', icon: 'fa-solid fa-id-card-clip', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_SHIFTS', route: '/private-security/shifts', icon: 'fa-solid fa-calendar-days', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_PATROLS', route: '/private-security/patrols', icon: 'fa-solid fa-route', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_ALARMS', route: '/private-security/alarms', icon: 'fa-solid fa-bell', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_CONTRACTS', route: '/private-security/contracts', icon: 'fa-solid fa-file-contract', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_BILLING', route: '/private-security/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'private_security_billing' },
+        ],
+      },
+      {
         key: 'NAV.POOL_WELLNESS',
         icon: 'fa-solid fa-person-swimming',
         module: 'pool_wellness',

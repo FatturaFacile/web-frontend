@@ -166,6 +166,7 @@ export * from './ski-school.model';
 export * from './eyewear.model';
 export * from './electronics-repair.model';
 export * from './equine.models';
+export * from './private-security.models';
 export * from './statistical-surveys.models';
 export * from './pool-wellness.models';
 export * from './notary.models';
