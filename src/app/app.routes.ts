@@ -546,6 +546,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'certified-mail',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('certified_mail'),
+      moduleGuard('certified_mail'),
+    ],
+    data: { breadcrumb: 'NAV.CERTIFIED_MAIL', title: 'PAGE_TITLE.CERTIFIED_MAIL_INBOX' },
+    loadChildren: () =>
+      import('./features/certified-mail/certified-mail.routes').then((m) => m.CERTIFIED_MAIL_ROUTES),
+  },
+  {
     path: 'payables',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PAYABLES', title: 'PAGE_TITLE.PAYABLES_ITEMS' },

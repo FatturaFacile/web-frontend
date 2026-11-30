@@ -595,6 +595,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CERTIFIED_MAIL',
+        icon: 'fa-solid fa-envelope-circle-check',
+        module: 'certified_mail',
+        children: [
+          {
+            key: 'NAV.CERTIFIED_MAIL_INBOX',
+            route: '/certified-mail',
+            icon: 'fa-solid fa-inbox',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_DEADLINES',
+            route: '/certified-mail/deadlines',
+            icon: 'fa-solid fa-hourglass-half',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_ACCOUNTS',
+            route: '/certified-mail/accounts',
+            icon: 'fa-solid fa-at',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_TEMPLATES',
+            route: '/certified-mail/templates',
+            icon: 'fa-solid fa-file-signature',
+            module: 'certified_mail',
+          },
+        ],
+      },
+      {
         key: 'NAV.ADVENTURE_PARKS',
         icon: 'fa-solid fa-person-hiking',
         module: 'adventure_parks',

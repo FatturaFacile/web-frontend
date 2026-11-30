@@ -78,6 +78,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
   beekeeping: { issue: 542, routePrefix: '/beekeeping' },
   solar_om: { issue: 643, routePrefix: '/solar-om' },
+  certified_mail: { issue: 552, routePrefix: '/certified-mail' },
 };
 
 /**

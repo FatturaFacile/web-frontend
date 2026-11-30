@@ -708,6 +708,11 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
+  certified_mail: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+  },
   // Sales commissions and agent management (Mod 041): commissions are part of someone's pay. Owners, administrators,
   // accountants and sales managers read and maintain the conditions; the approval, invoicing and payment of a statement,
   // the fiscal parameters and the compliance exports are the `settle` ability, reserved to finance.
