@@ -3664,6 +3664,55 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.NONPROFIT',
+        icon: 'fa-solid fa-people-group',
+        module: 'associations',
+        children: [
+          {
+            key: 'NAV.NONPROFIT_DASHBOARD',
+            route: '/associations/nonprofit',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_MEMBERS',
+            route: '/associations/nonprofit/members',
+            icon: 'fa-solid fa-address-book',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_FEE_CAMPAIGN',
+            route: '/associations/nonprofit/fee-campaign',
+            icon: 'fa-solid fa-envelope-open-text',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_DONATIONS',
+            route: '/associations/nonprofit/donations',
+            icon: 'fa-solid fa-hand-holding-heart',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_FUNDS',
+            route: '/associations/nonprofit/funds',
+            icon: 'fa-solid fa-piggy-bank',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_CERTIFICATES',
+            route: '/associations/nonprofit/certificates',
+            icon: 'fa-solid fa-certificate',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_STATEMENTS',
+            route: '/associations/nonprofit/statements',
+            icon: 'fa-solid fa-file-invoice-dollar',
+            module: 'associations',
+          },
+        ],
+      },
+      {
         key: 'NAV.CHILDCARE',
         icon: 'fa-solid fa-shapes',
         module: 'childcare',

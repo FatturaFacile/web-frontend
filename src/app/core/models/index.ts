@@ -45,6 +45,7 @@ export * from './workflow.model';
 export * from './dms.model';
 export * from './contract-register.model';
 export * from './associations.model';
+export * from './nonprofit.model';
 export * from './workshop.model';
 export * from './childcare.model';
 export * from './childcare-family.model';
