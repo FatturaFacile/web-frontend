@@ -1044,6 +1044,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'msp',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('msp'), moduleGuard('msp')],
+    data: {
+      breadcrumb: 'NAV.MSP',
+      title: 'PAGE_TITLE.MSP_DASHBOARD',
+    },
+    loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
+  },
+  {
     path: 'pool-wellness',
     canActivate: [
       authGuard,

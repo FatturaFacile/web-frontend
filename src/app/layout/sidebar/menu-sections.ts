@@ -2063,6 +2063,20 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.MSP',
+        icon: 'fa-solid fa-network-wired',
+        module: 'msp',
+        children: [
+          { key: 'NAV.MSP_DASHBOARD', route: '/msp', icon: 'fa-solid fa-gauge-high', module: 'msp' },
+          { key: 'NAV.MSP_CONTRACTS', route: '/msp/contracts', icon: 'fa-solid fa-hourglass-half', module: 'msp' },
+          { key: 'NAV.MSP_SLA', route: '/msp/sla', icon: 'fa-solid fa-stopwatch', module: 'msp' },
+          { key: 'NAV.MSP_CLOUD', route: '/msp/cloud', icon: 'fa-solid fa-cloud', module: 'msp' },
+          { key: 'NAV.MSP_RECONCILIATION', route: '/msp/reconciliation', icon: 'fa-solid fa-scale-balanced', module: 'msp' },
+          { key: 'NAV.MSP_ASSETS', route: '/msp/assets', icon: 'fa-solid fa-server', module: 'msp' },
+          { key: 'NAV.MSP_RELEASE_NOTES', route: '/msp/release-notes', icon: 'fa-solid fa-bullhorn', module: 'msp' },
+        ],
+      },
+      {
         key: 'NAV.POOL_WELLNESS',
         icon: 'fa-solid fa-person-swimming',
         module: 'pool_wellness',

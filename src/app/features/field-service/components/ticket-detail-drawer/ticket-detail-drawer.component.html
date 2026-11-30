@@ -309,6 +309,7 @@
             <app-ticket-sla-panel [ticket]="currentTicket" />
             <nz-divider />
             <app-ticket-time-log [ticket]="currentTicket" (logged)="onTimeLogged()" />
+            <app-msp-ticket-panel [ticketId]="currentTicket.id" [customerId]="currentTicket.customer_id" />
             <nz-divider />
             <app-ticket-handoff [ticket]="currentTicket" (handedOff)="onToolsChanged()" />
           </nz-tab>
