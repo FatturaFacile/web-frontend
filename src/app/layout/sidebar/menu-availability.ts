@@ -245,6 +245,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/withholding-recipients',
   '/withholding-recipients/simulator',
   '/withholding-recipients/settlements',
+  '/portal-chatbot',
+  '/portal-chatbot/config',
   '/adventure-parks',
   '/adventure-parks/dressing-desk',
   '/adventure-parks/ppe',

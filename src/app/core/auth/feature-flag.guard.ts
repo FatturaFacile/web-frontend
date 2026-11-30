@@ -74,6 +74,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   distribution: { issue: 271, routePrefix: '/distribution' },
   green_care: { issue: 372, routePrefix: '/green-care' },
   withholding_recipients: { issue: 602, routePrefix: '/withholding-recipients' },
+  portal_chatbot: { issue: 553, routePrefix: '/portal-chatbot' },
   adventure_parks: { issue: 545, routePrefix: '/adventure-parks' },
   dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
   beekeeping: { issue: 542, routePrefix: '/beekeeping' },

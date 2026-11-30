@@ -201,3 +201,4 @@ export * from './localization.model';
 export * from './wave-picking.models';
 export * from './wms-enterprise.models';
 export * from './certified-mail.model';
+export * from './portal-chatbot.model';

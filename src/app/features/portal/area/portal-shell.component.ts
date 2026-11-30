@@ -4,6 +4,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { MspPortalApiService } from '@core/api/msp-portal-api.service';
 import { PortalAreaApiService } from '@core/api/portal-area-api.service';
 import { TranslatePipe } from '@shared';
+import { PortalAiChatbotWidgetComponent } from '../../portal-chatbot/portal-ai-chatbot-widget.component';
 import { PortalSessionService } from './portal-session.service';
 
 /**
@@ -12,7 +13,14 @@ import { PortalSessionService } from './portal-session.service';
  */
 @Component({
   selector: 'app-portal-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NzButtonModule, TranslatePipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NzButtonModule,
+    TranslatePipe,
+    PortalAiChatbotWidgetComponent,
+  ],
   template: `
     <header class="portal-header">
       <a class="portal-brand" routerLink="/portal/dashboard">
@@ -54,6 +62,7 @@ import { PortalSessionService } from './portal-session.service';
       </button>
     </header>
     <main class="portal-main"><router-outlet /></main>
+    <app-portal-ai-chatbot-widget mode="portal" />
     <footer class="portal-footer">
       @if (session.branding()?.support_email; as email) {
         <a [href]="'mailto:' + email">{{ email }}</a>

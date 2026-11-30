@@ -703,6 +703,29 @@ export const routes: Routes = [
       ),
   },
   {
+    // Embeddable public chat widget (Mod 307): no auth guard and no application shell; the unguessable public key of the channel is
+    // the credential. It must stay before the guarded `portal-chatbot` module.
+    path: 'chatbot/embed/:publicKey',
+    data: { publicPage: true, title: 'PAGE_TITLE.PORTAL_CHATBOT_EMBED' },
+    loadComponent: () =>
+      import('./features/portal-chatbot/chatbot-embed.page').then((m) => m.ChatbotEmbedPageComponent),
+  },
+  {
+    path: 'portal-chatbot',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('portal_chatbot'),
+      moduleGuard('portal_chatbot'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PORTAL_CHATBOT',
+      title: 'PAGE_TITLE.PORTAL_CHATBOT_CONSOLE',
+    },
+    loadChildren: () =>
+      import('./features/portal-chatbot/portal-chatbot.routes').then((m) => m.PORTAL_CHATBOT_ROUTES),
+  },
+  {
     // Public pre-check-in / kiosk waiver wizard (Mod 299): no auth guard, the unguessable ticket token is the credential, no
     // application shell. It must stay before the guarded `adventure-parks` module so the token path is not captured by it.
     path: 'adventure-parks/waiver/:token',

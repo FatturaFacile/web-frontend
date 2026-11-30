@@ -626,6 +626,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PORTAL_CHATBOT',
+        icon: 'fa-solid fa-robot',
+        module: 'portal_chatbot',
+        children: [
+          {
+            key: 'NAV.PORTAL_CHATBOT_CONSOLE',
+            route: '/portal-chatbot',
+            icon: 'fa-solid fa-headset',
+            module: 'portal_chatbot',
+          },
+          {
+            key: 'NAV.PORTAL_CHATBOT_CONFIG',
+            route: '/portal-chatbot/config',
+            icon: 'fa-solid fa-sliders',
+            module: 'portal_chatbot',
+          },
+        ],
+      },
+      {
         key: 'NAV.ADVENTURE_PARKS',
         icon: 'fa-solid fa-person-hiking',
         module: 'adventure_parks',
