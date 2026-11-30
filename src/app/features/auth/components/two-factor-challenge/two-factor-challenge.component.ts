@@ -22,18 +22,23 @@ import {
   WebAuthnService,
 } from '@core';
 import { TranslatePipe } from '@shared';
+import { createLockoutCountdown, formatCountdown, lockoutSecondsOf } from '../../lockout.util';
 
 /** Seconds before another email code may be requested when the API did not say (it throttles at about a minute). */
 const DEFAULT_RESEND_SECONDS = 60;
 
 /** Order in which the factors are offered; the recovery code is always the last resort. */
-const METHOD_ORDER: readonly TwoFactorMethod[] = ['totp', 'email', 'sms', 'webauthn', 'recovery_code'];
+const METHOD_ORDER: readonly TwoFactorMethod[] = ['totp', 'email', 'sms', 'push', 'webauthn', 'recovery_code'];
+
+/** Milliseconds between two polls of the push approval. */
+export const PUSH_POLL_INTERVAL_MS = 2000;
 
 const METHOD_ICON: Readonly<Record<TwoFactorMethod, string>> = {
   totp: 'mobile',
   email: 'mail',
   sms: 'message',
   webauthn: 'safety-certificate',
+  push: 'bell',
   recovery_code: 'key',
 };
 
@@ -71,6 +76,15 @@ type CodeChannel = 'email' | 'sms';
 
       @if (errorMessage(); as message) {
         <nz-alert class="challenge-alert" nzType="error" nzShowIcon [nzMessage]="message" data-testid="challenge-error" />
+      }
+      @if (lockRemaining() > 0) {
+        <nz-alert
+          class="challenge-alert"
+          nzType="warning"
+          nzShowIcon
+          [nzMessage]="'security.login.locked_countdown' | translate: { time: lockLabel() }"
+          data-testid="challenge-locked"
+        />
       }
 
       <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -208,6 +222,45 @@ type CodeChannel = 'email' | 'sms';
               <p class="sent" role="status">{{ 'auth.mfa.challenge.webauthn_prompt' | translate }}</p>
             }
           }
+          @case ('push') {
+            <p class="hint">{{ 'security.push.challenge_hint' | translate }}</p>
+            @switch (pushState()) {
+              @case ('idle') {}
+              @case ('waiting') {
+                <p class="push-number" data-testid="push-number" aria-live="polite">{{ pushNumber() }}</p>
+                <p class="sent" role="status" data-testid="push-waiting">{{ 'security.push.challenge_waiting' | translate }}</p>
+              }
+              @case ('starting') {
+                <p class="sent" role="status" data-testid="push-starting">{{ 'security.push.challenge_starting' | translate }}</p>
+              }
+              @case ('approved') {
+                <p class="sent" role="status" data-testid="push-approved">{{ 'security.push.challenge_approved' | translate }}</p>
+              }
+              @case ('denied') {
+                <p class="push-failed" role="alert" data-testid="push-denied">{{ 'security.push.challenge_denied' | translate }}</p>
+              }
+              @case ('expired') {
+                <p class="push-failed" role="alert" data-testid="push-expired">{{ 'security.push.challenge_expired' | translate }}</p>
+              }
+              @default {
+                <p class="push-failed" role="alert" data-testid="push-failed">{{ 'security.push.challenge_failed' | translate }}</p>
+              }
+            }
+            @if (pushState() === 'denied' || pushState() === 'expired' || pushState() === 'failed') {
+              <button
+                nz-button
+                nzType="primary"
+                nzSize="large"
+                nzBlock
+                type="button"
+                data-testid="push-retry"
+                [disabled]="lockRemaining() > 0"
+                (click)="startPush()"
+              >
+                {{ 'security.push.challenge_retry' | translate }}
+              </button>
+            }
+          }
           @case ('recovery_code') {
             <p class="hint">{{ 'auth.mfa.challenge.recovery_hint' | translate }}</p>
             <nz-form-item>
@@ -253,12 +306,13 @@ type CodeChannel = 'email' | 'sms';
             type="button"
             data-testid="use-security-key"
             [nzLoading]="isWaitingForKey()"
+            [disabled]="lockRemaining() > 0"
             (click)="useSecurityKey()"
           >
             <nz-icon nzType="safety-certificate" />
             {{ 'auth.mfa.challenge.webauthn_button' | translate }}
           </button>
-        } @else {
+        } @else if (method() !== 'push') {
           <button
             nz-button
             nzType="primary"
@@ -326,6 +380,17 @@ type CodeChannel = 'email' | 'sms';
     .sent {
       margin: 0 0 var(--space-3, 12px);
       color: var(--primary-color);
+    }
+    .push-number {
+      margin: 0 0 var(--space-3, 12px);
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--primary-color);
+    }
+    .push-failed {
+      margin: 0 0 var(--space-3, 12px);
+      color: var(--error-color, #cf1322);
     }
     .resend-row {
       margin-bottom: var(--space-3, 12px);
@@ -401,6 +466,16 @@ export class TwoFactorChallengeComponent implements OnInit {
   protected readonly smsDispatched = linkedSignal(() => this.smsCodeSent());
   protected readonly smsResendIn = signal(0);
 
+  /** Countdown of an account lock (423) and its `m:ss` label. */
+  private readonly lockout = createLockoutCountdown(this.destroyRef);
+  protected readonly lockRemaining = this.lockout.remaining;
+  protected readonly lockLabel = computed(() => formatCountdown(this.lockRemaining()));
+
+  /** Push approval: `starting` while the request opens, `waiting` with the number, then the answer. */
+  protected readonly pushState = signal<'idle' | 'starting' | 'waiting' | 'approved' | 'denied' | 'expired' | 'failed'>('idle');
+  protected readonly pushNumber = signal<number | null>(null);
+  private pushRequestId: string | null = null;
+  private pushTimer: ReturnType<typeof setInterval> | null = null;
   protected readonly form = this.fb.group({
     code: this.fb.control(''),
     recoveryCode: this.fb.control(''),
@@ -415,6 +490,7 @@ export class TwoFactorChallengeComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.stopCountdown();
       this.stopCountdown('sms');
+      this.stopPushPolling();
     });
   }
 
@@ -425,6 +501,9 @@ export class TwoFactorChallengeComponent implements OnInit {
     if (this.smsCodeSent()) {
       this.startCountdown(DEFAULT_RESEND_SECONDS, 'sms');
     }
+    if (this.method() === 'push') {
+      this.startPush();
+    }
   }
 
   protected iconOf(method: TwoFactorMethod): string {
@@ -432,13 +511,21 @@ export class TwoFactorChallengeComponent implements OnInit {
   }
 
   protected selectMethod(method: TwoFactorMethod): void {
+    this.stopPushPolling();
+    this.pushState.set('idle');
     this.method.set(method);
     this.errorMessage.set(null);
+    if (method === 'push') {
+      this.startPush();
+    }
     this.form.controls.code.reset('');
     this.form.controls.recoveryCode.reset('');
   }
 
   protected canSubmit(): boolean {
+    if (this.lockRemaining() > 0) {
+      return false;
+    }
     const { code, recoveryCode } = this.form.getRawValue();
     return this.method() === 'recovery_code' ? recoveryCode.trim() !== '' : code.trim() !== '';
   }
@@ -517,7 +604,7 @@ export class TwoFactorChallengeComponent implements OnInit {
 
   /** Asks the browser for the security key and answers the challenge with its signed assertion. */
   protected async useSecurityKey(): Promise<void> {
-    if (this.isWaitingForKey()) {
+    if (this.isWaitingForKey() || this.lockRemaining() > 0) {
       return;
     }
     if (!this.webauthn.isSupported()) {
@@ -554,6 +641,76 @@ export class TwoFactorChallengeComponent implements OnInit {
     }
   }
 
+  /** Opens the push approval, shows the number to choose on the phone and polls until it is answered. */
+  protected startPush(): void {
+    if (this.lockRemaining() > 0 || this.pushState() === 'starting') {
+      return;
+    }
+    this.stopPushPolling();
+    this.errorMessage.set(null);
+    this.pushState.set('starting');
+    this.authApi.requestTwoFactorPush(this.challengeToken()).subscribe({
+      next: (res) => {
+        this.pushRequestId = res.data.request_id;
+        this.pushNumber.set(res.data.number);
+        this.pushState.set('waiting');
+        this.pushTimer = setInterval(() => this.pollPush(), PUSH_POLL_INTERVAL_MS);
+      },
+      error: (err: unknown) => {
+        this.pushState.set('failed');
+        this.handleError(err, 'send');
+      },
+    });
+  }
+
+  private pollPush(): void {
+    const requestId = this.pushRequestId;
+    if (requestId === null) {
+      return;
+    }
+    this.authApi.twoFactorPushStatus(this.challengeToken(), requestId).subscribe({
+      next: (res) => {
+        const status = res.data.status;
+        if (status === 'approved') {
+          this.stopPushPolling();
+          this.pushState.set('approved');
+          this.completePush(requestId);
+        } else if (status === 'denied' || status === 'expired') {
+          this.stopPushPolling();
+          this.pushState.set(status);
+        }
+      },
+      error: (err: unknown) => {
+        this.stopPushPolling();
+        this.pushState.set('failed');
+        this.handleError(err, 'send');
+      },
+    });
+  }
+
+  private completePush(requestId: string): void {
+    this.isSubmitting.set(true);
+    this.authApi.twoFactorChallenge(this.payload({ push: { request_id: requestId } })).subscribe({
+      next: (res) => {
+        this.isSubmitting.set(false);
+        this.complete(res.data);
+      },
+      error: (err: unknown) => {
+        this.isSubmitting.set(false);
+        this.pushState.set('failed');
+        this.handleError(err, 'verify');
+      },
+    });
+  }
+
+  private stopPushPolling(): void {
+    if (this.pushTimer !== null) {
+      clearInterval(this.pushTimer);
+      this.pushTimer = null;
+    }
+    this.pushRequestId = null;
+  }
+
   private payload(proof: Partial<TwoFactorChallengePayload>): TwoFactorChallengePayload {
     const { remember, deviceName } = this.form.getRawValue();
     const remembered = this.trustedDevicesEnabled() && remember;
@@ -587,9 +744,18 @@ export class TwoFactorChallengeComponent implements OnInit {
         }
         this.errorMessage.set(this.i18n.translate(viaKey ? 'auth.mfa.error.webauthn_failed' : 'auth.mfa.error.invalid_code'));
         return;
-      case 423:
-        this.restart.emit(this.i18n.translate('auth.mfa.error.account_locked'));
+      case 423: {
+        // The API says how long the lock lasts: stay on the challenge and count down; without it, go back to the login.
+        const seconds = lockoutSecondsOf(err);
+        if (seconds === null || seconds <= 0) {
+          this.restart.emit(this.i18n.translate('auth.mfa.error.account_locked'));
+          return;
+        }
+        this.stopPushPolling();
+        this.lockout.start(seconds);
+        this.errorMessage.set(this.i18n.translate('auth.mfa.error.account_locked'));
         return;
+      }
       case 403:
         // The tenant does not allow this method, or the sign-in comes from a place the tenant does not allow.
         if (authProblemOf(err) === AUTH_PROBLEM.TwoFactorMethodNotAllowed) {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -37,6 +37,7 @@ import { firstValueFrom } from 'rxjs';
 import { purgeLegacyTokenKeys } from '@core/auth/token-storage.service';
 import { ResendVerificationComponent } from '../../components/resend-verification.component';
 import { TwoFactorChallengeComponent } from '../../components/two-factor-challenge/two-factor-challenge.component';
+import { createLockoutCountdown, formatCountdown, lockoutSecondsOf } from '../../lockout.util';
 
 const DEFAULT_RETURN_URL = '/sales/invoices';
 
@@ -81,6 +82,11 @@ export class LoginComponent {
   protected readonly currentLang = this.i18n.currentLanguage;
 
   protected readonly isSubmitting = signal(false);
+
+  /** Countdown of an account lock (423): the sign-in stays disabled until it ends. */
+  private readonly lockout = createLockoutCountdown(this.destroyRef);
+  protected readonly lockRemaining = this.lockout.remaining;
+  protected readonly lockLabel = computed(() => formatCountdown(this.lockRemaining()));
   protected readonly passwordVisible = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly needsVerification = signal(false);
@@ -294,6 +300,10 @@ export class LoginComponent {
       // The problem detail says how long the lock lasts, in the language of the user; the generic text is the fallback.
       const detail = (err.error as { detail?: unknown } | null)?.detail;
       this.errorMessage.set(typeof detail === 'string' && detail !== '' ? detail : this.i18n.translate('auth.mfa.error.account_locked'));
+      const seconds = lockoutSecondsOf(err);
+      if (seconds !== null && seconds > 0) {
+        this.lockout.start(seconds);
+      }
       return;
     }
     if (err instanceof HttpErrorResponse && err.status === 403) {

@@ -11,6 +11,15 @@
       @if (errorMessage(); as message) {
         <nz-alert class="login-alert" nzType="error" nzShowIcon [nzMessage]="message" />
       }
+      @if (lockRemaining() > 0) {
+        <nz-alert
+          class="login-alert"
+          nzType="warning"
+          nzShowIcon
+          data-testid="login-locked"
+          [nzMessage]="'security.login.locked_countdown' | translate: { time: lockLabel() }"
+        />
+      }
       @if (needsVerification()) {
         <app-resend-verification [email]="loginForm.controls.email.value" />
       }
@@ -107,7 +116,7 @@
             nzBlock
             type="submit"
             [nzLoading]="isSubmitting()"
-            [disabled]="loginForm.invalid"
+            [disabled]="loginForm.invalid || lockRemaining() > 0"
           >
             {{ "AUTH.SUBMIT_BTN" | translate }}
           </button>
