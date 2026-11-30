@@ -91,4 +91,6 @@ export type ForbiddenCode =
   | 'permission_denied'
   | 'mfa_required'
   | 'company_access_revoked'
-  | 'mfa_cannot_be_disabled';
+  | 'mfa_cannot_be_disabled'
+  | 'conditional_access_denied'
+  | 'mfa_method_not_allowed';

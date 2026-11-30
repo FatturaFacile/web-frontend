@@ -141,6 +141,8 @@ export const AUTH_PROBLEM = {
   TwoFactorChallengeInvalid: 'urn:fatturafacile:problem:two-factor-challenge-invalid',
   TwoFactorCodeInvalid: 'urn:fatturafacile:problem:two-factor-code-invalid',
   TwoFactorSetupRequired: 'urn:fatturafacile:problem:two-factor-setup-required',
+  ConditionalAccessDenied: 'urn:fatturafacile:problem:conditional-access-denied',
+  TwoFactorMethodNotAllowed: 'urn:fatturafacile:problem:two-factor-method-not-allowed',
 } as const;
 
 /** Statuses of the challenge calls that the login screen renders inline (no global toast, no sign-out). */

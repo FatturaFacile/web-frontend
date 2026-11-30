@@ -7,6 +7,9 @@ import type { ApiResponse } from './api.models';
 
 export type TwoFactorRequirement = 'none' | 'all' | 'roles';
 
+/** Second factor methods a tenant can allow (empty list: every method). */
+export type AllowedMfaMethod = 'totp' | 'webauthn' | 'email' | 'sms' | 'push';
+
 export interface SecurityPolicy {
   password: {
     min_length: number;
@@ -29,10 +32,21 @@ export interface SecurityPolicy {
   session: {
     idle_timeout_minutes: number | null;
     max_concurrent_sessions: number | null;
+    /** Maximum lifetime of an access, however active it is. */
+    absolute_timeout_hours: number | null;
   };
   two_factor: {
     require_for: TwoFactorRequirement;
     roles: string[];
+    allowed_methods: AllowedMfaMethod[];
+    /** Hours after joining during which a member may still finish the second factor setup. */
+    grace_period_hours: number;
+  };
+  conditional_access: {
+    /** ISO 3166-1 alpha-2 codes; empty means no country restriction. */
+    allowed_countries: string[];
+    /** IPv4/IPv6 addresses or CIDR networks; empty means no address restriction. */
+    allowed_ips: string[];
   };
   sso_only: boolean;
   sso_ready: boolean;
@@ -44,6 +58,7 @@ export interface UpdateSecurityPolicyPayload {
   lockout?: Partial<SecurityPolicy['lockout']>;
   session?: Partial<SecurityPolicy['session']>;
   two_factor?: Partial<SecurityPolicy['two_factor']>;
+  conditional_access?: Partial<SecurityPolicy['conditional_access']>;
   sso_only?: boolean;
 }
 
@@ -279,4 +294,66 @@ export interface SecurityPageMeta {
 
 export interface SecurityPagedResponse<T> extends ApiResponse<T[]> {
   meta: SecurityPageMeta;
+}
+
+export type PostureCategoryStatus = 'pass' | 'partial' | 'fail';
+export type PostureSeverity = 'high' | 'medium' | 'low';
+export type PostureGrade = 'A' | 'B' | 'C' | 'D' | 'E';
+
+/** Policy form anchor a posture recommendation points at. */
+export type PostureSetting =
+  | 'password'
+  | 'password.check_breached'
+  | 'two_factor.require_for'
+  | 'two_factor.report'
+  | 'two_factor.allowed_methods'
+  | 'conditional_access'
+  | 'session';
+
+export interface PostureCategory {
+  key: string;
+  translation_key: string;
+  score: number;
+  max: number;
+  status: PostureCategoryStatus;
+}
+
+export interface PostureRecommendation {
+  key: string;
+  translation_key: string;
+  severity: PostureSeverity;
+  points: number;
+  setting: PostureSetting;
+}
+
+/** `GET /settings/security/posture`: the real-time security posture score (0-100) of the tenant. */
+export interface SecurityPosture {
+  score: number;
+  grade: PostureGrade;
+  categories: PostureCategory[];
+  recommendations: PostureRecommendation[];
+  mfa_adoption: { enrolled: number; total: number; percent: number; passkey_users: number };
+}
+
+export type MfaComplianceStatus = 'compliant' | 'grace' | 'non_compliant' | 'not_required';
+
+export interface MfaComplianceRow {
+  user_id: string;
+  name: string;
+  email: string;
+  role: string | null;
+  mfa_required: boolean;
+  mfa_enrolled: boolean;
+  methods: string[];
+  status: MfaComplianceStatus;
+  grace_ends_at: string | null;
+  last_login_at: string | null;
+}
+
+export interface MfaReportFilters {
+  status?: MfaComplianceStatus;
+  role?: string;
+  search?: string;
+  page?: number;
+  per_page?: number;
 }
