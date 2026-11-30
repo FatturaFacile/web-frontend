@@ -149,6 +149,7 @@ export * from './api/customer-satisfaction-api.service';
 export * from './api/subcontracting-api.service';
 export * from './api/down-payments-api.service';
 export * from './api/observability-api.service';
+export * from './api/siem-api.service';
 export * from './api/time-travel-api.service';
 export * from './telemetry';
 export * from './api/swiss-ebill-api.service';

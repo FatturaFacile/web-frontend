@@ -1245,6 +1245,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'security/siem',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.CONSOLE', title: 'PAGE_TITLE.SIEM' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.SIEM_ROUTES),
+  },
+  {
+    path: 'security/sessions',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.MY_SESSIONS', title: 'PAGE_TITLE.SIEM_MY_SESSIONS' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.MY_SESSIONS_ROUTES),
+  },
+  {
     path: 'observability',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.OBSERVABILITY', title: 'PAGE_TITLE.CONNECTOR_STATUS' },

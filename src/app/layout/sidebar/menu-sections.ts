@@ -4172,6 +4172,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'audit_trail',
           },
           {
+            key: 'SIEM.NAV.MY_SESSIONS',
+            route: '/security/sessions',
+            icon: 'fa-solid fa-laptop-code',
+          },
+          {
+            key: 'SIEM.NAV.CONSOLE',
+            route: '/security/siem',
+            icon: 'fa-solid fa-user-shield',
+            module: 'siem',
+          },
+          {
             key: 'settings.audit.nav',
             route: '/settings/audit',
             icon: 'fa-solid fa-link',
