@@ -1027,6 +1027,23 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'private-security',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('private_security_vigilance'),
+      moduleGuard('private_security_vigilance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PRIVATE_SECURITY',
+      title: 'PAGE_TITLE.PRIVATE_SECURITY_OPERATIONS',
+    },
+    loadChildren: () =>
+      import('./features/private-security/private-security.routes').then(
+        (m) => m.PRIVATE_SECURITY_ROUTES,
+      ),
+  },
+  {
     path: 'statistical-surveys',
     canActivate: [
       authGuard,
