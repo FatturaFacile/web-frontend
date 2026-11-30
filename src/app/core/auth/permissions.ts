@@ -844,6 +844,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Adventure parks and educational farms (Mod 299): managers and operators run the dressing desk, the PPE register and the
   // school bookings; generating the FatturaPA of a school trip is the `invoice` ability (owners, administrators, accountants).
+  // Portal AI chatbot (Mod 307): finance, operations and service staff read the handoff desk and the audit; they and the technicians
+  // answer the handed-off conversations; configuring channels and knowledge is the same write ability.
+  portal_chatbot: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'sales', 'technician'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['portal_chatbot.read', 'portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+      write: ['portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+    },
+  },
   adventure_parks: {
     read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'manager', 'operator'],
     write: ['owner', 'admin', 'accountant', 'manager', 'operator'],
