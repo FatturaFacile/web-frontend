@@ -42,9 +42,18 @@ for (const page of PAGES) {
 }
 
 test('keyboard: Tab reaches an interactive element with a visible focus ring', async ({ page }) => {
+  test.setTimeout(120_000); // a cold dev server may need a while before the login form renders
+  // The shell does not start until the translations arrive: serve a minimal dictionary instead of the API's 404.
+  await page.route('**/api/v1/i18n/dictionary*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }),
+    }),
+  );
   await page.goto('/login');
   await page.waitForLoadState('networkidle');
-  await page.locator('input').first().waitFor();
+  await page.locator('input').first().waitFor({ timeout: 90_000 });
   await page.keyboard.press('Tab');
   const outline = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
