@@ -291,7 +291,9 @@ export class LoginComponent {
       return;
     }
     if (err instanceof HttpErrorResponse && err.status === 423) {
-      this.errorMessage.set(this.i18n.translate('auth.mfa.error.account_locked'));
+      // The problem detail says how long the lock lasts, in the language of the user; the generic text is the fallback.
+      const detail = (err.error as { detail?: unknown } | null)?.detail;
+      this.errorMessage.set(typeof detail === 'string' && detail !== '' ? detail : this.i18n.translate('auth.mfa.error.account_locked'));
       return;
     }
     if (err instanceof HttpErrorResponse && err.status === 403) {
@@ -310,6 +312,14 @@ export class LoginComponent {
     );
   }
 
+  /** The IP or country of the sign-in is outside the tenant allow lists: say which, with the server text as the detail. */
+  private conditionalAccessMessage(err: HttpErrorResponse): string {
+    const body = err.error as { reason?: unknown; detail?: unknown } | null;
+    const reason = body?.reason === 'country_not_allowed' ? 'country' : 'ip';
+    const detail = typeof body?.detail === 'string' ? body.detail : '';
+    return `${this.i18n.translate('security.login.conditional_access_' + reason)} ${detail}`.trim();
+  }
+
   private forbiddenMessage(err: HttpErrorResponse): string {
     switch (authProblemOf(err)) {
       case AUTH_PROBLEM.EmailNotVerified:
@@ -319,6 +329,8 @@ export class LoginComponent {
         return this.i18n.translate('AUTH.APPROVAL_PENDING');
       case AUTH_PROBLEM.TenantAccessRejected:
         return this.i18n.translate('AUTH.ACCESS_REJECTED');
+      case AUTH_PROBLEM.ConditionalAccessDenied:
+        return this.conditionalAccessMessage(err);
       default: {
         const body = err.error as { detail?: unknown } | null;
         return typeof body?.detail === 'string'

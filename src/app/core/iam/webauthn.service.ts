@@ -80,6 +80,8 @@ export class WebAuthnService {
       id: credential.id,
       rawId: toBase64Url(credential.rawId),
       type: credential.type,
+      // `platform` (built-in biometric) or `cross-platform` (security key); null when the browser does not say.
+      authenticatorAttachment: credential.authenticatorAttachment ?? null,
       response: {
         clientDataJSON: toBase64Url(response.clientDataJSON),
         attestationObject: toBase64Url(response.attestationObject),

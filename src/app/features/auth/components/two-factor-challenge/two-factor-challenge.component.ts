@@ -590,6 +590,16 @@ export class TwoFactorChallengeComponent implements OnInit {
       case 423:
         this.restart.emit(this.i18n.translate('auth.mfa.error.account_locked'));
         return;
+      case 403:
+        // The tenant does not allow this method, or the sign-in comes from a place the tenant does not allow.
+        if (authProblemOf(err) === AUTH_PROBLEM.TwoFactorMethodNotAllowed) {
+          this.errorMessage.set(this.i18n.translate('security.login.method_not_allowed'));
+        } else if (authProblemOf(err) === AUTH_PROBLEM.ConditionalAccessDenied) {
+          this.restart.emit(this.i18n.translate('security.login.conditional_access_denied'));
+        } else {
+          this.errorMessage.set(this.i18n.translate('ERRORS.GENERIC', { status: err.status }));
+        }
+        return;
       case 429: {
         if (kind === 'send') {
           const seconds = retryAfterSeconds(err) ?? DEFAULT_RESEND_SECONDS;

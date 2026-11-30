@@ -546,6 +546,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'certified-mail',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('certified_mail'),
+      moduleGuard('certified_mail'),
+    ],
+    data: { breadcrumb: 'NAV.CERTIFIED_MAIL', title: 'PAGE_TITLE.CERTIFIED_MAIL_INBOX' },
+    loadChildren: () =>
+      import('./features/certified-mail/certified-mail.routes').then((m) => m.CERTIFIED_MAIL_ROUTES),
+  },
+  {
     path: 'payables',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PAYABLES', title: 'PAGE_TITLE.PAYABLES_ITEMS' },
@@ -1027,6 +1039,23 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'private-security',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('private_security_vigilance'),
+      moduleGuard('private_security_vigilance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PRIVATE_SECURITY',
+      title: 'PAGE_TITLE.PRIVATE_SECURITY_OPERATIONS',
+    },
+    loadChildren: () =>
+      import('./features/private-security/private-security.routes').then(
+        (m) => m.PRIVATE_SECURITY_ROUTES,
+      ),
+  },
+  {
     path: 'statistical-surveys',
     canActivate: [
       authGuard,
@@ -1042,6 +1071,15 @@ export const routes: Routes = [
       import('./features/statistical-surveys/statistical-surveys.routes').then(
         (m) => m.STATISTICAL_SURVEYS_ROUTES,
       ),
+  },
+  {
+    path: 'msp',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('msp'), moduleGuard('msp')],
+    data: {
+      breadcrumb: 'NAV.MSP',
+      title: 'PAGE_TITLE.MSP_DASHBOARD',
+    },
+    loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
   },
   {
     path: 'pool-wellness',
@@ -1078,6 +1116,18 @@ export const routes: Routes = [
     },
     loadChildren: () =>
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
+  },
+  {
+    // The clinic pages carry `moduleGuard('surgery_clinic')` and the doctor portal `moduleGuard('surgery_clinic_doctor')` inside the child routes,
+    // so that a doctor (who has no access to the clinic management) can open the portal.
+    path: 'surgery-clinic',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('surgery_clinic')],
+    data: {
+      breadcrumb: 'NAV.SURGERY_CLINIC',
+      title: 'PAGE_TITLE.SURGERY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/surgery-clinic/surgery-clinic.routes').then((m) => m.SURGERY_CLINIC_ROUTES),
   },
   {
     path: 'bonded-warehouses',

@@ -595,6 +595,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CERTIFIED_MAIL',
+        icon: 'fa-solid fa-envelope-circle-check',
+        module: 'certified_mail',
+        children: [
+          {
+            key: 'NAV.CERTIFIED_MAIL_INBOX',
+            route: '/certified-mail',
+            icon: 'fa-solid fa-inbox',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_DEADLINES',
+            route: '/certified-mail/deadlines',
+            icon: 'fa-solid fa-hourglass-half',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_ACCOUNTS',
+            route: '/certified-mail/accounts',
+            icon: 'fa-solid fa-at',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_TEMPLATES',
+            route: '/certified-mail/templates',
+            icon: 'fa-solid fa-file-signature',
+            module: 'certified_mail',
+          },
+        ],
+      },
+      {
         key: 'NAV.ADVENTURE_PARKS',
         icon: 'fa-solid fa-person-hiking',
         module: 'adventure_parks',
@@ -2063,6 +2094,34 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PRIVATE_SECURITY',
+        icon: 'fa-solid fa-user-shield',
+        module: 'private_security_vigilance',
+        children: [
+          { key: 'NAV.PRIVATE_SECURITY_OPERATIONS', route: '/private-security', icon: 'fa-solid fa-tower-broadcast', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_GUARDS', route: '/private-security/guards', icon: 'fa-solid fa-id-card-clip', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_SHIFTS', route: '/private-security/shifts', icon: 'fa-solid fa-calendar-days', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_PATROLS', route: '/private-security/patrols', icon: 'fa-solid fa-route', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_ALARMS', route: '/private-security/alarms', icon: 'fa-solid fa-bell', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_CONTRACTS', route: '/private-security/contracts', icon: 'fa-solid fa-file-contract', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_BILLING', route: '/private-security/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'private_security_billing' },
+        ],
+      },
+      {
+        key: 'NAV.MSP',
+        icon: 'fa-solid fa-network-wired',
+        module: 'msp',
+        children: [
+          { key: 'NAV.MSP_DASHBOARD', route: '/msp', icon: 'fa-solid fa-gauge-high', module: 'msp' },
+          { key: 'NAV.MSP_CONTRACTS', route: '/msp/contracts', icon: 'fa-solid fa-hourglass-half', module: 'msp' },
+          { key: 'NAV.MSP_SLA', route: '/msp/sla', icon: 'fa-solid fa-stopwatch', module: 'msp' },
+          { key: 'NAV.MSP_CLOUD', route: '/msp/cloud', icon: 'fa-solid fa-cloud', module: 'msp' },
+          { key: 'NAV.MSP_RECONCILIATION', route: '/msp/reconciliation', icon: 'fa-solid fa-scale-balanced', module: 'msp' },
+          { key: 'NAV.MSP_ASSETS', route: '/msp/assets', icon: 'fa-solid fa-server', module: 'msp' },
+          { key: 'NAV.MSP_RELEASE_NOTES', route: '/msp/release-notes', icon: 'fa-solid fa-bullhorn', module: 'msp' },
+        ],
+      },
+      {
         key: 'NAV.POOL_WELLNESS',
         icon: 'fa-solid fa-person-swimming',
         module: 'pool_wellness',
@@ -2096,6 +2155,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           { key: 'NAV.NUTRITION_PATIENTS', route: '/nutrition/patients', icon: 'fa-solid fa-users', module: 'nutrition' },
           { key: 'NAV.NUTRITION_BILLING_PROFILE', route: '/nutrition/billing-profile', icon: 'fa-solid fa-file-invoice-dollar', module: 'nutrition' },
           { key: 'NAV.NUTRITION_PORTAL', route: '/nutrition/my', icon: 'fa-solid fa-mobile-screen', module: 'nutrition_patient' },
+        ],
+      },
+      {
+        key: 'NAV.SURGERY_CLINIC',
+        icon: 'fa-solid fa-user-doctor',
+        module: 'surgery_clinic',
+        children: [
+          { key: 'NAV.SURGERY_DASHBOARD', route: '/surgery-clinic', icon: 'fa-solid fa-gauge-high', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_BOARD', route: '/surgery-clinic/board', icon: 'fa-solid fa-table-cells', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_FEES', route: '/surgery-clinic/fees', icon: 'fa-solid fa-scale-balanced', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_MASTER_DATA', route: '/surgery-clinic/master-data', icon: 'fa-solid fa-sliders', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_DOCTOR_PORTAL', route: '/surgery-clinic/doctor-portal', icon: 'fa-solid fa-stethoscope', module: 'surgery_clinic_doctor' },
         ],
       },
       {
