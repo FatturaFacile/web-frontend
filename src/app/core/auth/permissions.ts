@@ -449,6 +449,64 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['equine.write', 'equine.*'],
     },
   },
+  // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads; every area of writes has its own module so a role can be
+  // granted one area only (guards, licenses, shifts, field operations, dispatch, billing). The guards on the street are members: they scan and close interventions.
+  private_security_vigilance: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.write', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_guards: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'hr'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_licenses: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'hr'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_shifts: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_field: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'member'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.field', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_dispatch: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_billing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+    },
+  },
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
     read: FINANCE_READERS,
@@ -456,6 +514,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     grants: {
       read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
       write: ['statistical_surveys.write', 'statistical_surveys.*'],
+    },
+  },
+  // Software house, system integrator and MSP (Mod 281): service desk and finance roles write; sales and technicians read.
+  msp: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['msp.read', 'msp.write', 'msp.*'],
+      write: ['msp.write', 'msp.*'],
     },
   },
   // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.

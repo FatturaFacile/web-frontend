@@ -1027,6 +1027,23 @@ export const routes: Routes = [
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
   },
   {
+    path: 'private-security',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('private_security_vigilance'),
+      moduleGuard('private_security_vigilance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PRIVATE_SECURITY',
+      title: 'PAGE_TITLE.PRIVATE_SECURITY_OPERATIONS',
+    },
+    loadChildren: () =>
+      import('./features/private-security/private-security.routes').then(
+        (m) => m.PRIVATE_SECURITY_ROUTES,
+      ),
+  },
+  {
     path: 'statistical-surveys',
     canActivate: [
       authGuard,
@@ -1042,6 +1059,15 @@ export const routes: Routes = [
       import('./features/statistical-surveys/statistical-surveys.routes').then(
         (m) => m.STATISTICAL_SURVEYS_ROUTES,
       ),
+  },
+  {
+    path: 'msp',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('msp'), moduleGuard('msp')],
+    data: {
+      breadcrumb: 'NAV.MSP',
+      title: 'PAGE_TITLE.MSP_DASHBOARD',
+    },
+    loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
   },
   {
     path: 'pool-wellness',
