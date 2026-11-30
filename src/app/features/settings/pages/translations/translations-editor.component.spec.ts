@@ -114,8 +114,8 @@ describe('TranslationsEditorComponent', () => {
     });
 
     it('debounces the search text and trims it', async () => {
-      vi.useFakeTimers();
       const { editor } = await render();
+      vi.useFakeTimers();
       api.listTranslations.mockClear();
 
       editor.onSearch('fat');

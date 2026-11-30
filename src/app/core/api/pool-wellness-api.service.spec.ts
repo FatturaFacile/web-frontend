@@ -175,7 +175,7 @@ describe('PoolWellnessApiService', () => {
 
     const request = httpTesting.expectOne((req) => req.url === `${base}/${path}`);
     expect(request.request.method).toBe(method);
-    request.flush({});
+    request.flush(request.request.responseType === 'blob' ? new Blob([]) : {});
   });
 
   it('sends the filters as query parameters and drops the empty ones', () => {

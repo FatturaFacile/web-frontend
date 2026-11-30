@@ -176,12 +176,13 @@ export const WeMapStore = signalStore(
     ),
   })),
   withMethods((store, api = inject(WmsEnterpriseApiService)) => {
-    const fetch = async (): Promise<void> => {
+    /** Reads the map again; a feedback just set by a write is kept so the user sees its outcome. */
+    const fetch = async (keepFeedback = false): Promise<void> => {
       const warehouseId = store.warehouseId();
       if (warehouseId === null) {
         return;
       }
-      patchState(store, { loading: true, feedback: null });
+      patchState(store, keepFeedback ? { loading: true } : { loading: true, feedback: null });
       try {
         const response = await firstValueFrom(api.getMap(warehouseId, store.metric()));
         patchState(store, { map: response.data, loading: false });
@@ -199,7 +200,7 @@ export const WeMapStore = signalStore(
         patchState(store, { metric });
         await fetch();
       },
-      refresh: fetch,
+      refresh: (): Promise<void> => fetch(),
       generate: async (request: WeBulkRequest): Promise<boolean> => {
         const warehouseId = store.warehouseId();
         if (warehouseId === null) {
@@ -208,7 +209,7 @@ export const WeMapStore = signalStore(
         try {
           await firstValueFrom(api.generateBins(warehouseId, request));
           patchState(store, { feedback: success('WMSENT.UI.map.generated') });
-          await fetch();
+          await fetch(true);
           return true;
         } catch (error) {
           patchState(store, { feedback: failure(error) });
@@ -222,7 +223,7 @@ export const WeMapStore = signalStore(
         try {
           await firstValueFrom(api.updateBin(binId, patch));
           patchState(store, { feedback: success('WMSENT.UI.map.binSaved') });
-          await fetch();
+          await fetch(true);
           return true;
         } catch (error) {
           patchState(store, { feedback: failure(error) });

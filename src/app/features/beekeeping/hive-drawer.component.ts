@@ -246,6 +246,7 @@ import {
               (ngModelChange)="patch({ queen_pedigree_ref: $event })"
             />
           </label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label
             nz-checkbox
             [ngModel]="form().queen_clipped"

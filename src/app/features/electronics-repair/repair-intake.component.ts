@@ -404,7 +404,7 @@ export class RepairIntakeComponent implements OnInit {
       const reading = this.reading();
       if (reading.isImei && reading.valid && reading.value !== this.looked) {
         this.looked = reading.value;
-        untracked(() => void this.store.lookup(reading.value));
+        untracked(() => void this.store.lookupImei(reading.value));
       }
     });
     effect(() => {

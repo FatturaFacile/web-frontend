@@ -158,7 +158,7 @@ describe('enterprise WMS stores', () => {
         await store.generate({ zone_code: 'Z', aisles: 1, racks: 1, shelves: 1, bins: 1 }),
       ).toBe(true);
       expect(store.feedback()).toMatchObject({ type: 'success', key: 'WMSENT.UI.map.generated' });
-      expect(api['getMap']).toHaveBeenCalledTimes(3);
+      expect(api['getMap']).toHaveBeenCalledTimes(2);
     });
   });
 

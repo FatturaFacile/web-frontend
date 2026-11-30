@@ -51,6 +51,8 @@ describe('NutritionPatientDetailComponent', () => {
     fixture = TestBed.createComponent(NutritionPatientDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
   }
 
@@ -134,6 +136,8 @@ describe('NutritionPatientDetailComponent', () => {
     root().querySelector<HTMLButtonElement>('[data-test="generate-invoice"]')?.click();
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
 
     expect(api['listDocuments']).toHaveBeenCalledWith('r-1');
@@ -170,6 +174,8 @@ describe('NutritionPatientDetailComponent', () => {
     fixture = TestBed.createComponent(NutritionPatientDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
 
     expect(text('[data-test="load-error"]')).toContain('The patient record does not exist.');

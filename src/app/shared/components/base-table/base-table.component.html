@@ -166,6 +166,7 @@
             <th
               nzWidth="48px"
               nzLeft
+              [nzLabel]="label('common.table.selectAll', 'Select all rows')"
               [nzChecked]="isAllSelected()"
               [nzIndeterminate]="isIndeterminate()"
               (nzCheckedChange)="onSelectAll($event)"
@@ -320,6 +321,7 @@
             @if (selectable()) {
               <td
                 nzLeft
+                [nzLabel]="label('common.table.selectRow', 'Select row')"
                 [nzChecked]="isItemSelected(item)"
                 (nzCheckedChange)="onSelectItem(item, $event)"
                 (click)="$event.stopPropagation()"

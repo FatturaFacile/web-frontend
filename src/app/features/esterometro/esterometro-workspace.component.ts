@@ -15,7 +15,7 @@ import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { SelfInvoiceSetting } from '../../core/models/esterometro.model';
+import { SelfInvoiceDocumentType, SelfInvoiceSetting } from '../../core/models/esterometro.model';
 import { EsterometroStore } from './esterometro.store';
 import { SELF_INVOICE_DOC_TYPES, docTypeColor, statusColor, urgencyColor } from './esterometro.util';
 import { SelfInvoiceDetailDrawerComponent } from './self-invoice-detail-drawer.component';
@@ -172,6 +172,7 @@ import { SelfInvoiceFormModalComponent } from './self-invoice-form-modal.compone
                 @for (row of store.selfInvoices(); track row.id) {
                   <tr>
                     <td>
+                      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                       <label
                         nz-checkbox
                         [ngModel]="store.selectedIds().includes(row.id)"
@@ -179,7 +180,7 @@ import { SelfInvoiceFormModalComponent } from './self-invoice-form-modal.compone
                       ></label>
                     </td>
                     <td>
-                      <a (click)="openDetail(row.id)">{{ row.document_number }}</a>
+                      <a tabindex="0" (click)="openDetail(row.id)" (keydown.enter)="openDetail(row.id)">{{ row.document_number }}</a>
                     </td>
                     <td>
                       <nz-tag [nzColor]="docTypeColor(row.document_type)">{{ row.document_type }}</nz-tag>
@@ -327,7 +328,7 @@ export class EsterometroWorkspaceComponent implements OnInit {
   readonly settingsDraft = signal<SelfInvoiceSetting | null>(null);
 
   searchInput = '';
-  selectedDocType: string | null = null;
+  selectedDocType: SelfInvoiceDocumentType | null = null;
 
   async ngOnInit(): Promise<void> {
     await this.store.loadAll();
@@ -340,7 +341,7 @@ export class EsterometroWorkspaceComponent implements OnInit {
   applyFilters(): void {
     this.store.setFilters({
       search: this.searchInput,
-      documentType: (this.selectedDocType as any) ?? null,
+      documentType: this.selectedDocType,
     });
     void this.store.refreshList();
   }

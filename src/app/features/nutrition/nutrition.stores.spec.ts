@@ -82,7 +82,20 @@ describe('nutrition stores', () => {
       api[name] = vi.fn();
     }
     TestBed.configureTestingModule({
-      providers: [{ provide: NutritionApiService, useValue: api }],
+      // The stores are provided by the component that owns them, so the spec provides them too.
+      providers: [
+        { provide: NutritionApiService, useValue: api },
+        NutritionBillingStore,
+        NutritionDashboardStore,
+        NutritionDiaryStore,
+        NutritionMeasurementsStore,
+        NutritionPackagesStore,
+        NutritionPlansStore,
+        NutritionPortalStore,
+        NutritionPreviewStore,
+        NutritionRecordsStore,
+        NutritionRecordStore,
+      ],
     });
   });
 

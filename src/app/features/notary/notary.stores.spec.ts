@@ -25,7 +25,14 @@ describe('notary stores', () => {
       saveDossier: vi.fn(),
       createQuote: vi.fn(),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: NotaryApiService, useValue: api }] });
+    // The stores are provided by the component that owns them, so the spec provides them too.
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: NotaryApiService, useValue: api },
+        NotaryDashboardStore,
+        NotarySimulatorStore,
+      ],
+    });
   });
 
   describe('lookup', () => {
@@ -83,7 +90,7 @@ describe('notary stores', () => {
       api['quote'].mockReturnValue(wrap({ total_cents: 1000 }));
       const store = TestBed.inject(NotarySimulatorStore);
 
-      await store.quote(payload);
+      await store.requestQuote(payload);
 
       expect(store.quote()).toEqual({ total_cents: 1000 });
       expect(store.loading()).toBe(false);
@@ -96,8 +103,8 @@ describe('notary stores', () => {
         .mockReturnValueOnce(wrap({ total_cents: 2 }));
       const store = TestBed.inject(NotarySimulatorStore);
 
-      const first = store.quote(payload);
-      await store.quote(payload);
+      const first = store.requestQuote(payload);
+      await store.requestQuote(payload);
       slow.next({ success: true, message: 'ok', data: { total_cents: 1 }, meta: {} });
       slow.complete();
       await first;
@@ -109,7 +116,7 @@ describe('notary stores', () => {
       api['quote'].mockReturnValue(problem('invalid', 'Bad canton'));
       const store = TestBed.inject(NotarySimulatorStore);
 
-      await store.quote(payload);
+      await store.requestQuote(payload);
       expect(store.error()?.code).toBe('invalid');
 
       store.clear();

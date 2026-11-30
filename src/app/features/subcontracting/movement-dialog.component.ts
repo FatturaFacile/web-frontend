@@ -74,6 +74,7 @@ interface MovementRow {
               <span>{{ 'subcontracting.field.deliverQuantity' | translate }}</span>
               <nz-input-number nzId="sct-m-qty" [nzMin]="0" [nzMax]="deliverMax" [(ngModel)]="deliverQuantity" data-test="deliver-quantity"></nz-input-number>
             </label>
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-checkbox [(ngModel)]="returnUnused" data-test="return-unused">
               {{ 'subcontracting.field.returnUnusedMaterials' | translate }}
             </label>

@@ -293,7 +293,7 @@ export class SchoolBookingFormComponent {
       this.store.clearQuote();
       return;
     }
-    await this.store.quote({
+    await this.store.requestQuote({
       paying_students: Number(value.paying_students),
       disabled_students: Number(value.disabled_students) || 0,
       accompanying_teachers: Number(value.accompanying_teachers) || 0,

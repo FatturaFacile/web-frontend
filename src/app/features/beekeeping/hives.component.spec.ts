@@ -131,7 +131,8 @@ describe('HivesComponent', () => {
 
   it('downloads the QR label sheet of the filtered apiary', async () => {
     const createUrl = vi.fn(() => 'blob:x');
-    vi.stubGlobal('URL', { ...URL, createObjectURL: createUrl, revokeObjectURL: vi.fn() });
+    // Patch the static methods in place: replacing the global would drop the URL constructor.
+    Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() });
     api['downloadDocument'] = vi.fn(() => of(new Blob(['pdf'])));
     const fixture = await render();
 
@@ -142,6 +143,5 @@ describe('HivesComponent', () => {
       locale: 'en',
     });
     expect(createUrl).toHaveBeenCalled();
-    vi.unstubAllGlobals();
   });
 });

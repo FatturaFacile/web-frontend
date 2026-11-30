@@ -336,10 +336,15 @@ const EMPTY_FORM: ContractForm = {
             <span>{{ 'greenCare.billing.period' | translate }}</span>
             <nz-range-picker id="gc-b-period" name="period" [(ngModel)]="period"></nz-range-picker>
           </label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label nz-checkbox name="include_installment" [(ngModel)]="options.installment">{{ 'greenCare.billing.installment' | translate }}</label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label nz-checkbox name="include_snow_standby" [(ngModel)]="options.snow">{{ 'greenCare.billing.snowStandby' | translate }}</label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label nz-checkbox name="include_extra_passages" [(ngModel)]="options.extra">{{ 'greenCare.billing.extraPassages' | translate }}</label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label nz-checkbox name="include_time_and_material" [(ngModel)]="options.material">{{ 'greenCare.billing.timeAndMaterial' | translate }}</label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label nz-checkbox name="include_waste" [(ngModel)]="options.waste">{{ 'greenCare.billing.waste' | translate }}</label>
         </div>
 

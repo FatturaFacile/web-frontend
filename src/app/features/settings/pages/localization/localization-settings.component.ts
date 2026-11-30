@@ -45,6 +45,7 @@ const DATE_FORMATS: readonly DateFormatPattern[] = ['dd.MM.yyyy', 'dd/MM/yyyy', 
       <nz-card [nzTitle]="'settings.localization.languages' | translate">
         <div class="locales" role="group" [attr.aria-label]="'settings.localization.active_locales' | translate">
           @for (option of availableLocales(); track option.code) {
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label
               nz-checkbox
               [ngModel]="activeLocales().includes(option.code)"

@@ -53,7 +53,14 @@ describe('SecuritySettingsComponent', () => {
     const answerTranslations = () =>
       http
         .match((req) => req.url.includes('/i18n/dictionary'))
-        .forEach((req) => req.flush({ success: true, translations: dictionary(req.request.url.slice(-2)) }));
+        .forEach((req) => {
+          const locale = req.request.params.get('locale') ?? 'en';
+          req.flush({
+            success: true,
+            message: 'ok',
+            data: { locale, version_hash: 'seeded', entries: dictionary(locale.slice(0, 2)) },
+          });
+        });
     const loading = TestBed.inject(I18nService).setLanguage(language);
     answerTranslations();
     await loading;

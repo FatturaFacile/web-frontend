@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LotTraceabilityApiService, TranslateService } from '@core';
@@ -95,12 +94,12 @@ describe('LotSerialRegistryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LotSerialRegistryComponent, NoopAnimationsModule],
+      imports: [LotSerialRegistryComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: LotTraceabilityApiService, useValue: apiMock },
-        { provide: TranslateService, useValue: { instant: (k: string) => k, stream: (k: string) => of(k) } },
+        { provide: TranslateService, useValue: { instant: (k: string) => k, translate: (k: string) => k, stream: (k: string) => of(k) } },
       ],
     }).compileComponents();
 

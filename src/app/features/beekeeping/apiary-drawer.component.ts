@@ -222,6 +222,7 @@ import {
               (ngModelChange)="patch({ blooming_calendar: $event })"
             ></textarea>
           </label>
+          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
           <label
             nz-checkbox
             [ngModel]="form().is_active"

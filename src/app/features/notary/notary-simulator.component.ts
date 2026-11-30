@@ -499,7 +499,7 @@ export class NotarySimulatorComponent implements OnInit {
       }
 
       const payload = quotePayloadOf(draft);
-      const timer = setTimeout(() => void this.store.quote(payload), QUOTE_DEBOUNCE_MS);
+      const timer = setTimeout(() => void this.store.requestQuote(payload), QUOTE_DEBOUNCE_MS);
       onCleanup(() => clearTimeout(timer));
     });
   }

@@ -168,7 +168,8 @@ describe('pool wellness screens', () => {
     const params = convertToParamMap({ id: 'i-1' });
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        // Any navigation resolves (e.g. back to the list after a delete).
+        provideRouter([{ path: '**', children: [] }]),
         PoolWellnessCalculatorStore,
         PoolWellnessContractsStore,
         PoolWellnessDashboardStore,
@@ -220,6 +221,8 @@ describe('pool wellness screens', () => {
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }

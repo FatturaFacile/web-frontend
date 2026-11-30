@@ -4,7 +4,6 @@ import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { vi } from 'vitest';
 import { DistributionApiService, DstRef, PermissionsService, TranslateService } from '@core';
-import { I18nService } from '@core/i18n/i18n.service';
 import { icons } from '../../icons-provider';
 
 export const ref = (code: string): DstRef => ({ id: `w-${code}`, code, name: `Warehouse ${code}` });
@@ -33,13 +32,13 @@ export function provideDistributionTesting(api: Record<string, unknown>, canWrit
           currentLanguage: signal('en'),
         },
       },
-      { provide: I18nService, useValue: { translate: (key: string) => key } },
       provideNzIcons(icons),
     ],
   });
 }
 
 export const bodyRows = (root: HTMLElement): HTMLElement[] =>
-  Array.from(root.querySelectorAll<HTMLElement>('tbody tr')).filter((row) =>
+  // NG-ZORRO adds an empty measure row (tr[nz-table-measure-row]) to a table with a fixed layout: it is not data.
+  Array.from(root.querySelectorAll<HTMLElement>('tbody tr:not([nz-table-measure-row])')).filter((row) =>
     row.querySelector('td'),
   );

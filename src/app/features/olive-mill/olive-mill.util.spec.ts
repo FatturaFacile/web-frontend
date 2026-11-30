@@ -62,7 +62,8 @@ describe('olive mill weighbridge and yield maths', () => {
 
   it('grades the oil from the acidity and the peroxides', () => {
     expect(qualityClass(0.5, 10)).toBe('EVO');
-    expect(qualityClass(0.8, 21)).toBe('VERGINE');
+    expect(qualityClass(0.9, 10)).toBe('VERGINE');
+    expect(qualityClass(0.8, 21)).toBe('LAMPANTE');
     expect(qualityClass(1.5, null)).toBe('VERGINE');
     expect(qualityClass(2.5, 5)).toBe('LAMPANTE');
     expect(qualityClass(null, 5)).toBeNull();

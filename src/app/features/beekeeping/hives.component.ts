@@ -146,6 +146,7 @@ import { InspectionModeComponent } from './inspection-mode.component';
           @for (hive of table.data; track hive.id) {
             <tr tabindex="0" (keydown.enter)="open(hive)">
               <td>
+                <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                 <label
                   nz-checkbox
                   [ngModel]="isSelected(hive.id)"
@@ -154,7 +155,7 @@ import { InspectionModeComponent } from './inspection-mode.component';
                 ></label>
               </td>
               <th scope="row">
-                <a (click)="open(hive)">{{ hive.code }}</a>
+                <a tabindex="0" (click)="open(hive)" (keydown.enter)="open(hive)">{{ hive.code }}</a>
               </th>
               <td>{{ hive.apiary?.code }}</td>
               <td>{{ 'beekeeping.hiveType.' + hive.hive_type | translate }}</td>

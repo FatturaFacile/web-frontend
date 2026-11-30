@@ -237,6 +237,16 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           if (status >= 200 && status < 300) {
             cachedGetResponses.set(url, { status, body });
           }
+          // The shared remote API may predate the i18n dictionary endpoint: the shell refuses an empty dictionary and never boots,
+          // so serve a minimal one instead of the 404 (the audit checks the layout, not the translation catalogue).
+          if (status === 404 && url.includes('/api/v1/i18n/dictionary')) {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ data: { locale: 'en', version_hash: 'e2e-fallback', entries: { 'APP.TITLE': 'FatturaFacile' } } }),
+            });
+            return;
+          }
           if (status === 401 || status >= 502) {
             await route.fulfill({
               status: 200,

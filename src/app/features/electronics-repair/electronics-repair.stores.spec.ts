@@ -119,7 +119,7 @@ describe('electronics repair stores', () => {
     it('looks up an IMEI and keeps the tiers', async () => {
       const store = TestBed.inject(RepairIntakeStore);
 
-      await store.lookup('490154203237518');
+      await store.lookupImei('490154203237518');
 
       expect(api['lookup']).toHaveBeenCalledWith('490154203237518');
       expect(store.lookup()?.tiers).toHaveLength(3);

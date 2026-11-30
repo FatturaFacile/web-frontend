@@ -87,6 +87,7 @@ import {
               <span>{{ 'subcontracting.field.direction' | translate }}</span>
               <nz-radio-group [(ngModel)]="form.direction" (ngModelChange)="directionChanged()" data-test="direction">
                 @for (item of directions; track item) {
+                  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                   <label nz-radio [nzValue]="item">{{ 'subcontracting.direction.' + item | translate }}</label>
                 }
               </nz-radio-group>
@@ -98,6 +99,7 @@ import {
               <span>{{ 'subcontracting.field.type' | translate }}</span>
               <nz-radio-group [(ngModel)]="form.subcontracting_type" data-test="type">
                 @for (item of types; track item) {
+                  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                   <label nz-radio [nzValue]="item">{{ 'subcontracting.type.' + item | translate }}</label>
                 }
               </nz-radio-group>
@@ -180,6 +182,7 @@ import {
               </nz-select>
             </label>
             @if (form.direction === 'passive') {
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label nz-checkbox [(ngModel)]="form.generate_service_purchase_order" data-test="generate-po">
                 {{ 'subcontracting.field.generatePurchaseOrder' | translate }}
               </label>

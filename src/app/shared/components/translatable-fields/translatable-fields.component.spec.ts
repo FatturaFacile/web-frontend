@@ -110,7 +110,7 @@ describe('TranslatableFieldsComponent', () => {
     const fixture = await render(false);
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(root.querySelector('button')).toBeNull();
+    expect(root.querySelector('button:not(.ant-tabs-nav-more)')).toBeNull();
     const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('input.ant-input, textarea.ant-input'));
     expect(inputs.length).toBeGreaterThan(0);
     expect(inputs.every((input) => input.disabled)).toBe(true);

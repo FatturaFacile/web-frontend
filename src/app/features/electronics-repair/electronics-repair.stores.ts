@@ -95,7 +95,7 @@ export const RepairIntakeStore = signalStore(
     error: null,
   }),
   withMethods((store, api = inject(ElectronicsRepairApiService)) => ({
-    lookup: async (imei: string): Promise<void> => {
+    lookupImei: async (imei: string): Promise<void> => {
       patchState(store, { looking: true });
       try {
         patchState(store, { lookup: (await firstValueFrom(api.lookup(imei))).data, looking: false });

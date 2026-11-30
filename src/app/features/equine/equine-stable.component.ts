@@ -338,9 +338,11 @@ export interface CalendarRow {
               [ngModel]="cycleWeeks()"
               (ngModelChange)="cycleWeeks.set($event)"
             >
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label nz-radio-button [nzValue]="5">{{
                 'EQUINE.UI.stable.cycle5' | translate
               }}</label>
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
               <label nz-radio-button [nzValue]="6">{{
                 'EQUINE.UI.stable.cycle6' | translate
               }}</label>

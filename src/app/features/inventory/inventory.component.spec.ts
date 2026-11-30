@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { provideRouter } from '@angular/router';
 import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 import { en_US, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
@@ -12,6 +13,7 @@ import {
   InventoryAdjustmentItem,
   InventoryApiService,
   InventoryCountSessionItem,
+  LotTraceabilityApiService,
   ProductItem,
   StockLevelItem,
   StockMovementItem,
@@ -246,10 +248,12 @@ describe('InventoryComponent', () => {
     await TestBed.configureTestingModule({
       imports: [InventoryComponent],
       providers: [
+        provideRouter([]),
         provideNzIcons(icons),
         provideNzI18n(en_US),
         provideNzDateFnsAdapter(),
         { provide: InventoryApiService, useValue: mockInventoryApi },
+        { provide: LotTraceabilityApiService, useValue: { listLots: () => of({ data: [], meta: {} }) } },
         { provide: AuthStore, useValue: mockAuthStore },
         { provide: TranslateService, useValue: mockTranslate },
         { provide: I18nService, useValue: mockTranslate },

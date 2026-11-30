@@ -321,7 +321,7 @@ export class TaxComponent implements OnInit {
     if (net === null) {
       return;
     }
-    const result = await this.store.quote({
+    const result = await this.store.requestQuote({
       country: this.country(),
       product_kind: this.kind(),
       sale_channel: this.channel(),

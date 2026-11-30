@@ -89,6 +89,8 @@ describe('eyewear screens', () => {
     const fixture = TestBed.createComponent(component);
     fixture.detectChanges();
     await fixture.whenStable();
+    // The stores settle through promises the zoneless scheduler does not track: let them run.
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }
