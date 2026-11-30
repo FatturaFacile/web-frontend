@@ -552,6 +552,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['nutrition.write', 'nutrition.*'],
     },
   },
+  // SIEM, active sessions and technical logs (Mod 113): owners and administrators; a CISO or DPO is granted `siem.read` / `siem.write` on the member.
+  siem: {
+    read: MANAGERS,
+    write: MANAGERS,
+    grants: {
+      read: ['siem.read', 'siem.write', 'siem.*'],
+      write: ['siem.write', 'siem.*'],
+    },
+  },
   // Patient app of the nutrition practice: a patient (member) reaches the own record only, the API enforces it.
   nutrition_patient: {
     read: [...FINANCE_READERS, 'operations_manager', 'member'],
