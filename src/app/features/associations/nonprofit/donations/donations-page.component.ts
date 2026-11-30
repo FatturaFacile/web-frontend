@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AssociationsExtraApiService, NonProfitApiService, NonProfitJurisdiction, ResourceRow, TranslateService } from '@core';
+import { NonProfitApiService, NonProfitJurisdiction, ResourceRow, TranslateService } from '@core';
+import { AssociationsExtraApiService } from '@core/api/associations-extra-api.service';
 import { ResourceApiService } from '@core/api/resource-api.service';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { toIsoDate } from '@shared/utils/iso-date';
@@ -17,11 +26,22 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 
-export const DONATION_CHANNELS = ['bank_transfer', 'qr_bill', 'twint', 'card', 'sepa_sdd', 'cash'] as const;
+export const DONATION_CHANNELS = [
+  'bank_transfer',
+  'qr_bill',
+  'twint',
+  'card',
+  'sepa_sdd',
+  'cash',
+] as const;
 export type DonationChannel = (typeof DONATION_CHANNELS)[number];
 
 /** True when the Italian traceability rule (art. 83 D.Lgs. 117/2017) takes the gift out of the deduction: cash, in Italy. */
-export function isCashNotDeductible(jurisdiction: NonProfitJurisdiction, channel: DonationChannel | null, kind: 'money' | 'in_kind'): boolean {
+export function isCashNotDeductible(
+  jurisdiction: NonProfitJurisdiction,
+  channel: DonationChannel | null,
+  kind: 'money' | 'in_kind',
+): boolean {
   return jurisdiction === 'IT' && kind === 'money' && channel === 'cash';
 }
 
@@ -54,11 +74,16 @@ interface Option {
     TranslatePipe,
   ],
   template: `
-    <app-page-header [title]="'NONPROFIT.DONATIONS.TITLE' | translate" [subtitle]="'NONPROFIT.DONATIONS.SUBTITLE' | translate" />
+    <app-page-header
+      [title]="'NONPROFIT.DONATIONS.TITLE' | translate"
+      [subtitle]="'NONPROFIT.DONATIONS.SUBTITLE' | translate"
+    />
 
     <nz-card>
       <div class="toolbar">
-        <button nz-button nzType="primary" (click)="open()">{{ 'NONPROFIT.DONATIONS.NEW' | translate }}</button>
+        <button nz-button nzType="primary" (click)="open()">
+          {{ 'NONPROFIT.DONATIONS.NEW' | translate }}
+        </button>
       </div>
       <nz-table #table [nzData]="rows()" [nzLoading]="loading()" nzSize="small" [nzPageSize]="20">
         <thead>
@@ -82,14 +107,18 @@ interface Option {
               <td>{{ fundName(row['fund_project_id']) }}</td>
               <td>
                 @if (row['is_tax_deductible']) {
-                  <nz-tag nzColor="success">{{ 'NONPROFIT.DONATIONS.DEDUCTIBLE' | translate }}</nz-tag>
+                  <nz-tag nzColor="success">{{
+                    'NONPROFIT.DONATIONS.DEDUCTIBLE' | translate
+                  }}</nz-tag>
                 } @else {
                   <nz-tag nzColor="warning">{{ reasonKey(row) | translate }}</nz-tag>
                 }
               </td>
               <td>
                 @if (row['donor_id']) {
-                  <button nz-button nzSize="small" (click)="issueReceipt(row)">{{ 'NONPROFIT.DONATIONS.RECEIPT' | translate }}</button>
+                  <button nz-button nzSize="small" (click)="issueReceipt(row)">
+                    {{ 'NONPROFIT.DONATIONS.RECEIPT' | translate }}
+                  </button>
                 }
               </td>
             </tr>
@@ -98,7 +127,14 @@ interface Option {
       </nz-table>
     </nz-card>
 
-    <nz-modal [(nzVisible)]="visible" [nzTitle]="'NONPROFIT.DONATIONS.NEW' | translate" [nzOkDisabled]="form.invalid || saving()" [nzOkLoading]="saving()" (nzOnOk)="save()" (nzOnCancel)="visible.set(false)">
+    <nz-modal
+      [(nzVisible)]="visible"
+      [nzTitle]="'NONPROFIT.DONATIONS.NEW' | translate"
+      [nzOkDisabled]="form.invalid || saving()"
+      [nzOkLoading]="saving()"
+      (nzOnOk)="save()"
+      (nzOnCancel)="visible.set(false)"
+    >
       <ng-container *nzModalContent>
         <form nz-form nzLayout="vertical" [formGroup]="form">
           <nz-form-item>
@@ -115,8 +151,14 @@ interface Option {
             <nz-form-label nzRequired>{{ 'NONPROFIT.DONATIONS.KIND' | translate }}</nz-form-label>
             <nz-form-control>
               <nz-select formControlName="kind">
-                <nz-option nzValue="money" [nzLabel]="'NONPROFIT.DONATIONS.KIND_MONEY' | translate" />
-                <nz-option nzValue="in_kind" [nzLabel]="'NONPROFIT.DONATIONS.KIND_IN_KIND' | translate" />
+                <nz-option
+                  nzValue="money"
+                  [nzLabel]="'NONPROFIT.DONATIONS.KIND_MONEY' | translate"
+                />
+                <nz-option
+                  nzValue="in_kind"
+                  [nzLabel]="'NONPROFIT.DONATIONS.KIND_IN_KIND' | translate"
+                />
               </nz-select>
             </nz-form-control>
           </nz-form-item>
@@ -138,17 +180,26 @@ interface Option {
               <nz-form-control>
                 <nz-select formControlName="payment_channel">
                   @for (channel of channels; track channel) {
-                    <nz-option [nzValue]="channel" [nzLabel]="'NONPROFIT.DONATION_CHANNEL.' + channel | translate" />
+                    <nz-option
+                      [nzValue]="channel"
+                      [nzLabel]="'NONPROFIT.DONATION_CHANNEL.' + channel | translate"
+                    />
                   }
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
             @if (cashWarning()) {
-              <nz-alert nzType="warning" nzShowIcon [nzMessage]="'NONPROFIT.DONATIONS.CASH_WARNING' | translate" />
+              <nz-alert
+                nzType="warning"
+                nzShowIcon
+                [nzMessage]="'NONPROFIT.DONATIONS.CASH_WARNING' | translate"
+              />
             }
           } @else {
             <nz-form-item>
-              <nz-form-label nzRequired>{{ 'NONPROFIT.DONATIONS.IN_KIND_DESCRIPTION' | translate }}</nz-form-label>
+              <nz-form-label nzRequired>{{
+                'NONPROFIT.DONATIONS.IN_KIND_DESCRIPTION' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <input nz-input formControlName="in_kind_description" maxlength="2000" />
               </nz-form-control>
@@ -212,7 +263,10 @@ export class NonProfitDonationsPageComponent implements OnInit {
   protected readonly form = this.fb.group({
     donor_id: this.fb.control<string | null>(null),
     kind: this.fb.control<'money' | 'in_kind'>('money'),
-    amount: this.fb.control('', [Validators.required, Validators.pattern(/^\d{1,12}(\.\d{1,2})?$/)]),
+    amount: this.fb.control('', [
+      Validators.required,
+      Validators.pattern(/^\d{1,12}(\.\d{1,2})?$/),
+    ]),
     received_on: this.fb.control<Date | null>(new Date(), [Validators.required]),
     payment_channel: this.fb.control<DonationChannel>('bank_transfer'),
     in_kind_description: this.fb.control(''),
@@ -220,12 +274,18 @@ export class NonProfitDonationsPageComponent implements OnInit {
     purpose: this.fb.control(''),
   });
 
-  private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  private readonly formValue = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
 
   /** The cash warning follows the form: it appears as soon as cash is chosen in an Italian body. */
   protected readonly cashWarning = computed(() => {
     const value = this.formValue();
-    return isCashNotDeductible(this.jurisdiction(), value.payment_channel ?? null, value.kind ?? 'money');
+    return isCashNotDeductible(
+      this.jurisdiction(),
+      value.payment_channel ?? null,
+      value.kind ?? 'money',
+    );
   });
 
   ngOnInit(): void {
@@ -240,18 +300,37 @@ export class NonProfitDonationsPageComponent implements OnInit {
     this.catalogs
       .listCatalog('donors', { per_page: 100 })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((response) => this.donors.set(response.data.map((donor) => ({ id: donor.id, label: String(donor['name'] ?? donor.id) }))));
+      .subscribe((response) =>
+        this.donors.set(
+          response.data.map((donor) => ({
+            id: donor.id,
+            label: String(donor['name'] ?? donor.id),
+          })),
+        ),
+      );
 
     this.resources
       .list('/associations/nonprofit/funds', { per_page: 100 })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => this.funds.set(result.rows.map((fund) => ({ id: String(fund['id']), label: `${String(fund['code'])} ${String(fund['name'])}` }))));
+      .subscribe((result) =>
+        this.funds.set(
+          result.rows.map((fund) => ({
+            id: String(fund['id']),
+            label: `${String(fund['code'])} ${String(fund['name'])}`,
+          })),
+        ),
+      );
 
     this.reload();
   }
 
   protected open(): void {
-    this.form.reset({ kind: 'money', payment_channel: 'bank_transfer', received_on: new Date(), amount: '' });
+    this.form.reset({
+      kind: 'money',
+      payment_channel: 'bank_transfer',
+      received_on: new Date(),
+      amount: '',
+    });
     this.visible.set(true);
   }
 
@@ -260,7 +339,9 @@ export class NonProfitDonationsPageComponent implements OnInit {
   }
 
   protected channelKey(row: ResourceRow): string {
-    return row['payment_channel'] ? `NONPROFIT.DONATION_CHANNEL.${String(row['payment_channel'])}` : '';
+    return row['payment_channel']
+      ? `NONPROFIT.DONATION_CHANNEL.${String(row['payment_channel'])}`
+      : '';
   }
 
   protected reasonKey(row: ResourceRow): string {
@@ -272,7 +353,10 @@ export class NonProfitDonationsPageComponent implements OnInit {
   }
 
   protected fundName(id: unknown): string {
-    return this.funds().find((fund) => fund.id === id)?.label ?? this.i18n.instant('NONPROFIT.DASH.UNRESTRICTED');
+    return (
+      this.funds().find((fund) => fund.id === id)?.label ??
+      this.i18n.instant('NONPROFIT.DASH.UNRESTRICTED')
+    );
   }
 
   protected save(): void {

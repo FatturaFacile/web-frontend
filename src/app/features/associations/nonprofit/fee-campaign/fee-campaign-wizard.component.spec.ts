@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssociationsExtraApiService, FeeCampaign, FeeCampaignPreviewRow, FeeCampaignSummary, NonProfitApiService } from '@core';
+import { FeeCampaign, FeeCampaignPreviewRow, FeeCampaignSummary, NonProfitApiService } from '@core';
+import { AssociationsExtraApiService } from '@core/api/associations-extra-api.service';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { of } from 'rxjs';
@@ -8,9 +9,45 @@ import { icons } from '../../../../icons-provider';
 import { FeeCampaignWizardComponent } from './fee-campaign-wizard.component';
 
 const preview: FeeCampaignPreviewRow[] = [
-  { member_id: 'm-1', member_name: 'Anna Rossi', membership_type: 'Active', family_id: 'f-1', position: 1, base_amount: '100.00', discount_percentage: '0.00', discount_amount: '0.00', final_amount: '100.00', status: 'pending', waive_reason: null },
-  { member_id: 'm-2', member_name: 'Luca Rossi', membership_type: 'Active', family_id: 'f-1', position: 2, base_amount: '100.00', discount_percentage: '20.00', discount_amount: '20.00', final_amount: '80.00', status: 'pending', waive_reason: null },
-  { member_id: 'm-3', member_name: 'Elena Bianchi', membership_type: 'Honorary', family_id: null, position: null, base_amount: '0.00', discount_percentage: '0.00', discount_amount: '0.00', final_amount: '0.00', status: 'waived', waive_reason: 'honorary' },
+  {
+    member_id: 'm-1',
+    member_name: 'Anna Rossi',
+    membership_type: 'Active',
+    family_id: 'f-1',
+    position: 1,
+    base_amount: '100.00',
+    discount_percentage: '0.00',
+    discount_amount: '0.00',
+    final_amount: '100.00',
+    status: 'pending',
+    waive_reason: null,
+  },
+  {
+    member_id: 'm-2',
+    member_name: 'Luca Rossi',
+    membership_type: 'Active',
+    family_id: 'f-1',
+    position: 2,
+    base_amount: '100.00',
+    discount_percentage: '20.00',
+    discount_amount: '20.00',
+    final_amount: '80.00',
+    status: 'pending',
+    waive_reason: null,
+  },
+  {
+    member_id: 'm-3',
+    member_name: 'Elena Bianchi',
+    membership_type: 'Honorary',
+    family_id: null,
+    position: null,
+    base_amount: '0.00',
+    discount_percentage: '0.00',
+    discount_amount: '0.00',
+    final_amount: '0.00',
+    status: 'waived',
+    waive_reason: 'honorary',
+  },
 ];
 
 const campaign: FeeCampaign = {
@@ -30,7 +67,12 @@ const campaign: FeeCampaign = {
   total_collected_amount: '0.00',
 };
 
-const summary: FeeCampaignSummary = { campaign, items_by_status: { invoiced: 2, waived: 1 }, progress_percent: 100, collection_rate: 0 };
+const summary: FeeCampaignSummary = {
+  campaign,
+  items_by_status: { invoiced: 2, waived: 1 },
+  progress_percent: 100,
+  collection_rate: 0,
+};
 
 describe('FeeCampaignWizardComponent', () => {
   let fixture: ComponentFixture<FeeCampaignWizardComponent>;
@@ -53,12 +95,25 @@ describe('FeeCampaignWizardComponent', () => {
   beforeEach(async () => {
     Object.values(api).forEach((fn) => fn.mockReset());
     api.dashboard.mockReturnValue(of({ data: { jurisdiction: 'CH', currency: 'CHF' } }));
-    api.previewFeeCampaign.mockReturnValue(of({ data: preview, meta: { members: 3, total: '180.00' } }));
+    api.previewFeeCampaign.mockReturnValue(
+      of({ data: preview, meta: { members: 3, total: '180.00' } }),
+    );
     api.createFeeCampaign.mockReturnValue(of({ data: { ...campaign, status: 'draft' } }));
     api.startFeeCampaign.mockReturnValue(of({ data: campaign }));
     api.feeCampaign.mockReturnValue(of({ data: summary }));
-    api.feeCampaignItems.mockReturnValue(of({ data: { items: [], totals: { billed: '180.00', collected: '0.00', waived: 1, failed: 0 } } }));
-    catalogs.listCatalog.mockReturnValue(of({ data: [{ id: 't-1', name: 'Active' }, { id: 't-2', code: 'HONORARY' }] }));
+    api.feeCampaignItems.mockReturnValue(
+      of({
+        data: { items: [], totals: { billed: '180.00', collected: '0.00', waived: 1, failed: 0 } },
+      }),
+    );
+    catalogs.listCatalog.mockReturnValue(
+      of({
+        data: [
+          { id: 't-1', name: 'Active' },
+          { id: 't-2', code: 'HONORARY' },
+        ],
+      }),
+    );
 
     await TestBed.configureTestingModule({
       imports: [FeeCampaignWizardComponent],
@@ -76,7 +131,11 @@ describe('FeeCampaignWizardComponent', () => {
   });
 
   function fill(): void {
-    component['form'].patchValue({ campaign_name: 'Fees 2027', billing_date: new Date(2027, 2, 1), due_date: new Date(2027, 2, 31) });
+    component['form'].patchValue({
+      campaign_name: 'Fees 2027',
+      billing_date: new Date(2027, 2, 1),
+      due_date: new Date(2027, 2, 31),
+    });
   }
 
   it('takes the jurisdiction from the dashboard and offers the Swiss channels with the open-amount slip', () => {
@@ -95,7 +154,11 @@ describe('FeeCampaignWizardComponent', () => {
   });
 
   it('refuses a due date before the billing date', () => {
-    component['form'].patchValue({ campaign_name: 'Fees', billing_date: new Date(2027, 2, 31), due_date: new Date(2027, 2, 1) });
+    component['form'].patchValue({
+      campaign_name: 'Fees',
+      billing_date: new Date(2027, 2, 31),
+      due_date: new Date(2027, 2, 1),
+    });
 
     component['loadPreview']();
 
@@ -107,7 +170,11 @@ describe('FeeCampaignWizardComponent', () => {
     fill();
     component['loadPreview']();
 
-    expect(api.previewFeeCampaign).toHaveBeenCalledWith({ fiscal_year: new Date().getFullYear(), due_date: '2027-03-31', membership_type_ids: [] });
+    expect(api.previewFeeCampaign).toHaveBeenCalledWith({
+      fiscal_year: new Date().getFullYear(),
+      due_date: '2027-03-31',
+      membership_type_ids: [],
+    });
     expect(component['step']()).toBe(1);
     expect(component['payingCount']()).toBe(2);
     expect(component['waivedCount']()).toBe(1);
@@ -124,7 +191,13 @@ describe('FeeCampaignWizardComponent', () => {
     component['run']();
 
     expect(api.createFeeCampaign).toHaveBeenCalledWith(
-      expect.objectContaining({ campaign_name: 'Fees 2027', billing_date: '2027-03-01', due_date: '2027-03-31', payment_channel: 'swiss_qr_bill', include_open_amount_donation_slip: true }),
+      expect.objectContaining({
+        campaign_name: 'Fees 2027',
+        billing_date: '2027-03-01',
+        due_date: '2027-03-31',
+        payment_channel: 'swiss_qr_bill',
+        include_open_amount_donation_slip: true,
+      }),
     );
     expect(api.startFeeCampaign).toHaveBeenCalledWith('c-1');
     expect(component['step']()).toBe(2);
@@ -136,12 +209,20 @@ describe('FeeCampaignWizardComponent', () => {
   it('never asks for the open-amount slip outside Switzerland', () => {
     component['jurisdiction'].set('IT');
     fill();
-    component['form'].patchValue({ include_open_amount_donation_slip: true, payment_channel: 'sepa_sdd' });
+    component['form'].patchValue({
+      include_open_amount_donation_slip: true,
+      payment_channel: 'sepa_sdd',
+    });
     component['loadPreview']();
 
     component['run']();
 
-    expect(api.createFeeCampaign).toHaveBeenCalledWith(expect.objectContaining({ include_open_amount_donation_slip: false, payment_channel: 'sepa_sdd' }));
+    expect(api.createFeeCampaign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include_open_amount_donation_slip: false,
+        payment_channel: 'sepa_sdd',
+      }),
+    );
   });
 
   it('retries the failed fees of a campaign', () => {
@@ -158,12 +239,25 @@ describe('FeeCampaignWizardComponent', () => {
     api.downloadFeeNotices.mockReturnValue(of(blob));
     api.downloadFeeNotice.mockReturnValue(of(blob));
     component['campaign'].set(campaign);
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     URL.createObjectURL = vi.fn(() => 'blob:x');
     URL.revokeObjectURL = vi.fn();
 
     component['downloadAll']();
-    component['downloadOne']({ id: 'i-1', member_id: 'm-1', member_name: 'Anna', base_amount: '100.00', discount_amount: '0.00', final_amount: '100.00', payment_channel: 'swiss_qr_bill', status: 'invoiced', waive_reason: null, failure_reason: null });
+    component['downloadOne']({
+      id: 'i-1',
+      member_id: 'm-1',
+      member_name: 'Anna',
+      base_amount: '100.00',
+      discount_amount: '0.00',
+      final_amount: '100.00',
+      payment_channel: 'swiss_qr_bill',
+      status: 'invoiced',
+      waive_reason: null,
+      failure_reason: null,
+    });
 
     expect(api.downloadFeeNotices).toHaveBeenCalledWith('c-1');
     expect(api.downloadFeeNotice).toHaveBeenCalledWith('c-1', 'i-1');

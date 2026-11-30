@@ -12,7 +12,9 @@ describe('NonProfitApiService', () => {
   const base = `${environment.apiBaseUrl}/associations/nonprofit`;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [NonProfitApiService, provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [NonProfitApiService, provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(NonProfitApiService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -39,7 +41,14 @@ describe('NonProfitApiService', () => {
     expect(preview.request.body).toEqual({ fiscal_year: 2027, due_date: '2027-03-31' });
     preview.flush({ data: [], meta: { members: 0, total: '0.00' } });
 
-    const payload = { fiscal_year: 2027, due_date: '2027-03-31', campaign_name: 'Fees', billing_date: '2027-03-01', payment_channel: 'swiss_qr_bill' as const, include_open_amount_donation_slip: true };
+    const payload = {
+      fiscal_year: 2027,
+      due_date: '2027-03-31',
+      campaign_name: 'Fees',
+      billing_date: '2027-03-01',
+      payment_channel: 'swiss_qr_bill' as const,
+      include_open_amount_donation_slip: true,
+    };
     service.createFeeCampaign(payload).subscribe();
     const created = http.expectOne(`${base}/fee-campaigns`);
     expect(created.request.method).toBe('POST');

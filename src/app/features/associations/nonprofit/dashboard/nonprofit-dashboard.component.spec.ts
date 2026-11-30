@@ -18,8 +18,30 @@ const dashboard: NonProfitDashboard = {
 
 const balances: FundBalances = {
   funds: [
-    { id: null, code: 'FREE', name: null, fund_type: 'unrestricted', is_active: true, target_amount: null, income: '6000.00', released: '0.00', balance: '6000.00', progress_percent: null },
-    { id: 'f-1', code: 'ROOF', name: 'Roof', fund_type: 'temporarily_restricted', is_active: true, target_amount: '8000.00', income: '4500.00', released: '500.00', balance: '4000.00', progress_percent: 50 },
+    {
+      id: null,
+      code: 'FREE',
+      name: null,
+      fund_type: 'unrestricted',
+      is_active: true,
+      target_amount: null,
+      income: '6000.00',
+      released: '0.00',
+      balance: '6000.00',
+      progress_percent: null,
+    },
+    {
+      id: 'f-1',
+      code: 'ROOF',
+      name: 'Roof',
+      fund_type: 'temporarily_restricted',
+      is_active: true,
+      target_amount: '8000.00',
+      income: '4500.00',
+      released: '500.00',
+      balance: '4000.00',
+      progress_percent: 50,
+    },
   ],
   totals: { restricted: '4000.00', unrestricted: '6000.00', total: '10000.00' },
 };

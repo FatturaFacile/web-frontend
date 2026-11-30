@@ -1,8 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  AssociationsExtraApiService,
   FEE_CHANNELS,
   FeeCampaign,
   FeeCampaignItemRow,
@@ -15,6 +22,7 @@ import {
   NonProfitJurisdiction,
   TranslateService,
 } from '@core';
+import { AssociationsExtraApiService } from '@core/api/associations-extra-api.service';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { toIsoDate } from '@shared/utils/iso-date';
@@ -71,7 +79,10 @@ interface MembershipTypeOption {
     TranslatePipe,
   ],
   template: `
-    <app-page-header [title]="'NONPROFIT.WIZARD.TITLE' | translate" [subtitle]="'NONPROFIT.WIZARD.SUBTITLE' | translate" />
+    <app-page-header
+      [title]="'NONPROFIT.WIZARD.TITLE' | translate"
+      [subtitle]="'NONPROFIT.WIZARD.SUBTITLE' | translate"
+    />
 
     <nz-steps [nzCurrent]="step()" class="wizard-steps">
       <nz-step [nzTitle]="'NONPROFIT.WIZARD.STEP_CONFIGURE' | translate" />
@@ -83,19 +94,25 @@ interface MembershipTypeOption {
       <nz-card>
         <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="loadPreview()">
           <nz-form-item>
-            <nz-form-label nzRequired>{{ 'NONPROFIT.WIZARD.FISCAL_YEAR' | translate }}</nz-form-label>
+            <nz-form-label nzRequired>{{
+              'NONPROFIT.WIZARD.FISCAL_YEAR' | translate
+            }}</nz-form-label>
             <nz-form-control>
               <nz-input-number formControlName="fiscal_year" [nzMin]="2000" [nzMax]="2100" />
             </nz-form-control>
           </nz-form-item>
           <nz-form-item>
-            <nz-form-label nzRequired>{{ 'NONPROFIT.WIZARD.CAMPAIGN_NAME' | translate }}</nz-form-label>
+            <nz-form-label nzRequired>{{
+              'NONPROFIT.WIZARD.CAMPAIGN_NAME' | translate
+            }}</nz-form-label>
             <nz-form-control>
               <input nz-input formControlName="campaign_name" maxlength="255" />
             </nz-form-control>
           </nz-form-item>
           <nz-form-item>
-            <nz-form-label nzRequired>{{ 'NONPROFIT.WIZARD.BILLING_DATE' | translate }}</nz-form-label>
+            <nz-form-label nzRequired>{{
+              'NONPROFIT.WIZARD.BILLING_DATE' | translate
+            }}</nz-form-label>
             <nz-form-control>
               <nz-date-picker formControlName="billing_date" />
             </nz-form-control>
@@ -109,7 +126,11 @@ interface MembershipTypeOption {
           <nz-form-item>
             <nz-form-label>{{ 'NONPROFIT.WIZARD.CATEGORIES' | translate }}</nz-form-label>
             <nz-form-control>
-              <nz-select formControlName="membership_type_ids" nzMode="multiple" [nzPlaceHolder]="'NONPROFIT.WIZARD.ALL_CATEGORIES' | translate">
+              <nz-select
+                formControlName="membership_type_ids"
+                nzMode="multiple"
+                [nzPlaceHolder]="'NONPROFIT.WIZARD.ALL_CATEGORIES' | translate"
+              >
                 @for (type of membershipTypes(); track type.id) {
                   <nz-option [nzValue]="type.id" [nzLabel]="type.name" />
                 }
@@ -121,7 +142,10 @@ interface MembershipTypeOption {
             <nz-form-control>
               <nz-select formControlName="payment_channel">
                 @for (channel of channels(); track channel) {
-                  <nz-option [nzValue]="channel" [nzLabel]="'NONPROFIT.CHANNEL.' + channel | translate" />
+                  <nz-option
+                    [nzValue]="channel"
+                    [nzLabel]="'NONPROFIT.CHANNEL.' + channel | translate"
+                  />
                 }
               </nz-select>
             </nz-form-control>
@@ -134,7 +158,13 @@ interface MembershipTypeOption {
               </nz-form-control>
             </nz-form-item>
           }
-          <button nz-button nzType="primary" type="submit" [disabled]="form.invalid || busy()" [nzLoading]="busy()">
+          <button
+            nz-button
+            nzType="primary"
+            type="submit"
+            [disabled]="form.invalid || busy()"
+            [nzLoading]="busy()"
+          >
             {{ 'NONPROFIT.WIZARD.NEXT' | translate }}
           </button>
         </form>
@@ -144,10 +174,22 @@ interface MembershipTypeOption {
     @if (step() === 1) {
       <nz-card>
         <div class="summary-line">
-          <nz-statistic [nzValue]="preview().length" [nzTitle]="'NONPROFIT.WIZARD.MEMBERS' | translate" />
-          <nz-statistic [nzValue]="payingCount()" [nzTitle]="'NONPROFIT.WIZARD.PAYING' | translate" />
-          <nz-statistic [nzValue]="waivedCount()" [nzTitle]="'NONPROFIT.WIZARD.WAIVED' | translate" />
-          <nz-statistic [nzValue]="previewTotal() | money: currency()" [nzTitle]="'NONPROFIT.WIZARD.TOTAL' | translate" />
+          <nz-statistic
+            [nzValue]="preview().length"
+            [nzTitle]="'NONPROFIT.WIZARD.MEMBERS' | translate"
+          />
+          <nz-statistic
+            [nzValue]="payingCount()"
+            [nzTitle]="'NONPROFIT.WIZARD.PAYING' | translate"
+          />
+          <nz-statistic
+            [nzValue]="waivedCount()"
+            [nzTitle]="'NONPROFIT.WIZARD.WAIVED' | translate"
+          />
+          <nz-statistic
+            [nzValue]="previewTotal() | money: currency()"
+            [nzTitle]="'NONPROFIT.WIZARD.TOTAL' | translate"
+          />
         </div>
         <nz-table #previewTable [nzData]="preview()" nzSize="small" [nzPageSize]="20">
           <thead>
@@ -168,13 +210,19 @@ interface MembershipTypeOption {
                 <td>{{ row.membership_type }}</td>
                 <td>
                   @if (row.family_id) {
-                    <nz-tag nzColor="blue">{{ 'NONPROFIT.WIZARD.HOUSEHOLD_POSITION' | translate: { position: row.position ?? 1 } }}</nz-tag>
+                    <nz-tag nzColor="blue">{{
+                      'NONPROFIT.WIZARD.HOUSEHOLD_POSITION'
+                        | translate: { position: row.position ?? 1 }
+                    }}</nz-tag>
                   }
                 </td>
                 <td class="amount">{{ row.base_amount | money: currency() }}</td>
                 <td class="amount">
                   @if (hasDiscount(row)) {
-                    <nz-tag nzColor="green">-{{ row.discount_percentage }}% · {{ row.discount_amount | money: currency() }}</nz-tag>
+                    <nz-tag nzColor="green"
+                      >-{{ row.discount_percentage }}% ·
+                      {{ row.discount_amount | money: currency() }}</nz-tag
+                    >
                   }
                 </td>
                 <td class="amount">{{ row.final_amount | money: currency() }}</td>
@@ -182,7 +230,9 @@ interface MembershipTypeOption {
                   @if (row.status === 'waived') {
                     <nz-tag>{{ 'NONPROFIT.WAIVE.' + row.waive_reason | translate }}</nz-tag>
                   } @else {
-                    <nz-tag nzColor="processing">{{ 'NONPROFIT.WIZARD.TO_BILL' | translate }}</nz-tag>
+                    <nz-tag nzColor="processing">{{
+                      'NONPROFIT.WIZARD.TO_BILL' | translate
+                    }}</nz-tag>
                   }
                 </td>
               </tr>
@@ -191,7 +241,13 @@ interface MembershipTypeOption {
         </nz-table>
         <div class="actions">
           <button nz-button (click)="step.set(0)">{{ 'NONPROFIT.WIZARD.BACK' | translate }}</button>
-          <button nz-button nzType="primary" [disabled]="payingCount() === 0 || busy()" [nzLoading]="busy()" (click)="run()">
+          <button
+            nz-button
+            nzType="primary"
+            [disabled]="payingCount() === 0 || busy()"
+            [nzLoading]="busy()"
+            (click)="run()"
+          >
             {{ 'NONPROFIT.WIZARD.RUN' | translate }}
           </button>
         </div>
@@ -203,18 +259,40 @@ interface MembershipTypeOption {
         @if (summary(); as s) {
           <nz-progress [nzPercent]="s.progress_percent" [nzStatus]="progressStatus(s.campaign)" />
           <div class="summary-line">
-            <nz-statistic [nzValue]="s.campaign.generated_invoices_count" [nzTitle]="'NONPROFIT.WIZARD.GENERATED' | translate" />
-            <nz-statistic [nzValue]="s.campaign.total_billed_amount | money: currency()" [nzTitle]="'NONPROFIT.WIZARD.BILLED' | translate" />
-            <nz-statistic [nzValue]="s.campaign.total_collected_amount | money: currency()" [nzTitle]="'NONPROFIT.WIZARD.COLLECTED' | translate" />
-            <nz-statistic [nzValue]="s.collection_rate + '%'" [nzTitle]="'NONPROFIT.WIZARD.COLLECTION_RATE' | translate" />
+            <nz-statistic
+              [nzValue]="s.campaign.generated_invoices_count"
+              [nzTitle]="'NONPROFIT.WIZARD.GENERATED' | translate"
+            />
+            <nz-statistic
+              [nzValue]="s.campaign.total_billed_amount | money: currency()"
+              [nzTitle]="'NONPROFIT.WIZARD.BILLED' | translate"
+            />
+            <nz-statistic
+              [nzValue]="s.campaign.total_collected_amount | money: currency()"
+              [nzTitle]="'NONPROFIT.WIZARD.COLLECTED' | translate"
+            />
+            <nz-statistic
+              [nzValue]="s.collection_rate + '%'"
+              [nzTitle]="'NONPROFIT.WIZARD.COLLECTION_RATE' | translate"
+            />
           </div>
-          <nz-tag [nzColor]="statusColor(s.campaign)">{{ 'NONPROFIT.STATUS.' + s.campaign.status | translate }}</nz-tag>
+          <nz-tag [nzColor]="statusColor(s.campaign)">{{
+            'NONPROFIT.STATUS.' + s.campaign.status | translate
+          }}</nz-tag>
           @if (failedCount() > 0) {
-            <nz-alert nzType="warning" nzShowIcon [nzMessage]="'NONPROFIT.WIZARD.SOME_FAILED' | translate: { count: failedCount() }" />
-            <button nz-button (click)="retry()" [disabled]="busy()">{{ 'NONPROFIT.WIZARD.RETRY' | translate }}</button>
+            <nz-alert
+              nzType="warning"
+              nzShowIcon
+              [nzMessage]="'NONPROFIT.WIZARD.SOME_FAILED' | translate: { count: failedCount() }"
+            />
+            <button nz-button (click)="retry()" [disabled]="busy()">
+              {{ 'NONPROFIT.WIZARD.RETRY' | translate }}
+            </button>
           }
           @if (finished()) {
-            <button nz-button nzType="primary" [disabled]="busy()" (click)="downloadAll()">{{ 'NONPROFIT.WIZARD.DOWNLOAD_NOTICES' | translate }}</button>
+            <button nz-button nzType="primary" [disabled]="busy()" (click)="downloadAll()">
+              {{ 'NONPROFIT.WIZARD.DOWNLOAD_NOTICES' | translate }}
+            </button>
           }
         }
         <nz-table #itemsTable [nzData]="items()" nzSize="small" [nzPageSize]="20">
@@ -234,14 +312,18 @@ interface MembershipTypeOption {
                 <td class="amount">{{ item.final_amount | money: currency() }}</td>
                 <td>{{ 'NONPROFIT.CHANNEL.' + item.payment_channel | translate }}</td>
                 <td>
-                  <nz-tag [nzColor]="itemColor(item)">{{ 'NONPROFIT.ITEM.' + item.status | translate }}</nz-tag>
+                  <nz-tag [nzColor]="itemColor(item)">{{
+                    'NONPROFIT.ITEM.' + item.status | translate
+                  }}</nz-tag>
                   @if (item.failure_reason) {
                     <small>{{ item.failure_reason }}</small>
                   }
                 </td>
                 <td>
                   @if (item.status === 'invoiced') {
-                    <button nz-button nzSize="small" (click)="downloadOne(item)">{{ 'NONPROFIT.WIZARD.NOTICE' | translate }}</button>
+                    <button nz-button nzSize="small" (click)="downloadOne(item)">
+                      {{ 'NONPROFIT.WIZARD.NOTICE' | translate }}
+                    </button>
                   }
                 </td>
               </tr>
@@ -298,9 +380,15 @@ export class FeeCampaignWizardComponent implements OnInit {
   protected readonly summary = signal<FeeCampaignSummary | null>(null);
   protected readonly items = signal<FeeCampaignItemRow[]>([]);
 
-  protected readonly channels = computed<readonly FeeChannel[]>(() => FEE_CHANNELS[this.jurisdiction()]);
-  protected readonly payingCount = computed(() => this.preview().filter((row) => row.status === 'pending').length);
-  protected readonly waivedCount = computed(() => this.preview().filter((row) => row.status === 'waived').length);
+  protected readonly channels = computed<readonly FeeChannel[]>(
+    () => FEE_CHANNELS[this.jurisdiction()],
+  );
+  protected readonly payingCount = computed(
+    () => this.preview().filter((row) => row.status === 'pending').length,
+  );
+  protected readonly waivedCount = computed(
+    () => this.preview().filter((row) => row.status === 'waived').length,
+  );
   protected readonly failedCount = computed(() => this.summary()?.items_by_status.failed ?? 0);
   protected readonly finished = computed(() => {
     const status = this.summary()?.campaign.status;
@@ -308,7 +396,11 @@ export class FeeCampaignWizardComponent implements OnInit {
   });
 
   protected readonly form = this.fb.group({
-    fiscal_year: this.fb.control(new Date().getFullYear(), [Validators.required, Validators.min(2000), Validators.max(2100)]),
+    fiscal_year: this.fb.control(new Date().getFullYear(), [
+      Validators.required,
+      Validators.min(2000),
+      Validators.max(2100),
+    ]),
     campaign_name: this.fb.control('', [Validators.required, Validators.maxLength(255)]),
     billing_date: this.fb.control<Date | null>(null, [Validators.required]),
     due_date: this.fb.control<Date | null>(null, [Validators.required]),
@@ -331,7 +423,12 @@ export class FeeCampaignWizardComponent implements OnInit {
       .listCatalog('membership-types', { per_page: 100 })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) =>
-        this.membershipTypes.set(response.data.map((type) => ({ id: type.id, name: String(type['name'] ?? type['code'] ?? type.id) }))),
+        this.membershipTypes.set(
+          response.data.map((type) => ({
+            id: type.id,
+            name: String(type['name'] ?? type['code'] ?? type.id),
+          })),
+        ),
       );
   }
 
@@ -353,7 +450,11 @@ export class FeeCampaignWizardComponent implements OnInit {
 
     this.busy.set(true);
     this.api
-      .previewFeeCampaign({ fiscal_year: value.fiscal_year, due_date: toIsoDate(value.due_date), membership_type_ids: value.membership_type_ids })
+      .previewFeeCampaign({
+        fiscal_year: value.fiscal_year,
+        due_date: toIsoDate(value.due_date),
+        membership_type_ids: value.membership_type_ids,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -380,7 +481,8 @@ export class FeeCampaignWizardComponent implements OnInit {
       due_date: toIsoDate(value.due_date),
       membership_type_ids: value.membership_type_ids,
       payment_channel: value.payment_channel,
-      include_open_amount_donation_slip: this.jurisdiction() === 'CH' && value.include_open_amount_donation_slip,
+      include_open_amount_donation_slip:
+        this.jurisdiction() === 'CH' && value.include_open_amount_donation_slip,
     };
 
     this.busy.set(true);
@@ -460,11 +562,22 @@ export class FeeCampaignWizardComponent implements OnInit {
   }
 
   protected statusColor(campaign: FeeCampaign): string {
-    return { draft: 'default', processing: 'processing', completed: 'success', partially_failed: 'warning' }[campaign.status];
+    return {
+      draft: 'default',
+      processing: 'processing',
+      completed: 'success',
+      partially_failed: 'warning',
+    }[campaign.status];
   }
 
   protected itemColor(item: FeeCampaignItemRow): string {
-    return { pending: 'default', invoiced: 'processing', paid: 'success', waived: 'default', failed: 'error' }[item.status];
+    return {
+      pending: 'default',
+      invoiced: 'processing',
+      paid: 'success',
+      waived: 'default',
+      failed: 'error',
+    }[item.status];
   }
 
   /** Reads the campaign and its items, and keeps reading them every few seconds while the queue is still charging members. */
@@ -478,7 +591,12 @@ export class FeeCampaignWizardComponent implements OnInit {
     this.poll?.unsubscribe();
     this.poll = timer(0, FEE_CAMPAIGN_POLL_SECONDS * 1000)
       .pipe(
-        switchMap(() => forkJoin({ summary: this.api.feeCampaign(campaign.id), items: this.api.feeCampaignItems(campaign.id) })),
+        switchMap(() =>
+          forkJoin({
+            summary: this.api.feeCampaign(campaign.id),
+            items: this.api.feeCampaignItems(campaign.id),
+          }),
+        ),
         tap(({ summary, items }) => {
           this.summary.set(summary.data);
           this.campaign.set(summary.data.campaign);

@@ -1,7 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { FundBalanceRow, FundBalances, NonProfitApiService, NonProfitDashboard, TranslateService } from '@core';
+import {
+  FundBalanceRow,
+  FundBalances,
+  NonProfitApiService,
+  NonProfitDashboard,
+  TranslateService,
+} from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -40,11 +53,20 @@ export function percentOf(part: string | number, whole: string | number): number
     TranslatePipe,
   ],
   template: `
-    <app-page-header [title]="'NONPROFIT.DASH.TITLE' | translate" [subtitle]="'NONPROFIT.DASH.SUBTITLE' | translate" />
+    <app-page-header
+      [title]="'NONPROFIT.DASH.TITLE' | translate"
+      [subtitle]="'NONPROFIT.DASH.SUBTITLE' | translate"
+    />
 
     <div class="year-bar">
       <label for="nonprofit-year">{{ 'NONPROFIT.DASH.YEAR' | translate }}</label>
-      <nz-input-number id="nonprofit-year" [nzMin]="2000" [nzMax]="2100" [ngModel]="year()" (ngModelChange)="changeYear($event)" />
+      <nz-input-number
+        id="nonprofit-year"
+        [nzMin]="2000"
+        [nzMax]="2100"
+        [ngModel]="year()"
+        (ngModelChange)="changeYear($event)"
+      />
     </div>
 
     @if (error()) {
@@ -56,17 +78,26 @@ export function percentOf(part: string | number, whole: string | number): number
         <div nz-row [nzGutter]="[16, 16]">
           <div nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6">
             <nz-card>
-              <nz-statistic [nzValue]="d.members.active" [nzTitle]="'NONPROFIT.DASH.ACTIVE_MEMBERS' | translate" />
+              <nz-statistic
+                [nzValue]="d.members.active"
+                [nzTitle]="'NONPROFIT.DASH.ACTIVE_MEMBERS' | translate"
+              />
             </nz-card>
           </div>
           <div nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6">
             <nz-card>
-              <nz-statistic [nzValue]="d.members.voting" [nzTitle]="'NONPROFIT.DASH.VOTING_MEMBERS' | translate" />
+              <nz-statistic
+                [nzValue]="d.members.voting"
+                [nzTitle]="'NONPROFIT.DASH.VOTING_MEMBERS' | translate"
+              />
             </nz-card>
           </div>
           <div nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6">
             <nz-card>
-              <nz-statistic [nzValue]="d.donations.count" [nzTitle]="'NONPROFIT.DASH.DONATIONS_COUNT' | translate" />
+              <nz-statistic
+                [nzValue]="d.donations.count"
+                [nzTitle]="'NONPROFIT.DASH.DONATIONS_COUNT' | translate"
+              />
             </nz-card>
           </div>
           <div nz-col [nzXs]="24" [nzSm]="12" [nzLg]="6">
@@ -76,7 +107,10 @@ export function percentOf(part: string | number, whole: string | number): number
                 [nzTitle]="'NONPROFIT.DASH.DEDUCTIBLE_DONATIONS' | translate"
               />
               @if (hasNonDeductible()) {
-                <nz-tag nzColor="warning">{{ 'NONPROFIT.DASH.NON_DEDUCTIBLE' | translate }}: {{ d.donations.non_deductible | money: d.currency }}</nz-tag>
+                <nz-tag nzColor="warning"
+                  >{{ 'NONPROFIT.DASH.NON_DEDUCTIBLE' | translate }}:
+                  {{ d.donations.non_deductible | money: d.currency }}</nz-tag
+                >
               }
             </nz-card>
           </div>
@@ -84,8 +118,14 @@ export function percentOf(part: string | number, whole: string | number): number
           <div nz-col [nzXs]="24" [nzLg]="12">
             <nz-card [nzTitle]="'NONPROFIT.DASH.DUES' | translate">
               <div class="dues-line">
-                <nz-statistic [nzValue]="d.dues.collected | money: d.currency" [nzTitle]="'NONPROFIT.DASH.COLLECTED' | translate" />
-                <nz-statistic [nzValue]="d.dues.billed | money: d.currency" [nzTitle]="'NONPROFIT.DASH.BILLED' | translate" />
+                <nz-statistic
+                  [nzValue]="d.dues.collected | money: d.currency"
+                  [nzTitle]="'NONPROFIT.DASH.COLLECTED' | translate"
+                />
+                <nz-statistic
+                  [nzValue]="d.dues.billed | money: d.currency"
+                  [nzTitle]="'NONPROFIT.DASH.BILLED' | translate"
+                />
               </div>
               <nz-progress [nzPercent]="collectionRate()" nzStatus="active" />
             </nz-card>
@@ -93,10 +133,20 @@ export function percentOf(part: string | number, whole: string | number): number
           <div nz-col [nzXs]="24" [nzLg]="12">
             <nz-card [nzTitle]="'NONPROFIT.DASH.FUNDS' | translate">
               <div class="dues-line">
-                <nz-statistic [nzValue]="d.funds.restricted | money: d.currency" [nzTitle]="'NONPROFIT.DASH.RESTRICTED' | translate" />
-                <nz-statistic [nzValue]="d.funds.unrestricted | money: d.currency" [nzTitle]="'NONPROFIT.DASH.UNRESTRICTED' | translate" />
+                <nz-statistic
+                  [nzValue]="d.funds.restricted | money: d.currency"
+                  [nzTitle]="'NONPROFIT.DASH.RESTRICTED' | translate"
+                />
+                <nz-statistic
+                  [nzValue]="d.funds.unrestricted | money: d.currency"
+                  [nzTitle]="'NONPROFIT.DASH.UNRESTRICTED' | translate"
+                />
               </div>
-              <nz-progress [nzPercent]="restrictedShare()" nzStatus="normal" [nzFormat]="shareFormat" />
+              <nz-progress
+                [nzPercent]="restrictedShare()"
+                nzStatus="normal"
+                [nzFormat]="shareFormat"
+              />
             </nz-card>
           </div>
         </div>
@@ -106,11 +156,17 @@ export function percentOf(part: string | number, whole: string | number): number
             @for (fund of funds(); track fund.id ?? 'free') {
               <div nz-col [nzXs]="24" [nzMd]="12" [nzXl]="8">
                 <nz-card nzSize="small" [nzTitle]="fundTitle(fund)">
-                  <nz-statistic [nzValue]="fund.balance | money: d.currency" [nzTitle]="'NONPROFIT.DASH.BALANCE' | translate" />
+                  <nz-statistic
+                    [nzValue]="fund.balance | money: d.currency"
+                    [nzTitle]="'NONPROFIT.DASH.BALANCE' | translate"
+                  />
                   <nz-tag>{{ 'RES.V.' + fund.fund_type | translate }}</nz-tag>
                   @if (fund.target_amount !== null) {
                     <nz-progress [nzPercent]="percent(fund)" nzSize="small" />
-                    <small>{{ 'NONPROFIT.DASH.TARGET' | translate }}: {{ fund.target_amount | money: d.currency }}</small>
+                    <small
+                      >{{ 'NONPROFIT.DASH.TARGET' | translate }}:
+                      {{ fund.target_amount | money: d.currency }}</small
+                    >
                   }
                 </nz-card>
               </div>
@@ -164,7 +220,9 @@ export class NonProfitDashboardComponent {
     const d = this.dashboard();
     return d ? percentOf(d.funds.restricted, d.funds.total) : 0;
   });
-  protected readonly hasNonDeductible = computed(() => Number(this.dashboard()?.donations.non_deductible ?? 0) > 0);
+  protected readonly hasNonDeductible = computed(
+    () => Number(this.dashboard()?.donations.non_deductible ?? 0) > 0,
+  );
 
   protected readonly shareFormat = (percent: number): string => `${percent}%`;
 
@@ -181,7 +239,9 @@ export class NonProfitDashboardComponent {
   }
 
   protected percent(fund: FundBalanceRow): number {
-    return fund.progress_percent === null ? 0 : Math.max(0, Math.min(100, Math.round(fund.progress_percent)));
+    return fund.progress_percent === null
+      ? 0
+      : Math.max(0, Math.min(100, Math.round(fund.progress_percent)));
   }
 
   /** The unrestricted fund has no name of its own: its code is the translation key of the label. */

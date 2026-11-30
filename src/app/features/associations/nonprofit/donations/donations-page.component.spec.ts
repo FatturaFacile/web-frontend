@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssociationsExtraApiService, NonProfitApiService } from '@core';
+import { NonProfitApiService } from '@core';
+import { AssociationsExtraApiService } from '@core/api/associations-extra-api.service';
 import { ResourceApiService } from '@core/api/resource-api.service';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -32,15 +33,29 @@ describe('NonProfitDonationsPageComponent', () => {
       of({
         rows:
           path === '/associations/donations'
-            ? [{ id: 'd-1', donor_id: 'dn-1', amount: '80.00', received_on: '2027-02-01', payment_channel: 'cash', is_tax_deductible: false, non_deductible_reason: 'cash_not_traceable_art_83' }]
+            ? [
+                {
+                  id: 'd-1',
+                  donor_id: 'dn-1',
+                  amount: '80.00',
+                  received_on: '2027-02-01',
+                  payment_channel: 'cash',
+                  is_tax_deductible: false,
+                  non_deductible_reason: 'cash_not_traceable_art_83',
+                },
+              ]
             : [{ id: 'f-1', code: 'ROOF', name: 'Roof' }],
         total: 1,
         raw: {},
       }),
     );
     resources.request.mockReset().mockReturnValue(of({}));
-    nonprofit.dashboard.mockReset().mockReturnValue(of({ data: { jurisdiction: 'IT', currency: 'EUR' } }));
-    catalogs.listCatalog.mockReset().mockReturnValue(of({ data: [{ id: 'dn-1', name: 'Anna Rossi' }] }));
+    nonprofit.dashboard
+      .mockReset()
+      .mockReturnValue(of({ data: { jurisdiction: 'IT', currency: 'EUR' } }));
+    catalogs.listCatalog
+      .mockReset()
+      .mockReturnValue(of({ data: [{ id: 'dn-1', name: 'Anna Rossi' }] }));
     message.success.mockReset();
     message.error.mockReset();
 
@@ -64,7 +79,9 @@ describe('NonProfitDonationsPageComponent', () => {
     expect(component['rows']().length).toBe(1);
     expect(component['donorName']('dn-1')).toBe('Anna Rossi');
     expect(component['fundName']('f-1')).toBe('ROOF Roof');
-    expect(component['reasonKey'](component['rows']()[0])).toBe('NONPROFIT.REASON.cash_not_traceable_art_83');
+    expect(component['reasonKey'](component['rows']()[0])).toBe(
+      'NONPROFIT.REASON.cash_not_traceable_art_83',
+    );
     expect(component['channelKey'](component['rows']()[0])).toBe('NONPROFIT.DONATION_CHANNEL.cash');
   });
 
@@ -88,7 +105,14 @@ describe('NonProfitDonationsPageComponent', () => {
 
   it('records a money donation with its channel and fund', () => {
     component['open']();
-    component['form'].patchValue({ donor_id: 'dn-1', amount: '120.50', received_on: new Date(2027, 1, 3), payment_channel: 'twint', fund_project_id: 'f-1', purpose: 'Roof' });
+    component['form'].patchValue({
+      donor_id: 'dn-1',
+      amount: '120.50',
+      received_on: new Date(2027, 1, 3),
+      payment_channel: 'twint',
+      fund_project_id: 'f-1',
+      purpose: 'Roof',
+    });
 
     component['save']();
 
@@ -107,7 +131,12 @@ describe('NonProfitDonationsPageComponent', () => {
 
   it('records a gift in kind with its description instead of a channel', () => {
     component['open']();
-    component['form'].patchValue({ kind: 'in_kind', amount: '60.00', in_kind_description: 'Tables', received_on: new Date(2027, 1, 3) });
+    component['form'].patchValue({
+      kind: 'in_kind',
+      amount: '60.00',
+      in_kind_description: 'Tables',
+      received_on: new Date(2027, 1, 3),
+    });
 
     component['save']();
 
@@ -123,7 +152,11 @@ describe('NonProfitDonationsPageComponent', () => {
     component['save']();
 
     expect(component['form'].controls.amount.invalid).toBe(true);
-    expect(resources.request).not.toHaveBeenCalledWith('POST', '/associations/donations', expect.anything());
+    expect(resources.request).not.toHaveBeenCalledWith(
+      'POST',
+      '/associations/donations',
+      expect.anything(),
+    );
   });
 
   it('issues the receipt of a donation', () => {

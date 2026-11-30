@@ -21,11 +21,15 @@ export class NonProfitApiService {
   private readonly base = `${environment.apiBaseUrl}/associations/nonprofit`;
 
   dashboard(year: number): Observable<ApiResponse<NonProfitDashboard>> {
-    return this.http.get<ApiResponse<NonProfitDashboard>>(`${this.base}/dashboard`, { params: { year } });
+    return this.http.get<ApiResponse<NonProfitDashboard>>(`${this.base}/dashboard`, {
+      params: { year },
+    });
   }
 
   fundBalances(year: number): Observable<ApiResponse<FundBalances>> {
-    return this.http.get<ApiResponse<FundBalances>>(`${this.base}/fund-balances`, { params: { year } });
+    return this.http.get<ApiResponse<FundBalances>>(`${this.base}/fund-balances`, {
+      params: { year },
+    });
   }
 
   previewFeeCampaign(payload: FeeCampaignPreviewRequest): Observable<FeeCampaignPreview> {
@@ -58,6 +62,8 @@ export class NonProfitApiService {
   }
 
   downloadFeeNotice(campaignId: string, itemId: string): Observable<Blob> {
-    return this.http.get(`${this.base}/fee-campaigns/${campaignId}/items/${itemId}/notice`, { responseType: 'blob' });
+    return this.http.get(`${this.base}/fee-campaigns/${campaignId}/items/${itemId}/notice`, {
+      responseType: 'blob',
+    });
   }
 }

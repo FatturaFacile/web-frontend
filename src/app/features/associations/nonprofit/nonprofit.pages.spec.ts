@@ -57,7 +57,9 @@ function keysOf(page: ResourcePageConfig): string[] {
   const keys = new Set<string>([page.titleKey]);
   const addField = (field: ResourceField) => {
     keys.add(field.labelKey ?? `RES.F.${field.key}`);
-    (field.options ?? []).filter((value) => !/^\d+$/.test(value)).forEach((value) => keys.add(`RES.V.${value}`));
+    (field.options ?? [])
+      .filter((value) => !/^\d+$/.test(value))
+      .forEach((value) => keys.add(`RES.V.${value}`));
   };
   for (const tab of page.tabs) {
     keys.add(tab.titleKey);
@@ -117,7 +119,9 @@ describe('non-profit page configs', () => {
   });
 
   it('only lets a certificate be cancelled while it is valid', () => {
-    const certificates = NONPROFIT_PAGES['NONPROFIT_CERTIFICATES_PAGE'].tabs.find((tab) => tab.id === 'nonprofit-certificates');
+    const certificates = NONPROFIT_PAGES['NONPROFIT_CERTIFICATES_PAGE'].tabs.find(
+      (tab) => tab.id === 'nonprofit-certificates',
+    );
     const cancel = certificates?.rowActions?.find((action) => action.path.endsWith('/cancel'));
     expect(cancel?.danger).toBe(true);
     expect(cancel?.visible?.({ cancelled_at: null })).toBe(true);
