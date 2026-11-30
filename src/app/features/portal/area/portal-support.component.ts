@@ -11,6 +11,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { PortalAreaApiService } from '@core/api/portal-area-api.service';
 import { PortalInvoice, PortalTicket, PortalTicketKind } from '@core/models/portal-area.models';
 import { TranslatePipe } from '@shared';
+import { PortalMspTicketFormComponent } from './portal-msp-ticket-form.component';
 
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -27,6 +28,7 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
     NzInputModule,
     NzSelectModule,
     NzTagModule,
+    PortalMspTicketFormComponent,
     TranslatePipe,
   ],
   template: `
@@ -89,6 +91,8 @@ const MAX_FILE_BYTES = 10 * 1024 * 1024;
         </button>
       </form>
     </nz-card>
+
+    <app-portal-msp-ticket-form (created)="reload()" />
 
     <nz-card [nzTitle]="'PORTAL_AREA.MY_REQUESTS' | translate" class="list">
       @for (ticket of tickets(); track ticket.id) {
@@ -201,7 +205,7 @@ export class PortalSupportComponent implements OnInit {
       });
   }
 
-  private reload(): void {
+  protected reload(): void {
     this.api
       .tickets()
       .subscribe({ next: (response) => this.tickets.set(response.data), error: () => undefined });

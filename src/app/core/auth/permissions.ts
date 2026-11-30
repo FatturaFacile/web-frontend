@@ -516,6 +516,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['statistical_surveys.write', 'statistical_surveys.*'],
     },
   },
+  // Software house, system integrator and MSP (Mod 281): service desk and finance roles write; sales and technicians read.
+  msp: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['msp.read', 'msp.write', 'msp.*'],
+      write: ['msp.write', 'msp.*'],
+    },
+  },
   // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.
   pool_wellness: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],

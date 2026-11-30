@@ -39,6 +39,7 @@ import { TicketCustomerContextComponent } from '../../../helpdesk/sla/ticket-cus
 import { TicketHandoffComponent } from '../../../helpdesk/sla/ticket-handoff.component';
 import { TicketSlaPanelComponent } from '../../../helpdesk/sla/ticket-sla-panel.component';
 import { TicketTimeLogComponent } from '../../../helpdesk/sla/ticket-time-log.component';
+import { MspTicketPanelComponent } from '../../../msp/components/msp-ticket-panel.component';
 import { TicketAgentToolsComponent } from '../ticket-agent-tools/ticket-agent-tools.component';
 
 @Component({
@@ -65,6 +66,7 @@ import { TicketAgentToolsComponent } from '../ticket-agent-tools/ticket-agent-to
     NzRadioModule,
     NzDividerModule,
     NzIconModule,
+    MspTicketPanelComponent,
     TicketAgentToolsComponent,
     TicketCustomerContextComponent,
     TicketHandoffComponent,
