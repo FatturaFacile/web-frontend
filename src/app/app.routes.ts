@@ -328,6 +328,11 @@ export const routes: Routes = [
     loadChildren: () => import('./features/portal/portal.routes').then((m) => m.PORTAL_ROUTES),
   },
   {
+    path: 'supplier-area',
+    data: { publicPage: true },
+    loadChildren: () => import('./features/supplier-area/supplier-area.routes').then((m) => m.SUPPLIER_AREA_ROUTES),
+  },
+  {
     path: 'intrastat',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.INTRASTAT', title: 'PAGE_TITLE.ELENCHI_INTRASTAT_UE' },
