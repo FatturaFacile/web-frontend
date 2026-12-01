@@ -1666,6 +1666,48 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
+            key: 'SUPPLIER_QUALIFICATION.DOSSIER.SUPPLIERS_TITLE',
+            route: '/supplier-portal/qualification/dossier',
+            icon: 'fa-solid fa-folder-open',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'VENDOR_RATING.PAGE.TITLE',
+            route: '/supplier-portal/vendor-rating',
+            icon: 'fa-solid fa-star-half-stroke',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SUPPLIER_ORDERS.NAV.PROPOSALS',
+            route: '/supplier-portal/order-collaboration/proposals',
+            icon: 'fa-solid fa-file-pen',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SUPPLIER_ORDERS.NAV.ASNS',
+            route: '/supplier-portal/order-collaboration/asns',
+            icon: 'fa-solid fa-truck-ramp-box',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.AGREEMENTS',
+            route: '/supplier-portal/self-billing/agreements',
+            icon: 'fa-solid fa-handshake',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.RUNS',
+            route: '/supplier-portal/self-billing/runs',
+            icon: 'fa-solid fa-file-invoice',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.SOURCES',
+            route: '/supplier-portal/self-billing/sources',
+            icon: 'fa-solid fa-list-check',
+            module: 'supplier_portal',
+          },
+          {
             key: 'NAV.SUPPLIER_PORTAL_BANK_CHANGES',
             route: '/supplier-portal/bank-changes',
             icon: 'fa-solid fa-building-columns',
