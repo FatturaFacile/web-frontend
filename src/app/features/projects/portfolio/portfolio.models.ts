@@ -3,6 +3,12 @@
 export const PROJECT_TYPES = ['ClientBillable', 'InternalRAndD', 'CapexInvestment'] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 
+export const PROJECT_SECTORS = ['epc', 'software', 'professional_firm', 'shipbuilding_construction', 'general'] as const;
+export type ProjectSector = (typeof PROJECT_SECTORS)[number];
+
+/** Monday-to-Sunday working-day flags of a project calendar ("1" = working day); Monday to Friday by default. */
+export const DEFAULT_WORKING_DAYS_MASK = '1111100';
+
 export const BILLING_MODELS = ['TimeAndMaterials', 'FixedPrice', 'SalProgress', 'Retainer'] as const;
 export type BillingModel = (typeof BILLING_MODELS)[number];
 
@@ -44,6 +50,10 @@ export interface Project {
   actualCost: number;
   plannedRevenue: number;
   percentComplete: number;
+  sectorType?: ProjectSector;
+  workingDaysMask?: string;
+  nonWorkingDates?: string[];
+  autoSchedule?: boolean;
 }
 
 export interface WbsNode {
@@ -69,6 +79,12 @@ export interface WbsNode {
   totalFloatDays: number | null;
   freeFloatDays: number | null;
   isCritical: boolean;
+  assignedUserId?: string | null;
+  costCenterCode?: string | null;
+  deliverableNotes?: string | null;
+  isBillableMilestone?: boolean;
+  billingAmount?: number;
+  billingPercent?: number;
 }
 
 export interface TaskDependency {
@@ -131,6 +147,7 @@ export interface ProjectTemplate {
 export interface PortfolioFilters {
   status?: ProjectStatus | null;
   projectType?: ProjectType | null;
+  sectorType?: ProjectSector | null;
   search?: string | null;
 }
 
@@ -147,6 +164,9 @@ export interface ProjectPayload {
   targetEndDate?: string | null;
   cupCode?: string | null;
   cigCode?: string | null;
+  sectorType?: ProjectSector;
+  workingDaysMask?: string;
+  autoSchedule?: boolean;
 }
 
 export interface FromTemplatePayload {
@@ -168,6 +188,11 @@ export interface WbsNodePayload {
   startDate: string;
   endDate: string;
   percentComplete?: number;
+  costCenterCode?: string | null;
+  deliverableNotes?: string | null;
+  isBillableMilestone?: boolean;
+  billingAmount?: number;
+  billingPercent?: number;
 }
 
 export interface ReorderItem {

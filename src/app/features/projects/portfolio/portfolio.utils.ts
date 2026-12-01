@@ -1,10 +1,12 @@
 import {
   BaselineNodeDates,
   BillingModel,
+  DEFAULT_WORKING_DAYS_MASK,
   DependencyType,
   KanbanColumn,
   PortfolioKpis,
   Project,
+  ProjectSector,
   ProjectStatus,
   ProjectType,
   ReorderItem,
@@ -659,4 +661,87 @@ export function kanbanCards(nodes: readonly WbsNode[], filters: KanbanFilters): 
       (!filters.criticalOnly || node.isCritical) &&
       (search === '' || node.title.toLowerCase().includes(search) || node.wbsCode.toLowerCase().includes(search)),
   );
+}
+
+/** Timeline zoom presets: pixels per day, from the finest (day) to the coarsest (quarter) scale. */
+export const GANTT_ZOOM_LEVELS = [
+  { key: 'PORTFOLIO.ZOOM_DAY', dayWidth: 44 },
+  { key: 'PORTFOLIO.ZOOM_WEEK', dayWidth: 24 },
+  { key: 'PORTFOLIO.ZOOM_MONTH', dayWidth: 10 },
+  { key: 'PORTFOLIO.ZOOM_QUARTER', dayWidth: 4 },
+] as const;
+
+export interface NonWorkingBand {
+  x: number;
+  width: number;
+}
+
+/** Day index (since 1970-01-01) to ISO weekday index, Monday = 0. 1970-01-01 was a Thursday. */
+function weekdayIndex(day: number): number {
+  return (((day + 3) % 7) + 7) % 7;
+}
+
+/**
+ * Bands of the non-working days (weekends by default) of the timeline; consecutive days merge into one band.
+ * The mask is the Monday-to-Sunday flag string of the project calendar, "1" being a working day.
+ */
+export function nonWorkingBands(scale: GanttScale, mask = '1111100', holidays: readonly string[] = []): NonWorkingBand[] {
+  const validMask = /^[01]{7}$/.test(mask) ? mask : '1111100';
+  const holidayDays = new Set(holidays.map(toDay));
+  const bands: NonWorkingBand[] = [];
+  let open: NonWorkingBand | null = null;
+
+  for (let day = scale.startDay; day <= scale.endDay; day++) {
+    const off = validMask[weekdayIndex(day)] === '0' || holidayDays.has(day);
+
+    if (off && open === null) {
+      open = { x: dayToX(scale, day), width: scale.dayWidth };
+    } else if (off && open !== null) {
+      open.width += scale.dayWidth;
+    } else if (!off && open !== null) {
+      bands.push(open);
+      open = null;
+    }
+  }
+
+  if (open !== null) {
+    bands.push(open);
+  }
+
+  return bands;
+}
+
+export const SECTOR_KEYS: Record<ProjectSector, string> = {
+  epc: 'PORTFOLIO.SECTOR_EPC',
+  software: 'PORTFOLIO.SECTOR_SOFTWARE',
+  professional_firm: 'PORTFOLIO.SECTOR_PROFESSIONAL_FIRM',
+  shipbuilding_construction: 'PORTFOLIO.SECTOR_SHIPBUILDING_CONSTRUCTION',
+  general: 'PORTFOLIO.SECTOR_GENERAL',
+};
+
+/** Translation keys of the weekdays, Monday first (index = position in the working-day mask). */
+export const WEEKDAY_KEYS = [
+  'PORTFOLIO.DAY_MON',
+  'PORTFOLIO.DAY_TUE',
+  'PORTFOLIO.DAY_WED',
+  'PORTFOLIO.DAY_THU',
+  'PORTFOLIO.DAY_FRI',
+  'PORTFOLIO.DAY_SAT',
+  'PORTFOLIO.DAY_SUN',
+] as const;
+
+/** Working-day mask ("1111100") to the list of working weekday indexes (0 = Monday). */
+export function maskToDays(mask: string | undefined): number[] {
+  const valid = mask !== undefined && /^[01]{7}$/.test(mask) ? mask : DEFAULT_WORKING_DAYS_MASK;
+
+  return [...valid].flatMap((flag, index) => (flag === '1' ? [index] : []));
+}
+
+/** The inverse of `maskToDays`; an empty selection falls back to the default Monday-to-Friday week. */
+export function daysToMask(days: readonly number[]): string {
+  if (days.length === 0) {
+    return DEFAULT_WORKING_DAYS_MASK;
+  }
+
+  return Array.from({ length: 7 }, (_, index) => (days.includes(index) ? '1' : '0')).join('');
 }

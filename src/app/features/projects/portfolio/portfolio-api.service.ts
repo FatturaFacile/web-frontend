@@ -29,7 +29,7 @@ export class ProjectPortfolioApiService {
 
   portfolio(filters: PortfolioFilters = {}): Observable<Envelope<Project[]>> {
     return this.http.get<Envelope<Project[]>>(`${this.base}/portfolio`, {
-      params: toHttpParams({ status: filters.status, projectType: filters.projectType, search: filters.search }),
+      params: toHttpParams({ status: filters.status, projectType: filters.projectType, sectorType: filters.sectorType, search: filters.search }),
     });
   }
 

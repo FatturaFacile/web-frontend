@@ -254,4 +254,26 @@ describe('PortfolioOverviewComponent', () => {
     expect(element.querySelector('[data-testid="pf-edit-a"]')).toBeNull();
     expect(element.querySelector('[data-testid="pf-status-a"]')).toBeNull();
   });
+
+  it('filters the portfolio by sector', async () => {
+    const { component, calls, settle: flush } = await render();
+
+    component.setSectorFilter('epc');
+    await flush();
+
+    expect(calls.filter((call) => call.url.endsWith('/projects/portfolio')).at(-1)?.params['sectorType']).toBe('epc');
+  });
+
+  it('saves the sector, the working days and the auto-schedule switch of a project', async () => {
+    const { component, calls, settle: flush } = await render();
+
+    component.openCreate();
+    component.projectForm.patchValue({ projectCode: 'P-10', name: 'Refit', sectorType: 'shipbuilding_construction', workingDays: [0, 1, 2, 3, 4, 5], autoSchedule: false });
+    component.saveProject();
+    await flush();
+
+    const post = calls.find((call) => call.method === 'POST' && call.url.endsWith('/projects'));
+
+    expect(post?.body).toMatchObject({ sectorType: 'shipbuilding_construction', workingDaysMask: '1111110', autoSchedule: false });
+  });
 });
