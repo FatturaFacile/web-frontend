@@ -1018,6 +1018,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
   },
   {
+    path: 'supplier-catalog',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('supplier_catalog'), moduleGuard('supplier_catalog')],
+    data: {
+      breadcrumb: 'NAV.SUPCAT',
+      title: 'PAGE_TITLE.SUPCAT_CATALOG',
+    },
+    loadChildren: () =>
+      import('./features/supplier-catalog/supplier-catalog.routes').then((m) => m.SUPPLIER_CATALOG_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {
