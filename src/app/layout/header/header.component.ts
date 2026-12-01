@@ -21,6 +21,7 @@ import { CopilotStore } from '@features/copilot/copilot.store';
 import { AcademyStore } from '@features/academy/academy.store';
 import { ActiveTimerWidgetComponent } from '@features/projects/timesheets/active-timer-widget.component';
 import { ApprovalPendingBadgeComponent } from './approval-pending-badge.component';
+import { BranchSelectorComponent } from './branch-selector.component';
 import { AppearanceSwitcherComponent } from './appearance-switcher.component';
 import { NotificationBellComponent } from './notification-bell.component';
 import { DisplayPreferencesComponent } from './display-preferences.component';
@@ -40,6 +41,7 @@ import { DisplayPreferencesComponent } from './display-preferences.component';
     ActiveTimerWidgetComponent,
     AppearanceSwitcherComponent,
     ApprovalPendingBadgeComponent,
+    BranchSelectorComponent,
     NotificationBellComponent,
     DisplayPreferencesComponent,
     TranslatePipe,
