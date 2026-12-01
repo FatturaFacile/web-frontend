@@ -250,9 +250,9 @@
         <li><strong>{{ c.clause_code }}</strong> — {{ c.title }}</li>
       }
     </ul>
-    <label nz-checkbox [ngModel]="art1341Confirmed()" (ngModelChange)="art1341Confirmed.set($event)">
+    <span nz-checkbox [ngModel]="art1341Confirmed()" (ngModelChange)="art1341Confirmed.set($event)">
       {{ 'CLM.SIGN.ART1341_CONFIRM_LABEL' | translate }}
-    </label>
+    </span>
   </ng-container>
 </nz-modal>
 
@@ -367,9 +367,9 @@
       </nz-select>
       <label for="clm-link-entity">{{ 'CLM.LINKS.ENTITY_ID' | translate }}</label>
       <input id="clm-link-entity" nz-input [ngModel]="linkEntityId()" (ngModelChange)="linkEntityId.set($event)" />
-      <label nz-checkbox [ngModel]="linkSyncIndexation()" (ngModelChange)="linkSyncIndexation.set($event)">
+      <span nz-checkbox [ngModel]="linkSyncIndexation()" (ngModelChange)="linkSyncIndexation.set($event)">
         {{ 'CLM.LINKS.SYNC_INDEXATION' | translate }}
-      </label>
+      </span>
     </div>
   </ng-container>
 </nz-modal>
