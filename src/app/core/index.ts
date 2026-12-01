@@ -170,6 +170,7 @@ export * from './api/university-sis-api.service';
 export * from './api/pool-wellness-api.service';
 export * from './api/notary-api.service';
 export * from './api/nutrition-api.service';
+export * from './api/tax-engine-api.service';
 export * from './api/surgery-clinic-api.service';
 export * from './api/pagopa-ebill-api.service';
 export * from './api/dangerous-goods-api.service';

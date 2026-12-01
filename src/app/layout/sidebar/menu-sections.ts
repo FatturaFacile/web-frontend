@@ -2352,6 +2352,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.TAX_ENGINE',
+        icon: 'fa-solid fa-scale-balanced',
+        module: 'tax_engine',
+        children: [
+          { key: 'NAV.TAX_ENGINE_CROSS_BORDER', route: '/tax-engine', icon: 'fa-solid fa-earth-europe', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_SIMULATOR', route: '/tax-engine/simulator', icon: 'fa-solid fa-magnifying-glass-chart', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_PRO_RATA', route: '/tax-engine/pro-rata', icon: 'fa-solid fa-scissors', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_RATES', route: '/tax-engine/rates', icon: 'fa-solid fa-percent', module: 'tax_engine' },
+        ],
+      },
+      {
         key: 'NAV.SURGERY_CLINIC',
         icon: 'fa-solid fa-user-doctor',
         module: 'surgery_clinic',

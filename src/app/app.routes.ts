@@ -1229,6 +1229,17 @@ export const routes: Routes = [
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
   },
   {
+    // International tax rules engine (Mod 184): cross-border dashboard, tax rule simulator, pro rata split wizard and the rate / decision matrix administration.
+    path: 'tax-engine',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('tax_engine'), moduleGuard('tax_engine')],
+    data: {
+      breadcrumb: 'NAV.TAX_ENGINE',
+      title: 'PAGE_TITLE.TAX_ENGINE_CROSS_BORDER',
+    },
+    loadChildren: () =>
+      import('./features/tax-engine/tax-engine.routes').then((m) => m.TAX_ENGINE_ROUTES),
+  },
+  {
     // The clinic pages carry `moduleGuard('surgery_clinic')` and the doctor portal `moduleGuard('surgery_clinic_doctor')` inside the child routes,
     // so that a doctor (who has no access to the clinic management) can open the portal.
     path: 'surgery-clinic',

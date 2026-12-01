@@ -73,7 +73,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   ledger: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: { read: ['gl.*', 'gl.journals.post'], write: ['gl.*'] },
   },
   procurement: {
@@ -146,7 +146,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Intercompany mirror postings, reciprocal reconciliation and consolidated statements (Mod 021): finance roles.
   intercompany: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['intercompany.read', 'intercompany.write', 'intercompany.*', 'gl.*'],
       write: ['intercompany.write', 'intercompany.*', 'gl.*'],
@@ -217,7 +217,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Tender management (Mod 169): bids, vault documents and offers are commercial and finance work.
   tender_management: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['tender_management.read', 'tender_management.*'],
       write: ['tender_management.write', 'tender_management.*'],
@@ -225,7 +225,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   expense_management_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['expense_management.settle', 'expense_management.*'],
       write: ['expense_management.settle', 'expense_management.*'],
@@ -250,7 +250,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Statutory financial statements (Mod 167): finance roles prepare, validate and file the dossier; auditors read it.
   statutory_financials: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['statutory_financials.read', 'statutory_financials.write', 'statutory_financials.*'],
       write: ['statutory_financials.write', 'statutory_financials.*'],
@@ -258,7 +258,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   gdo_trade_terms_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['gdo_trade_terms.settle', 'gdo_trade_terms.*'],
       write: ['gdo_trade_terms.settle', 'gdo_trade_terms.*'],
@@ -282,7 +282,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   industrial_laundry_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['industrial_laundry.bill', 'industrial_laundry.*'],
       write: ['industrial_laundry.bill', 'industrial_laundry.*'],
@@ -537,7 +537,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
       write: ['statistical_surveys.write', 'statistical_surveys.*'],
@@ -610,6 +610,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['notary.write', 'notary.*'],
     },
   },
+  // International tax rules engine (Mod 184): finance roles read and write; the global reference rates and rules are read-only for every company.
+  tax_engine: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE],
+    grants: {
+      read: ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
+      write: ['tax_engine.write', 'tax_engine.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
@@ -676,7 +685,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Foreign VAT refund (Mod 227): finance roles work on the ledger, claims and mandates; purchasing and operations managers read.
   foreign_vat_refund: {
     read: [...FINANCE_READERS, 'procurement_manager', 'operations_manager'],
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['foreign_vat_refund.read', 'foreign_vat_refund.write', 'foreign_vat_refund.*'],
       write: ['foreign_vat_refund.write', 'foreign_vat_refund.*'],
@@ -700,7 +709,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   passenger_transport_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['passenger_transport.bill', 'passenger_transport.*'],
       write: ['passenger_transport.bill', 'passenger_transport.*'],
@@ -808,7 +817,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   corporate_conventions_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['corporate_conventions.bill', 'corporate_conventions.*'],
       write: ['corporate_conventions.bill', 'corporate_conventions.*'],
@@ -921,7 +930,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   withholding_recipients_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['withholding_recipients.settle', 'withholding_recipients.*'],
       write: ['withholding_recipients.settle', 'withholding_recipients.*'],
@@ -949,7 +958,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   adventure_parks_invoice: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['adventure_parks.invoice', 'adventure_parks.*'],
       write: ['adventure_parks.invoice', 'adventure_parks.*'],
@@ -968,7 +977,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   beekeeping_tax: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['beekeeping.tax', 'beekeeping.*'],
       write: ['beekeeping.tax', 'beekeeping.*'],
@@ -986,7 +995,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   solar_om_billing: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['solar_om.bill', 'solar_om.*'],
       write: ['solar_om.bill', 'solar_om.*'],
@@ -996,7 +1005,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {
     read: [...FINANCE_READERS, 'sales_manager'],
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'debt_collection.read',
@@ -1009,7 +1018,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   agent_commissions_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['agent_commissions.settle', 'agent_commissions.*'],
       write: ['agent_commissions.settle', 'agent_commissions.*'],
@@ -1052,7 +1061,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   dairy_cheese_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['dairy_cheese.settle', 'dairy_cheese.*'],
       write: ['dairy_cheese.settle', 'dairy_cheese.*'],
@@ -1125,7 +1134,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Spend rules, thresholds and actual volumes of the budget control: owners, administrators, accountants and members granted budgeting.control.manage.
   budgeting_control: {
     read: ANY_MEMBER,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['budgeting.control.manage', 'budgeting.*'],
       write: ['budgeting.control.manage', 'budgeting.*'],
@@ -1205,12 +1214,12 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   swiss_vat: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: { read: ['swiss_vat.*'], write: ['swiss_vat.*'] },
   },
   data_migration: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'data_migration.read',
@@ -1232,7 +1241,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   esterometro: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'esterometro.read',
