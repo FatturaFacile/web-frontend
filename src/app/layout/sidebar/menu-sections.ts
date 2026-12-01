@@ -2171,6 +2171,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SUPCAT',
+        icon: 'fa-solid fa-boxes-stacked',
+        module: 'supplier_catalog',
+        children: [
+          { key: 'NAV.SUPCAT_CATALOG', route: '/supplier-catalog', icon: 'fa-solid fa-magnifying-glass', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_IMPORTS', route: '/supplier-catalog/imports', icon: 'fa-solid fa-file-import', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_DISCOUNTS', route: '/supplier-catalog/discounts', icon: 'fa-solid fa-percent', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_COMPARISON', route: '/supplier-catalog/comparison', icon: 'fa-solid fa-scale-balanced', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_PRICE_DIFFS', route: '/supplier-catalog/price-diffs', icon: 'fa-solid fa-triangle-exclamation', module: 'supplier_catalog' },
+        ],
+      },
+      {
         key: 'NAV.UNIVERSITY',
         icon: 'fa-solid fa-graduation-cap',
         children: [

@@ -181,6 +181,7 @@ export * from './dangerous-goods.models';
 export * from './consignment-stock.models';
 export * from './packaging-compliance.models';
 export * from './cutting.models';
+export * from './supplier-catalog.models';
 export * from './green-care.model';
 export * from './audit-ledger.model';
 export * from './franchise-network.model';
