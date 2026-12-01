@@ -1498,6 +1498,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SHELF_LIFE',
+        icon: 'fa-solid fa-hourglass-half',
+        module: 'inventory',
+        children: [
+          {
+            key: 'NAV.SHELF_LIFE_DASHBOARD',
+            route: '/inventory/shelf-life',
+            icon: 'fa-solid fa-traffic-light',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_RULES',
+            route: '/sales/shelf-life-rules',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_ALLOCATION',
+            route: '/inventory/shelf-life/allocation',
+            icon: 'fa-solid fa-dolly',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_OVERRIDE_LOGS',
+            route: '/inventory/shelf-life/override-logs',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'inventory',
+          },
+        ],
+      },
+      {
         key: 'NAV.PORTAL',
         icon: 'fa-solid fa-users-viewfinder',
         route: '/portal',
