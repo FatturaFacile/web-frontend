@@ -187,6 +187,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/sales/sales.routes').then((m) => m.SALES_ROUTES),
   },
   {
+    path: 'projects',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'projects.menu.portfolio', title: 'projects.title' },
+    loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECTS_ROUTES),
+  },
+  {
     path: 'logistics',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.LOGISTICA_DDT', title: 'PAGE_TITLE.LOGISTICA' },
