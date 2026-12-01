@@ -3443,6 +3443,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'PROJECT_TIMESHEETS.NAV_GROUP',
+        icon: 'fa-solid fa-business-time',
+        module: 'projects',
+        children: [
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_TIMESHEETS',
+            route: '/projects/timesheets',
+            icon: 'fa-solid fa-table-cells',
+            module: 'projects',
+          },
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_EXPENSES',
+            route: '/projects/expenses',
+            icon: 'fa-solid fa-receipt',
+            module: 'projects',
+          },
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_APPROVALS',
+            route: '/projects/timesheets/approvals',
+            icon: 'fa-solid fa-user-check',
+            module: 'projects',
+          },
+        ],
+      },
+      {
         key: 'NAV.HELPDESK',
         icon: 'fa-solid fa-headset',
         module: 'service',
