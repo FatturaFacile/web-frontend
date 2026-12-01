@@ -30,4 +30,12 @@ export const ACCOUNTING_ROUTES: Routes = [
     loadComponent: () =>
       import('./tax/enasarco-status.component').then((m) => m.EnasarcoStatusComponent),
   },
+  {
+    path: 'tax/engine',
+    data: { breadcrumb: 'TAX_ENGINE.TITLE', title: 'TAX_ENGINE.TITLE' },
+    loadComponent: () =>
+      import('./tax-engine/tax-engine-dashboard.component').then(
+        (m) => m.TaxEngineDashboardComponent,
+      ),
+  },
 ];
