@@ -36,6 +36,7 @@ import {
   TransportReason,
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
+import { AdrCompliancePanelComponent } from '../../../dangerous-goods/adr-compliance-panel.component';
 import { carriageKey, ddtTypeKey, reasonKey, transportByKey } from '../../logistics.ui';
 
 /** Types that need a commercial counterparty on the document (mirrors DeliveryNoteType::requiresCustomer()). */
@@ -54,6 +55,7 @@ const DEFAULT_REASON: Record<DeliveryNoteType, TransportReason> = {
 @Component({
   selector: 'app-delivery-note-editor',
   imports: [
+    AdrCompliancePanelComponent,
     FormsModule,
     ReactiveFormsModule,
     RouterLink,

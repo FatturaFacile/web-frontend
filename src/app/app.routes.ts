@@ -1070,6 +1070,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
   },
   {
+    path: 'dangerous-goods',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dangerous_goods'), moduleGuard('dangerous_goods')],
+    data: {
+      breadcrumb: 'NAV.ADR',
+      title: 'PAGE_TITLE.ADR_CATALOG',
+    },
+    loadChildren: () =>
+      import('./features/dangerous-goods/dangerous-goods.routes').then((m) => m.DANGEROUS_GOODS_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {
