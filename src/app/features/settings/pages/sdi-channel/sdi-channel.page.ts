@@ -30,6 +30,7 @@ export const SDI_CHANNEL_PAGE: ResourcePageConfig = {
       list: { path: '/settings/sdi-channel', report: true, columns: [] },
       toolbar: [
         act('PUT', 'RES.A.edit_channel', '/settings/sdi-channel', { prefill: true, fields: CHANNEL_FIELDS }),
+        act('POST', 'RES.A.test_channel', '/italy/sdi-pec/test-connection', { showResult: true }),
         act('POST', 'RES.A.poll_channel', '/settings/sdi-channel/poll', { confirm: true }),
       ],
     },
