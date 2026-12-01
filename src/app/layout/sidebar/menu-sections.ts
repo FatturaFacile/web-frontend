@@ -1002,6 +1002,16 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.FISCAL_PAGOPA_EBILL',
+        icon: 'fa-solid fa-money-check-dollar',
+        module: 'pagopa_ebill',
+        children: [
+          { key: 'NAV.PAGOPA_COCKPIT', route: '/fiscal/pagopa-ebill', icon: 'fa-solid fa-table-columns', module: 'pagopa_ebill' },
+          { key: 'NAV.PAGOPA_CONFIG', route: '/fiscal/pagopa-ebill/pagopa-config', icon: 'fa-solid fa-gear', module: 'pagopa_ebill' },
+          { key: 'NAV.EBILL_HUB', route: '/fiscal/pagopa-ebill/ebill', icon: 'fa-solid fa-paper-plane', module: 'pagopa_ebill' },
+        ],
+      },
+      {
         key: 'NAV.SWISS_VAT',
         icon: 'fa-solid fa-landmark-flag',
         module: 'swiss_vat',

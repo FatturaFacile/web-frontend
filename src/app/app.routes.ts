@@ -1080,6 +1080,18 @@ export const routes: Routes = [
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
   },
   {
+    path: 'fiscal/pagopa-ebill',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('pagopa_ebill'), moduleGuard('pagopa_ebill')],
+    data: {
+      breadcrumb: 'NAV.FISCAL_PAGOPA_EBILL',
+      title: 'PAGE_TITLE.PAGOPA_COCKPIT',
+    },
+    loadChildren: () =>
+      import('./features/pagopa-ebill-hub/pagopa-ebill-hub.routes').then(
+        (m) => m.PAGOPA_EBILL_ROUTES,
+      ),
+  },
+  {
     path: 'bonded-warehouses',
     canActivate: [
       authGuard,

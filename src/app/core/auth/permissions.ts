@@ -485,6 +485,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['nutrition.write', 'nutrition.*'],
     },
   },
+  // PagoPA national node and Swiss eBill hub (Mod 351): finance and operations managers write; finance readers read.
+  pagopa_ebill: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
+      write: ['pagopa_ebill.write', 'pagopa_ebill.*'],
+    },
+  },
   // Patient app of the nutrition practice: a patient (member) reaches the own record only, the API enforces it.
   nutrition_patient: {
     read: [...FINANCE_READERS, 'operations_manager', 'member'],
