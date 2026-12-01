@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { WMS_SCANNING_ROUTES } from '../wms-scanning/wms-scanning.routes';
 import { WMS_CROSS_DOCK_PAGE, WMS_DOCKS_PAGE, WMS_SLOTTING_PAGE, WMS_TASKS_PAGE } from './wms.pages';
 
 const pageRoute = (path: string, breadcrumb: string, title: string, page: object) => ({
@@ -34,4 +35,5 @@ export const WMS_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.WMS_PACKING' },
     loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PACKING_ROUTES),
   },
+  ...WMS_SCANNING_ROUTES,
 ];
