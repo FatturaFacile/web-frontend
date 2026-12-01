@@ -34,6 +34,7 @@ import { EbillCustomerCardComponent } from '../../swiss-ebill/ebill-customer-car
 import { SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
 import { CustomerDunningComponent } from '../../debt-collection/customer-dunning.component';
 import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-history-tab.component';
+import { ShelfLifeRulesComponent } from '../../shelf-life/shelf-life-rules.component';
 
 interface TimelineEntry {
   kind: string;
@@ -61,6 +62,7 @@ interface TimelineEntry {
     NzTimelineModule,
     PageHeaderComponent,
     RecordHistoryTabComponent,
+    ShelfLifeRulesComponent,
     CustomerDunningComponent,
     Customer360AddressesComponent,
     Customer360ConsentsComponent,
@@ -289,6 +291,12 @@ interface TimelineEntry {
         </nz-card>
       }
 
+      @if (showShelfLife) {
+        <nz-card [nzTitle]="label('shelfLife.rules.customerTab')" class="c360-card">
+          <app-shelf-life-rules [customerId]="id" />
+        </nz-card>
+      }
+
       <nz-card class="c360-card">
         <app-record-history-tab resourceType="Contact" [resourceId]="id" />
       </nz-card>
@@ -314,6 +322,8 @@ export class Customer360Component {
   protected readonly showDunning =
     inject(PermissionsService).canRead('debt_collection') &&
     isFeatureFlagEnabled('debt_collection');
+  /** The minimum shelf-life agreements of the customer show to members who may read the inventory module. */
+  protected readonly showShelfLife = inject(PermissionsService).canRead('inventory');
   /** The eBill card shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
   private readonly destroyRef = inject(DestroyRef);

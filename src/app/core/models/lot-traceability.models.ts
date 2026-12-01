@@ -33,6 +33,14 @@ export interface StockLotDto {
   manufacturing_date?: string | null;
   production_date?: string | null;
   expiration_date?: string | null;
+  /** Best-before date (TMC / MHD), used instead of the expiry when the item's expiry basis says so. */
+  best_before_date?: string | null;
+  /** Date from which the lot must be removed from sale; defaults server side to the governing date minus the alert lead days. */
+  removal_alert_date?: string | null;
+  serial_or_sscc?: string | null;
+  quarantined_at?: string | null;
+  quarantine_reason?: string | null;
+  quarantine_location_id?: string | null;
   received_at?: string | null;
   is_quarantined: boolean;
   compliance_status: LotComplianceStatus;
