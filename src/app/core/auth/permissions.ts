@@ -440,6 +440,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['cutting.write', 'cutting.*'],
     },
   },
+  // Consignment stock, goods on approval and call-off stock (Mod 186): finance and operations managers write; sales and members read.
+  consignment_stock: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager', 'sales'],
+    grants: {
+      read: ['consignment_stock.read', 'consignment_stock.write', 'consignment_stock.*'],
+      write: ['consignment_stock.write', 'consignment_stock.*'],
+    },
+  },
   // Dangerous goods ADR / SDR / RID, UFI / OPChim and tracked SDS dispatch (Mod 236): finance and operations managers write; sales and members read.
   dangerous_goods: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],

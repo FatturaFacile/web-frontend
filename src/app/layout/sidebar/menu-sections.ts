@@ -2252,6 +2252,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CONSIGNMENT',
+        icon: 'fa-solid fa-boxes-packing',
+        module: 'consignment_stock',
+        children: [
+          { key: 'NAV.CONSIGNMENT_DASHBOARD', route: '/consignment-stock/dashboard', icon: 'fa-solid fa-gauge', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_MONITOR', route: '/consignment-stock/monitor', icon: 'fa-solid fa-traffic-light', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_AGREEMENTS', route: '/consignment-stock/agreements', icon: 'fa-solid fa-handshake', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_PARTNER', route: '/consignment-stock/partner', icon: 'fa-solid fa-user-clock', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_REGISTER', route: '/consignment-stock/register', icon: 'fa-solid fa-book-open', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_VALUATION', route: '/consignment-stock/valuation', icon: 'fa-solid fa-scale-balanced', module: 'consignment_stock' },
+        ],
+      },
+      {
         key: 'NAV.ADR',
         icon: 'fa-solid fa-triangle-exclamation',
         module: 'dangerous_goods',
