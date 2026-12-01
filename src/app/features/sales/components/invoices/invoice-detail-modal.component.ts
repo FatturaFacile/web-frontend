@@ -19,6 +19,8 @@ import { PAGOPA_EBILL_MODULE } from '../../../pagopa-ebill-hub/pagopa-ebill.util
 import { downloadBlob, IconActionDirective, ModalActionsDirective, MoneyPipe, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { RecordHistoryTabComponent } from '../../../settings/pages/audit/record-history-tab.component';
 import { CrossBorderReadinessComponent } from '../../../customs/cross-border/cross-border-readiness.component';
+import { packagingAccess } from '../../../packaging-compliance/packaging.access';
+import { PkgInvoicePanelComponent } from '../../../packaging-compliance/packaging-invoice-panel.component';
 import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoice-origin-declaration.component';
 
 /**
@@ -42,6 +44,7 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
     NzTagModule,
     TranslatePipe,
     InvoiceOriginDeclarationComponent,
+    PkgInvoicePanelComponent,
     CrossBorderReadinessComponent,
     RecordHistoryTabComponent,
     EbillInvoicePanelComponent,
@@ -151,6 +154,10 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
             <h4 class="emails-title">{{ 'EBILL_HUB.HOOK.title' | translate }}</h4>
             <app-ebill-hub-invoice-status [invoiceId]="inv.id" />
           }
+          @if (packaging.canRead) {
+            <h4 class="emails-title">{{ 'PKG.UI.invoice_title' | translate }}</h4>
+            <app-pkg-invoice-panel [invoiceId]="inv.id" [currency]="inv.currency" [canWrite]="packaging.canWrite" />
+          }
           <h4 class="emails-title">{{ 'SALES.INVOICES.DETAIL.EMAILS' | translate }}</h4>
           <nz-table appGridExport #emailTable [nzData]="emails()" [nzFrontPagination]="false" nzSize="small" [nzLoading]="emailsLoading()">
             <thead>
@@ -199,6 +206,8 @@ export class InvoiceDetailModalComponent {
   private readonly i18n = inject(I18nService);
   /** The eBill block shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
+  /** The environmental contributions and deposits panel (Mod 151) shows to the roles with access to the packaging module. */
+  protected readonly packaging = packagingAccess();
 
   private readonly canReadHub = inject(PermissionsService).canRead(PAGOPA_EBILL_MODULE);
   /** The PagoPA notice belongs to the Italian jurisdiction, the eBill hub status to the Swiss one. */

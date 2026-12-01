@@ -479,6 +479,14 @@
         </dl>
         @if (editingId(); as deliveryNoteId) {
           <app-adr-compliance-panel [deliveryNoteId]="deliveryNoteId"></app-adr-compliance-panel>
+          @if (packaging.canRead) {
+            <app-pkg-ddt-panel
+              [deliveryNoteId]="deliveryNoteId"
+              [partnerId]="header.controls.contact_id.value ?? header.controls.supplier_id.value"
+              [partnerRole]="header.controls.contact_id.value ? 'CUSTOMER' : 'SUPPLIER'"
+              [canWrite]="packaging.canWrite"
+            />
+          }
         }
       </div>
     }

@@ -36,6 +36,8 @@ import { EbillHubRecipientIndicatorComponent } from '../../pagopa-ebill-hub/pago
 import { PAGOPA_EBILL_MODULE } from '../../pagopa-ebill-hub/pagopa-ebill.util';
 import { CustomerDunningComponent } from '../../debt-collection/customer-dunning.component';
 import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-history-tab.component';
+import { packagingAccess } from '../../packaging-compliance/packaging.access';
+import { PkgPartnerProfileComponent } from '../../packaging-compliance/packaging-partner-profile.component';
 import { ShelfLifeRulesComponent } from '../../shelf-life/shelf-life-rules.component';
 
 interface TimelineEntry {
@@ -66,6 +68,7 @@ interface TimelineEntry {
     PageHeaderComponent,
     RecordHistoryTabComponent,
     ShelfLifeRulesComponent,
+    PkgPartnerProfileComponent,
     CustomerDunningComponent,
     Customer360AddressesComponent,
     Customer360ConsentsComponent,
@@ -304,6 +307,12 @@ interface TimelineEntry {
         </nz-card>
       }
 
+      @if (packaging.canRead) {
+        <nz-card [nzTitle]="label('PKG.UI.partner_profile_title')" class="c360-card">
+          <app-pkg-partner-profile [contactId]="id" [canWrite]="packaging.canWrite" />
+        </nz-card>
+      }
+
       <nz-card class="c360-card">
         <app-record-history-tab resourceType="Contact" [resourceId]="id" />
       </nz-card>
@@ -330,6 +339,8 @@ export class Customer360Component {
     inject(PermissionsService).canRead('debt_collection') &&
     isFeatureFlagEnabled('debt_collection');
   /** The minimum shelf-life agreements of the customer show to members who may read the inventory module. */
+  /** The environmental profile of the partner (Mod 151: CONAI status and display mode) shows to the roles with access to that module. */
+  protected readonly packaging = packagingAccess();
   protected readonly showShelfLife = inject(PermissionsService).canRead('inventory');
   /** The eBill card shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);

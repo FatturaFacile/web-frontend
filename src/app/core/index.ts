@@ -174,6 +174,7 @@ export * from './api/surgery-clinic-api.service';
 export * from './api/pagopa-ebill-api.service';
 export * from './api/dangerous-goods-api.service';
 export * from './api/consignment-stock-api.service';
+export * from './api/packaging-compliance-api.service';
 export * from './api/cutting-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';

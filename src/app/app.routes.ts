@@ -1090,6 +1090,21 @@ export const routes: Routes = [
       import('./features/dangerous-goods/dangerous-goods.routes').then((m) => m.DANGEROUS_GOODS_ROUTES),
   },
   {
+    path: 'packaging',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('packaging_compliance'),
+      moduleGuard('packaging_compliance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PACKAGING',
+      title: 'PAGE_TITLE.PACKAGING_RETURNABLES',
+    },
+    loadChildren: () =>
+      import('./features/packaging-compliance/packaging.routes').then((m) => m.PACKAGING_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {

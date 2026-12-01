@@ -2276,6 +2276,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PACKAGING',
+        icon: 'fa-solid fa-box-open',
+        module: 'packaging_compliance',
+        children: [
+          { key: 'NAV.PACKAGING_RETURNABLES', route: '/packaging/returnables', icon: 'fa-solid fa-pallet', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_DECLARATIONS', route: '/packaging/declarations', icon: 'fa-solid fa-file-signature', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_TARIFFS', route: '/packaging/tariffs', icon: 'fa-solid fa-table-list', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_CONTAINERS', route: '/packaging/containers', icon: 'fa-solid fa-boxes-stacked', module: 'packaging_compliance' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',

@@ -183,7 +183,7 @@ export function baseProviders(
   return [
     provideRouter([]),
     { provide: ProductCatalogApiService, useValue: api },
-    { provide: PermissionsService, useValue: { canWrite } },
+    { provide: PermissionsService, useValue: { canWrite, canRead: () => false } },
     { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
     { provide: TranslateService, useValue: translateSpy() },
     provideNzIcons(icons),
