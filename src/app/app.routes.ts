@@ -1678,6 +1678,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'nso-orders',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('invoicing', 'read')],
+    data: { breadcrumb: 'NAV.PA_NSO_ORDERS', title: 'PAGE_TITLE.PA_NSO_ORDERS' },
+    loadComponent: () =>
+      import('./features/public-administration/nso-orders.component').then(
+        (m) => m.NsoOrdersComponent,
+      ),
+  },
+  {
     path: 'accounting',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.CONTABILITA_AND_FISCALE', title: 'PAGE_TITLE.CONTABILITA' },

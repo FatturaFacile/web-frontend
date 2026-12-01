@@ -178,6 +178,7 @@ export * from './api/consignment-stock-api.service';
 export * from './api/packaging-compliance-api.service';
 export * from './api/cutting-api.service';
 export * from './api/supplier-catalog-api.service';
+export * from './api/public-administration-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';
 export * from './api/franchise-network-api.service';

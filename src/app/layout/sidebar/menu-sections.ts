@@ -912,6 +912,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'invoicing',
       },
       {
+        key: 'NAV.PA_NSO_ORDERS',
+        icon: 'fa-solid fa-hospital',
+        route: '/nso-orders',
+        module: 'invoicing',
+      },
+      {
         key: 'NAV.ACCOUNTING',
         icon: 'fa-solid fa-landmark',
         route: '/accounting',

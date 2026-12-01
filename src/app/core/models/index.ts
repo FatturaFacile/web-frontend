@@ -175,6 +175,7 @@ export * from './university-sis.models';
 export * from './pool-wellness.models';
 export * from './notary.models';
 export * from './nutrition.models';
+export * from './public-administration.model';
 export * from './tax-engine.models';
 export * from './surgery-clinic.models';
 export * from './pagopa-ebill.models';
