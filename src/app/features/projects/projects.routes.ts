@@ -8,6 +8,24 @@ export const PROJECTS_ROUTES: Routes = [
     loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
+    path: 'timesheets',
+    data: { breadcrumb: 'PROJECT_TIMESHEETS.NAV_TIMESHEETS', title: 'PROJECT_TIMESHEETS.TITLE' },
+    loadComponent: () =>
+      import('./timesheets/timesheet-matrix.component').then((m) => m.TimesheetMatrixComponent),
+  },
+  {
+    path: 'timesheets/approvals',
+    data: { breadcrumb: 'PROJECT_TIMESHEETS.NAV_APPROVALS', title: 'PROJECT_TIMESHEETS.APPROVALS_TITLE' },
+    loadComponent: () =>
+      import('./timesheets/timesheet-approvals.component').then((m) => m.TimesheetApprovalsComponent),
+  },
+  {
+    path: 'expenses',
+    data: { breadcrumb: 'PROJECT_TIMESHEETS.NAV_EXPENSES', title: 'PROJECT_TIMESHEETS.EXPENSES_TITLE' },
+    loadComponent: () =>
+      import('./timesheets/expense-reports.component').then((m) => m.ExpenseReportsComponent),
+  },
+  {
     path: 'portfolio',
     data: { breadcrumb: 'PORTFOLIO.NAV', title: 'PORTFOLIO.TITLE' },
     loadComponent: () => import('./portfolio/portfolio-overview.component').then((m) => m.PortfolioOverviewComponent),

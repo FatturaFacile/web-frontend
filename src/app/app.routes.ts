@@ -265,6 +265,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'clm',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('contracts')],
+    data: {
+      breadcrumb: 'NAV.CLM',
+      title: 'PAGE_TITLE.CLM_REPOSITORY',
+    },
+    loadChildren: () =>
+      import('./features/clm/clm.routes').then((m) => m.CLM_ROUTES),
+  },
+  {
     path: 'associations/governance',
     canActivate: [authGuard, menuEnabledGuard],
     data: {
@@ -546,6 +556,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'certified-mail',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('certified_mail'),
+      moduleGuard('certified_mail'),
+    ],
+    data: { breadcrumb: 'NAV.CERTIFIED_MAIL', title: 'PAGE_TITLE.CERTIFIED_MAIL_INBOX' },
+    loadChildren: () =>
+      import('./features/certified-mail/certified-mail.routes').then((m) => m.CERTIFIED_MAIL_ROUTES),
+  },
+  {
     path: 'payables',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PAYABLES', title: 'PAGE_TITLE.PAYABLES_ITEMS' },
@@ -567,6 +589,13 @@ export const routes: Routes = [
       import('./features/business-intelligence/business-intelligence.routes').then(
         (m) => m.BUSINESS_INTELLIGENCE_ROUTES,
       ),
+  },
+  {
+    path: 'attendance',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.ATTENDANCE', title: 'PAGE_TITLE.ATTENDANCE' },
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.ATTENDANCE_ROUTES),
   },
   {
     path: 'shift-planning',
@@ -689,6 +718,29 @@ export const routes: Routes = [
       import('./features/withholding-recipients/withholding-recipients.routes').then(
         (m) => m.WITHHOLDING_RECIPIENTS_ROUTES,
       ),
+  },
+  {
+    // Embeddable public chat widget (Mod 307): no auth guard and no application shell; the unguessable public key of the channel is
+    // the credential. It must stay before the guarded `portal-chatbot` module.
+    path: 'chatbot/embed/:publicKey',
+    data: { publicPage: true, title: 'PAGE_TITLE.PORTAL_CHATBOT_EMBED' },
+    loadComponent: () =>
+      import('./features/portal-chatbot/chatbot-embed.page').then((m) => m.ChatbotEmbedPageComponent),
+  },
+  {
+    path: 'portal-chatbot',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('portal_chatbot'),
+      moduleGuard('portal_chatbot'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PORTAL_CHATBOT',
+      title: 'PAGE_TITLE.PORTAL_CHATBOT_CONSOLE',
+    },
+    loadChildren: () =>
+      import('./features/portal-chatbot/portal-chatbot.routes').then((m) => m.PORTAL_CHATBOT_ROUTES),
   },
   {
     // Public pre-check-in / kiosk waiver wizard (Mod 299): no auth guard, the unguessable ticket token is the credential, no
@@ -1028,6 +1080,41 @@ export const routes: Routes = [
       import('./features/supplier-catalog/supplier-catalog.routes').then((m) => m.SUPPLIER_CATALOG_ROUTES),
   },
   {
+    path: 'consignment-stock',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('consignment_stock'), moduleGuard('consignment_stock')],
+    data: {
+      breadcrumb: 'NAV.CONSIGNMENT',
+      title: 'PAGE_TITLE.CONSIGNMENT_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
+  },
+  {
+    path: 'dangerous-goods',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dangerous_goods'), moduleGuard('dangerous_goods')],
+    data: {
+      breadcrumb: 'NAV.ADR',
+      title: 'PAGE_TITLE.ADR_CATALOG',
+    },
+    loadChildren: () =>
+      import('./features/dangerous-goods/dangerous-goods.routes').then((m) => m.DANGEROUS_GOODS_ROUTES),
+  },
+  {
+    path: 'packaging',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('packaging_compliance'),
+      moduleGuard('packaging_compliance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PACKAGING',
+      title: 'PAGE_TITLE.PACKAGING_RETURNABLES',
+    },
+    loadChildren: () =>
+      import('./features/packaging-compliance/packaging.routes').then((m) => m.PACKAGING_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {
@@ -1035,6 +1122,23 @@ export const routes: Routes = [
       title: 'PAGE_TITLE.EQUINE_DASHBOARD',
     },
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
+  },
+  {
+    path: 'private-security',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('private_security_vigilance'),
+      moduleGuard('private_security_vigilance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PRIVATE_SECURITY',
+      title: 'PAGE_TITLE.PRIVATE_SECURITY_OPERATIONS',
+    },
+    loadChildren: () =>
+      import('./features/private-security/private-security.routes').then(
+        (m) => m.PRIVATE_SECURITY_ROUTES,
+      ),
   },
   {
     path: 'statistical-surveys',
@@ -1052,6 +1156,30 @@ export const routes: Routes = [
       import('./features/statistical-surveys/statistical-surveys.routes').then(
         (m) => m.STATISTICAL_SURVEYS_ROUTES,
       ),
+  },
+  {
+    path: 'msp',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('msp'), moduleGuard('msp')],
+    data: {
+      breadcrumb: 'NAV.MSP',
+      title: 'PAGE_TITLE.MSP_DASHBOARD',
+    },
+    loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
+  },
+  {
+    path: 'university',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('university_sis'),
+      moduleGuard('university_sis_student'),
+    ],
+    data: {
+      breadcrumb: 'NAV.UNIVERSITY',
+      title: 'PAGE_TITLE.UNIVERSITY_HOME',
+    },
+    loadChildren: () =>
+      import('./features/university/university.routes').then((m) => m.UNIVERSITY_ROUTES),
   },
   {
     path: 'pool-wellness',
@@ -1088,6 +1216,30 @@ export const routes: Routes = [
     },
     loadChildren: () =>
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
+  },
+  {
+    // The clinic pages carry `moduleGuard('surgery_clinic')` and the doctor portal `moduleGuard('surgery_clinic_doctor')` inside the child routes,
+    // so that a doctor (who has no access to the clinic management) can open the portal.
+    path: 'surgery-clinic',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('surgery_clinic')],
+    data: {
+      breadcrumb: 'NAV.SURGERY_CLINIC',
+      title: 'PAGE_TITLE.SURGERY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/surgery-clinic/surgery-clinic.routes').then((m) => m.SURGERY_CLINIC_ROUTES),
+  },
+  {
+    path: 'fiscal/pagopa-ebill',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('pagopa_ebill'), moduleGuard('pagopa_ebill')],
+    data: {
+      breadcrumb: 'NAV.FISCAL_PAGOPA_EBILL',
+      title: 'PAGE_TITLE.PAGOPA_COCKPIT',
+    },
+    loadChildren: () =>
+      import('./features/pagopa-ebill-hub/pagopa-ebill-hub.routes').then(
+        (m) => m.PAGOPA_EBILL_ROUTES,
+      ),
   },
   {
     path: 'bonded-warehouses',
@@ -1253,6 +1405,18 @@ export const routes: Routes = [
       import('./features/security/audit-trail/audit-trail.routes').then(
         (m) => m.AUDIT_TRAIL_ROUTES,
       ),
+  },
+  {
+    path: 'security/siem',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.CONSOLE', title: 'PAGE_TITLE.SIEM' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.SIEM_ROUTES),
+  },
+  {
+    path: 'security/sessions',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.MY_SESSIONS', title: 'PAGE_TITLE.SIEM_MY_SESSIONS' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.MY_SESSIONS_ROUTES),
   },
   {
     path: 'observability',

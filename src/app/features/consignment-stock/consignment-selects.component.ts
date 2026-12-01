@@ -1,0 +1,158 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  model,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { NzSelectModule } from 'ng-zorro-antd/select';
+import { firstValueFrom } from 'rxjs';
+import {
+  ContactResource,
+  contactDisplayName,
+  CrmApiService,
+  InventoryValuationApiService,
+  InventoryWarehouseOption,
+  PcProduct,
+  ProductCatalogApiService,
+} from '@core';
+
+/** Partner picker with server side search: the partner of an agreement is a contact (customer or supplier) of the CRM. */
+@Component({
+  selector: 'app-consignment-partner-select',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, NzSelectModule],
+  template: `
+    <nz-select
+      nzShowSearch
+      nzServerSearch
+      nzAllowClear
+      class="consignment-select"
+      [attr.data-test]="testId()"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event ?? null)"
+      (nzOnSearch)="search($event)"
+    >
+      @for (contact of contacts(); track contact.id) {
+        <nz-option [nzValue]="contact.id" [nzLabel]="label(contact)"></nz-option>
+      }
+    </nz-select>
+  `,
+  styles: ['.consignment-select { width: 100%; min-width: 220px; }'],
+})
+export class ConsignmentPartnerSelectComponent {
+  private readonly api = inject(CrmApiService);
+
+  readonly value = model<string | null>(null);
+  readonly testId = input<string>('consignment-partner');
+  protected readonly contacts = signal<ContactResource[]>([]);
+
+  constructor() {
+    void this.search('');
+  }
+
+  protected label(contact: ContactResource): string {
+    return contactDisplayName(contact);
+  }
+
+  protected async search(term: string): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.api.getContacts({ search: term, per_page: 20 }));
+      this.contacts.set(page.data);
+    } catch {
+      this.contacts.set([]);
+    }
+  }
+}
+
+/** Product picker with server side search; the selected product id is the two-way `value`. */
+@Component({
+  selector: 'app-consignment-product-select',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, NzSelectModule],
+  template: `
+    <nz-select
+      nzShowSearch
+      nzServerSearch
+      nzAllowClear
+      class="consignment-select"
+      [attr.data-test]="testId()"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event ?? null)"
+      (nzOnSearch)="search($event)"
+    >
+      @for (product of products(); track product.id) {
+        <nz-option
+          [nzValue]="product.id"
+          [nzLabel]="product.sku + ' — ' + product.name"
+        ></nz-option>
+      }
+    </nz-select>
+  `,
+  styles: ['.consignment-select { width: 100%; min-width: 220px; }'],
+})
+export class ConsignmentProductSelectComponent {
+  private readonly api = inject(ProductCatalogApiService);
+
+  readonly value = model<string | null>(null);
+  readonly testId = input<string>('consignment-product');
+  protected readonly products = signal<PcProduct[]>([]);
+
+  constructor() {
+    void this.search('');
+  }
+
+  protected async search(term: string): Promise<void> {
+    try {
+      const page = await firstValueFrom(
+        this.api.listProducts({ q: term, kind: 'catalog', per_page: 20 }),
+      );
+      this.products.set(page.data);
+    } catch {
+      this.products.set([]);
+    }
+  }
+}
+
+/** Warehouse picker over the inventory warehouses. */
+@Component({
+  selector: 'app-consignment-warehouse-select',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, NzSelectModule],
+  template: `
+    <nz-select
+      nzShowSearch
+      nzAllowClear
+      class="consignment-select"
+      [attr.data-test]="testId()"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event ?? null)"
+    >
+      @for (warehouse of warehouses(); track warehouse.id) {
+        <nz-option
+          [nzValue]="warehouse.id"
+          [nzLabel]="warehouse.code ? warehouse.code + ' — ' + warehouse.name : warehouse.name"
+        ></nz-option>
+      }
+    </nz-select>
+  `,
+  styles: ['.consignment-select { width: 100%; min-width: 220px; }'],
+})
+export class ConsignmentWarehouseSelectComponent implements OnInit {
+  private readonly api = inject(InventoryValuationApiService);
+
+  readonly value = model<string | null>(null);
+  readonly testId = input<string>('consignment-warehouse');
+  protected readonly warehouses = signal<InventoryWarehouseOption[]>([]);
+
+  async ngOnInit(): Promise<void> {
+    try {
+      this.warehouses.set(await firstValueFrom(this.api.listWarehouses()));
+    } catch {
+      this.warehouses.set([]);
+    }
+  }
+}

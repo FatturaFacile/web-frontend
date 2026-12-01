@@ -1,8 +1,10 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { MspPortalApiService } from '@core/api/msp-portal-api.service';
 import { PortalAreaApiService } from '@core/api/portal-area-api.service';
 import { TranslatePipe } from '@shared';
+import { PortalAiChatbotWidgetComponent } from '../../portal-chatbot/portal-ai-chatbot-widget.component';
 import { PortalSessionService } from './portal-session.service';
 
 /**
@@ -11,7 +13,14 @@ import { PortalSessionService } from './portal-session.service';
  */
 @Component({
   selector: 'app-portal-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NzButtonModule, TranslatePipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NzButtonModule,
+    TranslatePipe,
+    PortalAiChatbotWidgetComponent,
+  ],
   template: `
     <header class="portal-header">
       <a class="portal-brand" routerLink="/portal/dashboard">
@@ -33,12 +42,27 @@ import { PortalSessionService } from './portal-session.service';
         <a routerLink="/portal/support" routerLinkActive="active">{{
           'PORTAL_AREA.NAV_SUPPORT' | translate
         }}</a>
+        @if (msp()) {
+          <a routerLink="/portal/msp-hours" routerLinkActive="active">{{
+            'MSP.PORTAL.NAV_HOURS' | translate
+          }}</a>
+          <a routerLink="/portal/msp-licenses" routerLinkActive="active">{{
+            'MSP.PORTAL.NAV_LICENSES' | translate
+          }}</a>
+          <a routerLink="/portal/msp-assets" routerLinkActive="active">{{
+            'MSP.PORTAL.NAV_ASSETS' | translate
+          }}</a>
+          <a routerLink="/portal/msp-releases" routerLinkActive="active">{{
+            'MSP.PORTAL.NAV_RELEASES' | translate
+          }}</a>
+        }
       </nav>
       <button nz-button nzType="default" nzSize="small" type="button" (click)="logout()">
         {{ 'PORTAL_AREA.LOGOUT' | translate }}
       </button>
     </header>
     <main class="portal-main"><router-outlet /></main>
+    <app-portal-ai-chatbot-widget mode="portal" />
     <footer class="portal-footer">
       @if (session.branding()?.support_email; as email) {
         <a [href]="'mailto:' + email">{{ email }}</a>
@@ -123,9 +147,14 @@ import { PortalSessionService } from './portal-session.service';
 export class PortalShellComponent implements OnInit {
   protected readonly session = inject(PortalSessionService);
   private readonly api = inject(PortalAreaApiService);
+  private readonly mspApi = inject(MspPortalApiService);
   private readonly router = inject(Router);
 
+  /** The MSP pages are linked only when the provider runs the MSP module for this customer. */
+  protected readonly msp = signal(false);
+
   ngOnInit(): void {
+    this.mspApi.getOverview().subscribe({ next: () => this.msp.set(true), error: () => this.msp.set(false) });
     if (this.session.branding() === null) {
       this.api.getBranding(this.session.slug()).subscribe({
         next: (response) => this.session.applyBranding(response.data),

@@ -1,8 +1,27 @@
 <app-page-header [title]="'SECURITY.TITLE' | translate" [subtitle]="'SECURITY.SUBTITLE' | translate" />
 
 <div class="security-container">
+  @if (twoFactorStatus(); as status) {
+    @if (graceReminder()) {
+      <nz-alert
+        class="section-card"
+        nzType="warning"
+        nzShowIcon
+        data-testid="grace-reminder"
+        [nzMessage]="'security.enroll.grace_title' | translate"
+        [nzDescription]="'security.enroll.grace_body' | translate"
+      ></nz-alert>
+    }
+    @if (!status.enabled) {
+      <nz-card [nzTitle]="'security.enroll.profile_title' | translate" class="section-card">
+        <p>{{ 'security.enroll.profile_body' | translate }}</p>
+        <button nz-button nzType="primary" type="button" data-testid="open-enrollment-wizard" (click)="showWizardModal.set(true)">
+          <i nz-icon nzType="safety-certificate"></i> {{ 'security.enroll.profile_button' | translate }}
+        </button>
+      </nz-card>
+    }
+  }
   <app-passkeys-card class="section-card" />
-
   <!-- 2FA SECTION (authenticator app) -->
   <nz-card [nzTitle]="'SECURITY.TWO_FACTOR_CARD' | translate" [nzLoading]="isLoading2FA()" class="section-card">
     @if (twoFactorStatus(); as status) {
@@ -69,6 +88,9 @@
 
   <!-- SMS CODE -->
   <app-sms-otp-card class="section-card" [status]="twoFactorStatus()" (changed)="loadTwoFactorStatus()" />
+
+  <!-- MOBILE PUSH APPROVAL -->
+  <app-push-approval-card class="section-card" [status]="twoFactorStatus()" (changed)="loadTwoFactorStatus()" />
 
   <!-- TRUSTED DEVICES -->
   <app-trusted-devices-card class="section-card" (changed)="loadTwoFactorStatus()" />
@@ -156,6 +178,20 @@
     </nz-table>
   </nz-card>
 </div>
+
+<!-- GUIDED ENROLMENT WIZARD -->
+<nz-modal
+  [nzVisible]="showWizardModal()"
+  (nzVisibleChange)="showWizardModal.set($event)"
+  [nzTitle]="'security.enroll.profile_title' | translate"
+  [nzFooter]="null"
+  [nzWidth]="640"
+  (nzOnCancel)="showWizardModal.set(false)"
+>
+  <ng-container *nzModalContent>
+    <app-mfa-enrollment-wizard [allowSkip]="graceReminder()" (completed)="onWizardCompleted()" (skipped)="showWizardModal.set(false)" />
+  </ng-container>
+</nz-modal>
 
 <!-- 2FA SETUP MODAL -->
 <app-two-factor-setup-modal

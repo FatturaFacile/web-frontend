@@ -1,0 +1,160 @@
+:host {
+  display: block;
+}
+
+.ts-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.ts-links {
+  display: flex;
+  gap: 16px;
+}
+
+.ts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ts-spacer {
+  flex: 1;
+}
+
+.ts-week {
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-block {
+  display: block;
+  margin: 12px 0;
+}
+
+.ts-scroll {
+  overflow-x: auto;
+}
+
+.ts-grid {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 4px 6px;
+    border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .ts-first {
+    min-width: 280px;
+    font-weight: 500;
+  }
+
+  .ts-day,
+  .ts-total,
+  .ts-foot,
+  .ts-foot-wide {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ts-holiday {
+    background: var(--ant-color-fill-quaternary, #fafafa);
+  }
+
+  .ts-total {
+    min-width: 72px;
+    font-weight: 600;
+  }
+
+  .ts-empty {
+    padding: 24px;
+    text-align: center;
+  }
+}
+
+.ts-input {
+  width: 64px;
+  padding: 4px;
+  border: 1px solid var(--ant-color-border, #d9d9d9);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  &:focus {
+    outline: 2px solid var(--ant-color-primary, #1677ff);
+    outline-offset: 1px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--ant-color-error, #ff4d4f);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.ts-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ts-row-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ts-billable-badge {
+  font-size: 12px;
+
+  &.is-billable {
+    font-weight: 600;
+  }
+}
+
+.ts-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+
+  label {
+    display: block;
+    font-size: 12px;
+  }
+}
+
+.ts-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+
+  > div {
+    min-width: 180px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  nz-select {
+    width: 100%;
+  }
+}
