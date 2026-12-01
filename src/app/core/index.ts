@@ -134,6 +134,7 @@ export * from './api/analytical-accounting-api.service';
 export * from './api/controlling-api.service';
 export * from './api/credit-management-api.service';
 export * from './api/shift-planning-api.service';
+export * from './api/attendance-api.service';
 export * from './api/resource-planning-api.service';
 export * from './api/payables-api.service';
 export * from './api/agent-commissions-api.service';

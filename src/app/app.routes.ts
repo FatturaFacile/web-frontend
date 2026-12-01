@@ -591,6 +591,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'attendance',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.ATTENDANCE', title: 'PAGE_TITLE.ATTENDANCE' },
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.ATTENDANCE_ROUTES),
+  },
+  {
     path: 'shift-planning',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.SHIFT_PLANNING', title: 'PAGE_TITLE.SHIFT_PLANNING' },

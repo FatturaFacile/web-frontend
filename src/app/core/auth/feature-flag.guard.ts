@@ -47,6 +47,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   tessera_sanitaria: { issue: 299, routePrefix: '/tessera-sanitaria' },
   rent: { issue: 325, routePrefix: '/rent' },
   shift_planning: { issue: 173, routePrefix: '/shift-planning' },
+  attendance: { issue: 172, routePrefix: '/attendance' },
   resource_planning: { issue: 188, routePrefix: '/resource-planning' },
   artisanal_gelato: { issue: 644, routePrefix: '/gelato' },
   italian_vat: { issue: 163, routePrefix: '/italian-vat' },
