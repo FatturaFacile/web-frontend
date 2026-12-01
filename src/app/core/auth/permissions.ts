@@ -449,6 +449,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // Tax payment compliance (Mod 165): F24, offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations managers and members read.
+  tax_payments: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE],
+    grants: {
+      read: ['tax_payments.read', 'tax_payments.write', 'tax_payments.*'],
+      write: ['tax_payments.write', 'tax_payments.*'],
+    },
+  },
   // Dangerous goods ADR / SDR / RID, UFI / OPChim and tracked SDS dispatch (Mod 236): finance and operations managers write; sales and members read.
   dangerous_goods: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],

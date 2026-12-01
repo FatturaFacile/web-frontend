@@ -179,6 +179,7 @@ export * from './surgery-clinic.models';
 export * from './pagopa-ebill.models';
 export * from './dangerous-goods.models';
 export * from './consignment-stock.models';
+export * from './tax-payments.models';
 export * from './packaging-compliance.models';
 export * from './cutting.models';
 export * from './supplier-catalog.models';
