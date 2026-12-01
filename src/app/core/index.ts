@@ -169,6 +169,7 @@ export * from './api/pool-wellness-api.service';
 export * from './api/notary-api.service';
 export * from './api/nutrition-api.service';
 export * from './api/surgery-clinic-api.service';
+export * from './api/pagopa-ebill-api.service';
 export * from './api/cutting-api.service';
 export * from './api/green-care-api.service';
 export * from './api/audit-ledger-api.service';

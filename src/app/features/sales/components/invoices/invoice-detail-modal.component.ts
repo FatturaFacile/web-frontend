@@ -11,6 +11,11 @@ import { catchError, map, of } from 'rxjs';
 import { AuthStore, CatalogApiService, DocumentEmailRecord, I18nService, InvoiceApiService, InvoiceDetailResource, PermissionsService } from '@core';
 import { EbillInvoicePanelComponent } from '../../../swiss-ebill/ebill-invoice-panel.component';
 import { SWISS_EBILL_MODULE } from '../../../swiss-ebill/swiss-ebill.util';
+import {
+  EbillHubInvoiceStatusComponent,
+  PagoPaInvoiceNoticeComponent,
+} from '../../../pagopa-ebill-hub/pagopa-ebill-hooks.components';
+import { PAGOPA_EBILL_MODULE } from '../../../pagopa-ebill-hub/pagopa-ebill.util';
 import { downloadBlob, IconActionDirective, ModalActionsDirective, MoneyPipe, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { RecordHistoryTabComponent } from '../../../settings/pages/audit/record-history-tab.component';
 import { CrossBorderReadinessComponent } from '../../../customs/cross-border/cross-border-readiness.component';
@@ -40,6 +45,8 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
     CrossBorderReadinessComponent,
     RecordHistoryTabComponent,
     EbillInvoicePanelComponent,
+    EbillHubInvoiceStatusComponent,
+    PagoPaInvoiceNoticeComponent,
   ],
   template: `
     <nz-modal appModalActions
@@ -136,6 +143,14 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
             <h4 class="emails-title">{{ 'NAV.SWISS_EBILL' | translate }}</h4>
             <app-ebill-invoice-panel [invoiceId]="inv.id" />
           }
+          @if (showPagoPa() && inv.status !== 'draft') {
+            <h4 class="emails-title">{{ 'PAGOPA.HOOK.title' | translate }}</h4>
+            <app-pagopa-invoice-notice [invoiceId]="inv.id" />
+          }
+          @if (showEbillHub() && inv.status !== 'draft') {
+            <h4 class="emails-title">{{ 'EBILL_HUB.HOOK.title' | translate }}</h4>
+            <app-ebill-hub-invoice-status [invoiceId]="inv.id" />
+          }
           <h4 class="emails-title">{{ 'SALES.INVOICES.DETAIL.EMAILS' | translate }}</h4>
           <nz-table appGridExport #emailTable [nzData]="emails()" [nzFrontPagination]="false" nzSize="small" [nzLoading]="emailsLoading()">
             <thead>
@@ -184,6 +199,11 @@ export class InvoiceDetailModalComponent {
   private readonly i18n = inject(I18nService);
   /** The eBill block shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
+
+  private readonly canReadHub = inject(PermissionsService).canRead(PAGOPA_EBILL_MODULE);
+  /** The PagoPA notice belongs to the Italian jurisdiction, the eBill hub status to the Swiss one. */
+  protected readonly showPagoPa = computed(() => this.canReadHub && this.authStore.activeJurisdiction() === 'IT');
+  protected readonly showEbillHub = computed(() => this.canReadHub && this.authStore.activeJurisdiction() === 'CH');
 
   readonly open = model(false);
   readonly invoice = input<InvoiceDetailResource | null>(null);

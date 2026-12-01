@@ -32,6 +32,8 @@ import { Customer360PersonsComponent } from './customer-360/customer-360-persons
 import { EbillBadgeComponent } from '../../swiss-ebill/ebill-badge.component';
 import { EbillCustomerCardComponent } from '../../swiss-ebill/ebill-customer-card.component';
 import { SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
+import { EbillHubRecipientIndicatorComponent } from '../../pagopa-ebill-hub/pagopa-ebill-hooks.components';
+import { PAGOPA_EBILL_MODULE } from '../../pagopa-ebill-hub/pagopa-ebill.util';
 import { CustomerDunningComponent } from '../../debt-collection/customer-dunning.component';
 import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-history-tab.component';
 
@@ -50,6 +52,7 @@ interface TimelineEntry {
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
+    EbillHubRecipientIndicatorComponent,
     RouterLink,
     NzButtonModule,
     NzCardModule,
@@ -110,6 +113,10 @@ interface TimelineEntry {
           }}</nz-descriptions-item>
         </nz-descriptions>
       </nz-card>
+
+      @if (showEbillHub) {
+        <app-ebill-hub-recipient-indicator class="c360-card" [customerId]="id" />
+      }
 
       @if (showEbill) {
         <app-ebill-customer-card
@@ -316,6 +323,8 @@ export class Customer360Component {
     isFeatureFlagEnabled('debt_collection');
   /** The eBill card shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
+  /** The recipient lookup indicator of the eBill hub shows to members who may read the PagoPA and eBill hub module. */
+  protected readonly showEbillHub = inject(PermissionsService).canRead(PAGOPA_EBILL_MODULE);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
