@@ -1070,6 +1070,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
   },
   {
+    path: 'consignment-stock',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('consignment_stock'), moduleGuard('consignment_stock')],
+    data: {
+      breadcrumb: 'NAV.CONSIGNMENT',
+      title: 'PAGE_TITLE.CONSIGNMENT_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
+  },
+  {
     path: 'dangerous-goods',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dangerous_goods'), moduleGuard('dangerous_goods')],
     data: {
