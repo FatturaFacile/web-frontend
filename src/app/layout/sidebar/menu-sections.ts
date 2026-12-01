@@ -4010,6 +4010,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-diagram-next',
             module: 'manufacturing',
           },
+          {
+            key: 'MPS.NAV',
+            route: '/manufacturing/mps',
+            icon: 'fa-solid fa-table-cells',
+            module: 'manufacturing',
+          },
         ],
       },
       {
