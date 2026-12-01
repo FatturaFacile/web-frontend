@@ -1,0 +1,48 @@
+.clm-radar-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.clm-radar-card {
+  border: 1px solid var(--ant-border-color-split, #e8e8e8);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--ant-component-background, #ffffff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.clm-radar-card--critical {
+  border-left: 4px solid #ff4d4f;
+}
+
+.clm-radar-card--warning {
+  border-left: 4px solid #fa8c16;
+}
+
+.clm-radar-card--watch {
+  border-left: 4px solid #faad14;
+}
+
+.clm-radar-card--obligations {
+  border-left: 4px solid #722ed1;
+  cursor: default;
+}
+
+.clm-radar-card--active {
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.25);
+}
+
+.clm-filter-card {
+  margin-bottom: 16px;
+}
+
+.clm-filters-row {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}

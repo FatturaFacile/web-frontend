@@ -98,6 +98,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/contract-register/authoring',
   '/contract-register/documents',
   '/contract-register/operations',
+  '/clm',
+  '/clm/clause-library',
   '/credit-management',
   '/credit-management/cases',
   '/credit-management/exposures',
