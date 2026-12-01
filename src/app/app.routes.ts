@@ -1552,6 +1552,13 @@ export const routes: Routes = [
       import('./features/automotive/automotive.routes').then((m) => m.AUTOMOTIVE_ROUTES),
   },
   {
+    path: 'scrap-metal',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'scrap_metal.menu.title', title: 'scrap_metal.menu.title' },
+    loadChildren: () =>
+      import('./features/scrap-metal/scrap-metal.routes').then((m) => m.SCRAP_METAL_ROUTES),
+  },
+  {
     path: 'rent',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.NOLEGGIO_FLOTTE', title: 'PAGE_TITLE.NOLEGGIO' },
