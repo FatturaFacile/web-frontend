@@ -2050,6 +2050,21 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.UNIVERSITY',
+        icon: 'fa-solid fa-graduation-cap',
+        children: [
+          { key: 'NAV.UNIVERSITY_HOME', route: '/university', icon: 'fa-solid fa-gauge-high', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_PROGRAMS', route: '/university/programs', icon: 'fa-solid fa-book-open', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_CAREERS', route: '/university/careers', icon: 'fa-solid fa-user-graduate', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_TUITION', route: '/university/tuition', icon: 'fa-solid fa-file-invoice-dollar', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_STUDY_PLANS', route: '/university/study-plans', icon: 'fa-solid fa-list-check', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_EXAMS', route: '/university/exams', icon: 'fa-solid fa-pen-to-square', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_BOOKLET', route: '/university/booklet', icon: 'fa-solid fa-address-book', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_MOBILITY', route: '/university/mobility', icon: 'fa-solid fa-earth-europe', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_GRADUATION', route: '/university/graduation', icon: 'fa-solid fa-scroll', module: 'university_sis_student' },
+        ],
+      },
+      {
         key: 'NAV.EQUINE',
         icon: 'fa-solid fa-horse',
         module: 'equine',
