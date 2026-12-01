@@ -10,6 +10,7 @@ import {
   ganttWidth,
   GanttScale,
   monthTicks,
+  nonWorkingBands,
   TreeRow,
   xToDay,
 } from './portfolio.utils';
@@ -88,6 +89,10 @@ const ARROW = 5;
         <rect class="stripe" x="0" [attr.y]="bar.y - 9" [attr.width]="width()" [attr.height]="rowHeight()" />
       }
 
+      @for (band of nonWorking(); track band.x) {
+        <rect class="weekend" data-testid="gantt-weekend" [attr.x]="band.x" [attr.y]="headerHeight()" [attr.width]="band.width" [attr.height]="height() - headerHeight()" />
+      }
+
       @if (todayX() !== null) {
         <line class="today" [attr.x1]="todayX()" [attr.x2]="todayX()" [attr.y1]="headerHeight()" [attr.y2]="height()" />
       }
@@ -149,6 +154,9 @@ export class WbsGanttComponent {
   readonly rowHeight = input(36);
   readonly headerHeight = input(28);
   readonly editable = input(true);
+  /** Monday-to-Sunday working-day flags of the project calendar ("1" = working day). */
+  readonly workingDaysMask = input('1111100');
+  readonly holidays = input<string[]>([]);
 
   readonly dragPreview = output<GanttDragEvent>();
   readonly dragCommit = output<string>();
@@ -174,6 +182,7 @@ export class WbsGanttComponent {
   protected readonly width = computed(() => ganttWidth(this.scale()));
   protected readonly height = computed(() => this.headerHeight() + this.rows().length * this.rowHeight());
   protected readonly ticks = computed(() => monthTicks(this.scale()));
+  protected readonly nonWorking = computed(() => (this.scale().dayWidth < 3 ? [] : nonWorkingBands(this.scale(), this.workingDaysMask(), this.holidays())));
 
   protected readonly todayX = computed(() => {
     const scale = this.scale();
