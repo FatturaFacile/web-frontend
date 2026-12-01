@@ -858,6 +858,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'treasury',
       },
       {
+        key: 'NAV.BANK_IMPORT',
+        icon: 'fa-solid fa-file-import',
+        route: '/treasury/bank-import',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.BANK_IMPORT_PROFILES',
+        icon: 'fa-solid fa-sliders',
+        route: '/treasury/bank-import/profiles',
+        module: 'treasury',
+      },
+      {
         key: 'NAV.ASSET_OPERATIONS',
         icon: 'fa-solid fa-screwdriver-wrench',
         route: '/assets/operations',
