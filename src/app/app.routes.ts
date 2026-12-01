@@ -1187,6 +1187,12 @@ export const routes: Routes = [
       import('./features/university/university.routes').then((m) => m.UNIVERSITY_ROUTES),
   },
   {
+    path: 'private-schools',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/private-schools/private-schools.routes').then((m) => m.PRIVATE_SCHOOLS_ROUTES),
+  },
+  {
     path: 'pool-wellness',
     canActivate: [
       authGuard,
