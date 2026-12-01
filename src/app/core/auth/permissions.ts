@@ -449,6 +449,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // Job cost allocation and three level full costing (Mod 204): finance writes; project and operations managers and members read.
+  job_cost_allocation: {
+    read: [...FINANCE_READERS, 'project_manager', 'operations_manager', 'member'],
+    write: [...FINANCE],
+    grants: {
+      read: ['job_cost_allocation.read', 'job_cost_allocation.write', 'job_cost_allocation.*'],
+      write: ['job_cost_allocation.write', 'job_cost_allocation.*'],
+    },
+  },
   // Tax payment compliance (Mod 165): F24, offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations managers and members read.
   tax_payments: {
     read: [...FINANCE_READERS, 'operations_manager', 'member'],

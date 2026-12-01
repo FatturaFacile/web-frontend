@@ -1483,6 +1483,20 @@ export const routes: Routes = [
       import('./features/controlling/controlling.routes').then((m) => m.CONTROLLING_ROUTES),
   },
   {
+    path: 'job-cost-allocation',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('job_cost_allocation'),
+      moduleGuard('job_cost_allocation'),
+    ],
+    data: { breadcrumb: 'NAV.JOBCOST', title: 'PAGE_TITLE.JOBCOST_POOLS' },
+    loadChildren: () =>
+      import('./features/job-cost-allocation/job-cost-allocation.routes').then(
+        (m) => m.JOB_COST_ALLOCATION_ROUTES,
+      ),
+  },
+  {
     path: 'budgeting',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.BUDGETING', title: 'PAGE_TITLE.BUDGETING' },
