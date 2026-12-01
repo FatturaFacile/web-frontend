@@ -476,6 +476,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['notary.write', 'notary.*'],
     },
   },
+  // Dynamic multi-currency price lists (Issue #455): finance roles and sales managers write; the sales roles read.
+  fx_pricing: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager', 'procurement_manager'],
+    write: [...FINANCE, 'sales_manager'],
+    grants: {
+      read: ['fx_pricing.read', 'fx_pricing.write', 'fx_pricing.*'],
+      write: ['fx_pricing.write', 'fx_pricing.*'],
+    },
+  },
+  // Margin protection of quotes and sales orders: whoever writes them evaluates the margin; unlocking is limited by the API to the approvers.
+  fx_pricing_guard: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager', 'procurement_manager'],
+    write: [...FINANCE, 'sales', 'sales_manager'],
+    grants: {
+      read: ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+      write: ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
