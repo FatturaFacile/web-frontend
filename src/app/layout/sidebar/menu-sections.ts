@@ -3529,6 +3529,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'contracts',
         children: [
           {
+            key: 'NAV.CLM_REPOSITORY',
+            route: '/clm',
+            icon: 'fa-solid fa-file-contract',
+            module: 'contracts',
+          },
+          {
+            key: 'NAV.CLM_CLAUSE_LIBRARY',
+            route: '/clm/clause-library',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'contracts',
+          },
+          {
             key: 'NAV.CONTRACT_REGISTER',
             route: '/contract-register',
             icon: 'fa-solid fa-file-signature',

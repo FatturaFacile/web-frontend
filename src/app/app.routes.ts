@@ -265,6 +265,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'clm',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('contracts')],
+    data: {
+      breadcrumb: 'NAV.CLM',
+      title: 'PAGE_TITLE.CLM_REPOSITORY',
+    },
+    loadChildren: () =>
+      import('./features/clm/clm.routes').then((m) => m.CLM_ROUTES),
+  },
+  {
     path: 'associations/governance',
     canActivate: [authGuard, menuEnabledGuard],
     data: {
