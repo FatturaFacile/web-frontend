@@ -19,6 +19,7 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { GlobalSearchService } from '@shared/components/global-search/global-search.service';
 import { CopilotStore } from '@features/copilot/copilot.store';
 import { AcademyStore } from '@features/academy/academy.store';
+import { ActiveTimerWidgetComponent } from '@features/projects/timesheets/active-timer-widget.component';
 import { ApprovalPendingBadgeComponent } from './approval-pending-badge.component';
 import { AppearanceSwitcherComponent } from './appearance-switcher.component';
 import { NotificationBellComponent } from './notification-bell.component';
@@ -36,6 +37,7 @@ import { DisplayPreferencesComponent } from './display-preferences.component';
     NzSelectModule,
     NzTagModule,
     NzAvatarModule,
+    ActiveTimerWidgetComponent,
     AppearanceSwitcherComponent,
     ApprovalPendingBadgeComponent,
     NotificationBellComponent,
