@@ -1,6 +1,6 @@
 // Usage:
-//   node scripts/api-op.mjs ../web-api/docs/api/openapi.json list <substring>        -> non-deprecated operations whose path contains <substring>
-//   node scripts/api-op.mjs ../web-api/docs/api/openapi.json show <METHOD> v1/<path>  -> parameters, request body and success response as TypeScript-like types
+//   node scripts/api-op.mjs .api/openapi.json list <substring>        -> non-deprecated operations whose path contains <substring>
+//   node scripts/api-op.mjs .api/openapi.json show <METHOD> v1/<path>  -> parameters, request body and success response as TypeScript-like types
 import { readFileSync } from 'node:fs';
 
 /** Git Bash rewrites arguments starting with "/" into Windows paths (C:/Program Files/Git/v1/...): undo that, and accept "v1/..." too. */

@@ -94,3 +94,6 @@ plm[0-9]*.json
 
 # Storybook
 /storybook-static
+
+# OpenAPI export of web-api, downloaded by scripts/fetch-api-spec.mjs
+/.api/
