@@ -177,6 +177,7 @@ export * from './api/dangerous-goods-api.service';
 export * from './api/consignment-stock-api.service';
 export * from './api/multi-branch-api.service';
 export * from './state/active-branch.store';
+export * from './api/job-cost-allocation-api.service';
 export * from './api/tax-payments-api.service';
 export * from './api/packaging-compliance-api.service';
 export * from './api/cutting-api.service';

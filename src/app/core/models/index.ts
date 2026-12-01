@@ -182,6 +182,7 @@ export * from './pagopa-ebill.models';
 export * from './dangerous-goods.models';
 export * from './consignment-stock.models';
 export * from './multi-branch.models';
+export * from './job-cost-allocation.models';
 export * from './tax-payments.models';
 export * from './packaging-compliance.models';
 export * from './cutting.models';

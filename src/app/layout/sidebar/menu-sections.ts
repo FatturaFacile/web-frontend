@@ -3494,6 +3494,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.JOBCOST',
+        icon: 'fa-solid fa-layer-group',
+        module: 'job_cost_allocation',
+        children: [
+          {
+            key: 'NAV.JOBCOST_POOLS',
+            route: '/job-cost-allocation/pools',
+            icon: 'fa-solid fa-sliders',
+            module: 'job_cost_allocation',
+          },
+          {
+            key: 'NAV.JOBCOST_SIMULATION',
+            route: '/job-cost-allocation/simulation',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'job_cost_allocation',
+          },
+          {
+            key: 'NAV.JOBCOST_STATEMENT',
+            route: '/job-cost-allocation/statement',
+            icon: 'fa-solid fa-table-list',
+            module: 'job_cost_allocation',
+          },
+        ],
+      },
+      {
         key: 'NAV.TALENT_LEARNING',
         icon: 'fa-solid fa-graduation-cap',
         module: 'talent_learning',
