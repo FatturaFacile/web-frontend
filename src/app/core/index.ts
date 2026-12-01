@@ -180,6 +180,7 @@ export * from './state/active-branch.store';
 export * from './api/job-cost-allocation-api.service';
 export * from './api/tax-payments-api.service';
 export * from './api/packaging-compliance-api.service';
+export * from './api/fx-pricing-api.service';
 export * from './api/cutting-api.service';
 export * from './api/supplier-catalog-api.service';
 export * from './api/public-administration-api.service';

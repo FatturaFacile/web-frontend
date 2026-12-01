@@ -3241,6 +3241,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.FX_PRICING',
+        icon: 'fa-solid fa-money-bill-transfer',
+        module: 'fx_pricing',
+        children: [
+          {
+            key: 'NAV.FX_PRICING_LISTS',
+            route: '/fx-pricing/price-lists',
+            icon: 'fa-solid fa-list-ol',
+            module: 'fx_pricing',
+          },
+          {
+            key: 'NAV.FX_PRICING_PROFILES',
+            route: '/fx-pricing/rounding-profiles',
+            icon: 'fa-solid fa-ruler',
+            module: 'fx_pricing',
+          },
+        ],
+      },
+      {
         key: 'NAV.REBATES_MANAGEMENT',
         icon: 'fa-solid fa-percent',
         module: 'rebates',

@@ -83,6 +83,14 @@
         }
       </nz-descriptions>
       <app-document-lines-view [lines]="q.items ?? []" [currency]="q.currency" />
+      @if (isOpen(q)) {
+        <app-fx-margin-guard-panel
+          documentType="QUOTE"
+          [documentId]="q.id"
+          [lines]="q.items ?? []"
+          [refreshKey]="refreshKey(q)"
+        />
+      }
 
       <h4 class="down-payments-title">{{ 'down_payments.tab.title' | translate }}</h4>
       <app-down-payment-chain [sourceType]="'quote'" [sourceId]="q.id" [sourceLabel]="q.quote_number" />
@@ -100,11 +108,12 @@
           <button nz-button type="button" [nzLoading]="working()" (click)="revise(q)">
             <nz-icon nzType="copy" /> {{ 'SC.QUOTES.REVISE' | translate }}
           </button>
-          <button nz-button type="button" (click)="openSignature()"><nz-icon nzType="highlight" /> {{ 'SC.QUOTES.SIGN' | translate }}</button>
+          <button nz-button type="button" [disabled]="guard.blocked()" (click)="openSignature()"><nz-icon nzType="highlight" /> {{ 'SC.QUOTES.SIGN' | translate }}</button>
           <button nz-button type="button" (click)="ddtOpen.set(true)"><nz-icon nzType="car" /> {{ 'SC.DDT.NEW' | translate }}</button>
           <button
             nz-button
             type="button"
+            [disabled]="guard.blocked()"
             nz-popconfirm
             [nzPopconfirmTitle]="'SC.QUOTES.INVOICE_CONFIRM' | translate"
             (nzOnConfirm)="invoice(q)"
@@ -115,6 +124,7 @@
             nz-button
             nzType="primary"
             type="button"
+            [disabled]="guard.blocked()"
             nz-popconfirm
             [nzPopconfirmTitle]="'SC.QUOTES.CONVERT_CONFIRM' | translate"
             (nzOnConfirm)="convert(q)"

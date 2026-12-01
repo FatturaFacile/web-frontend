@@ -658,6 +658,14 @@ export const routes: Routes = [
     loadChildren: () => import('./features/pricing/pricing.routes').then((m) => m.PRICING_ROUTES),
   },
   {
+    // The child routes carry `moduleGuard('fx_pricing')`.
+    path: 'fx-pricing',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('fx_pricing')],
+    data: { breadcrumb: 'NAV.FX_PRICING', title: 'PAGE_TITLE.FX_PRICING_LISTS' },
+    loadChildren: () =>
+      import('./features/fx-pricing/fx-pricing.routes').then((m) => m.FX_PRICING_ROUTES),
+  },
+  {
     path: 'italian-vat',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.ITALIAN_VAT', title: 'PAGE_TITLE.ITALIAN_VAT_REGISTERS' },
