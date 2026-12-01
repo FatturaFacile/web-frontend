@@ -1101,6 +1101,16 @@ export const routes: Routes = [
       import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
   },
   {
+    path: 'multi-branch',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('multi_branch'), moduleGuard('multi_branch')],
+    data: {
+      breadcrumb: 'NAV.MULTI_BRANCH',
+      title: 'PAGE_TITLE.MULTI_BRANCH_BRANCHES',
+    },
+    loadChildren: () =>
+      import('./features/multi-branch/multi-branch.routes').then((m) => m.MULTI_BRANCH_ROUTES),
+  },
+  {
     path: 'tax-payments',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('tax_payments'), moduleGuard('tax_payments')],
     data: {

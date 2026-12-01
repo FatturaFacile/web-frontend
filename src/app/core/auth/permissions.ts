@@ -449,6 +449,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // Multi-branch (Mod 185): every member reads (the header branch selector needs the list); owners, admins and accountants write.
+  multi_branch: {
+    read: [...ANY_MEMBER],
+    write: [...FINANCE],
+    grants: {
+      read: ['multi_branch.read', 'multi_branch.write', 'multi_branch.*'],
+      write: ['multi_branch.write', 'multi_branch.*'],
+    },
+  },
   // Tax payment compliance (Mod 165): F24, offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations managers and members read.
   tax_payments: {
     read: [...FINANCE_READERS, 'operations_manager', 'member'],

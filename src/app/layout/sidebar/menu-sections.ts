@@ -2325,6 +2325,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.MULTI_BRANCH',
+        icon: 'fa-solid fa-building-circle-check',
+        module: 'multi_branch',
+        children: [
+          { key: 'NAV.MULTI_BRANCH_BRANCHES', route: '/multi-branch/branches', icon: 'fa-solid fa-store', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_SEQUENCES', route: '/multi-branch/sequences', icon: 'fa-solid fa-list-ol', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_PRICE_LISTS', route: '/multi-branch/price-lists', icon: 'fa-solid fa-earth-europe', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_ART36', route: '/multi-branch/art36', icon: 'fa-solid fa-code-branch', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_ART36_SETTLEMENT', route: '/multi-branch/art36-settlement', icon: 'fa-solid fa-scale-unbalanced', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_PNL', route: '/multi-branch/pnl', icon: 'fa-solid fa-chart-column', module: 'multi_branch' },
+        ],
+      },
+      {
         key: 'NAV.TAXPAY',
         icon: 'fa-solid fa-file-invoice-dollar',
         module: 'tax_payments',
