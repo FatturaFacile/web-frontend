@@ -836,6 +836,14 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     grants: { read: ['shift_planning.*'], write: ['shift_planning.*'] },
   },
   shift_planning_self: { read: ANY_MEMBER, write: ANY_MEMBER },
+  // Attendance and time tracking (Mod 072): the personnel office reads the time of every employee, decides the corrections,
+  // closes the month for payroll and manages sites, profiles and the audit; every employee clocks and reads the own time.
+  attendance: {
+    read: ['owner', 'admin', 'hr'],
+    write: ['owner', 'admin', 'hr'],
+    grants: { read: ['attendance.*', 'attendance.write'], write: ['attendance.*', 'attendance.write'] },
+  },
+  attendance_self: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Resource planning and capacity saturation (Mod 079): planners write; members and accountants read the plan.
   resource_planning: {
     read: ['owner', 'admin', 'hr', 'project_manager', 'production', 'member', 'accountant'],

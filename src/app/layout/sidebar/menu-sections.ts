@@ -1159,6 +1159,36 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'hr',
           },
           {
+            key: 'NAV.ATTENDANCE_CLOCK',
+            route: '/attendance/clock',
+            icon: 'fa-solid fa-user-clock',
+            module: 'attendance_self',
+          },
+          {
+            key: 'NAV.ATTENDANCE_TIMESHEET',
+            route: '/attendance/timesheet',
+            icon: 'fa-solid fa-table-list',
+            module: 'attendance_self',
+          },
+          {
+            key: 'NAV.ATTENDANCE_APPROVALS',
+            route: '/attendance/approvals',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'attendance',
+          },
+          {
+            key: 'NAV.ATTENDANCE_SETTINGS',
+            route: '/attendance/settings',
+            icon: 'fa-solid fa-location-crosshairs',
+            module: 'attendance',
+          },
+          {
+            key: 'NAV.ATTENDANCE_AUDIT',
+            route: '/attendance/audit-export',
+            icon: 'fa-solid fa-file-shield',
+            module: 'attendance',
+          },
+          {
             key: 'NAV.SHIFT_PLANNING',
             route: '/shift-planning',
             icon: 'fa-solid fa-table-cells',
