@@ -1,6 +1,14 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormControl,
+  FormsModule,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -20,9 +28,9 @@ import {
   CONSIGNMENT_AGREEMENT_TYPES,
   CONSIGNMENT_DIRECTIONS,
   CONSIGNMENT_JURISDICTIONS,
-  ConsignmentAgreement,
-  ConsignmentAgreementPayload,
-  ConsignmentDirection,
+  ConsignmentStockAgreement,
+  ConsignmentStockAgreementPayload,
+  ConsignmentStockDirection,
   ConsignmentDocumentResult,
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
@@ -75,6 +83,7 @@ type LineGroup = ReturnType<typeof lineGroup>;
     NzTableModule,
     NzTagModule,
     PageHeaderComponent,
+    FormsModule,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -86,7 +95,14 @@ type LineGroup = ReturnType<typeof lineGroup>;
       [title]="'PAGE_TITLE.CONSIGNMENT_AGREEMENTS' | translate"
       [subtitle]="'CONSIGNMENT.UI.agreements_hint' | translate"
     >
-      <button nz-button nzType="primary" type="button" header-actions data-test="new-agreement" (click)="openNew()">
+      <button
+        nz-button
+        nzType="primary"
+        type="button"
+        header-actions
+        data-test="new-agreement"
+        (click)="openNew()"
+      >
         {{ 'CONSIGNMENT.UI.new_agreement' | translate }}
       </button>
     </app-page-header>
@@ -117,7 +133,10 @@ type LineGroup = ReturnType<typeof lineGroup>;
         <span>{{ 'CONSIGNMENT.UI.f_direction' | translate }}</span>
         <nz-select nzAllowClear data-test="filter-direction" [(ngModel)]="filterDirection">
           @for (value of directions; track value) {
-            <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.DIRECTION.' + value | translate"></nz-option>
+            <nz-option
+              [nzValue]="value"
+              [nzLabel]="'CONSIGNMENT.V.DIRECTION.' + value | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
@@ -125,7 +144,10 @@ type LineGroup = ReturnType<typeof lineGroup>;
         <span>{{ 'CONSIGNMENT.UI.f_status' | translate }}</span>
         <nz-select nzAllowClear data-test="filter-status" [(ngModel)]="filterStatus">
           @for (value of statuses; track value) {
-            <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.AGREEMENT_STATUS.' + value | translate"></nz-option>
+            <nz-option
+              [nzValue]="value"
+              [nzLabel]="'CONSIGNMENT.V.AGREEMENT_STATUS.' + value | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
@@ -168,19 +190,44 @@ type LineGroup = ReturnType<typeof lineGroup>;
               <td>{{ 'CONSIGNMENT.V.AGREEMENT_TYPE.' + agreement.agreement_type | translate }}</td>
               <td>{{ agreement.fiscal_jurisdiction }}</td>
               <td class="num">{{ agreement.statutory_max_days_limit }}</td>
-              <td>{{ (agreement.auto_invoice_on_expiry ? 'CONSIGNMENT.UI.yes' : 'CONSIGNMENT.UI.no') | translate }}</td>
+              <td>
+                {{
+                  (agreement.auto_invoice_on_expiry ? 'CONSIGNMENT.UI.yes' : 'CONSIGNMENT.UI.no')
+                    | translate
+                }}
+              </td>
               <td class="num">{{ agreement.open_qty | number: '1.0-3' }}</td>
               <td class="num">{{ agreement.open_value | number: '1.2-2' }}</td>
               <td>
-                <nz-tag [nzColor]="agreement.status === 'active' ? 'green' : agreement.status === 'suspended' ? 'orange' : 'default'">
+                <nz-tag
+                  [nzColor]="
+                    agreement.status === 'active'
+                      ? 'green'
+                      : agreement.status === 'suspended'
+                        ? 'orange'
+                        : 'default'
+                  "
+                >
                   {{ 'CONSIGNMENT.V.AGREEMENT_STATUS.' + agreement.status | translate }}
                 </nz-tag>
               </td>
               <td class="row-actions">
-                <button nz-button nzSize="small" type="button" data-test="dispatch" (click)="openDispatch(agreement)">
+                <button
+                  nz-button
+                  nzSize="small"
+                  type="button"
+                  data-test="dispatch"
+                  (click)="openDispatch(agreement)"
+                >
                   {{ 'CONSIGNMENT.UI.dispatch' | translate }}
                 </button>
-                <button nz-button nzSize="small" type="button" data-test="edit" (click)="openEdit(agreement)">
+                <button
+                  nz-button
+                  nzSize="small"
+                  type="button"
+                  data-test="edit"
+                  (click)="openEdit(agreement)"
+                >
                   {{ 'CONSIGNMENT.UI.edit' | translate }}
                 </button>
                 <button
@@ -217,7 +264,13 @@ type LineGroup = ReturnType<typeof lineGroup>;
         </nz-steps>
 
         @if (modalError(); as text) {
-          <nz-alert class="feedback" data-test="wizard-error" nzType="error" nzShowIcon [nzMessage]="text"></nz-alert>
+          <nz-alert
+            class="feedback"
+            data-test="wizard-error"
+            nzType="error"
+            nzShowIcon
+            [nzMessage]="text"
+          ></nz-alert>
         }
 
         @switch (step()) {
@@ -235,7 +288,10 @@ type LineGroup = ReturnType<typeof lineGroup>;
                 <span>{{ 'CONSIGNMENT.UI.col_direction' | translate }}</span>
                 <nz-select formControlName="direction" data-test="agreement-direction">
                   @for (value of directions; track value) {
-                    <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.DIRECTION.' + value | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="value"
+                      [nzLabel]="'CONSIGNMENT.V.DIRECTION.' + value | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </label>
@@ -243,7 +299,10 @@ type LineGroup = ReturnType<typeof lineGroup>;
                 <span>{{ 'CONSIGNMENT.UI.col_type' | translate }}</span>
                 <nz-select formControlName="agreement_type" data-test="agreement-type">
                   @for (value of types; track value) {
-                    <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.AGREEMENT_TYPE.' + value | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="value"
+                      [nzLabel]="'CONSIGNMENT.V.AGREEMENT_TYPE.' + value | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </label>
@@ -251,33 +310,57 @@ type LineGroup = ReturnType<typeof lineGroup>;
                 <span>{{ 'CONSIGNMENT.UI.col_jurisdiction' | translate }}</span>
                 <nz-select formControlName="fiscal_jurisdiction">
                   @for (value of jurisdictions; track value) {
-                    <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.JURISDICTION.' + value | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="value"
+                      [nzLabel]="'CONSIGNMENT.V.JURISDICTION.' + value | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </label>
               <label class="field">
                 <span>{{ 'CONSIGNMENT.UI.col_max_days' | translate }}</span>
-                <nz-input-number formControlName="statutory_max_days_limit" [nzMin]="1" [nzMax]="365"></nz-input-number>
+                <nz-input-number
+                  formControlName="statutory_max_days_limit"
+                  [nzMin]="1"
+                  [nzMax]="365"
+                ></nz-input-number>
               </label>
               <label class="field">
                 <span>{{ 'CONSIGNMENT.UI.min_threshold' | translate }}</span>
-                <nz-input-number formControlName="min_stock_threshold" [nzMin]="0" data-test="min-threshold"></nz-input-number>
+                <nz-input-number
+                  formControlName="min_stock_threshold"
+                  [nzMin]="0"
+                  data-test="min-threshold"
+                ></nz-input-number>
               </label>
               <label class="field">
                 <span>{{ 'CONSIGNMENT.UI.max_threshold' | translate }}</span>
-                <nz-input-number formControlName="max_stock_threshold" [nzMin]="0" data-test="max-threshold"></nz-input-number>
+                <nz-input-number
+                  formControlName="max_stock_threshold"
+                  [nzMin]="0"
+                  data-test="max-threshold"
+                ></nz-input-number>
               </label>
               @if (editing()) {
                 <label class="field">
                   <span>{{ 'CONSIGNMENT.UI.col_status' | translate }}</span>
                   <nz-select formControlName="status">
                     @for (value of statuses; track value) {
-                      <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.AGREEMENT_STATUS.' + value | translate"></nz-option>
+                      <nz-option
+                        [nzValue]="value"
+                        [nzLabel]="'CONSIGNMENT.V.AGREEMENT_STATUS.' + value | translate"
+                      ></nz-option>
                     }
                   </nz-select>
                 </label>
               }
-              <label class="field wide" nz-checkbox formControlName="auto_invoice_on_expiry" data-test="auto-invoice">
+              <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+              <label
+                class="field wide"
+                nz-checkbox
+                formControlName="auto_invoice_on_expiry"
+                data-test="auto-invoice"
+              >
                 {{ 'CONSIGNMENT.UI.auto_invoice_on_expiry' | translate }}
               </label>
               @if (thresholdsInvalid()) {
@@ -313,7 +396,12 @@ type LineGroup = ReturnType<typeof lineGroup>;
               </label>
             </form>
 
-            <nz-table nzSize="small" data-test="dispatch-lines" [nzData]="lines.controls" [nzShowPagination]="false">
+            <nz-table
+              nzSize="small"
+              data-test="dispatch-lines"
+              [nzData]="lines.controls"
+              [nzShowPagination]="false"
+            >
               <thead>
                 <tr>
                   <th>{{ 'CONSIGNMENT.UI.col_product' | translate }}</th>
@@ -334,10 +422,20 @@ type LineGroup = ReturnType<typeof lineGroup>;
                         (valueChange)="line.controls.product_id.setValue($event ?? '')"
                       />
                     </td>
-                    <td class="num"><nz-input-number formControlName="quantity" [nzMin]="0"></nz-input-number></td>
+                    <td class="num">
+                      <nz-input-number formControlName="quantity" [nzMin]="0"></nz-input-number>
+                    </td>
                     <td><input nz-input formControlName="batch_or_serial_number" /></td>
-                    <td class="num"><nz-input-number formControlName="unit_price" [nzMin]="0"></nz-input-number></td>
-                    <td class="num"><nz-input-number formControlName="tax_rate" [nzMin]="0" [nzMax]="100"></nz-input-number></td>
+                    <td class="num">
+                      <nz-input-number formControlName="unit_price" [nzMin]="0"></nz-input-number>
+                    </td>
+                    <td class="num">
+                      <nz-input-number
+                        formControlName="tax_rate"
+                        [nzMin]="0"
+                        [nzMax]="100"
+                      ></nz-input-number>
+                    </td>
                     <td>
                       <button nz-button nzSize="small" type="button" (click)="removeLine(i)">
                         {{ 'CONSIGNMENT.UI.remove_line' | translate }}
@@ -347,7 +445,13 @@ type LineGroup = ReturnType<typeof lineGroup>;
                 }
               </tbody>
             </nz-table>
-            <button nz-button type="button" class="add-line" data-test="add-line" (click)="addLine()">
+            <button
+              nz-button
+              type="button"
+              class="add-line"
+              data-test="add-line"
+              (click)="addLine()"
+            >
               {{ 'CONSIGNMENT.UI.add_line' | translate }}
             </button>
           }
@@ -361,7 +465,9 @@ type LineGroup = ReturnType<typeof lineGroup>;
                 [nzDescription]="doneTpl"
               ></nz-alert>
               <ng-template #doneTpl>
-                <a [routerLink]="ddtLink(done.delivery_note_id)" data-test="ddt-link">{{ done.ddt_number }}</a>
+                <a [routerLink]="ddtLink(done.delivery_note_id)" data-test="ddt-link">{{
+                  done.ddt_number
+                }}</a>
                 · {{ 'CONSIGNMENT.UI.lots_created' | translate: { count: done.lots.length } }}
               </ng-template>
             }
@@ -412,31 +518,31 @@ export class ConsignmentAgreementsComponent implements OnInit {
   protected readonly jurisdictions = CONSIGNMENT_JURISDICTIONS;
   protected readonly statuses = CONSIGNMENT_AGREEMENT_STATUSES;
 
-  protected filterDirection: ConsignmentDirection | null = null;
-  protected filterStatus: ConsignmentAgreement['status'] | null = null;
+  protected filterDirection: ConsignmentStockDirection | null = null;
+  protected filterStatus: ConsignmentStockAgreement['status'] | null = null;
 
   protected readonly feedback = signal<Feedback | null>(null);
   protected readonly open = signal(false);
   protected readonly step = signal(0);
   protected readonly busy = signal(false);
   protected readonly modalError = signal<string | null>(null);
-  protected readonly editing = signal<ConsignmentAgreement | null>(null);
+  protected readonly editing = signal<ConsignmentStockAgreement | null>(null);
   protected readonly agreementId = signal<string | null>(null);
-  protected readonly direction = signal<ConsignmentDirection>('outbound_at_customer');
+  protected readonly direction = signal<ConsignmentStockDirection>('outbound_at_customer');
   protected readonly result = signal<ConsignmentDocumentResult | null>(null);
   /** Bumped on every form change so the validity of the footer buttons follows the reactive forms. */
   private readonly revision = signal(0);
 
   protected readonly agreementForm = this.fb.group({
     partner_id: ['', Validators.required],
-    direction: ['outbound_at_customer' as ConsignmentDirection],
-    agreement_type: ['consignment_call_off_stock' as ConsignmentAgreement['agreement_type']],
-    fiscal_jurisdiction: ['IT_EU' as ConsignmentAgreement['fiscal_jurisdiction']],
+    direction: ['outbound_at_customer' as ConsignmentStockDirection],
+    agreement_type: ['consignment_call_off_stock' as ConsignmentStockAgreement['agreement_type']],
+    fiscal_jurisdiction: ['IT_EU' as ConsignmentStockAgreement['fiscal_jurisdiction']],
     statutory_max_days_limit: [365],
     auto_invoice_on_expiry: [true],
     min_stock_threshold: new FormControl<number | null>(null),
     max_stock_threshold: new FormControl<number | null>(null),
-    status: ['active' as ConsignmentAgreement['status']],
+    status: ['active' as ConsignmentStockAgreement['status']],
   });
 
   protected readonly dispatchForm = this.fb.group({
@@ -482,7 +588,11 @@ export class ConsignmentAgreementsComponent implements OnInit {
 
   protected reload(page = 1): Promise<void> {
     return this.store.load(
-      activeFilters({ direction: this.filterDirection ?? undefined, status: this.filterStatus ?? undefined, page }),
+      activeFilters({
+        direction: this.filterDirection ?? undefined,
+        status: this.filterStatus ?? undefined,
+        page,
+      }),
     );
   }
 
@@ -495,7 +605,7 @@ export class ConsignmentAgreementsComponent implements OnInit {
     this.agreementForm.reset();
   }
 
-  protected openEdit(agreement: ConsignmentAgreement): void {
+  protected openEdit(agreement: ConsignmentStockAgreement): void {
     this.begin(agreement, 0);
     this.agreementForm.reset({
       partner_id: agreement.partner_id,
@@ -510,17 +620,22 @@ export class ConsignmentAgreementsComponent implements OnInit {
     });
   }
 
-  protected openDispatch(agreement: ConsignmentAgreement): void {
+  protected openDispatch(agreement: ConsignmentStockAgreement): void {
     this.begin(agreement, 1);
   }
 
-  private begin(agreement: ConsignmentAgreement | null, step: number): void {
+  private begin(agreement: ConsignmentStockAgreement | null, step: number): void {
     this.editing.set(agreement);
     this.agreementId.set(agreement?.id ?? null);
     this.direction.set(agreement?.direction ?? 'outbound_at_customer');
     this.result.set(null);
     this.modalError.set(null);
-    this.dispatchForm.reset({ origin_warehouse_id: '', delivery_date: null, supplier_ddt_number: '', notes: '' });
+    this.dispatchForm.reset({
+      origin_warehouse_id: '',
+      delivery_date: null,
+      supplier_ddt_number: '',
+      notes: '',
+    });
     this.lines.clear();
     this.lines.push(this.newLine());
     this.step.set(step);
@@ -542,7 +657,7 @@ export class ConsignmentAgreementsComponent implements OnInit {
   protected async saveAgreement(): Promise<void> {
     const value = this.agreementForm.getRawValue();
     const editing = this.editing();
-    const payload: Partial<ConsignmentAgreementPayload> = {
+    const payload: Partial<ConsignmentStockAgreementPayload> = {
       partner_id: value.partner_id,
       direction: value.direction,
       agreement_type: value.agreement_type,
@@ -585,7 +700,8 @@ export class ConsignmentAgreementsComponent implements OnInit {
       lines: value.lines.map((line) => ({
         product_id: line.product_id,
         quantity: line.quantity,
-        batch_or_serial_number: line.batch_or_serial_number.trim() === '' ? null : line.batch_or_serial_number.trim(),
+        batch_or_serial_number:
+          line.batch_or_serial_number.trim() === '' ? null : line.batch_or_serial_number.trim(),
         unit_price: line.unit_price,
         tax_rate: line.tax_rate,
       })),
@@ -601,12 +717,16 @@ export class ConsignmentAgreementsComponent implements OnInit {
     void this.reload(this.store.filters().page ?? 1);
   }
 
-  protected async remove(agreement: ConsignmentAgreement): Promise<void> {
+  protected async remove(agreement: ConsignmentStockAgreement): Promise<void> {
     const outcome = await this.store.remove(agreement.id);
     this.feedback.set(
       outcome.ok
         ? { type: 'success', key: 'CONSIGNMENT.UI.deleted', text: null }
-        : { type: 'error', key: 'CONSIGNMENT.UI.save_error', text: outcome.problem?.detail ?? null },
+        : {
+            type: 'error',
+            key: 'CONSIGNMENT.UI.save_error',
+            text: outcome.problem?.detail ?? null,
+          },
     );
   }
 }

@@ -7,7 +7,7 @@
 
 /** `outbound_at_customer`: our goods at the customer (conto deposito attivo); `inbound_from_supplier`: supplier goods at our premises (conto deposito passivo). */
 export const CONSIGNMENT_DIRECTIONS = ['outbound_at_customer', 'inbound_from_supplier'] as const;
-export type ConsignmentDirection = (typeof CONSIGNMENT_DIRECTIONS)[number];
+export type ConsignmentStockDirection = (typeof CONSIGNMENT_DIRECTIONS)[number];
 
 export const CONSIGNMENT_AGREEMENT_TYPES = [
   'consignment_call_off_stock',
@@ -83,7 +83,7 @@ export interface ConsignmentEnvelope<T> {
 export interface ConsignmentAgreementSummary {
   agreement_id: string;
   partner_name: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   value: number;
   open_qty: number;
   nearest_deadline_date: string | null;
@@ -105,11 +105,11 @@ export interface ConsignmentDashboard {
 
 // --- Agreements ---
 
-export interface ConsignmentAgreement {
+export interface ConsignmentStockAgreement {
   id: string;
   partner_id: string;
   partner_name: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   agreement_type: ConsignmentAgreementType;
   fiscal_jurisdiction: ConsignmentJurisdiction;
   virtual_logical_warehouse_id: string | null;
@@ -124,9 +124,9 @@ export interface ConsignmentAgreement {
   created_at: string;
 }
 
-export interface ConsignmentAgreementPayload {
+export interface ConsignmentStockAgreementPayload {
   partner_id: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   agreement_type: ConsignmentAgreementType;
   fiscal_jurisdiction?: ConsignmentJurisdiction;
   statutory_max_days_limit?: number;
@@ -136,8 +136,8 @@ export interface ConsignmentAgreementPayload {
   status?: ConsignmentAgreementStatus;
 }
 
-export interface ConsignmentAgreementFilters {
-  direction?: ConsignmentDirection | '';
+export interface ConsignmentStockAgreementFilters {
+  direction?: ConsignmentStockDirection | '';
   status?: ConsignmentAgreementStatus | '';
   partner_id?: string;
   page?: number;
@@ -185,7 +185,7 @@ export interface ConsignmentLot {
   id: string;
   agreement_id: string;
   partner_name: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   source_delivery_note_ddt_id: string;
   ddt_number: string;
   ddt_date: string;
@@ -209,7 +209,7 @@ export interface ConsignmentLot {
 
 export interface ConsignmentLotFilters {
   agreement_id?: string;
-  direction?: ConsignmentDirection | '';
+  direction?: ConsignmentStockDirection | '';
   status?: ConsignmentLotStatus | '';
   traffic_light?: ConsignmentTrafficLight | '';
   product_id?: string;
@@ -303,7 +303,7 @@ export interface ConsignmentRegisterEntry {
   entry_number: string;
   entry_date: string;
   movement_type: ConsignmentMovementType;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   partner_id: string;
   partner_name: string;
   partner_vat_number: string | null;
@@ -338,7 +338,7 @@ export interface ConsignmentRegisterFilters {
 export interface ConsignmentValuationLine {
   agreement_id: string;
   partner_name: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   product_id: string;
   product_name: string;
   qty: number;
@@ -363,7 +363,7 @@ export interface ConsignmentValuation {
 export interface ConsignmentReplenishmentSuggestion {
   agreement_id: string;
   partner_name: string;
-  direction: ConsignmentDirection;
+  direction: ConsignmentStockDirection;
   product_id: string;
   product_name: string;
   remaining_qty: number;

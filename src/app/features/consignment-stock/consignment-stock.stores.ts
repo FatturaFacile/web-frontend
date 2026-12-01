@@ -2,9 +2,9 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import {
-  ConsignmentAgreement,
-  ConsignmentAgreementFilters,
-  ConsignmentAgreementPayload,
+  ConsignmentStockAgreement,
+  ConsignmentStockAgreementFilters,
+  ConsignmentStockAgreementPayload,
   ConsignmentConsumptionLinePayload,
   ConsignmentConsumptionMode,
   ConsignmentConsumptionPayload,
@@ -71,17 +71,24 @@ export const ConsignmentDashboardStore = signalStore(
   withState<ConsignmentDashboardState>({ dashboard: null, loading: false, error: null }),
   withComputed((store) => ({
     outbound: computed(() =>
-      (store.dashboard()?.by_agreement ?? []).filter((row) => row.direction === 'outbound_at_customer'),
+      (store.dashboard()?.by_agreement ?? []).filter(
+        (row) => row.direction === 'outbound_at_customer',
+      ),
     ),
     inbound: computed(() =>
-      (store.dashboard()?.by_agreement ?? []).filter((row) => row.direction === 'inbound_from_supplier'),
+      (store.dashboard()?.by_agreement ?? []).filter(
+        (row) => row.direction === 'inbound_from_supplier',
+      ),
     ),
   })),
   withMethods((store, api = inject(ConsignmentStockApiService)) => ({
     load: async (): Promise<void> => {
       patchState(store, { loading: true, error: null });
       try {
-        patchState(store, { dashboard: (await firstValueFrom(api.getDashboard())).data, loading: false });
+        patchState(store, {
+          dashboard: (await firstValueFrom(api.getDashboard())).data,
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
@@ -101,7 +108,13 @@ export interface ConsignmentLotsState {
 
 /** Lot positions (one per DDT line) with the traffic light of the statutory one year limit; actions: force invoice and return. */
 export const ConsignmentLotsStore = signalStore(
-  withState<ConsignmentLotsState>({ items: [], meta: null, filters: {}, loading: false, error: null }),
+  withState<ConsignmentLotsState>({
+    items: [],
+    meta: null,
+    filters: {},
+    loading: false,
+    error: null,
+  }),
   withComputed((store) => ({
     redCount: computed(() => store.items().filter((lot) => lot.traffic_light === 'red').length),
     amberCount: computed(() => store.items().filter((lot) => lot.traffic_light === 'amber').length),
@@ -141,20 +154,26 @@ export const ConsignmentLotsStore = signalStore(
 // --- Agreements and dispatch ---
 
 export interface ConsignmentAgreementsState {
-  items: ConsignmentAgreement[];
+  items: ConsignmentStockAgreement[];
   meta: ConsignmentPageMeta | null;
-  filters: ConsignmentAgreementFilters;
+  filters: ConsignmentStockAgreementFilters;
   loading: boolean;
   error: ConsignmentProblem | null;
 }
 
 export const ConsignmentAgreementsStore = signalStore(
-  withState<ConsignmentAgreementsState>({ items: [], meta: null, filters: {}, loading: false, error: null }),
+  withState<ConsignmentAgreementsState>({
+    items: [],
+    meta: null,
+    filters: {},
+    loading: false,
+    error: null,
+  }),
   withComputed((store) => ({
     active: computed(() => store.items().filter((agreement) => agreement.status === 'active')),
   })),
   withMethods((store, api = inject(ConsignmentStockApiService)) => ({
-    load: async (filters: ConsignmentAgreementFilters = store.filters()): Promise<void> => {
+    load: async (filters: ConsignmentStockAgreementFilters = store.filters()): Promise<void> => {
       patchState(store, { filters, loading: true, error: null });
       try {
         const page = await firstValueFrom(api.listAgreements({ per_page: 25, ...filters }));
@@ -164,9 +183,9 @@ export const ConsignmentAgreementsStore = signalStore(
       }
     },
     save: (
-      payload: Partial<ConsignmentAgreementPayload>,
+      payload: Partial<ConsignmentStockAgreementPayload>,
       id: string | null,
-    ): Promise<ConsignmentOutcome<ConsignmentAgreement>> =>
+    ): Promise<ConsignmentOutcome<ConsignmentStockAgreement>> =>
       attempt(async () => {
         const saved = (await firstValueFrom(api.saveAgreement(payload, id))).data;
         patchState(store, { items: upsert(store.items(), saved) });
@@ -238,7 +257,9 @@ export const ConsignmentConsumptionStore = signalStore(
         return {
           product_id: line.product_id,
           consumed,
-          invalid: store.mode() === 'shelf_difference' && shelfDifference(line.remaining_open_qty, line.counted).invalid,
+          invalid:
+            store.mode() === 'shelf_difference' &&
+            shelfDifference(line.remaining_open_qty, line.counted).invalid,
           allocations: fifo.allocations,
           net: allocationsNet(fifo.allocations),
         };
@@ -279,7 +300,9 @@ export const ConsignmentConsumptionStore = signalStore(
       open: async (agreementId: string, productId: string | null = null): Promise<void> => {
         patchState(store, { ...INITIAL_CONSUMPTION, agreementId, loading: true });
         try {
-          const page = await firstValueFrom(api.listLots({ agreement_id: agreementId, per_page: 200 }));
+          const page = await firstValueFrom(
+            api.listLots({ agreement_id: agreementId, per_page: 200 }),
+          );
           const positions = positionsOf(page.data).filter(
             (position) => productId === null || position.product_id === productId,
           );
@@ -301,17 +324,22 @@ export const ConsignmentConsumptionStore = signalStore(
       },
       setMode: (mode: ConsignmentConsumptionMode): void =>
         patchState(store, { mode, preview: null, error: null }),
-      setPeriod: (periodDate: string | null): void => patchState(store, { periodDate, preview: null }),
+      setPeriod: (periodDate: string | null): void =>
+        patchState(store, { periodDate, preview: null }),
       setNotes: (notes: string): void => patchState(store, { notes }),
       setConsumed: (productId: string, consumed: number | null): void =>
         patchState(store, {
           preview: null,
-          lines: store.lines().map((line) => (line.product_id === productId ? { ...line, consumed } : line)),
+          lines: store
+            .lines()
+            .map((line) => (line.product_id === productId ? { ...line, consumed } : line)),
         }),
       setCounted: (productId: string, counted: number | null): void =>
         patchState(store, {
           preview: null,
-          lines: store.lines().map((line) => (line.product_id === productId ? { ...line, counted } : line)),
+          lines: store
+            .lines()
+            .map((line) => (line.product_id === productId ? { ...line, counted } : line)),
         }),
       runPreview: async (): Promise<void> => {
         const agreementId = store.agreementId();
@@ -361,9 +389,17 @@ export interface ConsignmentRegisterState {
 
 /** Register of the goods held by third parties and for third parties (Art. 50 DL 331/93) with the INTRASTAT sections. */
 export const ConsignmentRegisterStore = signalStore(
-  withState<ConsignmentRegisterState>({ items: [], meta: null, filters: {}, loading: false, error: null }),
+  withState<ConsignmentRegisterState>({
+    items: [],
+    meta: null,
+    filters: {},
+    loading: false,
+    error: null,
+  }),
   withComputed((store) => ({
-    intrastatCount: computed(() => store.items().filter((entry) => entry.intrastat_section !== null).length),
+    intrastatCount: computed(
+      () => store.items().filter((entry) => entry.intrastat_section !== null).length,
+    ),
   })),
   withMethods((store, api = inject(ConsignmentStockApiService)) => ({
     load: async (filters: ConsignmentRegisterFilters = store.filters()): Promise<void> => {
@@ -408,7 +444,10 @@ export const ConsignmentValuationStore = signalStore(
     load: async (): Promise<void> => {
       patchState(store, { loading: true, error: null });
       try {
-        patchState(store, { valuation: (await firstValueFrom(api.getValuation())).data, loading: false });
+        patchState(store, {
+          valuation: (await firstValueFrom(api.getValuation())).data,
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
@@ -458,7 +497,10 @@ export const ConsignmentReplenishmentStore = signalStore(
             .items()
             .filter(
               (row) =>
-                !(row.agreement_id === suggestion.agreement_id && row.product_id === suggestion.product_id),
+                !(
+                  row.agreement_id === suggestion.agreement_id &&
+                  row.product_id === suggestion.product_id
+                ),
             ),
         });
         return result;

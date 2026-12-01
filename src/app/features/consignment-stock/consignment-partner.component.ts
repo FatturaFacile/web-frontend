@@ -14,7 +14,10 @@ import { ConsignmentReplenishmentSuggestion } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { ConsignmentConsumptionFormComponent } from './consignment-consumption-form.component';
 import { ConsignmentWarehouseSelectComponent } from './consignment-selects.component';
-import { ConsignmentAgreementsStore, ConsignmentReplenishmentStore } from './consignment-stock.stores';
+import {
+  ConsignmentAgreementsStore,
+  ConsignmentReplenishmentStore,
+} from './consignment-stock.stores';
 import { ddtRoute } from './consignment-stock.util';
 
 interface Feedback {
@@ -71,14 +74,22 @@ interface Feedback {
                 @for (agreement of agreements.active(); track agreement.id) {
                   <nz-option
                     [nzValue]="agreement.id"
-                    [nzLabel]="agreement.partner_name + ' · ' + ('CONSIGNMENT.V.DIRECTION.' + agreement.direction | translate)"
+                    [nzLabel]="
+                      agreement.partner_name +
+                      ' · ' +
+                      ('CONSIGNMENT.V.DIRECTION.' + agreement.direction | translate)
+                    "
                   ></nz-option>
                 }
               </nz-select>
             </label>
           </div>
           @if (agreementId() === null) {
-            <nz-alert nzType="info" nzShowIcon [nzMessage]="'CONSIGNMENT.UI.select_agreement_hint' | translate"></nz-alert>
+            <nz-alert
+              nzType="info"
+              nzShowIcon
+              [nzMessage]="'CONSIGNMENT.UI.select_agreement_hint' | translate"
+            ></nz-alert>
           } @else {
             <app-consignment-consumption-form [agreementId]="agreementId()" />
           }
@@ -99,7 +110,9 @@ interface Feedback {
               (nzOnClose)="feedback.set(null)"
             ></nz-alert>
             <ng-template #linkTpl>
-              <a [routerLink]="notice.link" data-test="document-link">{{ 'CONSIGNMENT.UI.open_document' | translate }}</a>
+              <a [routerLink]="notice.link" data-test="document-link">{{
+                'CONSIGNMENT.UI.open_document' | translate
+              }}</a>
             </ng-template>
           }
           @if (replenishment.error(); as error) {
@@ -113,7 +126,10 @@ interface Feedback {
           <div class="toolbar">
             <div class="field">
               <span>{{ 'CONSIGNMENT.UI.restock_warehouse' | translate }}</span>
-              <app-consignment-warehouse-select testId="restock-warehouse" [(value)]="warehouseId" />
+              <app-consignment-warehouse-select
+                testId="restock-warehouse"
+                [(value)]="warehouseId"
+              />
             </div>
           </div>
           <nz-spin [nzSpinning]="replenishment.loading()">
@@ -146,7 +162,13 @@ interface Feedback {
                       <nz-tag nzColor="red">{{ row.remaining_qty | number: '1.0-3' }}</nz-tag>
                     </td>
                     <td class="num">{{ row.min_stock_threshold | number: '1.0-3' }}</td>
-                    <td class="num">{{ row.max_stock_threshold === null ? '' : (row.max_stock_threshold | number: '1.0-3') }}</td>
+                    <td class="num">
+                      {{
+                        row.max_stock_threshold === null
+                          ? ''
+                          : (row.max_stock_threshold | number: '1.0-3')
+                      }}
+                    </td>
                     <td class="num">{{ row.suggested_qty | number: '1.0-3' }}</td>
                     <td>
                       <button
@@ -192,7 +214,9 @@ export class ConsignmentPartnerComponent implements OnInit {
       outcome.ok
         ? {
             type: 'success',
-            key: done?.purchase_order_id ? 'CONSIGNMENT.UI.restocked_po' : 'CONSIGNMENT.UI.restocked_ddt',
+            key: done?.purchase_order_id
+              ? 'CONSIGNMENT.UI.restocked_po'
+              : 'CONSIGNMENT.UI.restocked_ddt',
             text: null,
             link: done?.delivery_note_id
               ? ddtRoute(done.delivery_note_id)
@@ -200,7 +224,12 @@ export class ConsignmentPartnerComponent implements OnInit {
                 ? ['/procurement', 'orders']
                 : null,
           }
-        : { type: 'error', key: 'CONSIGNMENT.UI.save_error', text: outcome.problem?.detail ?? null, link: null },
+        : {
+            type: 'error',
+            key: 'CONSIGNMENT.UI.save_error',
+            text: outcome.problem?.detail ?? null,
+            link: null,
+          },
     );
   }
 }

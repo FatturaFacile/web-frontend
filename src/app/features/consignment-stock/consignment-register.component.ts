@@ -93,7 +93,10 @@ import { activeFilters, isoDate } from './consignment-stock.util';
         <span>{{ 'CONSIGNMENT.UI.f_movement' | translate }}</span>
         <nz-select nzAllowClear data-test="filter-movement" [(ngModel)]="movement">
           @for (value of movements; track value) {
-            <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.MOVEMENT.' + value | translate"></nz-option>
+            <nz-option
+              [nzValue]="value"
+              [nzLabel]="'CONSIGNMENT.V.MOVEMENT.' + value | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
@@ -101,7 +104,10 @@ import { activeFilters, isoDate } from './consignment-stock.util';
         <span>{{ 'CONSIGNMENT.UI.f_intrastat' | translate }}</span>
         <nz-select nzAllowClear data-test="filter-intrastat" [(ngModel)]="intrastat">
           @for (value of sections; track value) {
-            <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.INTRASTAT.' + value | translate"></nz-option>
+            <nz-option
+              [nzValue]="value"
+              [nzLabel]="'CONSIGNMENT.V.INTRASTAT.' + value | translate"
+            ></nz-option>
           }
         </nz-select>
       </label>
@@ -151,7 +157,9 @@ import { activeFilters, isoDate } from './consignment-stock.util';
               <td>{{ entry.partner_name }}</td>
               <td>{{ entry.partner_vat_number ?? '' }}</td>
               <td>{{ entry.partner_country ?? '' }}</td>
-              <td>{{ entry.ddt_number ?? '' }}{{ entry.ddt_date ? ' · ' + entry.ddt_date : '' }}</td>
+              <td>
+                {{ entry.ddt_number ?? '' }}{{ entry.ddt_date ? ' · ' + entry.ddt_date : '' }}
+              </td>
               <td>{{ entry.sku }} — {{ entry.product_name }}</td>
               <td>{{ entry.batch_or_serial_number ?? '' }}</td>
               <td class="num">{{ entry.quantity_loaded | number: '1.0-3' }}</td>
@@ -171,7 +179,9 @@ import { activeFilters, isoDate } from './consignment-stock.util';
         </tbody>
       </nz-table>
     </nz-spin>
-    <p class="hint" data-test="legal-note">{{ 'CONSIGNMENT.UI.register_legal_note' | translate }}</p>
+    <p class="hint" data-test="legal-note">
+      {{ 'CONSIGNMENT.UI.register_legal_note' | translate }}
+    </p>
   `,
 })
 export class ConsignmentRegisterComponent implements OnInit {

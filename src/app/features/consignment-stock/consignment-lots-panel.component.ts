@@ -1,5 +1,14 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -15,7 +24,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import {
   CONSIGNMENT_LOT_STATUSES,
   CONSIGNMENT_TRAFFIC_LIGHTS,
-  ConsignmentDirection,
+  ConsignmentStockDirection,
   ConsignmentLot,
   ConsignmentLotStatus,
   ConsignmentTrafficLight,
@@ -80,7 +89,9 @@ interface Feedback {
         (nzOnClose)="feedback.set(null)"
       ></nz-alert>
       <ng-template #linkTpl>
-        <a [routerLink]="notice.link" data-test="document-link">{{ 'CONSIGNMENT.UI.open_document' | translate }}</a>
+        <a [routerLink]="notice.link" data-test="document-link">{{
+          'CONSIGNMENT.UI.open_document' | translate
+        }}</a>
       </ng-template>
     }
     @if (store.error(); as error) {
@@ -99,7 +110,10 @@ interface Feedback {
           <span>{{ 'CONSIGNMENT.UI.f_traffic_light' | translate }}</span>
           <nz-select nzAllowClear data-test="filter-light" [(ngModel)]="light">
             @for (value of lights; track value) {
-              <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.TRAFFIC_LIGHT.' + value | translate"></nz-option>
+              <nz-option
+                [nzValue]="value"
+                [nzLabel]="'CONSIGNMENT.V.TRAFFIC_LIGHT.' + value | translate"
+              ></nz-option>
             }
           </nz-select>
         </label>
@@ -107,7 +121,10 @@ interface Feedback {
           <span>{{ 'CONSIGNMENT.UI.f_status' | translate }}</span>
           <nz-select nzAllowClear data-test="filter-status" [(ngModel)]="status">
             @for (value of statuses; track value) {
-              <nz-option [nzValue]="value" [nzLabel]="'CONSIGNMENT.V.LOT_STATUS.' + value | translate"></nz-option>
+              <nz-option
+                [nzValue]="value"
+                [nzLabel]="'CONSIGNMENT.V.LOT_STATUS.' + value | translate"
+              ></nz-option>
             }
           </nz-select>
         </label>
@@ -170,10 +187,22 @@ interface Feedback {
               <td>{{ 'CONSIGNMENT.V.LOT_STATUS.' + lot.status | translate }}</td>
               <td class="row-actions">
                 @if (isOpen(lot)) {
-                  <button nz-button nzSize="small" type="button" data-test="declare" (click)="declare(lot)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    data-test="declare"
+                    (click)="declare(lot)"
+                  >
                     {{ 'CONSIGNMENT.UI.declare_consumption' | translate }}
                   </button>
-                  <button nz-button nzSize="small" type="button" data-test="return" (click)="openReturn(lot)">
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    data-test="return"
+                    (click)="openReturn(lot)"
+                  >
                     {{ 'CONSIGNMENT.UI.register_return' | translate }}
                   </button>
                   <button
@@ -232,7 +261,10 @@ interface Feedback {
                   : 'CONSIGNMENT.UI.return_destination'
                 ) | translate
               }}</span>
-              <app-consignment-warehouse-select testId="return-warehouse" [(value)]="returnWarehouse" />
+              <app-consignment-warehouse-select
+                testId="return-warehouse"
+                [(value)]="returnWarehouse"
+              />
             </div>
             <label class="field">
               <span>{{ 'CONSIGNMENT.UI.col_qty' | translate }}</span>
@@ -254,7 +286,7 @@ export class ConsignmentLotsPanelComponent {
   protected readonly store = inject(ConsignmentLotsStore);
 
   /** Fixed direction of the panel (dashboard tabs); `null` shows both. */
-  readonly direction = input<ConsignmentDirection | null>(null);
+  readonly direction = input<ConsignmentStockDirection | null>(null);
   readonly agreementId = input<string | null>(null);
   readonly showFilters = input(false);
   /** Emitted after a write so the host can refresh its figures. */
@@ -332,7 +364,12 @@ export class ConsignmentLotsPanelComponent {
     this.feedback.set(
       outcome.ok
         ? { type: 'success', key: 'CONSIGNMENT.UI.return_registered', text: null, link: null }
-        : { type: 'error', key: 'CONSIGNMENT.UI.save_error', text: outcome.problem?.detail ?? null, link: null },
+        : {
+            type: 'error',
+            key: 'CONSIGNMENT.UI.save_error',
+            text: outcome.problem?.detail ?? null,
+            link: null,
+          },
     );
   }
 
@@ -349,7 +386,12 @@ export class ConsignmentLotsPanelComponent {
             text: null,
             link: documentRoute(outcome.value?.generated_document_type ?? null),
           }
-        : { type: 'error', key: 'CONSIGNMENT.UI.save_error', text: outcome.problem?.detail ?? null, link: null },
+        : {
+            type: 'error',
+            key: 'CONSIGNMENT.UI.save_error',
+            text: outcome.problem?.detail ?? null,
+            link: null,
+          },
     );
   }
 }

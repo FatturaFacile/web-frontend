@@ -57,7 +57,7 @@ import { ConsignmentDashboardStore } from './consignment-stock.stores';
           <nz-card nzSize="small" data-test="kpi-ours">
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.kpi_our_stock' | translate"
-              [nzValue]="dashboard.our_stock_at_third_parties_value | number: '1.2-2'"
+              [nzValue]="(dashboard.our_stock_at_third_parties_value | number: '1.2-2') ?? ''"
               [nzSuffix]="dashboard.currency"
             ></nz-statistic>
             <p class="hint">{{ 'CONSIGNMENT.UI.kpi_our_stock_hint' | translate }}</p>
@@ -65,12 +65,18 @@ import { ConsignmentDashboardStore } from './consignment-stock.stores';
           <nz-card nzSize="small" data-test="kpi-theirs">
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.kpi_supplier_stock' | translate"
-              [nzValue]="dashboard.third_party_stock_at_our_premises_value | number: '1.2-2'"
+              [nzValue]="
+                (dashboard.third_party_stock_at_our_premises_value | number: '1.2-2') ?? ''
+              "
               [nzSuffix]="dashboard.currency"
             ></nz-statistic>
             <p class="hint">{{ 'CONSIGNMENT.UI.kpi_supplier_stock_hint' | translate }}</p>
           </nz-card>
-          <nz-card nzSize="small" [class.warn]="dashboard.expiring_soon_count > 0" data-test="kpi-expiring">
+          <nz-card
+            nzSize="small"
+            [class.warn]="dashboard.expiring_soon_count > 0"
+            data-test="kpi-expiring"
+          >
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.kpi_expiring' | translate"
               [nzValue]="dashboard.expiring_soon_count"
@@ -79,13 +85,20 @@ import { ConsignmentDashboardStore } from './consignment-stock.stores';
               {{ dashboard.expiring_soon_value | number: '1.2-2' }} {{ dashboard.currency }}
             </p>
           </nz-card>
-          <nz-card nzSize="small" [class.danger]="dashboard.overdue_count > 0" data-test="kpi-overdue">
+          <nz-card
+            nzSize="small"
+            [class.danger]="dashboard.overdue_count > 0"
+            data-test="kpi-overdue"
+          >
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.kpi_overdue' | translate"
               [nzValue]="dashboard.overdue_count"
             ></nz-statistic>
             <p class="hint">
-              {{ 'CONSIGNMENT.UI.kpi_auto_invoiced' | translate: { count: dashboard.auto_invoiced_count } }}
+              {{
+                'CONSIGNMENT.UI.kpi_auto_invoiced'
+                  | translate: { count: dashboard.auto_invoiced_count }
+              }}
             </p>
           </nz-card>
         </div>
@@ -95,10 +108,7 @@ import { ConsignmentDashboardStore } from './consignment-stock.stores';
     <nz-tabs>
       <nz-tab [nzTitle]="'CONSIGNMENT.UI.tab_outbound' | translate">
         <ng-template nz-tab>
-          <app-consignment-lots-panel
-            direction="outbound_at_customer"
-            (changed)="store.load()"
-          />
+          <app-consignment-lots-panel direction="outbound_at_customer" (changed)="store.load()" />
         </ng-template>
       </nz-tab>
       <nz-tab [nzTitle]="'CONSIGNMENT.UI.tab_inbound' | translate">

@@ -4,9 +4,9 @@ import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { toHttpParams } from '../http/laravel-http.utils';
 import {
-  ConsignmentAgreement,
-  ConsignmentAgreementFilters,
-  ConsignmentAgreementPayload,
+  ConsignmentStockAgreement,
+  ConsignmentStockAgreementFilters,
+  ConsignmentStockAgreementPayload,
   ConsignmentConsumptionPayload,
   ConsignmentConsumptionResult,
   ConsignmentDashboard,
@@ -41,23 +41,33 @@ export class ConsignmentStockApiService {
 
   // --- Agreements ---
 
-  listAgreements(filters: ConsignmentAgreementFilters = {}): Envelope<ConsignmentAgreement[]> {
-    return this.http.get<ConsignmentEnvelope<ConsignmentAgreement[]>>(`${this.base}/agreements`, {
-      params: toHttpParams(filters),
-    });
+  listAgreements(
+    filters: ConsignmentStockAgreementFilters = {},
+  ): Envelope<ConsignmentStockAgreement[]> {
+    return this.http.get<ConsignmentEnvelope<ConsignmentStockAgreement[]>>(
+      `${this.base}/agreements`,
+      {
+        params: toHttpParams(filters),
+      },
+    );
   }
 
-  getAgreement(id: string): Envelope<ConsignmentAgreement> {
-    return this.http.get<ConsignmentEnvelope<ConsignmentAgreement>>(`${this.base}/agreements/${id}`);
+  getAgreement(id: string): Envelope<ConsignmentStockAgreement> {
+    return this.http.get<ConsignmentEnvelope<ConsignmentStockAgreement>>(
+      `${this.base}/agreements/${id}`,
+    );
   }
 
   saveAgreement(
-    payload: Partial<ConsignmentAgreementPayload>,
+    payload: Partial<ConsignmentStockAgreementPayload>,
     id: string | null,
-  ): Envelope<ConsignmentAgreement> {
+  ): Envelope<ConsignmentStockAgreement> {
     return id === null
-      ? this.http.post<ConsignmentEnvelope<ConsignmentAgreement>>(`${this.base}/agreements`, payload)
-      : this.http.put<ConsignmentEnvelope<ConsignmentAgreement>>(
+      ? this.http.post<ConsignmentEnvelope<ConsignmentStockAgreement>>(
+          `${this.base}/agreements`,
+          payload,
+        )
+      : this.http.put<ConsignmentEnvelope<ConsignmentStockAgreement>>(
           `${this.base}/agreements/${id}`,
           payload,
         );
@@ -69,21 +79,30 @@ export class ConsignmentStockApiService {
 
   // --- Dispatch, returns and replenishment ---
 
-  dispatch(agreementId: string, payload: ConsignmentDispatchPayload): Envelope<ConsignmentDocumentResult> {
+  dispatch(
+    agreementId: string,
+    payload: ConsignmentDispatchPayload,
+  ): Envelope<ConsignmentDocumentResult> {
     return this.http.post<ConsignmentEnvelope<ConsignmentDocumentResult>>(
       `${this.base}/agreements/${agreementId}/dispatch`,
       payload,
     );
   }
 
-  registerReturn(agreementId: string, payload: ConsignmentReturnPayload): Envelope<ConsignmentDocumentResult> {
+  registerReturn(
+    agreementId: string,
+    payload: ConsignmentReturnPayload,
+  ): Envelope<ConsignmentDocumentResult> {
     return this.http.post<ConsignmentEnvelope<ConsignmentDocumentResult>>(
       `${this.base}/agreements/${agreementId}/returns`,
       payload,
     );
   }
 
-  replenish(agreementId: string, payload: ConsignmentReplenishPayload): Envelope<ConsignmentReplenishResult> {
+  replenish(
+    agreementId: string,
+    payload: ConsignmentReplenishPayload,
+  ): Envelope<ConsignmentReplenishResult> {
     return this.http.post<ConsignmentEnvelope<ConsignmentReplenishResult>>(
       `${this.base}/agreements/${agreementId}/replenish`,
       payload,
@@ -133,10 +152,15 @@ export class ConsignmentStockApiService {
     );
   }
 
-  listDeclarations(filters: ConsignmentDeclarationFilters = {}): Envelope<ConsignmentDeclaration[]> {
-    return this.http.get<ConsignmentEnvelope<ConsignmentDeclaration[]>>(`${this.base}/declarations`, {
-      params: toHttpParams(filters),
-    });
+  listDeclarations(
+    filters: ConsignmentDeclarationFilters = {},
+  ): Envelope<ConsignmentDeclaration[]> {
+    return this.http.get<ConsignmentEnvelope<ConsignmentDeclaration[]>>(
+      `${this.base}/declarations`,
+      {
+        params: toHttpParams(filters),
+      },
+    );
   }
 
   // --- Official register and valuation ---

@@ -85,7 +85,10 @@ describe('consignment stock util', () => {
     it('labels the countdown with the dictionary key and the day count', () => {
       expect(deadlineLabel(12)).toEqual({ key: 'CONSIGNMENT.UI.days_left', params: { days: 12 } });
       expect(deadlineLabel(0).key).toBe('CONSIGNMENT.UI.due_today');
-      expect(deadlineLabel(-3)).toEqual({ key: 'CONSIGNMENT.UI.days_overdue', params: { days: 3 } });
+      expect(deadlineLabel(-3)).toEqual({
+        key: 'CONSIGNMENT.UI.days_overdue',
+        params: { days: 3 },
+      });
     });
 
     it('formats a local date as ISO', () => {
@@ -120,8 +123,16 @@ describe('consignment stock util', () => {
 
   describe('fifoAllocate', () => {
     const lots = [
-      lot('b', { ddt_date: '2026-03-01', remaining_open_qty_at_partner: 5, agreed_unit_price_at_delivery: 6 }),
-      lot('a', { ddt_date: '2026-01-10', remaining_open_qty_at_partner: 4, agreed_unit_price_at_delivery: 5 }),
+      lot('b', {
+        ddt_date: '2026-03-01',
+        remaining_open_qty_at_partner: 5,
+        agreed_unit_price_at_delivery: 6,
+      }),
+      lot('a', {
+        ddt_date: '2026-01-10',
+        remaining_open_qty_at_partner: 4,
+        agreed_unit_price_at_delivery: 5,
+      }),
       lot('c', { ddt_date: '2026-02-01', remaining_open_qty_at_partner: 0 }),
     ];
 
@@ -160,11 +171,32 @@ describe('consignment stock util', () => {
           counted_remaining_qty: 4,
           consumed_qty: 6,
           allocations: [
-            { lot_position_id: 'a', ddt_number: 'DDT-a', ddt_date: '2026-01-10', quantity: 4, unit_price: 5, batch_or_serial_number: null },
-            { lot_position_id: 'b', ddt_number: 'DDT-b', ddt_date: '2026-03-01', quantity: 2, unit_price: 6, batch_or_serial_number: null },
+            {
+              lot_position_id: 'a',
+              ddt_number: 'DDT-a',
+              ddt_date: '2026-01-10',
+              quantity: 4,
+              unit_price: 5,
+              batch_or_serial_number: null,
+            },
+            {
+              lot_position_id: 'b',
+              ddt_number: 'DDT-b',
+              ddt_date: '2026-03-01',
+              quantity: 2,
+              unit_price: 6,
+              batch_or_serial_number: null,
+            },
           ],
         },
-        { product_id: 'p2', product_name: 'Gadget', remaining_open_qty: 1, counted_remaining_qty: null, consumed_qty: 0, allocations: [] },
+        {
+          product_id: 'p2',
+          product_name: 'Gadget',
+          remaining_open_qty: 1,
+          counted_remaining_qty: null,
+          consumed_qty: 0,
+          allocations: [],
+        },
       ];
 
       expect(previewTotals(lines)).toEqual({ quantity: 6, net: 32, allocationCount: 2 });
@@ -174,7 +206,9 @@ describe('consignment stock util', () => {
   describe('lot predicates and positions', () => {
     it('flags a red lot that is still at the partner', () => {
       expect(needsAttention(lot('a', { traffic_light: 'red' }))).toBe(true);
-      expect(needsAttention(lot('a', { traffic_light: 'red', remaining_open_qty_at_partner: 0 }))).toBe(false);
+      expect(
+        needsAttention(lot('a', { traffic_light: 'red', remaining_open_qty_at_partner: 0 })),
+      ).toBe(false);
       expect(needsAttention(lot('a', { traffic_light: 'amber' }))).toBe(false);
     });
 
@@ -193,7 +227,9 @@ describe('consignment stock util', () => {
         lot('d', { status: 'closed', remaining_open_qty_at_partner: 0 }),
       ]);
 
-      expect(positions.map((row) => [row.product_id, row.remaining_open_qty, row.lots.length])).toEqual([
+      expect(
+        positions.map((row) => [row.product_id, row.remaining_open_qty, row.lots.length]),
+      ).toEqual([
         ['p2', 1, 1],
         ['p1', 7, 2],
       ]);
@@ -222,7 +258,10 @@ describe('consignment stock util', () => {
     });
 
     it('drops the empty filters', () => {
-      expect(activeFilters({ a: '', b: null, c: undefined, d: 'x', e: 0 })).toEqual({ d: 'x', e: 0 });
+      expect(activeFilters({ a: '', b: null, c: undefined, d: 'x', e: 0 })).toEqual({
+        d: 'x',
+        e: 0,
+      });
     });
   });
 
@@ -233,7 +272,11 @@ describe('consignment stock util', () => {
         error: { code: 'X', message: 'Invalid', errors: { 'lines.0.quantity': ['Too much'] } },
       });
 
-      expect(problemOf(error)).toEqual({ code: 'X', detail: 'Invalid', fields: ['lines.0.quantity'] });
+      expect(problemOf(error)).toEqual({
+        code: 'X',
+        detail: 'Invalid',
+        fields: ['lines.0.quantity'],
+      });
     });
 
     it('falls back to the first field error and to an empty problem', () => {

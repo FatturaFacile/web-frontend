@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import {
-  ConsignmentAgreement,
+  ConsignmentStockAgreement,
   ConsignmentConsumptionResult,
   ConsignmentDashboard,
   ConsignmentEnvelope,
@@ -51,7 +51,9 @@ const lot = (id: string, overrides: Partial<ConsignmentLot> = {}): ConsignmentLo
   ...overrides,
 });
 
-const result = (overrides: Partial<ConsignmentConsumptionResult> = {}): ConsignmentConsumptionResult => ({
+const result = (
+  overrides: Partial<ConsignmentConsumptionResult> = {},
+): ConsignmentConsumptionResult => ({
   declaration_id: null,
   declaration_type: 'shelf_difference_inventory',
   lines: [],
@@ -103,8 +105,22 @@ describe('consignment stock stores', () => {
       const dashboard = {
         currency: 'EUR',
         by_agreement: [
-          { agreement_id: 'a1', partner_name: 'A', direction: 'outbound_at_customer', value: 10, open_qty: 1, nearest_deadline_date: null },
-          { agreement_id: 'a2', partner_name: 'B', direction: 'inbound_from_supplier', value: 20, open_qty: 2, nearest_deadline_date: null },
+          {
+            agreement_id: 'a1',
+            partner_name: 'A',
+            direction: 'outbound_at_customer',
+            value: 10,
+            open_qty: 1,
+            nearest_deadline_date: null,
+          },
+          {
+            agreement_id: 'a2',
+            partner_name: 'B',
+            direction: 'inbound_from_supplier',
+            value: 20,
+            open_qty: 2,
+            nearest_deadline_date: null,
+          },
         ],
       } as ConsignmentDashboard;
       api['getDashboard'].mockReturnValue(envelope(dashboard));
@@ -132,13 +148,20 @@ describe('consignment stock stores', () => {
   describe('ConsignmentLotsStore', () => {
     it('loads a page of lots with the filters and counts the traffic lights', async () => {
       api['listLots'].mockReturnValue(
-        envelope([lot('a', { traffic_light: 'red' }), lot('b', { traffic_light: 'amber' }), lot('c')]),
+        envelope([
+          lot('a', { traffic_light: 'red' }),
+          lot('b', { traffic_light: 'amber' }),
+          lot('c'),
+        ]),
       );
       const store = TestBed.inject(ConsignmentLotsStore);
 
       await store.load({ direction: 'outbound_at_customer' });
 
-      expect(api['listLots']).toHaveBeenCalledWith({ per_page: 25, direction: 'outbound_at_customer' });
+      expect(api['listLots']).toHaveBeenCalledWith({
+        per_page: 25,
+        direction: 'outbound_at_customer',
+      });
       expect(store.redCount()).toBe(1);
       expect(store.amberCount()).toBe(1);
     });
@@ -167,7 +190,9 @@ describe('consignment stock stores', () => {
       const store = TestBed.inject(ConsignmentLotsStore);
       await store.load({});
       api['forceInvoice'].mockReturnValue(
-        throwError(() => new HttpErrorResponse({ status: 422, error: { message: 'Nothing open' } })),
+        throwError(
+          () => new HttpErrorResponse({ status: 422, error: { message: 'Nothing open' } }),
+        ),
       );
 
       const outcome = await store.forceInvoice('a');
@@ -185,7 +210,13 @@ describe('consignment stock stores', () => {
         envelope({
           delivery_note_id: 'dn1',
           ddt_number: 'DDT-R1',
-          lots: [lot('a', { returned_to_main_stock_qty: 10, remaining_open_qty_at_partner: 0, status: 'closed' })],
+          lots: [
+            lot('a', {
+              returned_to_main_stock_qty: 10,
+              remaining_open_qty_at_partner: 0,
+              status: 'closed',
+            }),
+          ],
         }),
       );
 
@@ -200,7 +231,10 @@ describe('consignment stock stores', () => {
   });
 
   describe('ConsignmentAgreementsStore', () => {
-    const agreement = (id: string, status: ConsignmentAgreement['status'] = 'active'): ConsignmentAgreement => ({
+    const agreement = (
+      id: string,
+      status: ConsignmentStockAgreement['status'] = 'active',
+    ): ConsignmentStockAgreement => ({
       id,
       partner_id: 'c1',
       partner_name: 'Rossi Srl',
@@ -238,7 +272,9 @@ describe('consignment stock stores', () => {
       const store = TestBed.inject(ConsignmentAgreementsStore);
       await store.load({});
       api['deleteAgreement'].mockReturnValue(envelope(null));
-      api['dispatch'].mockReturnValue(envelope({ delivery_note_id: 'dn1', ddt_number: 'DDT-1', lots: [] }));
+      api['dispatch'].mockReturnValue(
+        envelope({ delivery_note_id: 'dn1', ddt_number: 'DDT-1', lots: [] }),
+      );
 
       const dispatched = await store.dispatch('a1', {
         origin_warehouse_id: 'w1',
@@ -256,7 +292,11 @@ describe('consignment stock stores', () => {
       api['listLots'].mockReturnValue(
         envelope([
           lot('a', { remaining_open_qty_at_partner: 4, ddt_date: '2026-01-10' }),
-          lot('b', { remaining_open_qty_at_partner: 6, ddt_date: '2026-03-01', agreed_unit_price_at_delivery: 6 }),
+          lot('b', {
+            remaining_open_qty_at_partner: 6,
+            ddt_date: '2026-03-01',
+            agreed_unit_price_at_delivery: 6,
+          }),
           lot('c', { product_id: 'p2', product_name: 'Gadget', remaining_open_qty_at_partner: 2 }),
           lot('d', { status: 'closed', remaining_open_qty_at_partner: 0 }),
         ]),
@@ -292,7 +332,9 @@ describe('consignment stock stores', () => {
       const row = store.local().find((entry) => entry.product_id === 'p1');
 
       expect(row?.consumed).toBe(7);
-      expect(row?.allocations.map((allocation) => [allocation.ddt_number, allocation.quantity])).toEqual([
+      expect(
+        row?.allocations.map((allocation) => [allocation.ddt_number, allocation.quantity]),
+      ).toEqual([
         ['DDT-a', 4],
         ['DDT-b', 3],
       ]);
@@ -324,7 +366,13 @@ describe('consignment stock stores', () => {
       store.setCounted('p1', 3);
       api['previewConsumption'].mockReturnValue(envelope(result({ total_net: 38 })));
       api['declareConsumption'].mockReturnValue(
-        envelope(result({ declaration_id: 'd1', generated_document_type: 'sales_invoice', generated_document_id: 'inv1' })),
+        envelope(
+          result({
+            declaration_id: 'd1',
+            generated_document_type: 'sales_invoice',
+            generated_document_id: 'inv1',
+          }),
+        ),
       );
 
       await store.runPreview();
@@ -353,7 +401,10 @@ describe('consignment stock stores', () => {
       expect(store.preview()).toBeNull();
 
       api['declareConsumption'].mockReturnValue(
-        throwError(() => new HttpErrorResponse({ status: 422, error: { message: 'Over the open quantity' } })),
+        throwError(
+          () =>
+            new HttpErrorResponse({ status: 422, error: { message: 'Over the open quantity' } }),
+        ),
       );
       const outcome = await store.confirm();
 
@@ -429,8 +480,12 @@ describe('consignment stock stores', () => {
     });
 
     it('restocks one suggestion with its suggested quantity and removes the row', async () => {
-      api['listReplenishmentSuggestions'].mockReturnValue(envelope([suggestion('p1'), suggestion('p2')]));
-      api['replenish'].mockReturnValue(envelope({ delivery_note_id: 'dn1', purchase_order_id: null }));
+      api['listReplenishmentSuggestions'].mockReturnValue(
+        envelope([suggestion('p1'), suggestion('p2')]),
+      );
+      api['replenish'].mockReturnValue(
+        envelope({ delivery_note_id: 'dn1', purchase_order_id: null }),
+      );
       const store = TestBed.inject(ConsignmentReplenishmentStore);
       await store.load();
 
@@ -446,7 +501,9 @@ describe('consignment stock stores', () => {
 
     it('keeps the row when the restock is refused', async () => {
       api['listReplenishmentSuggestions'].mockReturnValue(envelope([suggestion('p1')]));
-      api['replenish'].mockReturnValue(throwError(() => new HttpErrorResponse({ status: 422, error: { message: 'No stock' } })));
+      api['replenish'].mockReturnValue(
+        throwError(() => new HttpErrorResponse({ status: 422, error: { message: 'No stock' } })),
+      );
       const store = TestBed.inject(ConsignmentReplenishmentStore);
       await store.load();
 

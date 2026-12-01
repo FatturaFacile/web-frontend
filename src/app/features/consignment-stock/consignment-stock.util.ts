@@ -37,7 +37,11 @@ export function problemOf(error: unknown): ConsignmentProblem {
   const firstFieldError = fieldErrors[0]?.[1]?.[0] ?? null;
   const text = [body?.detail, body?.message].find((value) => !!value?.trim()) ?? firstFieldError;
 
-  return { code: body?.code ?? null, detail: text ?? null, fields: fieldErrors.map(([field]) => field) };
+  return {
+    code: body?.code ?? null,
+    detail: text ?? null,
+    fields: fieldErrors.map(([field]) => field),
+  };
 }
 
 // --- Dates and traffic light ---
@@ -86,13 +90,20 @@ export function deadlineLabel(daysRemaining: number): DeadlineLabel {
 }
 
 /** The lot is still at the partner and its statutory limit has passed or is about to (red). */
-export function needsAttention(lot: Pick<ConsignmentLot, 'traffic_light' | 'remaining_open_qty_at_partner'>): boolean {
+export function needsAttention(
+  lot: Pick<ConsignmentLot, 'traffic_light' | 'remaining_open_qty_at_partner'>,
+): boolean {
   return lot.traffic_light === 'red' && lot.remaining_open_qty_at_partner > 0;
 }
 
 /** A lot with open quantity can be consumed, returned or force-invoiced. */
-export function isOpenLot(lot: Pick<ConsignmentLot, 'status' | 'remaining_open_qty_at_partner'>): boolean {
-  return (lot.status === 'open' || lot.status === 'partially_consumed') && lot.remaining_open_qty_at_partner > 0;
+export function isOpenLot(
+  lot: Pick<ConsignmentLot, 'status' | 'remaining_open_qty_at_partner'>,
+): boolean {
+  return (
+    (lot.status === 'open' || lot.status === 'partially_consumed') &&
+    lot.remaining_open_qty_at_partner > 0
+  );
 }
 
 // --- Quantities and FIFO ---
@@ -113,8 +124,15 @@ export interface ShelfDifference {
 }
 
 /** Inventory by shelf difference: `consumed = remaining_open_qty - counted_remaining_qty` (same rule as the server). */
-export function shelfDifference(remainingOpenQty: number, countedRemainingQty: number | null): ShelfDifference {
-  if (countedRemainingQty === null || !Number.isFinite(countedRemainingQty) || countedRemainingQty < 0) {
+export function shelfDifference(
+  remainingOpenQty: number,
+  countedRemainingQty: number | null,
+): ShelfDifference {
+  if (
+    countedRemainingQty === null ||
+    !Number.isFinite(countedRemainingQty) ||
+    countedRemainingQty < 0
+  ) {
     return { consumed: 0, invalid: countedRemainingQty !== null };
   }
   const consumed = round3(remainingOpenQty - countedRemainingQty);
@@ -144,7 +162,9 @@ export interface FifoResult {
 export function fifoAllocate(lots: readonly ConsignmentLot[], quantity: number): FifoResult {
   const ordered = lots
     .filter((lot) => lot.remaining_open_qty_at_partner > 0)
-    .sort((a, b) => a.ddt_date.localeCompare(b.ddt_date) || a.ddt_number.localeCompare(b.ddt_number));
+    .sort(
+      (a, b) => a.ddt_date.localeCompare(b.ddt_date) || a.ddt_number.localeCompare(b.ddt_number),
+    );
   const allocations: ConsignmentAllocation[] = [];
   let left = quantity;
 
@@ -168,7 +188,9 @@ export function fifoAllocate(lots: readonly ConsignmentLot[], quantity: number):
 }
 
 /** Net amount of the allocations (quantity x agreed price of each DDT position). */
-export function allocationsNet(allocations: readonly Pick<ConsignmentAllocation, 'quantity' | 'unit_price'>[]): number {
+export function allocationsNet(
+  allocations: readonly Pick<ConsignmentAllocation, 'quantity' | 'unit_price'>[],
+): number {
   return round2(allocations.reduce((sum, row) => sum + row.quantity * row.unit_price, 0));
 }
 
@@ -211,7 +233,9 @@ export function positionsOf(lots: readonly ConsignmentLot[]): ProductPosition[] 
       remaining_open_qty: 0,
       lots: [],
     };
-    current.remaining_open_qty = round3(current.remaining_open_qty + lot.remaining_open_qty_at_partner);
+    current.remaining_open_qty = round3(
+      current.remaining_open_qty + lot.remaining_open_qty_at_partner,
+    );
     current.lots.push(lot);
     byProduct.set(lot.product_id, current);
   }
@@ -240,6 +264,8 @@ export function documentRoute(type: ConsignmentGeneratedDocumentType | null): st
 /** Removes empty filter values so the query string only carries the active filters. */
 export function activeFilters<T extends object>(filters: T): Partial<T> {
   return Object.fromEntries(
-    Object.entries(filters).filter(([, value]) => value !== null && value !== undefined && value !== ''),
+    Object.entries(filters).filter(
+      ([, value]) => value !== null && value !== undefined && value !== '',
+    ),
   ) as Partial<T>;
 }

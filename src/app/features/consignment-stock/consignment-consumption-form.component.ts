@@ -1,5 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, input, output, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -87,6 +95,7 @@ import { documentRoute, isoDate } from './consignment-stock.util';
               (ngModelChange)="store.setMode($event)"
             >
               @for (mode of modes; track mode) {
+                <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                 <label nz-radio-button [nzValue]="mode">{{
                   'CONSIGNMENT.V.MODE.' + mode | translate
                 }}</label>
@@ -220,13 +229,19 @@ import { documentRoute, isoDate } from './consignment-stock.util';
             </tbody>
           </nz-table>
           <div class="totals" data-test="preview-totals">
-            <span>{{ 'CONSIGNMENT.UI.total_net' | translate }}: {{ preview.total_net | number: '1.2-2' }}</span>
+            <span
+              >{{ 'CONSIGNMENT.UI.total_net' | translate }}:
+              {{ preview.total_net | number: '1.2-2' }}</span
+            >
             <strong>
               {{ 'CONSIGNMENT.UI.total_gross' | translate }}:
               {{ preview.total_gross | number: '1.2-2' }}
             </strong>
             @if (preview.generated_document_type; as type) {
-              <nz-tag>{{ 'CONSIGNMENT.UI.will_generate' | translate }}: {{ 'CONSIGNMENT.V.DOCUMENT.' + type | translate }}</nz-tag>
+              <nz-tag
+                >{{ 'CONSIGNMENT.UI.will_generate' | translate }}:
+                {{ 'CONSIGNMENT.V.DOCUMENT.' + type | translate }}</nz-tag
+              >
             }
           </div>
           @for (alert of preview.replenishment_alerts; track alert.product_id) {

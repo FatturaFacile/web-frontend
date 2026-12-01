@@ -55,21 +55,30 @@ import { ConsignmentValuationStore } from './consignment-stock.stores';
           <nz-card nzSize="small" data-test="balance-sheet">
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.balance_sheet_value' | translate"
-              [nzValue]="valuation.balance_sheet.our_stock_at_third_parties_value | number: '1.2-2'"
+              [nzValue]="
+                (valuation.balance_sheet.our_stock_at_third_parties_value | number: '1.2-2') ?? ''
+              "
               [nzSuffix]="valuation.currency"
             ></nz-statistic>
             <p class="hint">{{ 'CONSIGNMENT.UI.balance_sheet_hint' | translate }}</p>
-            @if (valuation.balance_sheet.own_warehouses_value !== null && valuation.balance_sheet.own_warehouses_value !== undefined) {
+            @if (
+              valuation.balance_sheet.own_warehouses_value !== null &&
+              valuation.balance_sheet.own_warehouses_value !== undefined
+            ) {
               <p class="hint">
                 {{ 'CONSIGNMENT.UI.own_warehouses_value' | translate }}:
-                {{ valuation.balance_sheet.own_warehouses_value | number: '1.2-2' }} {{ valuation.currency }}
+                {{ valuation.balance_sheet.own_warehouses_value | number: '1.2-2' }}
+                {{ valuation.currency }}
               </p>
             }
           </nz-card>
           <nz-card nzSize="small" data-test="insurance-only">
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.insurance_value' | translate"
-              [nzValue]="valuation.insurance_only.third_party_stock_at_our_premises_value | number: '1.2-2'"
+              [nzValue]="
+                (valuation.insurance_only.third_party_stock_at_our_premises_value
+                  | number: '1.2-2') ?? ''
+              "
               [nzSuffix]="valuation.currency"
             ></nz-statistic>
             <p class="hint">{{ 'CONSIGNMENT.UI.insurance_hint' | translate }}</p>

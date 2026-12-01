@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, model, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  input,
+  model,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { firstValueFrom } from 'rxjs';
@@ -77,7 +85,10 @@ export class ConsignmentPartnerSelectComponent {
       (nzOnSearch)="search($event)"
     >
       @for (product of products(); track product.id) {
-        <nz-option [nzValue]="product.id" [nzLabel]="product.sku + ' — ' + product.name"></nz-option>
+        <nz-option
+          [nzValue]="product.id"
+          [nzLabel]="product.sku + ' — ' + product.name"
+        ></nz-option>
       }
     </nz-select>
   `,
@@ -96,7 +107,9 @@ export class ConsignmentProductSelectComponent {
 
   protected async search(term: string): Promise<void> {
     try {
-      const page = await firstValueFrom(this.api.listProducts({ q: term, kind: 'catalog', per_page: 20 }));
+      const page = await firstValueFrom(
+        this.api.listProducts({ q: term, kind: 'catalog', per_page: 20 }),
+      );
       this.products.set(page.data);
     } catch {
       this.products.set([]);
