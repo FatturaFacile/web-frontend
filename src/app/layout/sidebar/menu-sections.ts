@@ -2640,6 +2640,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-truck-fast',
             module: 'wms',
           },
+          {
+            key: 'NAV.WMS_SCAN_TERMINAL',
+            route: '/wms/mobile-scanner',
+            icon: 'fa-solid fa-barcode',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_SCAN_CONSOLE',
+            route: '/wms/scanning-console',
+            icon: 'fa-solid fa-tower-broadcast',
+            module: 'wms',
+          },
         ],
       },
       {
