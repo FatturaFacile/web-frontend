@@ -2088,6 +2088,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.ADR',
+        icon: 'fa-solid fa-triangle-exclamation',
+        module: 'dangerous_goods',
+        children: [
+          { key: 'NAV.ADR_CATALOG', route: '/dangerous-goods/catalog', icon: 'fa-solid fa-book', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_SIMULATOR', route: '/dangerous-goods/simulator', icon: 'fa-solid fa-calculator', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_LEDGER', route: '/dangerous-goods/ledger', icon: 'fa-solid fa-envelope-circle-check', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_EQUIPMENT', route: '/dangerous-goods/equipment', icon: 'fa-solid fa-truck', module: 'dangerous_goods' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',

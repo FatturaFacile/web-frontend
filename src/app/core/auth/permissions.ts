@@ -440,6 +440,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['cutting.write', 'cutting.*'],
     },
   },
+  // Dangerous goods ADR / SDR / RID, UFI / OPChim and tracked SDS dispatch (Mod 236): finance and operations managers write; sales and members read.
+  dangerous_goods: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['dangerous_goods.read', 'dangerous_goods.write', 'dangerous_goods.*'],
+      write: ['dangerous_goods.write', 'dangerous_goods.*'],
+    },
+  },
   // Equine veterinary clinics, riding schools and stables (Mod 377): finance and operations managers write; sales reads.
   equine: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],

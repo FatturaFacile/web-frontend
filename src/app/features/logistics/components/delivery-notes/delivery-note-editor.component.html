@@ -477,6 +477,9 @@
           <dt>{{ 'LOGISTICS.DDT.LINES' | translate }}</dt>
           <dd>{{ mode() === 'from_orders' ? selectedOrderLines() : lines.length }}</dd>
         </dl>
+        @if (editingId(); as deliveryNoteId) {
+          <app-adr-compliance-panel [deliveryNoteId]="deliveryNoteId"></app-adr-compliance-panel>
+        }
       </div>
     }
   }
