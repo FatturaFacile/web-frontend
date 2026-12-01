@@ -1115,6 +1115,21 @@ export const routes: Routes = [
     loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
   },
   {
+    path: 'university',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('university_sis'),
+      moduleGuard('university_sis_student'),
+    ],
+    data: {
+      breadcrumb: 'NAV.UNIVERSITY',
+      title: 'PAGE_TITLE.UNIVERSITY_HOME',
+    },
+    loadChildren: () =>
+      import('./features/university/university.routes').then((m) => m.UNIVERSITY_ROUTES),
+  },
+  {
     path: 'pool-wellness',
     canActivate: [
       authGuard,

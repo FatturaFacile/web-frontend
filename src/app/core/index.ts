@@ -165,6 +165,7 @@ export * from './api/private-security-api.service';
 export * from './api/statistical-surveys-api.service';
 export * from './api/msp-api.service';
 export * from './api/msp-portal-api.service';
+export * from './api/university-sis-api.service';
 export * from './api/pool-wellness-api.service';
 export * from './api/notary-api.service';
 export * from './api/nutrition-api.service';

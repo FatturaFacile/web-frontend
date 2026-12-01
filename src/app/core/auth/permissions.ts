@@ -525,6 +525,46 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['msp.write', 'msp.*'],
     },
   },
+  // University and higher education student information system (Mod 400): the registrar office (finance and operations roles) writes, teachers
+  // (permission `university_sis.teacher`) grade their sessions, students (role member) reach the student endpoints only.
+  university_sis: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: [
+        'university_sis.read',
+        'university_sis.write',
+        'university_sis.teacher',
+        'university_sis.registrar',
+        'university_sis.*',
+      ],
+      write: [
+        'university_sis.write',
+        'university_sis.teacher',
+        'university_sis.registrar',
+        'university_sis.*',
+      ],
+    },
+  },
+  university_sis_student: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: [
+        'university_sis_student.read',
+        'university_sis_student.write',
+        'university_sis_student.*',
+        'university_sis.teacher',
+        'university_sis.*',
+      ],
+      write: [
+        'university_sis_student.write',
+        'university_sis_student.*',
+        'university_sis.teacher',
+        'university_sis.*',
+      ],
+    },
+  },
   // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.
   pool_wellness: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
