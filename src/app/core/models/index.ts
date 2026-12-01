@@ -178,6 +178,7 @@ export * from './nutrition.models';
 export * from './surgery-clinic.models';
 export * from './pagopa-ebill.models';
 export * from './dangerous-goods.models';
+export * from './packaging-compliance.models';
 export * from './cutting.models';
 export * from './green-care.model';
 export * from './audit-ledger.model';

@@ -449,6 +449,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['dangerous_goods.write', 'dangerous_goods.*'],
     },
   },
+  // Packaging, returnable containers and CONAI / SWICO / SENS / INOBAT / VetroSwiss contributions (Mod 151): finance and operations managers write; sales and members read.
+  packaging_compliance: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
+      write: ['packaging_compliance.write', 'packaging_compliance.*'],
+    },
+  },
   // Equine veterinary clinics, riding schools and stables (Mod 377): finance and operations managers write; sales reads.
   equine: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],

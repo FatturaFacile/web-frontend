@@ -5,6 +5,8 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { PermissionsService, TranslateService } from '@core';
 import { TranslatableFieldsComponent, TranslatePipe } from '@shared';
+import { packagingAccess } from '../packaging-compliance/packaging.access';
+import { PkgProductTabComponent } from '../packaging-compliance/packaging-product-tab.component';
 import { AdrProductTabComponent } from '../dangerous-goods/adr-product-tab.component';
 import { DANGEROUS_GOODS_MODULE } from '../dangerous-goods/dangerous-goods.util';
 import { KitBuilderComponent } from './kit-builder.component';
@@ -23,6 +25,7 @@ import { VariantMatrixComponent } from './variant-matrix.component';
   imports: [
     AdrProductTabComponent,
     KitBuilderComponent,
+    PkgProductTabComponent,
     NzAlertModule,
     NzSpinModule,
     NzTabsModule,
@@ -67,6 +70,13 @@ import { VariantMatrixComponent } from './variant-matrix.component';
           <nz-tab [nzTitle]="'productCatalog.tab.units' | translate">
             <app-pc-uom-packaging [canWrite]="canWrite"></app-pc-uom-packaging>
           </nz-tab>
+          @if (packaging.canRead) {
+            <nz-tab [nzTitle]="'PKG.UI.product_tab_title' | translate">
+              <ng-template nz-tab>
+                <app-pkg-product-tab [productId]="product.id" [canWrite]="packaging.canWrite"></app-pkg-product-tab>
+              </ng-template>
+            </nz-tab>
+          }
           @if (showAdr) {
             <nz-tab [nzTitle]="'ADR.UI.profile_title' | translate">
               <ng-template nz-tab>
@@ -97,6 +107,8 @@ export class ProductEditorComponent {
 
   protected readonly canWrite = this.permissions.canWrite(PRODUCT_CATALOG_MODULE);
   /** The dangerous goods tab (Mod 236) is offered to the roles with access to that module. */
+  /** The environmental and packaging weights tab (Mod 151) is offered to the roles with access to that module. */
+  protected readonly packaging = packagingAccess();
   protected readonly showAdr = this.permissions.canRead(DANGEROUS_GOODS_MODULE);
 
   constructor() {
