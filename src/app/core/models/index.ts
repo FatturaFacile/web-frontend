@@ -216,3 +216,4 @@ export * from './certified-mail.model';
 export * from './portal-chatbot.model';
 export * from './shelf-life.models';
 export * from './wms-scanning.models';
+export * from './bank-import.models';

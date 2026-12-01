@@ -8,6 +8,12 @@ export const TREASURY_ROUTES: Routes = [
       import('./operations/treasury-operations.routes').then((m) => m.TREASURY_OPERATIONS_ROUTES),
   },
   {
+    path: 'bank-import',
+    data: { breadcrumb: 'NAV.BANK_IMPORT', title: 'NAV.BANK_IMPORT' },
+    loadChildren: () =>
+      import('./bank-import/bank-import.routes').then((m) => m.BANK_IMPORT_ROUTES),
+  },
+  {
     path: '',
     data: { breadcrumb: 'NAV.TREASURY', title: 'NAV.TREASURY' },
     loadComponent: () =>

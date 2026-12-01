@@ -571,6 +571,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/travel',
   '/treasury',
   '/treasury/operations',
+  '/treasury/bank-import',
+  '/treasury/bank-import/profiles',
   '/warranty-rma/bench',
   '/warranty-rma/loaners',
   '/warranty-rma/lookup',
