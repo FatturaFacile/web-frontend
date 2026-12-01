@@ -2319,6 +2319,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.TAXPAY',
+        icon: 'fa-solid fa-file-invoice-dollar',
+        module: 'tax_payments',
+        children: [
+          { key: 'NAV.TAXPAY_F24', route: '/tax-payments/f24', icon: 'fa-solid fa-file-lines', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_RAVVEDIMENTO', route: '/tax-payments/ravvedimento', icon: 'fa-solid fa-calculator', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_CREDITS', route: '/tax-payments/credits', icon: 'fa-solid fa-piggy-bank', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_SWISS', route: '/tax-payments/swiss', icon: 'fa-solid fa-cross', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_PROFILE', route: '/tax-payments/profile', icon: 'fa-solid fa-id-card', module: 'tax_payments' },
+        ],
+      },
+      {
         key: 'NAV.ADR',
         icon: 'fa-solid fa-triangle-exclamation',
         module: 'dangerous_goods',

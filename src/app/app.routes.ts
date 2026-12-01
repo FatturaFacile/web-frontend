@@ -1095,6 +1095,16 @@ export const routes: Routes = [
       import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
   },
   {
+    path: 'tax-payments',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('tax_payments'), moduleGuard('tax_payments')],
+    data: {
+      breadcrumb: 'NAV.TAXPAY',
+      title: 'PAGE_TITLE.TAXPAY_F24',
+    },
+    loadChildren: () =>
+      import('./features/tax-payments/tax-payments.routes').then((m) => m.TAX_PAYMENTS_ROUTES),
+  },
+  {
     path: 'dangerous-goods',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dangerous_goods'), moduleGuard('dangerous_goods')],
     data: {
