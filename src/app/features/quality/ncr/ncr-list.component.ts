@@ -47,57 +47,158 @@ import { NCR_SEVERITY_COLORS, NCR_STATUS_COLORS } from './ncr.util';
     NzTagModule,
   ],
   template: `
-    <app-page-header [title]="'QUALITY_NCR.LIST_TITLE' | translate" [subtitle]="'QUALITY_NCR.LIST_SUBTITLE' | translate">
-      <button nz-button nzType="primary" (click)="drawerOpen.set(true)">{{ 'QUALITY_NCR.NEW_NCR' | translate }}</button>
+    <app-page-header
+      [title]="'QUALITY_NCR.LIST_TITLE' | translate"
+      [subtitle]="'QUALITY_NCR.LIST_SUBTITLE' | translate"
+    >
+      <button nz-button nzType="primary" (click)="drawerOpen.set(true)">
+        {{ 'QUALITY_NCR.NEW_NCR' | translate }}
+      </button>
     </app-page-header>
 
     @if (kpis(); as data) {
       <div class="stats-grid">
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_OPEN' | translate" [nzValue]="data.open_nonconformities.total" /></nz-card>
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_NCR' | translate" [nzValue]="data.open_nonconformities.overdue" /></nz-card>
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_CRITICAL' | translate" [nzValue]="data.open_nonconformities.by_severity['critical'] ?? 0" /></nz-card>
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_CAPA' | translate" [nzValue]="data.capa.overdue" /></nz-card>
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_PENDING_CHECKS' | translate" [nzValue]="data.effectiveness.pending" /></nz-card>
-        <nz-card nzSize="small"><nz-statistic [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_CHECKS' | translate" [nzValue]="data.effectiveness.overdue" /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_OPEN' | translate"
+            [nzValue]="data.open_nonconformities.total"
+        /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_NCR' | translate"
+            [nzValue]="data.open_nonconformities.overdue"
+        /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_CRITICAL' | translate"
+            [nzValue]="data.open_nonconformities.by_severity['critical'] ?? 0"
+        /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_CAPA' | translate"
+            [nzValue]="data.capa.overdue"
+        /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_PENDING_CHECKS' | translate"
+            [nzValue]="data.effectiveness.pending"
+        /></nz-card>
+        <nz-card nzSize="small"
+          ><nz-statistic
+            [nzTitle]="'QUALITY_NCR.KPI_OVERDUE_CHECKS' | translate"
+            [nzValue]="data.effectiveness.overdue"
+        /></nz-card>
       </div>
       <div class="header-meta">
         @for (entry of sourceBreakdown(data); track entry.key) {
-          <nz-tag>{{ 'QUALITY_NCR.SOURCE_' + entry.key.toUpperCase() | translate }}: {{ entry.count }}</nz-tag>
+          <nz-tag
+            >{{ 'QUALITY_NCR.SOURCE_' + entry.key.toUpperCase() | translate }}:
+            {{ entry.count }}</nz-tag
+          >
         }
       </div>
     }
 
     <nz-card class="main-card">
       <div class="toolbar">
-        <input nz-input class="search" [placeholder]="'QUALITY_NCR.SEARCH' | translate" [ngModel]="filters().q" (ngModelChange)="patch({ q: $event })" />
-        <nz-select nzAllowClear [nzPlaceHolder]="'QUALITY_NCR.STATUS' | translate" [ngModel]="filters().status" (ngModelChange)="patch({ status: $event })" style="width: 170px">
+        <input
+          nz-input
+          class="search"
+          [placeholder]="'QUALITY_NCR.SEARCH' | translate"
+          [ngModel]="filters().q"
+          (ngModelChange)="patch({ q: $event })"
+        />
+        <nz-select
+          nzAllowClear
+          [nzPlaceHolder]="'QUALITY_NCR.STATUS' | translate"
+          [ngModel]="filters().status"
+          (ngModelChange)="patch({ status: $event })"
+          style="width: 170px"
+        >
           @for (status of statuses; track status) {
-            <nz-option [nzValue]="status" [nzLabel]="'QUALITY_NCR.STATUS_' + status.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="status"
+              [nzLabel]="'QUALITY_NCR.STATUS_' + status.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <nz-select nzAllowClear [nzPlaceHolder]="'QUALITY_NCR.SOURCE' | translate" [ngModel]="filters().source" (ngModelChange)="patch({ source: $event })" style="width: 170px">
+        <nz-select
+          nzAllowClear
+          [nzPlaceHolder]="'QUALITY_NCR.SOURCE' | translate"
+          [ngModel]="filters().source"
+          (ngModelChange)="patch({ source: $event })"
+          style="width: 170px"
+        >
           @for (source of sources; track source) {
-            <nz-option [nzValue]="source" [nzLabel]="'QUALITY_NCR.SOURCE_' + source.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="source"
+              [nzLabel]="'QUALITY_NCR.SOURCE_' + source.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <nz-select nzAllowClear [nzPlaceHolder]="'QUALITY_NCR.SEVERITY' | translate" [ngModel]="filters().severity" (ngModelChange)="patch({ severity: $event })" style="width: 140px">
+        <nz-select
+          nzAllowClear
+          [nzPlaceHolder]="'QUALITY_NCR.SEVERITY' | translate"
+          [ngModel]="filters().severity"
+          (ngModelChange)="patch({ severity: $event })"
+          style="width: 140px"
+        >
           @for (severity of severities; track severity) {
-            <nz-option [nzValue]="severity" [nzLabel]="'QUALITY_NCR.SEVERITY_' + severity.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="severity"
+              [nzLabel]="'QUALITY_NCR.SEVERITY_' + severity.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <nz-select nzAllowClear [nzPlaceHolder]="'QUALITY_NCR.PRIORITY' | translate" [ngModel]="filters().priority" (ngModelChange)="patch({ priority: $event })" style="width: 130px">
+        <nz-select
+          nzAllowClear
+          [nzPlaceHolder]="'QUALITY_NCR.PRIORITY' | translate"
+          [ngModel]="filters().priority"
+          (ngModelChange)="patch({ priority: $event })"
+          style="width: 130px"
+        >
           @for (priority of priorities; track priority) {
-            <nz-option [nzValue]="priority" [nzLabel]="'QUALITY_NCR.PRIORITY_' + priority.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="priority"
+              [nzLabel]="'QUALITY_NCR.PRIORITY_' + priority.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <nz-select nzAllowClear nzShowSearch [nzPlaceHolder]="'QUALITY_NCR.ASSIGNEE' | translate" [ngModel]="filters().owner_id" (ngModelChange)="patch({ owner_id: $event })" style="width: 180px">
+        <nz-select
+          nzAllowClear
+          nzShowSearch
+          [nzPlaceHolder]="'QUALITY_NCR.ASSIGNEE' | translate"
+          [ngModel]="filters().owner_id"
+          (ngModelChange)="patch({ owner_id: $event })"
+          style="width: 180px"
+        >
           @for (user of users(); track user.id) {
             <nz-option [nzValue]="user.id" [nzLabel]="user.name"></nz-option>
           }
         </nz-select>
-        <input nz-input type="date" class="date" [attr.aria-label]="'QUALITY_NCR.FROM' | translate" [ngModel]="filters().from" (ngModelChange)="patch({ from: $event })" />
-        <input nz-input type="date" class="date" [attr.aria-label]="'QUALITY_NCR.TO' | translate" [ngModel]="filters().to" (ngModelChange)="patch({ to: $event })" />
-        <button nz-button (click)="toggleOverdue()" [nzType]="filters().overdue ? 'primary' : 'default'">{{ 'QUALITY_NCR.ONLY_OVERDUE' | translate }}</button>
+        <input
+          nz-input
+          type="date"
+          class="date"
+          [attr.aria-label]="'QUALITY_NCR.FROM' | translate"
+          [ngModel]="filters().from"
+          (ngModelChange)="patch({ from: $event })"
+        />
+        <input
+          nz-input
+          type="date"
+          class="date"
+          [attr.aria-label]="'QUALITY_NCR.TO' | translate"
+          [ngModel]="filters().to"
+          (ngModelChange)="patch({ to: $event })"
+        />
+        <button
+          nz-button
+          (click)="toggleOverdue()"
+          [nzType]="filters().overdue ? 'primary' : 'default'"
+        >
+          {{ 'QUALITY_NCR.ONLY_OVERDUE' | translate }}
+        </button>
       </div>
 
       <nz-table
@@ -127,8 +228,16 @@ import { NCR_SEVERITY_COLORS, NCR_STATUS_COLORS } from './ncr.util';
               <td>{{ row.number }}</td>
               <td>{{ row.title }}</td>
               <td>{{ 'QUALITY_NCR.SOURCE_' + row.source.toUpperCase() | translate }}</td>
-              <td><nz-tag [nzColor]="severityColor(row.severity)">{{ 'QUALITY_NCR.SEVERITY_' + row.severity.toUpperCase() | translate }}</nz-tag></td>
-              <td><nz-tag [nzColor]="statusColor(row.status)">{{ 'QUALITY_NCR.STATUS_' + row.status.toUpperCase() | translate }}</nz-tag></td>
+              <td>
+                <nz-tag [nzColor]="severityColor(row.severity)">{{
+                  'QUALITY_NCR.SEVERITY_' + row.severity.toUpperCase() | translate
+                }}</nz-tag>
+              </td>
+              <td>
+                <nz-tag [nzColor]="statusColor(row.status)">{{
+                  'QUALITY_NCR.STATUS_' + row.status.toUpperCase() | translate
+                }}</nz-tag>
+              </td>
               <td>{{ row.detected_at }}</td>
               <td>
                 {{ row.due_date ?? '-' }}
@@ -145,7 +254,11 @@ import { NCR_SEVERITY_COLORS, NCR_STATUS_COLORS } from './ncr.util';
       }
     </nz-card>
 
-    <app-ncr-form-drawer [visible]="drawerOpen()" (closed)="drawerOpen.set(false)" (saved)="created($event)" />
+    <app-ncr-form-drawer
+      [visible]="drawerOpen()"
+      (closed)="drawerOpen.set(false)"
+      (saved)="created($event)"
+    />
   `,
 })
 export class NcrListComponent implements OnInit {
@@ -169,7 +282,10 @@ export class NcrListComponent implements OnInit {
   readonly filters = signal<NcrListFilters>({ page: 1, per_page: 25 });
 
   ngOnInit(): void {
-    this.settings.getTenantUsers().subscribe({ next: (response) => this.users.set(response.data), error: () => this.users.set([]) });
+    this.settings.getTenantUsers().subscribe({
+      next: (response) => this.users.set(response.data),
+      error: () => this.users.set([]),
+    });
     this.loadKpis();
     this.load();
   }
@@ -183,7 +299,9 @@ export class NcrListComponent implements OnInit {
   }
 
   sourceBreakdown(data: NcrKpis): { key: string; count: number }[] {
-    return Object.entries(data.open_nonconformities.by_source).filter(([, count]) => count > 0).map(([key, count]) => ({ key, count }));
+    return Object.entries(data.open_nonconformities.by_source)
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => ({ key, count }));
   }
 
   patch(change: Partial<NcrListFilters>): void {
@@ -215,7 +333,10 @@ export class NcrListComponent implements OnInit {
   }
 
   private loadKpis(): void {
-    this.api.getKpis().subscribe({ next: (response) => this.kpis.set(response.data), error: () => this.kpis.set(null) });
+    this.api.getKpis().subscribe({
+      next: (response) => this.kpis.set(response.data),
+      error: () => this.kpis.set(null),
+    });
   }
 
   private load(): void {

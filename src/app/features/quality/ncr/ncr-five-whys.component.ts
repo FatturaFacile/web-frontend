@@ -16,16 +16,36 @@ import { TranslatePipe } from '@shared';
       <div class="why-row">
         <strong>{{ 'QUALITY_NCR.WHY_N' | translate }} {{ $index + 1 }}</strong>
         <div>
-          <input nz-input class="why-question" [disabled]="readonly()" [ngModel]="why.question" (ngModelChange)="set($index, { question: $event })" [placeholder]="'QUALITY_NCR.WHY_QUESTION' | translate" maxlength="500" />
-          <textarea nz-input rows="2" [disabled]="readonly()" [ngModel]="why.answer" (ngModelChange)="set($index, { answer: $event })" [placeholder]="'QUALITY_NCR.WHY_ANSWER' | translate" maxlength="1000"></textarea>
+          <input
+            nz-input
+            class="why-question"
+            [disabled]="readonly()"
+            [ngModel]="why.question"
+            (ngModelChange)="set($index, { question: $event })"
+            [placeholder]="'QUALITY_NCR.WHY_QUESTION' | translate"
+            maxlength="500"
+          />
+          <textarea
+            nz-input
+            rows="2"
+            [disabled]="readonly()"
+            [ngModel]="why.answer"
+            (ngModelChange)="set($index, { answer: $event })"
+            [placeholder]="'QUALITY_NCR.WHY_ANSWER' | translate"
+            maxlength="1000"
+          ></textarea>
         </div>
         @if (!readonly() && content().whys.length > 1) {
-          <button nz-button nzType="text" nzDanger type="button" (click)="remove($index)">{{ 'QUALITY_NCR.REMOVE' | translate }}</button>
+          <button nz-button nzType="text" nzDanger type="button" (click)="remove($index)">
+            {{ 'QUALITY_NCR.REMOVE' | translate }}
+          </button>
         }
       </div>
     }
     @if (!readonly() && content().whys.length < 10) {
-      <button nz-button type="button" (click)="add()">{{ 'QUALITY_NCR.ADD_WHY' | translate }}</button>
+      <button nz-button type="button" (click)="add()">
+        {{ 'QUALITY_NCR.ADD_WHY' | translate }}
+      </button>
     }
   `,
 })
@@ -34,7 +54,9 @@ export class NcrFiveWhysComponent {
   readonly readonly = input(false);
 
   set(index: number, change: Partial<FiveWhysContent['whys'][number]>): void {
-    this.content.update((current) => ({ whys: current.whys.map((why, position) => (position === index ? { ...why, ...change } : why)) }));
+    this.content.update((current) => ({
+      whys: current.whys.map((why, position) => (position === index ? { ...why, ...change } : why)),
+    }));
   }
 
   add(): void {
@@ -42,6 +64,8 @@ export class NcrFiveWhysComponent {
   }
 
   remove(index: number): void {
-    this.content.update((current) => ({ whys: current.whys.filter((_, position) => position !== index) }));
+    this.content.update((current) => ({
+      whys: current.whys.filter((_, position) => position !== index),
+    }));
   }
 }

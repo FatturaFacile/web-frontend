@@ -3,20 +3,67 @@
 export type NcrSource = 'supplier' | 'customer_complaint' | 'internal' | 'audit' | 'manufacturing';
 export type NcrSeverity = 'minor' | 'major' | 'critical';
 export type NcrPriority = 'low' | 'medium' | 'high' | 'urgent';
-export type NcrStatus = 'open' | 'investigating' | 'containment' | 'rca_in_progress' | 'capa_in_progress' | 'verification' | 'closed' | 'cancelled';
-export type NcrContainmentType = 'quarantine' | 'rework' | 'scrap' | 'sort' | 'return_to_vendor' | 'use_as_is';
+export type NcrStatus =
+  | 'open'
+  | 'investigating'
+  | 'containment'
+  | 'rca_in_progress'
+  | 'capa_in_progress'
+  | 'verification'
+  | 'closed'
+  | 'cancelled';
+export type NcrContainmentType =
+  'quarantine' | 'rework' | 'scrap' | 'sort' | 'return_to_vendor' | 'use_as_is';
 export type NcrRcaMethod = 'five_whys' | 'ishikawa' | 'eight_d';
 export type NcrCapaType = 'corrective' | 'preventive';
-export type NcrCapaStatus = 'open' | 'in_progress' | 'completed' | 'verified' | 'ineffective' | 'cancelled';
-export type IshikawaCategory = 'man' | 'machine' | 'method' | 'material' | 'measurement' | 'environment';
+export type NcrCapaStatus =
+  'open' | 'in_progress' | 'completed' | 'verified' | 'ineffective' | 'cancelled';
+export type IshikawaCategory =
+  'man' | 'machine' | 'method' | 'material' | 'measurement' | 'environment';
 
-export const NCR_SOURCES: readonly NcrSource[] = ['internal', 'supplier', 'customer_complaint', 'audit', 'manufacturing'];
+export const NCR_SOURCES: readonly NcrSource[] = [
+  'internal',
+  'supplier',
+  'customer_complaint',
+  'audit',
+  'manufacturing',
+];
 export const NCR_SEVERITIES: readonly NcrSeverity[] = ['minor', 'major', 'critical'];
 export const NCR_PRIORITIES: readonly NcrPriority[] = ['low', 'medium', 'high', 'urgent'];
-export const NCR_CONTAINMENT_TYPES: readonly NcrContainmentType[] = ['quarantine', 'rework', 'scrap', 'sort', 'return_to_vendor', 'use_as_is'];
-export const NCR_STATUSES: readonly NcrStatus[] = ['open', 'investigating', 'containment', 'rca_in_progress', 'capa_in_progress', 'verification', 'closed', 'cancelled'];
-export const NCR_CAPA_STATUSES: readonly NcrCapaStatus[] = ['open', 'in_progress', 'completed', 'verified', 'ineffective', 'cancelled'];
-export const ISHIKAWA_CATEGORIES: readonly IshikawaCategory[] = ['man', 'machine', 'method', 'material', 'measurement', 'environment'];
+export const NCR_CONTAINMENT_TYPES: readonly NcrContainmentType[] = [
+  'quarantine',
+  'rework',
+  'scrap',
+  'sort',
+  'return_to_vendor',
+  'use_as_is',
+];
+export const NCR_STATUSES: readonly NcrStatus[] = [
+  'open',
+  'investigating',
+  'containment',
+  'rca_in_progress',
+  'capa_in_progress',
+  'verification',
+  'closed',
+  'cancelled',
+];
+export const NCR_CAPA_STATUSES: readonly NcrCapaStatus[] = [
+  'open',
+  'in_progress',
+  'completed',
+  'verified',
+  'ineffective',
+  'cancelled',
+];
+export const ISHIKAWA_CATEGORIES: readonly IshikawaCategory[] = [
+  'man',
+  'machine',
+  'method',
+  'material',
+  'measurement',
+  'environment',
+];
 export const EIGHT_D_DISCIPLINES = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8'] as const;
 export const FIVE_W_TWO_H = ['who', 'what', 'where', 'when', 'why', 'how', 'how_many'] as const;
 
@@ -31,7 +78,14 @@ export const NCR_TRANSITIONS: Readonly<Record<string, readonly NcrStatus[]>> = {
 };
 
 /** Statuses of the stepper, in workflow order. */
-export const NCR_STEP_STATUSES: readonly NcrStatus[] = ['open', 'containment', 'rca_in_progress', 'capa_in_progress', 'verification', 'closed'];
+export const NCR_STEP_STATUSES: readonly NcrStatus[] = [
+  'open',
+  'containment',
+  'rca_in_progress',
+  'capa_in_progress',
+  'verification',
+  'closed',
+];
 
 export interface NcrCapa {
   id: string;
@@ -97,13 +151,22 @@ export interface IshikawaContent {
 }
 
 export interface EightDContent {
-  d1: { leader: string | null; sponsor: string | null; members: { name: string; role: string | null }[] };
+  d1: {
+    leader: string | null;
+    sponsor: string | null;
+    members: { name: string; role: string | null }[];
+  };
   d2: Record<string, string | null>;
   d3: { actions: { description: string; owner: string | null; verified: boolean }[] };
   d4: { root_cause: string | null; escape_point: string | null; analysis_ids: string[] };
   d5: { selected_actions: string[] };
   d6: { implementation: string | null; validation: string | null };
-  d7: { measures: { type: 'fmea' | 'control_plan' | 'sop' | 'training' | 'other'; description: string }[] };
+  d7: {
+    measures: {
+      type: 'fmea' | 'control_plan' | 'sop' | 'training' | 'other';
+      description: string;
+    }[];
+  };
   d8: { recognition: string | null; signed_off_by: string | null; closed: boolean };
 }
 
@@ -217,7 +280,14 @@ export interface NcrKpis {
     by_status: Record<string, number>;
   };
   capa: { open: number; overdue: number; ineffective: number };
-  effectiveness: { pending: number; overdue: number; upcoming_30_days: number; unscheduled: number; not_effective: number; effective: number };
+  effectiveness: {
+    pending: number;
+    overdue: number;
+    upcoming_30_days: number;
+    unscheduled: number;
+    not_effective: number;
+    effective: number;
+  };
 }
 
 export interface NcrListFilters {

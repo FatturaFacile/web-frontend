@@ -32,7 +32,10 @@ import { NcrRcaComponent } from './ncr-rca.component';
 import { emptyEightD, emptyFiveWhys, emptyIshikawa } from './ncr.util';
 
 const messageSpy = { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() };
-const translateSpy = { instant: vi.fn().mockImplementation((key: string) => key), translate: vi.fn().mockImplementation((key: string) => key) };
+const translateSpy = {
+  instant: vi.fn().mockImplementation((key: string) => key),
+  translate: vi.fn().mockImplementation((key: string) => key),
+};
 
 const record: NcrRecord = {
   id: 'n1',
@@ -69,7 +72,17 @@ const record: NcrRecord = {
   capa_actions: [],
   rca_analyses: [],
   evidence: [],
-  events: [{ id: 'e1', event: 'raised', from_status: null, to_status: 'open', actor_id: 'u1', payload: null, created_at: '2027-07-12T09:00:00+00:00' }],
+  events: [
+    {
+      id: 'e1',
+      event: 'raised',
+      from_status: null,
+      to_status: 'open',
+      actor_id: 'u1',
+      payload: null,
+      created_at: '2027-07-12T09:00:00+00:00',
+    },
+  ],
 };
 
 const capa: NcrCapa = {
@@ -98,9 +111,22 @@ const capa: NcrCapa = {
 };
 
 const kpis: NcrKpis = {
-  open_nonconformities: { total: 3, overdue: 1, by_source: { supplier: 2, internal: 1 }, by_severity: { critical: 1 }, by_status: {} },
+  open_nonconformities: {
+    total: 3,
+    overdue: 1,
+    by_source: { supplier: 2, internal: 1 },
+    by_severity: { critical: 1 },
+    by_status: {},
+  },
   capa: { open: 2, overdue: 1, ineffective: 0 },
-  effectiveness: { pending: 1, overdue: 0, upcoming_30_days: 1, unscheduled: 0, not_effective: 0, effective: 2 },
+  effectiveness: {
+    pending: 1,
+    overdue: 0,
+    upcoming_30_days: 1,
+    unscheduled: 0,
+    not_effective: 0,
+    effective: 2,
+  },
 };
 
 const page = <T>(data: T) => of({ data, meta: { total: Array.isArray(data) ? data.length : 1 } });
@@ -141,7 +167,10 @@ function configure(api: ReturnType<typeof makeApi>, id = 'n1') {
       provideRouter([]),
       provideNzIcons(icons),
       { provide: QualityNcrApiService, useValue: api },
-      { provide: SettingsApiService, useValue: { getTenantUsers: () => of({ data: [{ id: 'u1', name: 'Anna' }] }) } },
+      {
+        provide: SettingsApiService,
+        useValue: { getTenantUsers: () => of({ data: [{ id: 'u1', name: 'Anna' }] }) },
+      },
       { provide: CrmApiService, useValue: { getContacts: () => of({ data: [] }) } },
       { provide: InventoryApiService, useValue: { getProducts: () => of({ data: [] }) } },
       { provide: NzMessageService, useValue: messageSpy },
@@ -181,7 +210,9 @@ describe('NcrListComponent', () => {
     expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 3 }));
 
     component.patch({ status: 'open', severity: 'critical' });
-    expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, status: 'open', severity: 'critical' }));
+    expect(api.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, status: 'open', severity: 'critical' }),
+    );
 
     component.toggleOverdue();
     expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ overdue: true }));
@@ -223,11 +254,29 @@ describe('NcrFormDrawerComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    component.form.patchValue({ title: '  Cracked housing ', source: 'customer_complaint', severity: 'critical', priority: 'urgent', lot_number: 'L-1', affected_quantity: '10', cost_currency: 'chf' });
+    component.form.patchValue({
+      title: '  Cracked housing ',
+      source: 'customer_complaint',
+      severity: 'critical',
+      priority: 'urgent',
+      lot_number: 'L-1',
+      affected_quantity: '10',
+      cost_currency: 'chf',
+    });
     component.save();
 
     expect(api.create).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Cracked housing', source: 'customer_complaint', severity: 'critical', priority: 'urgent', lot_number: 'L-1', affected_quantity: '10', cost_currency: 'CHF', stock_lot_id: null, due_date: null }),
+      expect.objectContaining({
+        title: 'Cracked housing',
+        source: 'customer_complaint',
+        severity: 'critical',
+        priority: 'urgent',
+        lot_number: 'L-1',
+        affected_quantity: '10',
+        cost_currency: 'CHF',
+        stock_lot_id: null,
+        due_date: null,
+      }),
     );
   });
 
@@ -246,7 +295,10 @@ describe('NcrFormDrawerComponent', () => {
 
     component.form.patchValue({ purchase_order_id: '' });
     component.save();
-    expect(api.update).toHaveBeenCalledWith('n1', expect.not.objectContaining({ source: expect.anything() }));
+    expect(api.update).toHaveBeenCalledWith(
+      'n1',
+      expect.not.objectContaining({ source: expect.anything() }),
+    );
   });
 });
 
@@ -346,12 +398,27 @@ describe('NcrCapaPanelComponent', () => {
 
     component.openCreate();
     expect(component.canSubmit()).toBe(false);
-    Object.assign(component.draft, { title: ' Replace the tool ', owner_id: 'u1', due_date: '2027-08-10', delay: 90, criteria: 'No returns', root_cause_analysis_id: 'a1' });
+    Object.assign(component.draft, {
+      title: ' Replace the tool ',
+      owner_id: 'u1',
+      due_date: '2027-08-10',
+      delay: 90,
+      criteria: 'No returns',
+      root_cause_analysis_id: 'a1',
+    });
     expect(component.canSubmit()).toBe(true);
     component.submit();
 
     expect(api.createCapa).toHaveBeenCalledWith(
-      expect.objectContaining({ nonconformity_id: 'n1', type: 'corrective', title: 'Replace the tool', owner_id: 'u1', verification_delay_days: 90, verification_criteria: 'No returns', root_cause_analysis_id: 'a1' }),
+      expect.objectContaining({
+        nonconformity_id: 'n1',
+        type: 'corrective',
+        title: 'Replace the tool',
+        owner_id: 'u1',
+        verification_delay_days: 90,
+        verification_criteria: 'No returns',
+        root_cause_analysis_id: 'a1',
+      }),
     );
   });
 
@@ -361,14 +428,26 @@ describe('NcrCapaPanelComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    component.openDialog({ kind: 'schedule', capa: { ...capa, effectiveness_check_due_date: null, verification_delay_days: null, verification_criteria: null } });
+    component.openDialog({
+      kind: 'schedule',
+      capa: {
+        ...capa,
+        effectiveness_check_due_date: null,
+        verification_delay_days: null,
+        verification_criteria: null,
+      },
+    });
     expect(component.canSubmit()).toBe(false);
     component.draft.delay = 30;
     component.draft.criteria = 'KPI < 1%';
     expect(component.canSubmit()).toBe(true);
     component.submit();
 
-    expect(api.scheduleVerification).toHaveBeenCalledWith('c1', { effectiveness_check_due_date: null, verification_delay_days: 30, verification_criteria: 'KPI < 1%' });
+    expect(api.scheduleVerification).toHaveBeenCalledWith('c1', {
+      effectiveness_check_due_date: null,
+      verification_delay_days: 30,
+      verification_criteria: 'KPI < 1%',
+    });
   });
 
   it('records the effectiveness check and raises a follow-up only for a not effective result', () => {
@@ -381,12 +460,20 @@ describe('NcrCapaPanelComponent', () => {
     component.draft.result = 'effective';
     component.draft.notes = 'No returns in 60 days';
     component.submit();
-    expect(api.verifyEffectiveness).toHaveBeenLastCalledWith('c1', { result: 'effective', notes: 'No returns in 60 days', raise_follow_up: false });
+    expect(api.verifyEffectiveness).toHaveBeenLastCalledWith('c1', {
+      result: 'effective',
+      notes: 'No returns in 60 days',
+      raise_follow_up: false,
+    });
 
     component.openDialog({ kind: 'verify', capa });
     component.draft.result = 'not_effective';
     component.submit();
-    expect(api.verifyEffectiveness).toHaveBeenLastCalledWith('c1', { result: 'not_effective', notes: null, raise_follow_up: true });
+    expect(api.verifyEffectiveness).toHaveBeenLastCalledWith('c1', {
+      result: 'not_effective',
+      notes: null,
+      raise_follow_up: true,
+    });
   });
 
   it('completes, starts and cancels an action', () => {
@@ -412,7 +499,9 @@ describe('NcrCapaPanelComponent', () => {
     fixture.detectChanges();
 
     fixture.componentInstance.patch({ pending_verification: true });
-    expect(api.listCapa).toHaveBeenLastCalledWith(expect.objectContaining({ pending_verification: true, page: 1 }));
+    expect(api.listCapa).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pending_verification: true, page: 1 }),
+    );
   });
 });
 
@@ -465,7 +554,9 @@ describe('analysis editors', () => {
     component.addSub('machine', 0);
     component.setSub('machine', 0, 0, 'No maintenance plan');
     const content: IshikawaContent = component.content();
-    expect(content.categories.machine).toEqual([{ text: 'Worn tool', sub_causes: ['No maintenance plan'] }]);
+    expect(content.categories.machine).toEqual([
+      { text: 'Worn tool', sub_causes: ['No maintenance plan'] },
+    ]);
 
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('svg.fishbone line.bone')).toHaveLength(6);
@@ -499,8 +590,16 @@ describe('analysis editors', () => {
     component.setMeasure(0, { type: 'fmea', description: 'Update FMEA' });
     const content: EightDContent = component.content();
 
-    expect(content.d1).toEqual({ leader: 'Rossi', sponsor: null, members: [{ name: 'Verdi', role: 'Quality' }] });
-    expect(content.d3.actions[0]).toEqual({ description: '100% sort', owner: null, verified: true });
+    expect(content.d1).toEqual({
+      leader: 'Rossi',
+      sponsor: null,
+      members: [{ name: 'Verdi', role: 'Quality' }],
+    });
+    expect(content.d3.actions[0]).toEqual({
+      description: '100% sort',
+      owner: null,
+      verified: true,
+    });
     expect(content.d5.selected_actions).toEqual(['New tool']);
     expect(content.d7.measures).toEqual([{ type: 'fmea', description: 'Update FMEA' }]);
     expect(component.linkable().map((analysis) => analysis.id)).toEqual(['a1']);
@@ -538,11 +637,17 @@ describe('analysis editors', () => {
     component.newMethod = 'ishikawa';
     component.newProblem = ' Leaks ';
     component.create();
-    expect(api.createAnalysis).toHaveBeenCalledWith('n1', expect.objectContaining({ method: 'ishikawa', problem_statement: 'Leaks' }));
+    expect(api.createAnalysis).toHaveBeenCalledWith(
+      'n1',
+      expect.objectContaining({ method: 'ishikawa', problem_statement: 'Leaks' }),
+    );
 
     component.setField('a1', 'root_cause', 'Worn tool');
     component.save(analysis);
-    expect(api.updateAnalysis).toHaveBeenCalledWith('a1', expect.objectContaining({ root_cause: 'Worn tool', problem_statement: 'Leaks' }));
+    expect(api.updateAnalysis).toHaveBeenCalledWith(
+      'a1',
+      expect.objectContaining({ root_cause: 'Worn tool', problem_statement: 'Leaks' }),
+    );
 
     component.conclude(analysis);
     expect(api.concludeAnalysis).toHaveBeenCalledWith('a1', 'Worn tool');
@@ -550,8 +655,28 @@ describe('analysis editors', () => {
 });
 
 describe('NcrEvidenceComponent', () => {
-  const photo = { id: 'e1', nonconformity_id: 'n1', capa_action_id: null, kind: 'photo', original_name: 'defect.jpg', mime_type: 'image/jpeg', size_bytes: 2048, caption: 'Defect', is_image: true, uploaded_by: 'u1', created_at: '2027-07-12T09:00:00+00:00', file_url: '/x' } as const;
-  const document = { ...photo, id: 'e2', kind: 'document', original_name: 'report.pdf', mime_type: 'application/pdf', is_image: false } as const;
+  const photo = {
+    id: 'e1',
+    nonconformity_id: 'n1',
+    capa_action_id: null,
+    kind: 'photo',
+    original_name: 'defect.jpg',
+    mime_type: 'image/jpeg',
+    size_bytes: 2048,
+    caption: 'Defect',
+    is_image: true,
+    uploaded_by: 'u1',
+    created_at: '2027-07-12T09:00:00+00:00',
+    file_url: '/x',
+  } as const;
+  const document = {
+    ...photo,
+    id: 'e2',
+    kind: 'document',
+    original_name: 'report.pdf',
+    mime_type: 'application/pdf',
+    is_image: false,
+  } as const;
 
   beforeEach(() => {
     vi.clearAllMocks();

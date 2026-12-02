@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -20,13 +29,34 @@ const MAX_BYTES = 10 * 1024 * 1024;
   selector: 'app-ncr-evidence',
   styleUrl: './ncr.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslatePipe, NzButtonModule, NzEmptyModule, NzInputModule, NzModalModule, NzUploadModule],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    NzButtonModule,
+    NzEmptyModule,
+    NzInputModule,
+    NzModalModule,
+    NzUploadModule,
+  ],
   template: `
     @if (editable()) {
       <div class="toolbar">
-        <input nz-input style="width: 320px" [(ngModel)]="caption" [placeholder]="'QUALITY_NCR.EVIDENCE_CAPTION' | translate" maxlength="255" />
-        <nz-upload [nzBeforeUpload]="beforeUpload" [nzShowUploadList]="false" [nzAccept]="accept" nzMultiple>
-          <button nz-button nzType="primary" type="button" [disabled]="uploading()">{{ 'QUALITY_NCR.UPLOAD_EVIDENCE' | translate }}</button>
+        <input
+          nz-input
+          style="width: 320px"
+          [(ngModel)]="caption"
+          [placeholder]="'QUALITY_NCR.EVIDENCE_CAPTION' | translate"
+          maxlength="255"
+        />
+        <nz-upload
+          [nzBeforeUpload]="beforeUpload"
+          [nzShowUploadList]="false"
+          [nzAccept]="accept"
+          nzMultiple
+        >
+          <button nz-button nzType="primary" type="button" [disabled]="uploading()">
+            {{ 'QUALITY_NCR.UPLOAD_EVIDENCE' | translate }}
+          </button>
         </nz-upload>
         <span class="muted">{{ 'QUALITY_NCR.EVIDENCE_HINT' | translate }}</span>
       </div>
@@ -36,7 +66,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
       @for (file of evidence(); track file.id) {
         <div class="tile">
           @if (file.is_image && previews()[file.id]; as url) {
-            <img [src]="url" [alt]="file.caption || file.original_name" (click)="openLightbox(file)" />
+            <button type="button" class="thumb" (click)="openLightbox(file)">
+              <img [src]="url" [alt]="file.caption || file.original_name" />
+            </button>
           } @else {
             <div class="placeholder"><i class="fa-regular fa-file-lines"></i></div>
           }
@@ -46,9 +78,13 @@ const MAX_BYTES = 10 * 1024 * 1024;
           }
           <div class="muted">{{ size(file.size_bytes) }} · {{ file.created_at.slice(0, 10) }}</div>
           <div class="row-actions">
-            <button nz-button nzType="link" nzSize="small" (click)="download(file)">{{ 'QUALITY_NCR.DOWNLOAD' | translate }}</button>
+            <button nz-button nzType="link" nzSize="small" (click)="download(file)">
+              {{ 'QUALITY_NCR.DOWNLOAD' | translate }}
+            </button>
             @if (editable()) {
-              <button nz-button nzType="link" nzDanger nzSize="small" (click)="remove(file)">{{ 'QUALITY_NCR.DELETE' | translate }}</button>
+              <button nz-button nzType="link" nzDanger nzSize="small" (click)="remove(file)">
+                {{ 'QUALITY_NCR.DELETE' | translate }}
+              </button>
             }
           </div>
         </div>
@@ -58,7 +94,13 @@ const MAX_BYTES = 10 * 1024 * 1024;
       <nz-empty [nzNotFoundContent]="'QUALITY_NCR.NO_EVIDENCE' | translate"></nz-empty>
     }
 
-    <nz-modal [nzVisible]="lightbox() !== null" [nzFooter]="null" [nzWidth]="900" [nzTitle]="lightbox()?.file?.caption || lightbox()?.file?.original_name || ''" (nzOnCancel)="lightbox.set(null)">
+    <nz-modal
+      [nzVisible]="lightbox() !== null"
+      [nzFooter]="null"
+      [nzWidth]="900"
+      [nzTitle]="lightbox()?.file?.caption || lightbox()?.file?.original_name || ''"
+      (nzOnCancel)="lightbox.set(null)"
+    >
       <ng-container *nzModalContent>
         <div class="lightbox">
           @if (lightbox(); as current) {
@@ -98,12 +140,21 @@ export class NcrEvidenceComponent {
           this.api
             .evidenceFile(file.id, 'inline')
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({ next: (blob) => this.previews.update((current) => ({ ...current, [file.id]: URL.createObjectURL(blob) })), error: () => this.loaded.delete(file.id) });
+            .subscribe({
+              next: (blob) =>
+                this.previews.update((current) => ({
+                  ...current,
+                  [file.id]: URL.createObjectURL(blob),
+                })),
+              error: () => this.loaded.delete(file.id),
+            });
         }
       }
     });
 
-    this.destroyRef.onDestroy(() => Object.values(this.previews()).forEach((url) => URL.revokeObjectURL(url)));
+    this.destroyRef.onDestroy(() =>
+      Object.values(this.previews()).forEach((url) => URL.revokeObjectURL(url)),
+    );
   }
 
   readonly beforeUpload = (file: NzUploadFile): boolean => {
@@ -131,20 +182,29 @@ export class NcrEvidenceComponent {
   }
 
   download(file: NcrEvidence): void {
-    this.api.evidenceFile(file.id, 'attachment').subscribe({ next: (blob) => openBlob(blob, file.original_name), error: () => this.message.error(this.translate.instant('QUALITY_NCR.ACTION_ERROR')) });
+    this.api.evidenceFile(file.id, 'attachment').subscribe({
+      next: (blob) => openBlob(blob, file.original_name),
+      error: () => this.message.error(this.translate.instant('QUALITY_NCR.ACTION_ERROR')),
+    });
   }
 
   remove(file: NcrEvidence): void {
     this.modal.confirm({
       nzTitle: this.translate.instant('QUALITY_NCR.CONFIRM_DELETE_EVIDENCE'),
       nzOkDanger: true,
-      nzOnOk: () => this.api.deleteEvidence(file.id).subscribe({ next: () => this.changed.emit(), error: (error: unknown) => this.fail(error) }),
+      nzOnOk: () =>
+        this.api.deleteEvidence(file.id).subscribe({
+          next: () => this.changed.emit(),
+          error: (error: unknown) => this.fail(error),
+        }),
     });
   }
 
   private upload(file: File): void {
     const capaId = this.capaId();
-    const request$ = capaId ? this.api.uploadCapaEvidence(capaId, file, blankToNull(this.caption)) : this.api.uploadEvidence(this.nonconformityId(), file, blankToNull(this.caption));
+    const request$ = capaId
+      ? this.api.uploadCapaEvidence(capaId, file, blankToNull(this.caption))
+      : this.api.uploadEvidence(this.nonconformityId(), file, blankToNull(this.caption));
     this.uploading.set(true);
     request$.subscribe({
       next: () => {

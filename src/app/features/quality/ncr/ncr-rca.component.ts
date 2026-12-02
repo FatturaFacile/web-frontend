@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -57,44 +65,102 @@ const METHODS: readonly NcrRcaMethod[] = ['five_whys', 'ishikawa', 'eight_d'];
       <div class="toolbar">
         <nz-select style="width: 200px" [(ngModel)]="newMethod">
           @for (method of methods; track method) {
-            <nz-option [nzValue]="method" [nzLabel]="'QUALITY_NCR.METHOD_' + method.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="method"
+              [nzLabel]="'QUALITY_NCR.METHOD_' + method.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <input nz-input style="width: 360px" [(ngModel)]="newProblem" [placeholder]="'QUALITY_NCR.PROBLEM_STATEMENT' | translate" maxlength="1000" />
-        <button nz-button nzType="primary" [disabled]="newProblem.trim() === ''" (click)="create()">{{ 'QUALITY_NCR.OPEN_ANALYSIS' | translate }}</button>
+        <input
+          nz-input
+          style="width: 360px"
+          [(ngModel)]="newProblem"
+          [placeholder]="'QUALITY_NCR.PROBLEM_STATEMENT' | translate"
+          maxlength="1000"
+        />
+        <button nz-button nzType="primary" [disabled]="newProblem.trim() === ''" (click)="create()">
+          {{ 'QUALITY_NCR.OPEN_ANALYSIS' | translate }}
+        </button>
       </div>
     }
 
     @for (analysis of analyses(); track analysis.id) {
-      <nz-card class="main-card" [nzTitle]="('QUALITY_NCR.METHOD_' + analysis.method.toUpperCase() | translate) + ' · ' + analysis.problem_statement" [nzExtra]="extra">
+      <nz-card
+        class="main-card"
+        [nzTitle]="
+          ('QUALITY_NCR.METHOD_' + analysis.method.toUpperCase() | translate) +
+          ' · ' +
+          analysis.problem_statement
+        "
+        [nzExtra]="extra"
+      >
         <ng-template #extra>
-          <nz-tag [nzColor]="analysis.status === 'concluded' ? 'green' : 'blue'">{{ 'QUALITY_NCR.ANALYSIS_' + analysis.status.toUpperCase() | translate }}</nz-tag>
+          <nz-tag [nzColor]="analysis.status === 'concluded' ? 'green' : 'blue'">{{
+            'QUALITY_NCR.ANALYSIS_' + analysis.status.toUpperCase() | translate
+          }}</nz-tag>
         </ng-template>
 
         @let draft = drafts()[analysis.id];
         @if (draft) {
           @switch (analysis.method) {
             @case ('five_whys') {
-              <app-ncr-five-whys [content]="asFiveWhys(draft.content)" (contentChange)="setContent(analysis.id, $event)" [readonly]="!editable()" />
+              <app-ncr-five-whys
+                [content]="asFiveWhys(draft.content)"
+                (contentChange)="setContent(analysis.id, $event)"
+                [readonly]="!editable()"
+              />
             }
             @case ('ishikawa') {
-              <app-ncr-ishikawa [content]="asIshikawa(draft.content)" (contentChange)="setContent(analysis.id, $event)" [problem]="draft.problem_statement" [readonly]="!editable()" />
+              <app-ncr-ishikawa
+                [content]="asIshikawa(draft.content)"
+                (contentChange)="setContent(analysis.id, $event)"
+                [problem]="draft.problem_statement"
+                [readonly]="!editable()"
+              />
             }
             @case ('eight_d') {
-              <app-ncr-eight-d [content]="asEightD(draft.content)" (contentChange)="setContent(analysis.id, $event)" [analyses]="analyses()" [currentId]="analysis.id" [readonly]="!editable()" />
+              <app-ncr-eight-d
+                [content]="asEightD(draft.content)"
+                (contentChange)="setContent(analysis.id, $event)"
+                [analyses]="analyses()"
+                [currentId]="analysis.id"
+                [readonly]="!editable()"
+              />
             }
           }
 
           <div class="form-row" style="margin-top: 16px">
-            <textarea nz-input rows="2" [disabled]="!editable()" [ngModel]="draft.root_cause" (ngModelChange)="setField(analysis.id, 'root_cause', $event)" [placeholder]="'QUALITY_NCR.ROOT_CAUSE' | translate" maxlength="4000"></textarea>
-            <textarea nz-input rows="2" [disabled]="!editable()" [ngModel]="draft.verification_notes" (ngModelChange)="setField(analysis.id, 'verification_notes', $event)" [placeholder]="'QUALITY_NCR.VERIFICATION_NOTES' | translate" maxlength="4000"></textarea>
+            <textarea
+              nz-input
+              rows="2"
+              [disabled]="!editable()"
+              [ngModel]="draft.root_cause"
+              (ngModelChange)="setField(analysis.id, 'root_cause', $event)"
+              [placeholder]="'QUALITY_NCR.ROOT_CAUSE' | translate"
+              maxlength="4000"
+            ></textarea>
+            <textarea
+              nz-input
+              rows="2"
+              [disabled]="!editable()"
+              [ngModel]="draft.verification_notes"
+              (ngModelChange)="setField(analysis.id, 'verification_notes', $event)"
+              [placeholder]="'QUALITY_NCR.VERIFICATION_NOTES' | translate"
+              maxlength="4000"
+            ></textarea>
           </div>
 
           @if (editable()) {
             <div class="toolbar" style="margin-top: 12px">
-              <button nz-button nzType="primary" (click)="save(analysis)">{{ 'QUALITY_NCR.SAVE' | translate }}</button>
-              <button nz-button (click)="conclude(analysis)">{{ 'QUALITY_NCR.CONCLUDE_ANALYSIS' | translate }}</button>
-              <button nz-button nzDanger (click)="remove(analysis)">{{ 'QUALITY_NCR.DELETE' | translate }}</button>
+              <button nz-button nzType="primary" (click)="save(analysis)">
+                {{ 'QUALITY_NCR.SAVE' | translate }}
+              </button>
+              <button nz-button (click)="conclude(analysis)">
+                {{ 'QUALITY_NCR.CONCLUDE_ANALYSIS' | translate }}
+              </button>
+              <button nz-button nzDanger (click)="remove(analysis)">
+                {{ 'QUALITY_NCR.DELETE' | translate }}
+              </button>
             </div>
           }
         }
@@ -154,12 +220,19 @@ export class NcrRcaComponent {
   }
 
   setField(id: string, field: 'root_cause' | 'verification_notes', value: string): void {
-    this.edits.update((current) => ({ ...current, [id]: { ...this.drafts()[id], [field]: value } }));
+    this.edits.update((current) => ({
+      ...current,
+      [id]: { ...this.drafts()[id], [field]: value },
+    }));
   }
 
   create(): void {
     this.api
-      .createAnalysis(this.nonconformityId(), { method: this.newMethod, problem_statement: this.newProblem.trim(), content: emptyContent(this.newMethod) })
+      .createAnalysis(this.nonconformityId(), {
+        method: this.newMethod,
+        problem_statement: this.newProblem.trim(),
+        content: emptyContent(this.newMethod),
+      })
       .subscribe({
         next: () => {
           this.newProblem = '';
@@ -178,15 +251,27 @@ export class NcrRcaComponent {
         verification_notes: blankToNull(draft.verification_notes),
         content: draft.content,
       })
-      .subscribe({ next: () => this.done(analysis.id), error: (error: unknown) => this.fail(error) });
+      .subscribe({
+        next: () => this.done(analysis.id),
+        error: (error: unknown) => this.fail(error),
+      });
   }
 
   conclude(analysis: NcrAnalysis): void {
     const draft = this.drafts()[analysis.id];
     this.api
-      .updateAnalysis(analysis.id, { problem_statement: draft.problem_statement, root_cause: blankToNull(draft.root_cause), verification_notes: blankToNull(draft.verification_notes), content: draft.content })
+      .updateAnalysis(analysis.id, {
+        problem_statement: draft.problem_statement,
+        root_cause: blankToNull(draft.root_cause),
+        verification_notes: blankToNull(draft.verification_notes),
+        content: draft.content,
+      })
       .subscribe({
-        next: () => this.api.concludeAnalysis(analysis.id, blankToNull(draft.root_cause)).subscribe({ next: () => this.done(analysis.id), error: (error: unknown) => this.fail(error) }),
+        next: () =>
+          this.api.concludeAnalysis(analysis.id, blankToNull(draft.root_cause)).subscribe({
+            next: () => this.done(analysis.id),
+            error: (error: unknown) => this.fail(error),
+          }),
         error: (error: unknown) => this.fail(error),
       });
   }
@@ -195,13 +280,19 @@ export class NcrRcaComponent {
     this.modal.confirm({
       nzTitle: this.translate.instant('QUALITY_NCR.CONFIRM_DELETE_ANALYSIS'),
       nzOkDanger: true,
-      nzOnOk: () => this.api.deleteAnalysis(analysis.id).subscribe({ next: () => this.done(analysis.id), error: (error: unknown) => this.fail(error) }),
+      nzOnOk: () =>
+        this.api.deleteAnalysis(analysis.id).subscribe({
+          next: () => this.done(analysis.id),
+          error: (error: unknown) => this.fail(error),
+        }),
     });
   }
 
   private done(id?: string): void {
     if (id) {
-      this.edits.update((current) => Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)));
+      this.edits.update((current) =>
+        Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)),
+      );
     }
 
     this.message.success(this.translate.instant('QUALITY_NCR.SAVED'));

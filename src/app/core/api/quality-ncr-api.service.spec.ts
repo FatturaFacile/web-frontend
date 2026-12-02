@@ -11,7 +11,9 @@ describe('QualityNcrApiService', () => {
   const base = `${environment.apiBaseUrl}/quality`;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     api = TestBed.inject(QualityNcrApiService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -89,8 +91,18 @@ describe('QualityNcrApiService', () => {
   it('manages the root cause analyses', () => {
     api.listAnalyses('n1').subscribe();
     expectCall('GET', '/nonconformities/n1/analyses');
-    api.createAnalysis('n1', { method: 'five_whys', problem_statement: 'P', content: { whys: [{ question: null, answer: 'a' }] } }).subscribe();
-    expectCall('POST', '/nonconformities/n1/analyses', { method: 'five_whys', problem_statement: 'P', content: { whys: [{ question: null, answer: 'a' }] } });
+    api
+      .createAnalysis('n1', {
+        method: 'five_whys',
+        problem_statement: 'P',
+        content: { whys: [{ question: null, answer: 'a' }] },
+      })
+      .subscribe();
+    expectCall('POST', '/nonconformities/n1/analyses', {
+      method: 'five_whys',
+      problem_statement: 'P',
+      content: { whys: [{ question: null, answer: 'a' }] },
+    });
     api.updateAnalysis('a1', { root_cause: 'R' }).subscribe();
     expectCall('PUT', '/analyses/a1', { root_cause: 'R' });
     api.concludeAnalysis('a1', 'R').subscribe();
@@ -100,12 +112,35 @@ describe('QualityNcrApiService', () => {
   });
 
   it('schedules and records the delayed effectiveness check', () => {
-    api.scheduleVerification('c1', { effectiveness_check_due_date: null, verification_delay_days: 60, verification_criteria: 'No returns' }).subscribe();
-    expectCall('POST', '/capa-actions/c1/schedule-verification', { effectiveness_check_due_date: null, verification_delay_days: 60, verification_criteria: 'No returns' });
-    api.verifyEffectiveness('c1', { result: 'not_effective', notes: 'Two returns', raise_follow_up: true }).subscribe();
-    expectCall('POST', '/capa-actions/c1/verify-effectiveness', { result: 'not_effective', notes: 'Two returns', raise_follow_up: true });
+    api
+      .scheduleVerification('c1', {
+        effectiveness_check_due_date: null,
+        verification_delay_days: 60,
+        verification_criteria: 'No returns',
+      })
+      .subscribe();
+    expectCall('POST', '/capa-actions/c1/schedule-verification', {
+      effectiveness_check_due_date: null,
+      verification_delay_days: 60,
+      verification_criteria: 'No returns',
+    });
+    api
+      .verifyEffectiveness('c1', {
+        result: 'not_effective',
+        notes: 'Two returns',
+        raise_follow_up: true,
+      })
+      .subscribe();
+    expectCall('POST', '/capa-actions/c1/verify-effectiveness', {
+      result: 'not_effective',
+      notes: 'Two returns',
+      raise_follow_up: true,
+    });
     api.completeCapa('c1', 'Done', '2027-09-01').subscribe();
-    expectCall('POST', '/capa-actions/c1/complete', { implementation_notes: 'Done', effectiveness_check_due_date: '2027-09-01' });
+    expectCall('POST', '/capa-actions/c1/complete', {
+      implementation_notes: 'Done',
+      effectiveness_check_due_date: '2027-09-01',
+    });
     api.listCapa({ pending_verification: true }).subscribe();
     const req = http.expectOne((r) => r.url === `${base}/capa-actions`);
     expect(req.request.params.get('pending_verification')).toBe('true');

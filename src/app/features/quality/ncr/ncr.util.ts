@@ -25,7 +25,11 @@ export const NCR_STATUS_COLORS: Readonly<Record<NcrStatus, string>> = {
   cancelled: 'default',
 };
 
-export const NCR_SEVERITY_COLORS: Readonly<Record<NcrSeverity, string>> = { minor: 'default', major: 'orange', critical: 'red' };
+export const NCR_SEVERITY_COLORS: Readonly<Record<NcrSeverity, string>> = {
+  minor: 'default',
+  major: 'orange',
+  critical: 'red',
+};
 
 export const CAPA_STATUS_COLORS: Readonly<Record<NcrCapaStatus, string>> = {
   open: 'blue',
@@ -55,7 +59,11 @@ export function emptyFiveWhys(): FiveWhysContent {
 }
 
 export function emptyIshikawa(): IshikawaContent {
-  return { categories: Object.fromEntries(ISHIKAWA_CATEGORIES.map((category) => [category, []])) as unknown as IshikawaContent['categories'] };
+  return {
+    categories: Object.fromEntries(
+      ISHIKAWA_CATEGORIES.map((category) => [category, []]),
+    ) as unknown as IshikawaContent['categories'],
+  };
 }
 
 export function emptyEightD(): EightDContent {
@@ -84,7 +92,15 @@ export function emptyContent(method: NcrRcaMethod): NcrRcaContent {
 
 /** Number of identified causes (main plus sub causes) of a fishbone. */
 export function ishikawaCauseCount(content: IshikawaContent): number {
-  return ISHIKAWA_CATEGORIES.reduce((total, category) => total + (content.categories[category] ?? []).reduce((sum, cause) => sum + 1 + cause.sub_causes.length, 0), 0);
+  return ISHIKAWA_CATEGORIES.reduce(
+    (total, category) =>
+      total +
+      (content.categories[category] ?? []).reduce(
+        (sum, cause) => sum + 1 + cause.sub_causes.length,
+        0,
+      ),
+    0,
+  );
 }
 
 export interface FishboneBone {
@@ -132,5 +148,7 @@ export function formatBytes(bytes: number): string {
     return `${bytes} B`;
   }
 
-  return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return bytes < 1024 * 1024
+    ? `${(bytes / 1024).toFixed(1)} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }

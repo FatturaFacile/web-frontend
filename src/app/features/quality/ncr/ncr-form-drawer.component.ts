@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, OnInit, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
@@ -31,25 +41,55 @@ import { apiErrorText, blankToNull, decimalOrNull, todayIso } from '../../fleet/
 
 const UUID_PATTERN = /^[0-9a-fA-F-]{36}$/;
 
-const contactLabel = (contact: ContactResource): string => contact.company_name || [contact.first_name, contact.last_name].filter(Boolean).join(' ') || contact.id;
+const contactLabel = (contact: ContactResource): string =>
+  contact.company_name ||
+  [contact.first_name, contact.last_name].filter(Boolean).join(' ') ||
+  contact.id;
 
 /** Raise or edit a non-conformity: record, links to partner / product / lot / orders, containment and cost of non-quality. */
 @Component({
   selector: 'app-ncr-form-drawer',
   styleUrl: './ncr.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, NzButtonModule, NzDrawerModule, NzFormModule, NzInputModule, NzSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    NzButtonModule,
+    NzDrawerModule,
+    NzFormModule,
+    NzInputModule,
+    NzSelectModule,
+  ],
   template: `
-    <nz-drawer [nzVisible]="visible()" [nzWidth]="720" [nzTitle]="(record() ? 'QUALITY_NCR.EDIT_NCR' : 'QUALITY_NCR.NEW_NCR') | translate" (nzOnClose)="closed.emit()">
+    <nz-drawer
+      [nzVisible]="visible()"
+      [nzWidth]="720"
+      [nzTitle]="(record() ? 'QUALITY_NCR.EDIT_NCR' : 'QUALITY_NCR.NEW_NCR') | translate"
+      (nzOnClose)="closed.emit()"
+    >
       <ng-container *nzDrawerContent>
         <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="save()">
           <nz-form-item>
-            <nz-form-label nzRequired nzFor="ncr-title">{{ 'QUALITY_NCR.TITLE' | translate }}</nz-form-label>
-            <nz-form-control><input nz-input id="ncr-title" formControlName="title" maxlength="190" /></nz-form-control>
+            <nz-form-label nzRequired nzFor="ncr-title">{{
+              'QUALITY_NCR.TITLE' | translate
+            }}</nz-form-label>
+            <nz-form-control
+              ><input nz-input id="ncr-title" formControlName="title" maxlength="190"
+            /></nz-form-control>
           </nz-form-item>
           <nz-form-item>
-            <nz-form-label nzFor="ncr-description">{{ 'QUALITY_NCR.DESCRIPTION' | translate }}</nz-form-label>
-            <nz-form-control><textarea nz-input id="ncr-description" rows="3" formControlName="description" maxlength="4000"></textarea></nz-form-control>
+            <nz-form-label nzFor="ncr-description">{{
+              'QUALITY_NCR.DESCRIPTION' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <textarea
+                nz-input
+                id="ncr-description"
+                rows="3"
+                formControlName="description"
+                maxlength="4000"
+              ></textarea>
+            </nz-form-control>
           </nz-form-item>
 
           <div class="form-row">
@@ -59,7 +99,10 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
                 <nz-form-control>
                   <nz-select formControlName="source">
                     @for (source of sources; track source) {
-                      <nz-option [nzValue]="source" [nzLabel]="'QUALITY_NCR.SOURCE_' + source.toUpperCase() | translate"></nz-option>
+                      <nz-option
+                        [nzValue]="source"
+                        [nzLabel]="'QUALITY_NCR.SOURCE_' + source.toUpperCase() | translate"
+                      ></nz-option>
                     }
                   </nz-select>
                 </nz-form-control>
@@ -70,7 +113,10 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
               <nz-form-control>
                 <nz-select formControlName="severity">
                   @for (severity of severities; track severity) {
-                    <nz-option [nzValue]="severity" [nzLabel]="'QUALITY_NCR.SEVERITY_' + severity.toUpperCase() | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="severity"
+                      [nzLabel]="'QUALITY_NCR.SEVERITY_' + severity.toUpperCase() | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </nz-form-control>
@@ -80,7 +126,10 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
               <nz-form-control>
                 <nz-select formControlName="priority">
                   @for (priority of priorities; track priority) {
-                    <nz-option [nzValue]="priority" [nzLabel]="'QUALITY_NCR.PRIORITY_' + priority.toUpperCase() | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="priority"
+                      [nzLabel]="'QUALITY_NCR.PRIORITY_' + priority.toUpperCase() | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </nz-form-control>
@@ -90,17 +139,29 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
           <div class="form-row">
             @if (!record()) {
               <nz-form-item>
-                <nz-form-label nzFor="ncr-detected">{{ 'QUALITY_NCR.DETECTED_AT' | translate }}</nz-form-label>
-                <nz-form-control><input nz-input id="ncr-detected" type="date" formControlName="detected_at" /></nz-form-control>
+                <nz-form-label nzFor="ncr-detected">{{
+                  'QUALITY_NCR.DETECTED_AT' | translate
+                }}</nz-form-label>
+                <nz-form-control
+                  ><input nz-input id="ncr-detected" type="date" formControlName="detected_at"
+                /></nz-form-control>
               </nz-form-item>
             }
             <nz-form-item>
-              <nz-form-label nzFor="ncr-due">{{ 'QUALITY_NCR.DUE_DATE' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-due" type="date" formControlName="due_date" /></nz-form-control>
+              <nz-form-label nzFor="ncr-due">{{
+                'QUALITY_NCR.DUE_DATE' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-due" type="date" formControlName="due_date"
+              /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-department">{{ 'QUALITY_NCR.DEPARTMENT' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-department" formControlName="department" maxlength="120" /></nz-form-control>
+              <nz-form-label nzFor="ncr-department">{{
+                'QUALITY_NCR.DEPARTMENT' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-department" formControlName="department" maxlength="120"
+              /></nz-form-control>
             </nz-form-item>
           </div>
 
@@ -120,7 +181,13 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
             <nz-form-item>
               <nz-form-label>{{ 'QUALITY_NCR.PARTNER' | translate }}</nz-form-label>
               <nz-form-control>
-                <nz-select formControlName="contact_id" nzAllowClear nzShowSearch nzServerSearch (nzOnSearch)="searchContacts($event)">
+                <nz-select
+                  formControlName="contact_id"
+                  nzAllowClear
+                  nzShowSearch
+                  nzServerSearch
+                  (nzOnSearch)="searchContacts($event)"
+                >
                   @for (contact of contacts(); track contact.id) {
                     <nz-option [nzValue]="contact.id" [nzLabel]="label(contact)"></nz-option>
                   }
@@ -130,9 +197,18 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
             <nz-form-item>
               <nz-form-label>{{ 'QUALITY_NCR.PRODUCT' | translate }}</nz-form-label>
               <nz-form-control>
-                <nz-select formControlName="product_id" nzAllowClear nzShowSearch nzServerSearch (nzOnSearch)="searchProducts($event)">
+                <nz-select
+                  formControlName="product_id"
+                  nzAllowClear
+                  nzShowSearch
+                  nzServerSearch
+                  (nzOnSearch)="searchProducts($event)"
+                >
                   @for (product of products(); track product.id) {
-                    <nz-option [nzValue]="product.id" [nzLabel]="product.sku + ' · ' + product.name"></nz-option>
+                    <nz-option
+                      [nzValue]="product.id"
+                      [nzLabel]="product.sku + ' · ' + product.name"
+                    ></nz-option>
                   }
                 </nz-select>
               </nz-form-control>
@@ -140,32 +216,56 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
           </div>
           <div class="form-row">
             <nz-form-item>
-              <nz-form-label nzFor="ncr-lot">{{ 'QUALITY_NCR.LOT_NUMBER' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-lot" formControlName="lot_number" maxlength="80" /></nz-form-control>
+              <nz-form-label nzFor="ncr-lot">{{
+                'QUALITY_NCR.LOT_NUMBER' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-lot" formControlName="lot_number" maxlength="80"
+              /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-lot-id">{{ 'QUALITY_NCR.STOCK_LOT_ID' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-lot-id" formControlName="stock_lot_id" maxlength="36" /></nz-form-control>
-            </nz-form-item>
-          </div>
-          <div class="form-row">
-            <nz-form-item>
-              <nz-form-label nzFor="ncr-po">{{ 'QUALITY_NCR.PURCHASE_ORDER_ID' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-po" formControlName="purchase_order_id" maxlength="36" /></nz-form-control>
-            </nz-form-item>
-            <nz-form-item>
-              <nz-form-label nzFor="ncr-so">{{ 'QUALITY_NCR.SALES_ORDER_ID' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-so" formControlName="sales_order_id" maxlength="36" /></nz-form-control>
+              <nz-form-label nzFor="ncr-lot-id">{{
+                'QUALITY_NCR.STOCK_LOT_ID' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-lot-id" formControlName="stock_lot_id" maxlength="36"
+              /></nz-form-control>
             </nz-form-item>
           </div>
           <div class="form-row">
             <nz-form-item>
-              <nz-form-label nzFor="ncr-mo">{{ 'QUALITY_NCR.PRODUCTION_ORDER_ID' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-mo" formControlName="production_order_id" maxlength="36" /></nz-form-control>
+              <nz-form-label nzFor="ncr-po">{{
+                'QUALITY_NCR.PURCHASE_ORDER_ID' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-po" formControlName="purchase_order_id" maxlength="36"
+              /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-plan">{{ 'QUALITY_NCR.INSPECTION_PLAN_ID' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-plan" formControlName="inspection_plan_id" maxlength="36" /></nz-form-control>
+              <nz-form-label nzFor="ncr-so">{{
+                'QUALITY_NCR.SALES_ORDER_ID' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-so" formControlName="sales_order_id" maxlength="36"
+              /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="form-row">
+            <nz-form-item>
+              <nz-form-label nzFor="ncr-mo">{{
+                'QUALITY_NCR.PRODUCTION_ORDER_ID' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-mo" formControlName="production_order_id" maxlength="36"
+              /></nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="ncr-plan">{{
+                'QUALITY_NCR.INSPECTION_PLAN_ID' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-plan" formControlName="inspection_plan_id" maxlength="36"
+              /></nz-form-control>
             </nz-form-item>
           </div>
 
@@ -176,38 +276,86 @@ const contactLabel = (contact: ContactResource): string => contact.company_name 
               <nz-form-control>
                 <nz-select formControlName="containment_type" nzAllowClear>
                   @for (type of containmentTypes; track type) {
-                    <nz-option [nzValue]="type" [nzLabel]="'QUALITY_NCR.CONTAINMENT_' + type.toUpperCase() | translate"></nz-option>
+                    <nz-option
+                      [nzValue]="type"
+                      [nzLabel]="'QUALITY_NCR.CONTAINMENT_' + type.toUpperCase() | translate"
+                    ></nz-option>
                   }
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-affected">{{ 'QUALITY_NCR.AFFECTED_QUANTITY' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-affected" type="number" min="0" formControlName="affected_quantity" /></nz-form-control>
+              <nz-form-label nzFor="ncr-affected">{{
+                'QUALITY_NCR.AFFECTED_QUANTITY' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input
+                  nz-input
+                  id="ncr-affected"
+                  type="number"
+                  min="0"
+                  formControlName="affected_quantity"
+              /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-blocked">{{ 'QUALITY_NCR.BLOCKED_QUANTITY' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-blocked" type="number" min="0" formControlName="blocked_quantity" /></nz-form-control>
+              <nz-form-label nzFor="ncr-blocked">{{
+                'QUALITY_NCR.BLOCKED_QUANTITY' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input
+                  nz-input
+                  id="ncr-blocked"
+                  type="number"
+                  min="0"
+                  formControlName="blocked_quantity"
+              /></nz-form-control>
             </nz-form-item>
           </div>
           <nz-form-item>
-            <nz-form-label nzFor="ncr-containment">{{ 'QUALITY_NCR.CONTAINMENT_ACTION' | translate }}</nz-form-label>
-            <nz-form-control><textarea nz-input id="ncr-containment" rows="3" formControlName="containment_action" maxlength="4000"></textarea></nz-form-control>
+            <nz-form-label nzFor="ncr-containment">{{
+              'QUALITY_NCR.CONTAINMENT_ACTION' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <textarea
+                nz-input
+                id="ncr-containment"
+                rows="3"
+                formControlName="containment_action"
+                maxlength="4000"
+              ></textarea>
+            </nz-form-control>
           </nz-form-item>
           <div class="form-row">
             <nz-form-item>
-              <nz-form-label nzFor="ncr-cost">{{ 'QUALITY_NCR.NON_QUALITY_COST' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-cost" type="number" min="0" formControlName="non_quality_cost" /></nz-form-control>
+              <nz-form-label nzFor="ncr-cost">{{
+                'QUALITY_NCR.NON_QUALITY_COST' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input
+                  nz-input
+                  id="ncr-cost"
+                  type="number"
+                  min="0"
+                  formControlName="non_quality_cost"
+              /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="ncr-currency">{{ 'QUALITY_NCR.CURRENCY' | translate }}</nz-form-label>
-              <nz-form-control><input nz-input id="ncr-currency" formControlName="cost_currency" maxlength="3" /></nz-form-control>
+              <nz-form-label nzFor="ncr-currency">{{
+                'QUALITY_NCR.CURRENCY' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                ><input nz-input id="ncr-currency" formControlName="cost_currency" maxlength="3"
+              /></nz-form-control>
             </nz-form-item>
           </div>
 
           <div class="drawer-actions">
-            <button nz-button type="button" (click)="closed.emit()">{{ 'QUALITY_NCR.CANCEL' | translate }}</button>
-            <button nz-button nzType="primary" type="submit" [disabled]="form.invalid || saving()">{{ 'QUALITY_NCR.SAVE' | translate }}</button>
+            <button nz-button type="button" (click)="closed.emit()">
+              {{ 'QUALITY_NCR.CANCEL' | translate }}
+            </button>
+            <button nz-button nzType="primary" type="submit" [disabled]="form.invalid || saving()">
+              {{ 'QUALITY_NCR.SAVE' | translate }}
+            </button>
           </div>
         </form>
       </ng-container>
@@ -275,17 +423,26 @@ export class NcrFormDrawerComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.settings.getTenantUsers().subscribe({ next: (response) => this.users.set(response.data), error: () => this.users.set([]) });
+    this.settings.getTenantUsers().subscribe({
+      next: (response) => this.users.set(response.data),
+      error: () => this.users.set([]),
+    });
     this.searchContacts('');
     this.searchProducts('');
   }
 
   searchContacts(term: string): void {
-    this.crm.getContacts({ search: term, per_page: 20 }).subscribe({ next: (response) => this.contacts.set(response.data), error: () => this.contacts.set([]) });
+    this.crm.getContacts({ search: term, per_page: 20 }).subscribe({
+      next: (response) => this.contacts.set(response.data),
+      error: () => this.contacts.set([]),
+    });
   }
 
   searchProducts(term: string): void {
-    this.inventory.getProducts({ search: term, per_page: 20 }).subscribe({ next: (response) => this.products.set(response.data), error: () => this.products.set([]) });
+    this.inventory.getProducts({ search: term, per_page: 20 }).subscribe({
+      next: (response) => this.products.set(response.data),
+      error: () => this.products.set([]),
+    });
   }
 
   save(): void {
@@ -294,7 +451,9 @@ export class NcrFormDrawerComponent implements OnInit {
     }
 
     const record = this.record();
-    const request$ = record ? this.api.update(record.id, this.payload(false)) : this.api.create(this.payload(true));
+    const request$ = record
+      ? this.api.update(record.id, this.payload(false))
+      : this.api.create(this.payload(true));
     this.saving.set(true);
     request$.subscribe({
       next: (response) => {
@@ -304,7 +463,9 @@ export class NcrFormDrawerComponent implements OnInit {
       },
       error: (error: unknown) => {
         this.saving.set(false);
-        this.message.error(apiErrorText(error) ?? this.translate.instant('QUALITY_NCR.ACTION_ERROR'));
+        this.message.error(
+          apiErrorText(error) ?? this.translate.instant('QUALITY_NCR.ACTION_ERROR'),
+        );
       },
     });
   }
@@ -335,7 +496,9 @@ export class NcrFormDrawerComponent implements OnInit {
       cost_currency: blankToNull(value.cost_currency)?.toUpperCase() ?? null,
     };
 
-    return creating ? { ...payload, source: value.source, detected_at: blankToNull(value.detected_at) } : payload;
+    return creating
+      ? { ...payload, source: value.source, detected_at: blankToNull(value.detected_at) }
+      : payload;
   }
 
   private reset(record: NcrRecord | null): void {

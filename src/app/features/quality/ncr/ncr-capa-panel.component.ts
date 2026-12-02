@@ -1,7 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, OnInit, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -48,7 +58,7 @@ const DELAYS = [30, 60, 90] as const;
     NcrEvidenceComponent,
     TranslatePipe,
     NzButtonModule,
-    NzCheckboxModule,
+
     NzEmptyModule,
     NzInputModule,
     NzModalModule,
@@ -59,31 +69,94 @@ const DELAYS = [30, 60, 90] as const;
   template: `
     <div class="toolbar">
       @if (standalone()) {
-        <input nz-input class="search" [placeholder]="'QUALITY_NCR.SEARCH' | translate" [ngModel]="filters().q" (ngModelChange)="patch({ q: $event })" />
-        <nz-select nzAllowClear style="width: 190px" [nzPlaceHolder]="'QUALITY_NCR.STATUS' | translate" [ngModel]="filters().status" (ngModelChange)="patch({ status: $event })">
+        <input
+          nz-input
+          class="search"
+          [placeholder]="'QUALITY_NCR.SEARCH' | translate"
+          [ngModel]="filters().q"
+          (ngModelChange)="patch({ q: $event })"
+        />
+        <nz-select
+          nzAllowClear
+          style="width: 190px"
+          [nzPlaceHolder]="'QUALITY_NCR.STATUS' | translate"
+          [ngModel]="filters().status"
+          (ngModelChange)="patch({ status: $event })"
+        >
           @for (status of statuses; track status) {
-            <nz-option [nzValue]="status" [nzLabel]="'QUALITY_NCR.CAPA_STATUS_' + status.toUpperCase() | translate"></nz-option>
+            <nz-option
+              [nzValue]="status"
+              [nzLabel]="'QUALITY_NCR.CAPA_STATUS_' + status.toUpperCase() | translate"
+            ></nz-option>
           }
         </nz-select>
-        <nz-select nzAllowClear style="width: 150px" [nzPlaceHolder]="'QUALITY_NCR.CAPA_TYPE' | translate" [ngModel]="filters().type" (ngModelChange)="patch({ type: $event })">
-          <nz-option nzValue="corrective" [nzLabel]="'QUALITY_NCR.TYPE_CORRECTIVE' | translate"></nz-option>
-          <nz-option nzValue="preventive" [nzLabel]="'QUALITY_NCR.TYPE_PREVENTIVE' | translate"></nz-option>
+        <nz-select
+          nzAllowClear
+          style="width: 150px"
+          [nzPlaceHolder]="'QUALITY_NCR.CAPA_TYPE' | translate"
+          [ngModel]="filters().type"
+          (ngModelChange)="patch({ type: $event })"
+        >
+          <nz-option
+            nzValue="corrective"
+            [nzLabel]="'QUALITY_NCR.TYPE_CORRECTIVE' | translate"
+          ></nz-option>
+          <nz-option
+            nzValue="preventive"
+            [nzLabel]="'QUALITY_NCR.TYPE_PREVENTIVE' | translate"
+          ></nz-option>
         </nz-select>
-        <nz-select nzAllowClear nzShowSearch style="width: 180px" [nzPlaceHolder]="'QUALITY_NCR.ASSIGNEE' | translate" [ngModel]="filters().owner_id" (ngModelChange)="patch({ owner_id: $event })">
+        <nz-select
+          nzAllowClear
+          nzShowSearch
+          style="width: 180px"
+          [nzPlaceHolder]="'QUALITY_NCR.ASSIGNEE' | translate"
+          [ngModel]="filters().owner_id"
+          (ngModelChange)="patch({ owner_id: $event })"
+        >
           @for (user of users(); track user.id) {
             <nz-option [nzValue]="user.id" [nzLabel]="user.name"></nz-option>
           }
         </nz-select>
-        <button nz-button [nzType]="filters().overdue ? 'primary' : 'default'" (click)="patch({ overdue: !filters().overdue })">{{ 'QUALITY_NCR.ONLY_OVERDUE' | translate }}</button>
-        <button nz-button [nzType]="filters().pending_verification ? 'primary' : 'default'" (click)="patch({ pending_verification: !filters().pending_verification })">{{ 'QUALITY_NCR.ONLY_PENDING_CHECK' | translate }}</button>
-        <button nz-button [nzType]="filters().verification_overdue ? 'primary' : 'default'" (click)="patch({ verification_overdue: !filters().verification_overdue })">{{ 'QUALITY_NCR.ONLY_CHECK_OVERDUE' | translate }}</button>
+        <button
+          nz-button
+          [nzType]="filters().overdue ? 'primary' : 'default'"
+          (click)="patch({ overdue: !filters().overdue })"
+        >
+          {{ 'QUALITY_NCR.ONLY_OVERDUE' | translate }}
+        </button>
+        <button
+          nz-button
+          [nzType]="filters().pending_verification ? 'primary' : 'default'"
+          (click)="patch({ pending_verification: !filters().pending_verification })"
+        >
+          {{ 'QUALITY_NCR.ONLY_PENDING_CHECK' | translate }}
+        </button>
+        <button
+          nz-button
+          [nzType]="filters().verification_overdue ? 'primary' : 'default'"
+          (click)="patch({ verification_overdue: !filters().verification_overdue })"
+        >
+          {{ 'QUALITY_NCR.ONLY_CHECK_OVERDUE' | translate }}
+        </button>
       }
       @if (editable()) {
-        <button nz-button nzType="primary" (click)="openCreate()">{{ 'QUALITY_NCR.NEW_CAPA' | translate }}</button>
+        <button nz-button nzType="primary" (click)="openCreate()">
+          {{ 'QUALITY_NCR.NEW_CAPA' | translate }}
+        </button>
       }
     </div>
 
-    <nz-table nzSize="small" [nzFrontPagination]="!standalone()" [nzData]="rows()" [nzLoading]="loading()" [nzTotal]="total()" [nzPageIndex]="filters().page ?? 1" [nzPageSize]="filters().per_page ?? 25" (nzQueryParams)="onQueryParams($event)">
+    <nz-table
+      nzSize="small"
+      [nzFrontPagination]="!standalone()"
+      [nzData]="rows()"
+      [nzLoading]="loading()"
+      [nzTotal]="total()"
+      [nzPageIndex]="filters().page ?? 1"
+      [nzPageSize]="filters().per_page ?? 25"
+      (nzQueryParams)="onQueryParams($event)"
+    >
       <thead>
         <tr>
           <th>{{ 'QUALITY_NCR.NUMBER' | translate }}</th>
@@ -109,7 +182,11 @@ const DELAYS = [30, 60, 90] as const;
                 <nz-tag nzColor="red">{{ 'QUALITY_NCR.OVERDUE' | translate }}</nz-tag>
               }
             </td>
-            <td><nz-tag [nzColor]="statusColor(row.status)">{{ 'QUALITY_NCR.CAPA_STATUS_' + row.status.toUpperCase() | translate }}</nz-tag></td>
+            <td>
+              <nz-tag [nzColor]="statusColor(row.status)">{{
+                'QUALITY_NCR.CAPA_STATUS_' + row.status.toUpperCase() | translate
+              }}</nz-tag>
+            </td>
             <td>
               {{ row.effectiveness_check_due_date ?? '-' }}
               @if (row.is_verification_overdue) {
@@ -120,22 +197,64 @@ const DELAYS = [30, 60, 90] as const;
               <div class="row-actions">
                 @if (editable()) {
                   @if (row.status === 'open') {
-                    <button nz-button nzType="link" nzSize="small" (click)="run(row, 'start')">{{ 'QUALITY_NCR.ACTION_START' | translate }}</button>
+                    <button nz-button nzType="link" nzSize="small" (click)="run(row, 'start')">
+                      {{ 'QUALITY_NCR.ACTION_START' | translate }}
+                    </button>
                   }
                   @if (row.status === 'open' || row.status === 'in_progress') {
-                    <button nz-button nzType="link" nzSize="small" (click)="openDialog({ kind: 'complete', capa: row })">{{ 'QUALITY_NCR.ACTION_COMPLETE' | translate }}</button>
+                    <button
+                      nz-button
+                      nzType="link"
+                      nzSize="small"
+                      (click)="openDialog({ kind: 'complete', capa: row })"
+                    >
+                      {{ 'QUALITY_NCR.ACTION_COMPLETE' | translate }}
+                    </button>
                   }
-                  @if (row.status === 'open' || row.status === 'in_progress' || row.status === 'completed') {
-                    <button nz-button nzType="link" nzSize="small" (click)="openDialog({ kind: 'schedule', capa: row })">{{ 'QUALITY_NCR.ACTION_SCHEDULE' | translate }}</button>
+                  @if (
+                    row.status === 'open' ||
+                    row.status === 'in_progress' ||
+                    row.status === 'completed'
+                  ) {
+                    <button
+                      nz-button
+                      nzType="link"
+                      nzSize="small"
+                      (click)="openDialog({ kind: 'schedule', capa: row })"
+                    >
+                      {{ 'QUALITY_NCR.ACTION_SCHEDULE' | translate }}
+                    </button>
                   }
                   @if (row.status === 'completed') {
-                    <button nz-button nzType="link" nzSize="small" (click)="openDialog({ kind: 'verify', capa: row })">{{ 'QUALITY_NCR.ACTION_VERIFY' | translate }}</button>
+                    <button
+                      nz-button
+                      nzType="link"
+                      nzSize="small"
+                      (click)="openDialog({ kind: 'verify', capa: row })"
+                    >
+                      {{ 'QUALITY_NCR.ACTION_VERIFY' | translate }}
+                    </button>
                   }
                   @if (row.status !== 'cancelled' && row.status !== 'verified') {
-                    <button nz-button nzType="link" nzDanger nzSize="small" (click)="run(row, 'cancel')">{{ 'QUALITY_NCR.ACTION_CANCEL' | translate }}</button>
+                    <button
+                      nz-button
+                      nzType="link"
+                      nzDanger
+                      nzSize="small"
+                      (click)="run(row, 'cancel')"
+                    >
+                      {{ 'QUALITY_NCR.ACTION_CANCEL' | translate }}
+                    </button>
                   }
                 }
-                <button nz-button nzType="link" nzSize="small" (click)="openDialog({ kind: 'evidence', capa: row })">{{ 'QUALITY_NCR.TAB_EVIDENCE' | translate }}</button>
+                <button
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  (click)="openDialog({ kind: 'evidence', capa: row })"
+                >
+                  {{ 'QUALITY_NCR.TAB_EVIDENCE' | translate }}
+                </button>
               </div>
             </td>
           </tr>
@@ -146,76 +265,194 @@ const DELAYS = [30, 60, 90] as const;
       <nz-empty [nzNotFoundContent]="'QUALITY_NCR.NO_CAPA' | translate"></nz-empty>
     }
 
-    <nz-modal [nzVisible]="dialog() !== null" [nzWidth]="640" [nzTitle]="dialogTitle() | translate" [nzFooter]="dialog()?.kind === 'evidence' ? null : footer" (nzOnCancel)="dialog.set(null)">
+    <nz-modal
+      [nzVisible]="dialog() !== null"
+      [nzWidth]="640"
+      [nzTitle]="dialogTitle() | translate"
+      [nzFooter]="dialog()?.kind === 'evidence' ? null : footer"
+      (nzOnCancel)="dialog.set(null)"
+    >
       <ng-container *nzModalContent>
         @switch (dialog()?.kind) {
           @case ('create') {
             <div class="form-row">
               <nz-select [(ngModel)]="draft.type" style="width: 100%">
-                <nz-option nzValue="corrective" [nzLabel]="'QUALITY_NCR.TYPE_CORRECTIVE' | translate"></nz-option>
-                <nz-option nzValue="preventive" [nzLabel]="'QUALITY_NCR.TYPE_PREVENTIVE' | translate"></nz-option>
+                <nz-option
+                  nzValue="corrective"
+                  [nzLabel]="'QUALITY_NCR.TYPE_CORRECTIVE' | translate"
+                ></nz-option>
+                <nz-option
+                  nzValue="preventive"
+                  [nzLabel]="'QUALITY_NCR.TYPE_PREVENTIVE' | translate"
+                ></nz-option>
               </nz-select>
-              <nz-select nzShowSearch [(ngModel)]="draft.owner_id" style="width: 100%" [nzPlaceHolder]="'QUALITY_NCR.OWNER' | translate">
+              <nz-select
+                nzShowSearch
+                [(ngModel)]="draft.owner_id"
+                style="width: 100%"
+                [nzPlaceHolder]="'QUALITY_NCR.OWNER' | translate"
+              >
                 @for (user of users(); track user.id) {
                   <nz-option [nzValue]="user.id" [nzLabel]="user.name"></nz-option>
                 }
               </nz-select>
             </div>
-            <input nz-input [(ngModel)]="draft.title" [placeholder]="'QUALITY_NCR.TITLE' | translate" maxlength="190" />
-            <textarea nz-input rows="3" [(ngModel)]="draft.description" [placeholder]="'QUALITY_NCR.ACTION_PLAN' | translate" maxlength="4000"></textarea>
+            <input
+              nz-input
+              [(ngModel)]="draft.title"
+              [placeholder]="'QUALITY_NCR.TITLE' | translate"
+              maxlength="190"
+            />
+            <textarea
+              nz-input
+              rows="3"
+              [(ngModel)]="draft.description"
+              [placeholder]="'QUALITY_NCR.ACTION_PLAN' | translate"
+              maxlength="4000"
+            ></textarea>
             <div class="form-row">
-              <input nz-input type="date" [(ngModel)]="draft.due_date" [attr.aria-label]="'QUALITY_NCR.DUE_DATE' | translate" />
+              <input
+                nz-input
+                type="date"
+                [(ngModel)]="draft.due_date"
+                [attr.aria-label]="'QUALITY_NCR.DUE_DATE' | translate"
+              />
               @if (analyses().length > 0) {
-                <nz-select nzAllowClear [(ngModel)]="draft.root_cause_analysis_id" style="width: 100%" [nzPlaceHolder]="'QUALITY_NCR.ROOT_CAUSE_REF' | translate">
+                <nz-select
+                  nzAllowClear
+                  [(ngModel)]="draft.root_cause_analysis_id"
+                  style="width: 100%"
+                  [nzPlaceHolder]="'QUALITY_NCR.ROOT_CAUSE_REF' | translate"
+                >
                   @for (analysis of analyses(); track analysis.id) {
-                    <nz-option [nzValue]="analysis.id" [nzLabel]="('QUALITY_NCR.METHOD_' + analysis.method.toUpperCase() | translate) + ' · ' + analysis.problem_statement"></nz-option>
+                    <nz-option
+                      [nzValue]="analysis.id"
+                      [nzLabel]="
+                        ('QUALITY_NCR.METHOD_' + analysis.method.toUpperCase() | translate) +
+                        ' · ' +
+                        analysis.problem_statement
+                      "
+                    ></nz-option>
                   }
                 </nz-select>
               }
             </div>
             <div class="form-row">
-              <nz-select nzAllowClear [(ngModel)]="draft.delay" style="width: 100%" [nzPlaceHolder]="'QUALITY_NCR.VERIFICATION_DELAY' | translate">
+              <nz-select
+                nzAllowClear
+                [(ngModel)]="draft.delay"
+                style="width: 100%"
+                [nzPlaceHolder]="'QUALITY_NCR.VERIFICATION_DELAY' | translate"
+              >
                 @for (days of delays; track days) {
-                  <nz-option [nzValue]="days" [nzLabel]="days + ' ' + ('QUALITY_NCR.DAYS' | translate)"></nz-option>
+                  <nz-option
+                    [nzValue]="days"
+                    [nzLabel]="days + ' ' + ('QUALITY_NCR.DAYS' | translate)"
+                  ></nz-option>
                 }
               </nz-select>
-              <input nz-input type="date" [(ngModel)]="draft.check_date" [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate" />
+              <input
+                nz-input
+                type="date"
+                [(ngModel)]="draft.check_date"
+                [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate"
+              />
             </div>
-            <textarea nz-input rows="2" [(ngModel)]="draft.criteria" [placeholder]="'QUALITY_NCR.VERIFICATION_CRITERIA' | translate" maxlength="4000"></textarea>
+            <textarea
+              nz-input
+              rows="2"
+              [(ngModel)]="draft.criteria"
+              [placeholder]="'QUALITY_NCR.VERIFICATION_CRITERIA' | translate"
+              maxlength="4000"
+            ></textarea>
           }
           @case ('complete') {
-            <textarea nz-input rows="3" [(ngModel)]="draft.notes" [placeholder]="'QUALITY_NCR.IMPLEMENTATION_NOTES' | translate" maxlength="4000"></textarea>
-            <input nz-input type="date" [(ngModel)]="draft.check_date" [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate" />
+            <textarea
+              nz-input
+              rows="3"
+              [(ngModel)]="draft.notes"
+              [placeholder]="'QUALITY_NCR.IMPLEMENTATION_NOTES' | translate"
+              maxlength="4000"
+            ></textarea>
+            <input
+              nz-input
+              type="date"
+              [(ngModel)]="draft.check_date"
+              [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate"
+            />
           }
           @case ('schedule') {
             <div class="form-row">
-              <nz-select nzAllowClear [(ngModel)]="draft.delay" style="width: 100%" [nzPlaceHolder]="'QUALITY_NCR.VERIFICATION_DELAY' | translate">
+              <nz-select
+                nzAllowClear
+                [(ngModel)]="draft.delay"
+                style="width: 100%"
+                [nzPlaceHolder]="'QUALITY_NCR.VERIFICATION_DELAY' | translate"
+              >
                 @for (days of delays; track days) {
-                  <nz-option [nzValue]="days" [nzLabel]="days + ' ' + ('QUALITY_NCR.DAYS' | translate)"></nz-option>
+                  <nz-option
+                    [nzValue]="days"
+                    [nzLabel]="days + ' ' + ('QUALITY_NCR.DAYS' | translate)"
+                  ></nz-option>
                 }
               </nz-select>
-              <input nz-input type="date" [(ngModel)]="draft.check_date" [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate" />
+              <input
+                nz-input
+                type="date"
+                [(ngModel)]="draft.check_date"
+                [attr.aria-label]="'QUALITY_NCR.CHECK_DUE' | translate"
+              />
             </div>
-            <textarea nz-input rows="3" [(ngModel)]="draft.criteria" [placeholder]="'QUALITY_NCR.VERIFICATION_CRITERIA' | translate" maxlength="4000"></textarea>
+            <textarea
+              nz-input
+              rows="3"
+              [(ngModel)]="draft.criteria"
+              [placeholder]="'QUALITY_NCR.VERIFICATION_CRITERIA' | translate"
+              maxlength="4000"
+            ></textarea>
           }
           @case ('verify') {
             @if (verifyTarget(); as target) {
               @if (target.verification_criteria) {
-                <p class="muted">{{ 'QUALITY_NCR.VERIFICATION_CRITERIA' | translate }}: {{ target.verification_criteria }}</p>
+                <p class="muted">
+                  {{ 'QUALITY_NCR.VERIFICATION_CRITERIA' | translate }}:
+                  {{ target.verification_criteria }}
+                </p>
               }
             }
             <nz-select [(ngModel)]="draft.result" style="width: 100%">
-              <nz-option nzValue="effective" [nzLabel]="'QUALITY_NCR.RESULT_EFFECTIVE' | translate"></nz-option>
-              <nz-option nzValue="not_effective" [nzLabel]="'QUALITY_NCR.RESULT_NOT_EFFECTIVE' | translate"></nz-option>
+              <nz-option
+                nzValue="effective"
+                [nzLabel]="'QUALITY_NCR.RESULT_EFFECTIVE' | translate"
+              ></nz-option>
+              <nz-option
+                nzValue="not_effective"
+                [nzLabel]="'QUALITY_NCR.RESULT_NOT_EFFECTIVE' | translate"
+              ></nz-option>
             </nz-select>
-            <textarea nz-input rows="3" [(ngModel)]="draft.notes" [placeholder]="'QUALITY_NCR.VERIFICATION_EVIDENCE' | translate" maxlength="4000"></textarea>
+            <textarea
+              nz-input
+              rows="3"
+              [(ngModel)]="draft.notes"
+              [placeholder]="'QUALITY_NCR.VERIFICATION_EVIDENCE' | translate"
+              maxlength="4000"
+            ></textarea>
             @if (draft.result === 'not_effective') {
-              <label nz-checkbox [(ngModel)]="draft.raise_follow_up">{{ 'QUALITY_NCR.RAISE_FOLLOW_UP' | translate }}</label>
+              <label>
+                <input type="checkbox" [(ngModel)]="draft.raise_follow_up" />
+                {{ 'QUALITY_NCR.RAISE_FOLLOW_UP' | translate }}
+              </label>
             }
           }
           @case ('evidence') {
             @if (evidenceTarget(); as target) {
-              <app-ncr-evidence [nonconformityId]="target.nonconformity_id ?? ''" [capaId]="target.id" [evidence]="target.evidence ?? []" [editable]="editable()" (changed)="reload()" />
+              <app-ncr-evidence
+                [nonconformityId]="target.nonconformity_id ?? ''"
+                [capaId]="target.id"
+                [evidence]="target.evidence ?? []"
+                [editable]="editable()"
+                (changed)="reload()"
+              />
             }
           }
         }
@@ -223,7 +460,9 @@ const DELAYS = [30, 60, 90] as const;
     </nz-modal>
     <ng-template #footer>
       <button nz-button (click)="dialog.set(null)">{{ 'QUALITY_NCR.CANCEL' | translate }}</button>
-      <button nz-button nzType="primary" [disabled]="!canSubmit()" (click)="submit()">{{ 'QUALITY_NCR.SAVE' | translate }}</button>
+      <button nz-button nzType="primary" [disabled]="!canSubmit()" (click)="submit()">
+        {{ 'QUALITY_NCR.SAVE' | translate }}
+      </button>
     </ng-template>
   `,
 })
@@ -265,7 +504,10 @@ export class NcrCapaPanelComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.settings.getTenantUsers().subscribe({ next: (response) => this.users.set(response.data), error: () => this.users.set([]) });
+    this.settings.getTenantUsers().subscribe({
+      next: (response) => this.users.set(response.data),
+      error: () => this.users.set([]),
+    });
   }
 
   statusColor(status: NcrCapa['status']): string {
@@ -289,7 +531,10 @@ export class NcrCapaPanelComponent implements OnInit {
 
   onQueryParams(params: NzTableQueryParams): void {
     const current = this.filters();
-    if (!this.standalone() || (params.pageIndex === current.page && params.pageSize === current.per_page)) {
+    if (
+      !this.standalone() ||
+      (params.pageIndex === current.page && params.pageSize === current.per_page)
+    ) {
       return;
     }
 
@@ -300,7 +545,9 @@ export class NcrCapaPanelComponent implements OnInit {
   reload(): void {
     this.loading.set(true);
     const nonconformityId = this.nonconformityId();
-    const filters = nonconformityId ? { ...this.filters(), nonconformity_id: nonconformityId, per_page: 100 } : this.filters();
+    const filters = nonconformityId
+      ? { ...this.filters(), nonconformity_id: nonconformityId, per_page: 100 }
+      : this.filters();
     this.api.listCapa(filters).subscribe({
       next: (response) => {
         this.rows.set(response.data);
@@ -338,7 +585,11 @@ export class NcrCapaPanelComponent implements OnInit {
     const dialog = this.dialog();
     switch (dialog?.kind) {
       case 'create':
-        return this.draft.title.trim() !== '' && this.draft.owner_id !== null && this.draft.due_date !== '';
+        return (
+          this.draft.title.trim() !== '' &&
+          this.draft.owner_id !== null &&
+          this.draft.due_date !== ''
+        );
       case 'schedule':
         return this.draft.check_date !== '' || this.draft.delay !== null;
       default:
@@ -360,19 +611,31 @@ export class NcrCapaPanelComponent implements OnInit {
     const draft = this.draft;
     switch (dialog.kind) {
       case 'create':
-        this.api.createCapa(this.createPayload()).subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
+        this.api
+          .createCapa(this.createPayload())
+          .subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
         break;
       case 'complete':
-        this.api.completeCapa(dialog.capa.id, blankToNull(draft.notes), blankToNull(draft.check_date)).subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
+        this.api
+          .completeCapa(dialog.capa.id, blankToNull(draft.notes), blankToNull(draft.check_date))
+          .subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
         break;
       case 'schedule':
         this.api
-          .scheduleVerification(dialog.capa.id, { effectiveness_check_due_date: blankToNull(draft.check_date), verification_delay_days: draft.delay, verification_criteria: blankToNull(draft.criteria) })
+          .scheduleVerification(dialog.capa.id, {
+            effectiveness_check_due_date: blankToNull(draft.check_date),
+            verification_delay_days: draft.delay,
+            verification_criteria: blankToNull(draft.criteria),
+          })
           .subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
         break;
       case 'verify':
         this.api
-          .verifyEffectiveness(dialog.capa.id, { result: draft.result, notes: blankToNull(draft.notes), raise_follow_up: draft.result === 'not_effective' && draft.raise_follow_up })
+          .verifyEffectiveness(dialog.capa.id, {
+            result: draft.result,
+            notes: blankToNull(draft.notes),
+            raise_follow_up: draft.result === 'not_effective' && draft.raise_follow_up,
+          })
           .subscribe({ next: () => this.done(), error: (error: unknown) => this.fail(error) });
         break;
       case 'evidence':

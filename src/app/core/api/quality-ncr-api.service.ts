@@ -31,7 +31,9 @@ export class QualityNcrApiService {
 
   // Non-conformities
   list(filters?: NcrListFilters): Observable<NcrPage<NcrRecord[]>> {
-    return this.http.get<NcrPage<NcrRecord[]>>(`${this.base}/nonconformities`, { params: filters ? toHttpParams(filters) : undefined });
+    return this.http.get<NcrPage<NcrRecord[]>>(`${this.base}/nonconformities`, {
+      params: filters ? toHttpParams(filters) : undefined,
+    });
   }
 
   get(id: string): Observable<NcrPage<NcrRecord>> {
@@ -47,19 +49,29 @@ export class QualityNcrApiService {
   }
 
   transition(id: string, to: NcrStatus, notes?: string | null): Observable<NcrPage<NcrRecord>> {
-    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/transition`, { to, notes: notes ?? null });
+    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/transition`, {
+      to,
+      notes: notes ?? null,
+    });
   }
 
   completeContainment(id: string): Observable<NcrPage<NcrRecord>> {
-    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/complete-containment`, {});
+    return this.http.post<NcrPage<NcrRecord>>(
+      `${this.base}/nonconformities/${id}/complete-containment`,
+      {},
+    );
   }
 
   close(id: string, closureNotes?: string | null): Observable<NcrPage<NcrRecord>> {
-    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/close`, { closure_notes: closureNotes ?? null });
+    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/close`, {
+      closure_notes: closureNotes ?? null,
+    });
   }
 
   cancel(id: string, reason: string): Observable<NcrPage<NcrRecord>> {
-    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/cancel`, { reason });
+    return this.http.post<NcrPage<NcrRecord>>(`${this.base}/nonconformities/${id}/cancel`, {
+      reason,
+    });
   }
 
   timeline(id: string): Observable<NcrPage<NcrEvent[]>> {
@@ -76,12 +88,26 @@ export class QualityNcrApiService {
     return this.http.get<NcrPage<NcrEvidence[]>>(`${this.base}/nonconformities/${id}/evidence`);
   }
 
-  uploadEvidence(id: string, file: File, caption?: string | null): Observable<NcrPage<NcrEvidence>> {
-    return this.http.post<NcrPage<NcrEvidence>>(`${this.base}/nonconformities/${id}/evidence`, this.uploadBody(file, caption));
+  uploadEvidence(
+    id: string,
+    file: File,
+    caption?: string | null,
+  ): Observable<NcrPage<NcrEvidence>> {
+    return this.http.post<NcrPage<NcrEvidence>>(
+      `${this.base}/nonconformities/${id}/evidence`,
+      this.uploadBody(file, caption),
+    );
   }
 
-  uploadCapaEvidence(capaId: string, file: File, caption?: string | null): Observable<NcrPage<NcrEvidence>> {
-    return this.http.post<NcrPage<NcrEvidence>>(`${this.base}/capa-actions/${capaId}/evidence`, this.uploadBody(file, caption));
+  uploadCapaEvidence(
+    capaId: string,
+    file: File,
+    caption?: string | null,
+  ): Observable<NcrPage<NcrEvidence>> {
+    return this.http.post<NcrPage<NcrEvidence>>(
+      `${this.base}/capa-actions/${capaId}/evidence`,
+      this.uploadBody(file, caption),
+    );
   }
 
   updateEvidence(evidenceId: string, caption: string | null): Observable<NcrPage<NcrEvidence>> {
@@ -93,8 +119,14 @@ export class QualityNcrApiService {
   }
 
   /** The evidence content (authenticated request, used by the preview and the download). */
-  evidenceFile(evidenceId: string, disposition: 'inline' | 'attachment' = 'inline'): Observable<Blob> {
-    return this.http.get(`${this.base}/evidence/${evidenceId}/file`, { params: { disposition }, responseType: 'blob' });
+  evidenceFile(
+    evidenceId: string,
+    disposition: 'inline' | 'attachment' = 'inline',
+  ): Observable<Blob> {
+    return this.http.get(`${this.base}/evidence/${evidenceId}/file`, {
+      params: { disposition },
+      responseType: 'blob',
+    });
   }
 
   // Root cause analyses
@@ -103,15 +135,26 @@ export class QualityNcrApiService {
   }
 
   createAnalysis(id: string, payload: NcrAnalysisPayload): Observable<NcrPage<NcrAnalysis>> {
-    return this.http.post<NcrPage<NcrAnalysis>>(`${this.base}/nonconformities/${id}/analyses`, payload);
+    return this.http.post<NcrPage<NcrAnalysis>>(
+      `${this.base}/nonconformities/${id}/analyses`,
+      payload,
+    );
   }
 
-  updateAnalysis(analysisId: string, payload: Partial<NcrAnalysisPayload>): Observable<NcrPage<NcrAnalysis>> {
+  updateAnalysis(
+    analysisId: string,
+    payload: Partial<NcrAnalysisPayload>,
+  ): Observable<NcrPage<NcrAnalysis>> {
     return this.http.put<NcrPage<NcrAnalysis>>(`${this.base}/analyses/${analysisId}`, payload);
   }
 
-  concludeAnalysis(analysisId: string, rootCause?: string | null): Observable<NcrPage<NcrAnalysis>> {
-    return this.http.post<NcrPage<NcrAnalysis>>(`${this.base}/analyses/${analysisId}/conclude`, { root_cause: rootCause ?? null });
+  concludeAnalysis(
+    analysisId: string,
+    rootCause?: string | null,
+  ): Observable<NcrPage<NcrAnalysis>> {
+    return this.http.post<NcrPage<NcrAnalysis>>(`${this.base}/analyses/${analysisId}/conclude`, {
+      root_cause: rootCause ?? null,
+    });
   }
 
   deleteAnalysis(analysisId: string): Observable<void> {
@@ -120,7 +163,9 @@ export class QualityNcrApiService {
 
   // CAPA
   listCapa(filters?: CapaListFilters): Observable<NcrPage<NcrCapa[]>> {
-    return this.http.get<NcrPage<NcrCapa[]>>(`${this.base}/capa-actions`, { params: filters ? toHttpParams(filters) : undefined });
+    return this.http.get<NcrPage<NcrCapa[]>>(`${this.base}/capa-actions`, {
+      params: filters ? toHttpParams(filters) : undefined,
+    });
   }
 
   createCapa(payload: NcrCapaPayload): Observable<NcrPage<NcrCapa>> {
@@ -135,7 +180,11 @@ export class QualityNcrApiService {
     return this.http.post<NcrPage<NcrCapa>>(`${this.base}/capa-actions/${id}/start`, {});
   }
 
-  completeCapa(id: string, implementationNotes?: string | null, effectivenessCheckDueDate?: string | null): Observable<NcrPage<NcrCapa>> {
+  completeCapa(
+    id: string,
+    implementationNotes?: string | null,
+    effectivenessCheckDueDate?: string | null,
+  ): Observable<NcrPage<NcrCapa>> {
     return this.http.post<NcrPage<NcrCapa>>(`${this.base}/capa-actions/${id}/complete`, {
       implementation_notes: implementationNotes ?? null,
       effectiveness_check_due_date: effectivenessCheckDueDate ?? null,
@@ -146,13 +195,34 @@ export class QualityNcrApiService {
     return this.http.post<NcrPage<NcrCapa>>(`${this.base}/capa-actions/${id}/cancel`, {});
   }
 
-  scheduleVerification(id: string, payload: { effectiveness_check_due_date: string | null; verification_delay_days: number | null; verification_criteria: string | null }): Observable<NcrPage<NcrCapa>> {
-    return this.http.post<NcrPage<NcrCapa>>(`${this.base}/capa-actions/${id}/schedule-verification`, payload);
+  scheduleVerification(
+    id: string,
+    payload: {
+      effectiveness_check_due_date: string | null;
+      verification_delay_days: number | null;
+      verification_criteria: string | null;
+    },
+  ): Observable<NcrPage<NcrCapa>> {
+    return this.http.post<NcrPage<NcrCapa>>(
+      `${this.base}/capa-actions/${id}/schedule-verification`,
+      payload,
+    );
   }
 
   /** Records the effectiveness check; a not effective result can raise a follow-up action in the same step. */
-  verifyEffectiveness(id: string, payload: { result: 'effective' | 'not_effective'; notes: string | null; raise_follow_up?: boolean; follow_up_due_date?: string | null }): Observable<NcrPage<NcrCapa>> {
-    return this.http.post<NcrPage<NcrCapa>>(`${this.base}/capa-actions/${id}/verify-effectiveness`, payload);
+  verifyEffectiveness(
+    id: string,
+    payload: {
+      result: 'effective' | 'not_effective';
+      notes: string | null;
+      raise_follow_up?: boolean;
+      follow_up_due_date?: string | null;
+    },
+  ): Observable<NcrPage<NcrCapa>> {
+    return this.http.post<NcrPage<NcrCapa>>(
+      `${this.base}/capa-actions/${id}/verify-effectiveness`,
+      payload,
+    );
   }
 
   private uploadBody(file: File, caption?: string | null): FormData {
