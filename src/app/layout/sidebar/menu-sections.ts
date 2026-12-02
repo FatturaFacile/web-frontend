@@ -3036,6 +3036,42 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-clipboard-check',
             module: 'quality',
           },
+          {
+            key: 'NAV.QI_CONTROL_PLANS',
+            route: '/quality/control-plans',
+            icon: 'fa-solid fa-list-check',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_INSPECTIONS',
+            route: '/quality/inspections',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_SPC_CHARTS',
+            route: '/quality/spc-charts',
+            icon: 'fa-solid fa-chart-area',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_NCR_BOARD',
+            route: '/quality/ncrs',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_EIGHT_D',
+            route: '/quality/eight-d',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_COPQ',
+            route: '/quality/copq',
+            icon: 'fa-solid fa-coins',
+            module: 'quality',
+          },
         ],
       },
       {

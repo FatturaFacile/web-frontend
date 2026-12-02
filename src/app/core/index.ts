@@ -216,6 +216,7 @@ export * from './api/public-careers-api.service';
 export * from './api/edocument-networks-api.service';
 export * from './api/quality-api.service';
 export * from './api/quality-extra-api.service';
+export * from './api/quality-inspection-api.service';
 export * from './api/collaboration-api.service';
 export * from './api/webhooks-api.service';
 export type {

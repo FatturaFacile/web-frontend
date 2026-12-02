@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { QUALITY_INSPECTION_ROUTES } from '../quality-inspection/quality-inspection.routes';
 import { QUALITY_AUDITS_PAGE, QUALITY_CAPA_PAGE, QUALITY_NONCONFORMITIES_PAGE } from './qms.pages';
 
 export const QUALITY_ROUTES: Routes = [
@@ -38,4 +39,6 @@ export const QUALITY_ROUTES: Routes = [
     data: { breadcrumb: 'RES.PAGE.QUALITY_AUDITS', title: 'RES.PAGE.QUALITY_AUDITS', page: QUALITY_AUDITS_PAGE },
     loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
+  // Quality inspection, NCR and 8D / CAPA (Mod 066).
+  ...QUALITY_INSPECTION_ROUTES,
 ];
