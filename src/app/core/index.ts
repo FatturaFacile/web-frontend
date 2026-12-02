@@ -142,6 +142,7 @@ export * from './api/withholding-recipients-api.service';
 export * from './api/collection-remittances-api.service';
 export * from './api/responsibility-centers-api.service';
 export * from './api/transfer-pricing-api.service';
+export * from './api/financial-planning-api.service';
 export * from './api/adventure-parks-api.service';
 export * from './api/dairy-cheese-api.service';
 export * from './api/beekeeping-api.service';
