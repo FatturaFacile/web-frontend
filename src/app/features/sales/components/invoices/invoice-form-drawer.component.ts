@@ -77,6 +77,24 @@ import {
   isPreviewable,
 } from './invoice-fiscal.form';
 import { InvoiceFiscalSectionComponent } from './invoice-fiscal-section.component';
+import { keepUpperCase, paErrorOf } from '../../../public-administration/pa-codes';
+import {
+  buildPaInvoicePayload,
+  buildPaLinePayload,
+  createPaInvoiceControls,
+  createPaLineControls,
+  paInvoiceDefaults,
+  paSectionVisible,
+} from '../../../public-administration/pa-invoice.form';
+import {
+  PaInvoiceSectionComponent,
+  PaInvoiceSectionControls,
+} from '../../../public-administration/pa-invoice-section.component';
+import {
+  buildSplitPreviewRequest,
+  splitExemptionRequired,
+  splitPaymentToSend,
+} from '../../../public-administration/pa-split-payment';
 import { InvoiceTotalsBreakdownComponent } from './invoice-totals-breakdown.component';
 
 type ItemGroup = FormGroup<{
@@ -90,6 +108,8 @@ type ItemGroup = FormGroup<{
   fund_applies: FormControl<boolean>;
   competence_start_date: FormControl<string | null>;
   competence_end_date: FormControl<string | null>;
+  pa_cig: FormControl<string>;
+  pa_cup: FormControl<string>;
 }>;
 
 /** Whether a 422 carries a validation error on the `exchange_rate` field. */
@@ -126,6 +146,7 @@ function toIsoDate(d: Date): string {
     NzCheckboxModule,
     InvoiceFiscalSectionComponent,
     InvoiceTotalsBreakdownComponent,
+    PaInvoiceSectionComponent,
     CrossBorderFieldsComponent,
     CompetencePeriodPickerComponent,
     DocumentCurrencyRateFieldComponent,
@@ -147,6 +168,8 @@ export class InvoiceFormDrawerComponent {
   readonly open = model(false);
   /** When set, the form is pre-populated from this invoice (client-side duplication). */
   readonly template = input<InvoiceDetailResource | null>(null);
+  /** Element of the public administration section to focus when the form opens (the "go to field" of the pre-send check). */
+  readonly focusField = input<string | null>(null);
   readonly saved = output<void>();
   readonly saving = signal(false);
 
@@ -182,7 +205,21 @@ export class InvoiceFormDrawerComponent {
     insurance_amount: new FormControl<number | null>(null),
     items: this.fb.array<ItemGroup>([]),
     ...createFiscalControls(this.fb),
+    ...createPaInvoiceControls(this.fb),
   });
+
+  /** Controls of the public administration section. */
+  protected readonly paControls: PaInvoiceSectionControls = {
+    pa_cig: this.form.controls.pa_cig,
+    pa_cup: this.form.controls.pa_cup,
+    pa_cig_exemption_reason: this.form.controls.pa_cig_exemption_reason,
+    pa_split_payment_exemption: this.form.controls.pa_split_payment_exemption,
+    pa_reference_block: this.form.controls.pa_reference_block,
+    pa_reference_id: this.form.controls.pa_reference_id,
+    pa_reference_date: this.form.controls.pa_reference_date,
+  };
+  /** The user opened the public administration section of a private customer's invoice. */
+  protected readonly paOpened = signal(false);
 
   /** Payment terms of the catalog: the server derives the due date and the installments from the chosen one. */
   protected readonly paymentTerms = toSignal(
@@ -212,7 +249,15 @@ export class InvoiceFormDrawerComponent {
       startWith(''),
       switchMap((search) =>
         this.clientApi.list({ search, per_page: 20 }).pipe(
-          map((res) => res.data.map((c) => ({ label: contactDisplayName(c), value: c.id, country: c.country, documentLanguage: c.document_language }))),
+          map((res) =>
+            res.data.map((c) => ({
+              label: contactDisplayName(c),
+              value: c.id,
+              country: c.country,
+              documentLanguage: c.document_language,
+              publicAdministration: !!c.is_public_administration,
+            })),
+          ),
           catchError(() => of([])),
         ),
       ),
@@ -226,7 +271,16 @@ export class InvoiceFormDrawerComponent {
     if (!id || fetched.some((o) => o.value === id)) {
       return fetched;
     }
-    return [{ label: tpl?.contact ? contactDisplayName(tpl.contact) : id, value: id, country: tpl?.contact?.country, documentLanguage: tpl?.contact?.document_language }, ...fetched];
+    return [
+      {
+        label: tpl?.contact ? contactDisplayName(tpl.contact) : id,
+        value: id,
+        country: tpl?.contact?.country,
+        documentLanguage: tpl?.contact?.document_language,
+        publicAdministration: !!tpl?.contact?.is_public_administration,
+      },
+      ...fetched,
+    ];
   });
   /** The counterparty is in another country than the jurisdiction of the invoice: customs data is mandatory. */
   protected readonly crossBorder = computed(() => {
@@ -242,6 +296,50 @@ export class InvoiceFormDrawerComponent {
     },
   );
   protected readonly currency = computed(() => this.formValue().currency ?? 'CHF');
+  /** The customer is a public administration: FatturaPA format FPA12, CIG / CUP and automatic split payment. */
+  protected readonly paCustomer = computed(() => {
+    const id = this.formValue().contact_id;
+    return !!id && !!this.contactOptions().find((o) => o.value === id)?.publicAdministration;
+  });
+  protected readonly paVisible = computed(() => {
+    const v = this.formValue();
+    return (
+      this.isItalian() &&
+      paSectionVisible({
+        publicAdministration: this.paCustomer(),
+        opened: this.paOpened(),
+        value: { pa_cig: v.pa_cig ?? '', pa_cup: v.pa_cup ?? '' },
+        lines: (v.items ?? []).map((i) => ({ pa_cig: i.pa_cig ?? '', pa_cup: i.pa_cup ?? '' })),
+      })
+    );
+  });
+  /** What the user decided about the split payment (a value set by the form itself is not a decision). */
+  protected readonly splitChoice = computed(() => {
+    const value = this.formValue().split_payment ?? false;
+    return {
+      publicAdministration: this.paCustomer(),
+      userChose: this.form.controls.split_payment.dirty,
+      value,
+    };
+  });
+  protected readonly splitOverride = computed(() => splitExemptionRequired(this.splitChoice()));
+  /** Whether the split payment was switched on by the form for a public administration (and may be switched off again). */
+  private splitAuto = false;
+  /** Request of the amounts summary of the PA section, from the fiscal preview. */
+  protected readonly splitRequest = computed(() => {
+    const v = this.formValue();
+    const totals = this.preview()?.totals;
+    if (!this.paCustomer() || !totals) {
+      return null;
+    }
+    return buildSplitPreviewRequest({
+      contactId: v.contact_id || null,
+      reverseCharge: !!v.reverse_charge,
+      withholdingEnabled: !!v.withholding_enabled,
+      totals: { gross: totals.gross, vat: totals.vat, withholding: totals.withholding },
+      taxRates: (v.items ?? []).map((i) => Number(i.tax_rate ?? 0)),
+    });
+  });
   /** Italian invoices take every fiscal figure from the backend preview; CH keeps the local totals. */
   protected readonly isItalian = computed(() => this.formValue().jurisdiction === 'IT');
   protected readonly lines = computed(() =>
@@ -271,6 +369,30 @@ export class InvoiceFormDrawerComponent {
     this.form.controls.contact_id.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => {
       const contact = this.contactOptions().find((option) => option.value === id);
       this.form.controls.locale.setValue(documentLocaleOf(contact?.documentLanguage, contact?.country));
+      this.applyAutomaticSplitPayment(!!contact?.publicAdministration);
+    });
+
+    // Turning the split payment off for a public administration needs the reason of the exemption.
+    effect(() => {
+      const control = this.form.controls.pa_split_payment_exemption;
+      const required = this.splitOverride();
+      if (required !== control.hasValidator(Validators.required)) {
+        if (required) {
+          control.addValidators(Validators.required);
+        } else {
+          control.removeValidators(Validators.required);
+        }
+        control.updateValueAndValidity({ emitEvent: false });
+      }
+    });
+
+    // The "go to field" of the pre-send check opens the section and moves the focus.
+    effect(() => {
+      const id = this.focusField();
+      if (this.open() && id) {
+        this.paOpened.set(true);
+        setTimeout(() => document.getElementById(id)?.focus(), 150);
+      }
     });
 
     this.form.controls.jurisdiction.valueChanges
@@ -306,6 +428,21 @@ export class InvoiceFormDrawerComponent {
           );
         }
       });
+  }
+
+  /** A public administration pays the VAT itself: the split payment is on unless the user turns it off. */
+  private applyAutomaticSplitPayment(publicAdministration: boolean): void {
+    const control = this.form.controls.split_payment;
+    if (this.forfettario() || control.dirty || control.disabled) {
+      return;
+    }
+    if (publicAdministration) {
+      control.setValue(true);
+      this.splitAuto = true;
+    } else if (this.splitAuto) {
+      control.setValue(false);
+      this.splitAuto = false;
+    }
   }
 
   private loadFiscalPreferences(): void {
@@ -400,7 +537,10 @@ export class InvoiceFormDrawerComponent {
       insurance_amount: tpl?.insurance_amount === null || tpl?.insurance_amount === undefined ? null : Number(tpl.insurance_amount),
       date: new Date(),
       due_date: null,
+      ...paInvoiceDefaults(tpl),
     });
+    this.splitAuto = false;
+    this.paOpened.set(false);
     this.form.controls.items.clear();
     if (tpl?.items?.length) {
       tpl.items.forEach((i) => this.addItem(i));
@@ -433,8 +573,12 @@ export class InvoiceFormDrawerComponent {
         fund_applies: this.fb.control(item?.fund_applies ?? true),
         competence_start_date: new FormControl<string | null>(item?.competence_start_date ?? null),
         competence_end_date: new FormControl<string | null>(item?.competence_end_date ?? null),
+        ...createPaLineControls(this.fb, item),
       }),
     );
+    const line = this.form.controls.items.at(this.form.controls.items.length - 1);
+    keepUpperCase(line.controls.pa_cig);
+    keepUpperCase(line.controls.pa_cup);
   }
   removeItem(index: number): void {
     this.form.controls.items.removeAt(index);
@@ -464,6 +608,12 @@ export class InvoiceFormDrawerComponent {
     if (control?.hasError('required')) {
       return this.i18n.translate('COMMON.VALIDATION.REQUIRED');
     }
+    const paError = paErrorOf(control);
+    if (paError === 'paCig' || paError === 'paCup') {
+      return this.i18n.translate(paError === 'paCig' ? 'PA.ERR.cig_invalid' : 'PA.ERR.cup_invalid', {
+        code: String(control?.value ?? ''),
+      });
+    }
     if (hasSharedRuleError(control)) {
       return this.i18n.translate(validationTipKey(control));
     }
@@ -471,6 +621,19 @@ export class InvoiceFormDrawerComponent {
       return this.i18n.translate('COMMON.VALIDATION.INVALID_VALUE');
     }
     return serverErrorMessage(this.form, path) ?? '';
+  }
+
+  /** PA fields of the form; the exemption reason only counts while the user has turned the split payment off. */
+  private paPayloadValue(v: ReturnType<typeof this.form.getRawValue>) {
+    return {
+      pa_cig: v.pa_cig,
+      pa_cup: v.pa_cup,
+      pa_cig_exemption_reason: v.pa_cig_exemption_reason,
+      pa_split_payment_exemption: this.splitOverride() ? v.pa_split_payment_exemption : null,
+      pa_reference_block: v.pa_reference_block,
+      pa_reference_id: v.pa_reference_id,
+      pa_reference_date: v.pa_reference_date,
+    };
   }
 
   submit(): void {
@@ -538,7 +701,15 @@ export class InvoiceFormDrawerComponent {
         payload,
         buildFiscalPayload(v, { forfettario: this.forfettario(), hasContact: !!v.contact_id }),
       );
-      payload.items = v.items.map(fiscalItem);
+      payload.items = v.items.map((item) => ({ ...fiscalItem(item), ...buildPaLinePayload(item) }));
+      Object.assign(payload, buildPaInvoicePayload(this.paPayloadValue(v)));
+      // The API switches the split payment on for a public administration only when the field is missing.
+      const split = splitPaymentToSend(this.splitChoice());
+      if (split === undefined) {
+        delete payload.split_payment;
+      } else {
+        payload.split_payment = split;
+      }
     }
     this.saving.set(true);
     this.invoiceApi.create(payload).subscribe({

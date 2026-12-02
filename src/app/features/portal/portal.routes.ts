@@ -37,6 +37,26 @@ export const PORTAL_ROUTES: Routes = [
         loadComponent: () =>
           import('./area/portal-support.component').then((m) => m.PortalSupportComponent),
       },
+      {
+        path: 'msp-hours',
+        loadComponent: () =>
+          import('./area/portal-msp-hours.component').then((m) => m.PortalMspHoursComponent),
+      },
+      {
+        path: 'msp-licenses',
+        loadComponent: () =>
+          import('./area/portal-msp-licenses.component').then((m) => m.PortalMspLicensesComponent),
+      },
+      {
+        path: 'msp-assets',
+        loadComponent: () =>
+          import('./area/portal-msp-assets.component').then((m) => m.PortalMspAssetsComponent),
+      },
+      {
+        path: 'msp-releases',
+        loadComponent: () =>
+          import('./area/portal-msp-releases.component').then((m) => m.PortalMspReleasesComponent),
+      },
     ],
   },
   {
