@@ -2133,6 +2133,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.BILLS_PORTFOLIO',
+        icon: 'fa-solid fa-money-check-dollar',
+        module: 'bills_portfolio',
+        children: [
+          {
+            key: 'NAV.BILLS_PORTFOLIO_VAULT',
+            route: '/bills-portfolio',
+            icon: 'fa-solid fa-vault',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_LISTS',
+            route: '/bills-portfolio/lists',
+            icon: 'fa-solid fa-file-invoice-dollar',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_PROTESTS',
+            route: '/bills-portfolio/protests',
+            icon: 'fa-solid fa-gavel',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_SETTINGS',
+            route: '/bills-portfolio/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'bills_portfolio',
+          },
+        ],
+      },
+      {
         key: 'NAV.COLLECTION_REMITTANCES',
         icon: 'fa-solid fa-building-columns',
         module: 'collection_remittances',
