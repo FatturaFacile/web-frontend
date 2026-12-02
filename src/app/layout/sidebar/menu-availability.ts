@@ -243,6 +243,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/leave-management/policies',
   '/liquidity-planning', // workspace and EBA report
   '/crisis-monitoring', // executive dashboard, CCII, Art. 725 CO, stress test
+  '/financial-planning', // multi-year three statement plans, scenarios, DSCR and statutory early warning
   '/certified-mail', // PEC / IncaMail / PrivaSphere inbox, deadlines, accounts, reply templates
   '/agent-commissions',
   '/agent-commissions/rules',
