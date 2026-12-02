@@ -810,6 +810,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'liquidity_planning',
       },
       {
+        key: 'NAV.DEBT_LEASING',
+        icon: 'fa-solid fa-landmark',
+        module: 'debt_and_leasing',
+        children: [
+          {
+            key: 'NAV.DEBT_LEASING_PFN',
+            route: '/debt-leasing/pfn',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_LOANS',
+            route: '/debt-leasing/loans',
+            icon: 'fa-solid fa-house-chimney',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_LEASING',
+            route: '/debt-leasing/leasing',
+            icon: 'fa-solid fa-file-signature',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_GUARANTEES',
+            route: '/debt-leasing/guarantees',
+            icon: 'fa-solid fa-shield-halved',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_RATES',
+            route: '/debt-leasing/reference-rates',
+            icon: 'fa-solid fa-percent',
+            module: 'debt_and_leasing',
+          },
+        ],
+      },
+      {
         key: 'NAV.CRISIS_MONITORING',
         icon: 'fa-solid fa-triangle-exclamation',
         route: '/crisis-monitoring',

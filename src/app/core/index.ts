@@ -151,6 +151,7 @@ export * from './api/gdo-trade-terms-api.service';
 export * from './api/statutory-financials-api.service';
 export * from './api/passenger-transport-api.service';
 export * from './api/customer-satisfaction-api.service';
+export * from './api/debt-leasing-api.service';
 export * from './api/subcontracting-api.service';
 export * from './api/down-payments-api.service';
 export * from './api/observability-api.service';

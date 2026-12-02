@@ -163,6 +163,7 @@ export * from './gdo-trade-terms.model';
 export * from './statutory-financials.model';
 export * from './passenger-transport.model';
 export * from './customer-satisfaction.model';
+export * from './debt-leasing.model';
 export * from './quality-inspection.model';
 export * from './subcontracting.model';
 export * from './down-payments.model';

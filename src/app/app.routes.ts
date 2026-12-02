@@ -955,6 +955,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'debt-leasing',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('debt_and_leasing'),
+      moduleGuard('debt_and_leasing'),
+    ],
+    data: { breadcrumb: 'NAV.DEBT_LEASING', title: 'PAGE_TITLE.DEBT_LEASING_PFN' },
+    loadChildren: () =>
+      import('./features/debt-leasing/debt-leasing.routes').then((m) => m.DEBT_LEASING_ROUTES),
+  },
+  {
     path: 'subcontracting',
     canActivate: [
       authGuard,
