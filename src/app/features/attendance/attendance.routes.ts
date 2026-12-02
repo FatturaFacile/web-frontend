@@ -25,6 +25,12 @@ export const ATTENDANCE_ROUTES: Routes = [
       import('./attendance-hours-bank.component').then((m) => m.AttendanceHoursBankComponent),
   },
   {
+    path: 'presence',
+    data: { breadcrumb: 'TIMBRATURE.PRESENCE.TITLE', title: 'TIMBRATURE.PRESENCE.TITLE' },
+    loadComponent: () =>
+      import('./attendance-presence.component').then((m) => m.AttendancePresenceComponent),
+  },
+  {
     path: 'approvals',
     data: { breadcrumb: 'NAV.ATTENDANCE_APPROVALS', title: 'PAGE_TITLE.ATTENDANCE_APPROVALS' },
     loadComponent: () =>

@@ -110,6 +110,28 @@ describe('AttendanceApiService', () => {
     });
   });
 
+  it('loads the live presence with its filters and posts a manual punch with its reason', () => {
+    service.getPresence('break', 'd-1').subscribe();
+    const presence = httpTesting.expectOne((req) => req.url === `${base}/presence`);
+    expect(presence.request.params.get('state')).toBe('break');
+    expect(presence.request.params.get('department_id')).toBe('d-1');
+
+    service.getPresence().subscribe();
+    const unfiltered = httpTesting.expectOne((req) => req.url === `${base}/presence`);
+    expect(unfiltered.request.params.has('state')).toBe(false);
+
+    const payload = {
+      employee_id: 'e-1',
+      event_type: 'clock_in' as const,
+      occurred_at: '2026-03-02T07:00:00.000Z',
+      reason: 'Terminal was offline',
+    };
+    service.createManualEntry(payload).subscribe();
+    const manual = httpTesting.expectOne(`${base}/manual-entry`);
+    expect(manual.request.method).toBe('POST');
+    expect(manual.request.body).toEqual(payload);
+  });
+
   it('loads the approvals queue of a month and acknowledges a day with an optional note', () => {
     service.getApprovals(2026, 3, 'CH').subscribe();
     const request = httpTesting.expectOne((req) => req.url === `${base}/approvals`);
@@ -268,9 +290,7 @@ describe('AttendanceApiService', () => {
     expect(lul.request.params.get('format')).toBe('pdf');
     expect(lul.request.responseType).toBe('blob');
 
-    service
-      .downloadSecoExport({ from: '2026-03-01', to: '2026-03-31', format: 'csv' })
-      .subscribe();
+    service.downloadSecoExport({ from: '2026-03-01', to: '2026-03-31', format: 'csv' }).subscribe();
     const seco = httpTesting.expectOne((req) => req.url === `${base}/exports/seco`);
     expect(seco.request.params.get('from')).toBe('2026-03-01');
     expect(seco.request.params.get('to')).toBe('2026-03-31');
