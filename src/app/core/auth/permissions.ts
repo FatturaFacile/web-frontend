@@ -1022,6 +1022,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Advanced industrial cost accounting (Mod 148): finance reads and runs the BAB allocation, ABC costing and the inventory valuation; operations
+  // and production managers read the results.
+  industrial_costing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'production'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['industrial_costing.read', 'industrial_costing.write', 'industrial_costing.*'],
+      write: ['industrial_costing.write', 'industrial_costing.*'],
+    },
+  },
   // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
   strategic_financial_planning: {
     read: FINANCE_READERS,

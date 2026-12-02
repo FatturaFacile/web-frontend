@@ -248,6 +248,13 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/fx-treasury/compliance', // ESTV safe harbour, OIC 32 / FER 27
   '/liquidity-planning', // workspace and EBA report
   '/crisis-monitoring', // executive dashboard, CCII, Art. 725 CO, stress test
+  '/industrial-accounting', // BAB, cost flows, variances, ABC costing, WIP valuation (Mod 148)
+  '/industrial-accounting/cost-centers',
+  '/industrial-accounting/bab-matrix',
+  '/industrial-accounting/cost-flows',
+  '/industrial-accounting/variances',
+  '/industrial-accounting/abc-costing',
+  '/industrial-accounting/wip-valuation',
   '/financial-planning', // multi-year three statement plans, scenarios, DSCR and statutory early warning
   '/certified-mail', // PEC / IncaMail / PrivaSphere inbox, deadlines, accounts, reply templates
   '/agent-commissions',

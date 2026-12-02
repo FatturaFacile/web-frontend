@@ -574,6 +574,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'industrial-accounting',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.INDUSTRIAL_ACCOUNTING', title: 'PAGE_TITLE.INDUSTRIAL_ACCOUNTING' },
+    loadChildren: () =>
+      import('./features/industrial-accounting/industrial-accounting.routes').then(
+        (m) => m.INDUSTRIAL_ACCOUNTING_ROUTES,
+      ),
+  },
+  {
     path: 'financial-planning',
     canActivate: [authGuard, menuEnabledGuard, moduleGuard('strategic_financial_planning')],
     data: {
