@@ -72,6 +72,7 @@ export function saveDownload(download: AttendanceDownload): void {
     }
     .actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 16px;
     }
@@ -194,6 +195,42 @@ export function saveDownload(download: AttendanceDownload): void {
         >
           {{ 'ATTENDANCE.AUDIT_DOWNLOAD' | translate }}
         </button>
+        <button
+          nz-button
+          data-test="download-lul-csv"
+          [nzLoading]="downloading()"
+          [disabled]="downloading()"
+          (click)="downloadLul('csv')"
+        >
+          {{ 'TIMBRATURE.EXPORT.LUL_TITLE' | translate }} (CSV)
+        </button>
+        <button
+          nz-button
+          data-test="download-lul-pdf"
+          [nzLoading]="downloading()"
+          [disabled]="downloading()"
+          (click)="downloadLul('pdf')"
+        >
+          {{ 'TIMBRATURE.EXPORT.LUL_TITLE' | translate }} (PDF)
+        </button>
+        <button
+          nz-button
+          data-test="download-seco-csv"
+          [nzLoading]="downloading()"
+          [disabled]="rangeError() !== null || downloading()"
+          (click)="downloadSeco('csv')"
+        >
+          {{ 'TIMBRATURE.EXPORT.SECO_TITLE' | translate }} (CSV)
+        </button>
+        <button
+          nz-button
+          data-test="download-seco-pdf"
+          [nzLoading]="downloading()"
+          [disabled]="rangeError() !== null || downloading()"
+          (click)="downloadSeco('pdf')"
+        >
+          {{ 'TIMBRATURE.EXPORT.SECO_TITLE' | translate }} (PDF)
+        </button>
       </div>
     </nz-card>
   `,
@@ -254,9 +291,39 @@ export class AttendanceAuditExportComponent implements OnInit {
     if (this.rangeError() !== null) {
       return;
     }
+    await this.runDownload(() => this.api.downloadAudit(this.query()));
+  }
+
+  async downloadLul(format: AttendanceExportFormat): Promise<void> {
+    await this.runDownload(() =>
+      this.api.downloadLulExport({
+        month: this.from().slice(0, 7),
+        format,
+        ...(this.employeeId() !== NONE ? { employee_id: this.employeeId() } : {}),
+        ...(this.departmentId() !== NONE ? { department_id: this.departmentId() } : {}),
+      }),
+    );
+  }
+
+  async downloadSeco(format: AttendanceExportFormat): Promise<void> {
+    if (this.rangeError() !== null) {
+      return;
+    }
+    await this.runDownload(() =>
+      this.api.downloadSecoExport({
+        from: this.from(),
+        to: this.to(),
+        format,
+        ...(this.employeeId() !== NONE ? { employee_id: this.employeeId() } : {}),
+        ...(this.departmentId() !== NONE ? { department_id: this.departmentId() } : {}),
+      }),
+    );
+  }
+
+  private async runDownload(call: () => ReturnType<AttendanceApiService['downloadAudit']>): Promise<void> {
     this.downloading.set(true);
     try {
-      saveDownload(await firstValueFrom(this.api.downloadAudit(this.query())));
+      saveDownload(await firstValueFrom(call()));
       this.message.success(this.translate.instant('ATTENDANCE.MSG_AUDIT_READY'));
     } catch (error) {
       this.message.error(await this.describe(error));

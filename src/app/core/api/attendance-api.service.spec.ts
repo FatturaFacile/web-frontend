@@ -206,6 +206,76 @@ describe('AttendanceApiService', () => {
     expect(result).not.toBeNull();
     expect((result as unknown as { filename: string }).filename).toBe('audit-ch.csv');
   });
+
+  it('supports dedicated punch endpoints, GPS consent, and company settings', () => {
+    service.clockIn({ work_mode: 'on_site_office' }).subscribe();
+    expect(httpTesting.expectOne(`${base}/clock-in`).request.method).toBe('POST');
+
+    service.breakStart().subscribe();
+    expect(httpTesting.expectOne(`${base}/break-start`).request.method).toBe('POST');
+
+    service.breakEnd().subscribe();
+    expect(httpTesting.expectOne(`${base}/break-end`).request.method).toBe('POST');
+
+    service.clockOut().subscribe();
+    expect(httpTesting.expectOne(`${base}/clock-out`).request.method).toBe('POST');
+
+    service.acceptGpsConsent().subscribe();
+    const consent = httpTesting.expectOne(`${base}/gps-consent`);
+    expect(consent.request.method).toBe('POST');
+    expect(consent.request.body).toEqual({ accepted: true });
+
+    service.getSettings().subscribe();
+    expect(httpTesting.expectOne(`${base}/settings`).request.method).toBe('GET');
+
+    service.updateSettings({ default_country_regime: 'IT', retention_lock_years: 5 }).subscribe();
+    const updated = httpTesting.expectOne(`${base}/settings`);
+    expect(updated.request.method).toBe('PUT');
+    expect(updated.request.body).toEqual({
+      default_country_regime: 'IT',
+      retention_lock_years: 5,
+    });
+  });
+
+  it('loads daily details, time bank ledger, manual adjustments, audit logs, and LUL/SECO exports', () => {
+    service.getDailyDetails('2026-03-02', 'e-1').subscribe();
+    const daily = httpTesting.expectOne((req) => req.url === `${base}/timesheets/daily/2026-03-02`);
+    expect(daily.request.params.get('employee_id')).toBe('e-1');
+
+    service.getTimeBankLedger('me', { bucket: 'gleitzeit', page: 2 }).subscribe();
+    const ledger = httpTesting.expectOne((req) => req.url === `${base}/time-bank/me/ledger`);
+    expect(ledger.request.params.get('bucket')).toBe('gleitzeit');
+    expect(ledger.request.params.get('page')).toBe('2');
+
+    service
+      .adjustTimeBank('e-1', {
+        bucket: 'gleitzeit',
+        type: 'manual_adjustment',
+        minutes_delta: 60,
+        reason: 'Overtime credit',
+      })
+      .subscribe();
+    const adjust = httpTesting.expectOne(`${base}/time-bank/e-1/adjustments`);
+    expect(adjust.request.method).toBe('POST');
+
+    service.getAuditLogs({ action: 'rectified' }).subscribe();
+    const logs = httpTesting.expectOne((req) => req.url === `${base}/audit-logs`);
+    expect(logs.request.params.get('action')).toBe('rectified');
+
+    service.downloadLulExport({ month: '2026-03', format: 'pdf' }).subscribe();
+    const lul = httpTesting.expectOne((req) => req.url === `${base}/exports/lul`);
+    expect(lul.request.params.get('month')).toBe('2026-03');
+    expect(lul.request.params.get('format')).toBe('pdf');
+    expect(lul.request.responseType).toBe('blob');
+
+    service
+      .downloadSecoExport({ from: '2026-03-01', to: '2026-03-31', format: 'csv' })
+      .subscribe();
+    const seco = httpTesting.expectOne((req) => req.url === `${base}/exports/seco`);
+    expect(seco.request.params.get('from')).toBe('2026-03-01');
+    expect(seco.request.params.get('to')).toBe('2026-03-31');
+    expect(seco.request.responseType).toBe('blob');
+  });
 });
 
 describe('filenameOfDisposition', () => {
