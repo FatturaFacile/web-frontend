@@ -83,6 +83,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   solar_om: { issue: 643, routePrefix: '/solar-om' },
   certified_mail: { issue: 552, routePrefix: '/certified-mail' },
   tax_engine: { issue: 430, routePrefix: '/tax-engine' },
+  debt_and_leasing: { issue: 393, routePrefix: '/debt-leasing' },
 };
 
 /**

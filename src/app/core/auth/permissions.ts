@@ -418,6 +418,48 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
     },
   },
+  // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
+  responsibility_centers: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['responsibility_centers.view', 'responsibility_centers.manage', 'responsibility_centers.*'],
+      write: ['responsibility_centers.manage', 'responsibility_centers.*'],
+    },
+  },
+  // Transfer pricing (Mod 226): agreements, cost plus runs, benchmarks, corridor monitor and the country file dossier; approving a run and exporting the
+  // dossier are further permissions (tp_runs.approve, tp_country_file.export).
+  transfer_pricing: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: [
+        'transfer_pricing.read',
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'tp_country_file.export',
+        'transfer_pricing.*',
+      ],
+      write: [
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'transfer_pricing.*',
+      ],
+    },
+  },
+  // Corporate insurance and claims (Mod 225): finance keeps the policies, adjustments and claim dossiers; the read-only roles consult them.
+  corporate_insurance: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+      write: ['corporate_insurance.write', 'corporate_insurance.*'],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
@@ -977,8 +1019,32 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   payables_approval: { read: FINANCE_READERS, write: MANAGERS },
   // Cash flow forecasting and liquidity planning (Mod 017): finance reads and plans, the crisis indicators are board matter.
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
+  // Debt, leasing and bank guarantees (Mod 147): finance reads and maintains loans, mortgages, leases, guarantees and the PFN
+  // (the grants mirror config/permissions.php of the API).
+  debt_and_leasing: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+      write: ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+    },
+  },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
+  strategic_financial_planning: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'strategic_financial_planning.read',
+        'strategic_financial_planning.write',
+        'strategic_financial_planning.*',
+        'treasury.*',
+      ],
+      write: ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+    },
+  },
   // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
   certified_mail: {
     read: [...FINANCE_READERS, 'operations_manager'],
