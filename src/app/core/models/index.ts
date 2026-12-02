@@ -181,6 +181,7 @@ export * from './surgery-clinic.models';
 export * from './pagopa-ebill.models';
 export * from './dangerous-goods.models';
 export * from './consignment-stock.models';
+export * from './cmms.models';
 export * from './multi-branch.models';
 export * from './job-cost-allocation.models';
 export * from './tax-payments.models';

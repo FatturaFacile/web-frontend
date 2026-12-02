@@ -1109,6 +1109,15 @@ export const routes: Routes = [
       import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
   },
   {
+    path: 'cmms',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('cmms'), moduleGuard('cmms')],
+    data: {
+      breadcrumb: 'NAV.CMMS',
+      title: 'PAGE_TITLE.CMMS_DASHBOARD',
+    },
+    loadChildren: () => import('./features/cmms/cmms.routes').then((m) => m.CMMS_ROUTES),
+  },
+  {
     path: 'multi-branch',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('multi_branch'), moduleGuard('multi_branch')],
     data: {

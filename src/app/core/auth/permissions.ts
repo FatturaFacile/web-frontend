@@ -449,6 +449,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // CMMS (issue 202): operations managers and technicians write; finance and members read.
+  cmms: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['cmms.read', 'cmms.write', 'cmms.*'],
+      write: ['cmms.write', 'cmms.*'],
+    },
+  },
   // Multi-branch (Mod 185): every member reads (the header branch selector needs the list); owners, admins and accountants write.
   multi_branch: {
     read: [...ANY_MEMBER],
