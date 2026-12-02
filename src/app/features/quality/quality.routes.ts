@@ -5,6 +5,11 @@ import { QUALITY_AUDITS_PAGE } from './qms.pages';
 export const QUALITY_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'kpis' },
   {
+    path: 'area10',
+    data: { breadcrumb: 'NAV.QUALITY_AREA10', title: 'PAGE_TITLE.QUALITY_AREA10' },
+    loadComponent: () => import('./area10-dashboard.component').then((m) => m.Area10DashboardComponent),
+  },
+  {
     path: 'kpis',
     data: { breadcrumb: 'NAV.QUALITY_KPIS', title: 'PAGE_TITLE.QUALITY_KPIS' },
     loadComponent: () => import('./quality-kpis.component').then((m) => m.QualityKpisComponent),

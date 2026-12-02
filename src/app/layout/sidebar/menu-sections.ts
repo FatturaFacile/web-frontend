@@ -3363,6 +3363,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'quality',
         children: [
           {
+            key: 'NAV.QUALITY_AREA10',
+            route: '/quality/area10',
+            icon: 'fa-solid fa-chart-pie',
+            module: 'quality',
+          },
+          {
             key: 'NAV.QUALITY_KPIS',
             route: '/quality/kpis',
             icon: 'fa-solid fa-gauge-high',
