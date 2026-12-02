@@ -3389,6 +3389,67 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.QMC',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'quality_maintenance',
+        children: [
+          {
+            key: 'NAV.QMC_OVERVIEW',
+            route: '/qmc',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSPECTION_PLANS',
+            route: '/qmc/inspection-plans',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSPECTIONS',
+            route: '/qmc/inspections',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_NCRS',
+            route: '/qmc/ncrs',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_EIGHT_D',
+            route: '/qmc/eight-d',
+            icon: 'fa-solid fa-list-check',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSTRUMENTS',
+            route: '/qmc/instruments',
+            icon: 'fa-solid fa-ruler',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_ASSETS',
+            route: '/qmc/assets',
+            icon: 'fa-solid fa-industry',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_PLANS',
+            route: '/qmc/plans',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_WORK_ORDERS',
+            route: '/qmc/work-orders',
+            icon: 'fa-solid fa-wrench',
+            module: 'quality_maintenance',
+          },
+        ],
+      },
+      {
         key: 'NAV.PLANNING',
         icon: 'fa-solid fa-diagram-project',
         module: 'planning',

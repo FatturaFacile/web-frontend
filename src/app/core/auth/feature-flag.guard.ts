@@ -13,6 +13,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   manufacturing: { issue: 255, routePrefix: '/manufacturing' },
   plm: { issue: 256, routePrefix: '/plm' },
   quality: { issue: 257, routePrefix: '/quality' },
+  quality_maintenance: { issue: 199, routePrefix: '/qmc' },
   wms: { issue: 258, routePrefix: '/wms' },
   transportation: { issue: 259, routePrefix: '/transportation' },
   customs: { issue: 260, routePrefix: '/customs' },

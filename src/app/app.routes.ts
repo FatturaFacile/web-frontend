@@ -1441,6 +1441,17 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'qmc',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('quality_maintenance'),
+      moduleGuard('quality_maintenance'),
+    ],
+    data: { breadcrumb: 'NAV.QMC', title: 'PAGE_TITLE.QMC_OVERVIEW' },
+    loadChildren: () => import('./features/quality-maintenance/qmc.routes').then((m) => m.QMC_ROUTES),
+  },
+  {
     path: 'quality',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.QUALITY_MANAGEMENT', title: 'PAGE_TITLE.QUALITY_SPC' },

@@ -561,6 +561,21 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
     },
   },
+  // Quality management (non-conformities, CAPA, audits, instruments, SPC, complaints): every member reads; production, technical, service and procurement roles write.
+  quality: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'service_manager', 'procurement_manager', 'member'],
+  },
+  // Integrated QMS + CMMS (Mod 066): every member reads; production, technical and operations roles write. The 8D sign-off and the inspection
+  // disposition override are reserved by the API policy to `quality_maintenance.approve`.
+  quality_maintenance: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'service_manager', 'operations_manager', 'member'],
+    grants: {
+      read: ['quality_maintenance.read', 'quality_maintenance.write', 'quality_maintenance.*'],
+      write: ['quality_maintenance.write', 'quality_maintenance.*'],
+    },
+  },
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
     read: FINANCE_READERS,
