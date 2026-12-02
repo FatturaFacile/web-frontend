@@ -2343,6 +2343,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CMMS',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'cmms',
+        children: [
+          { key: 'NAV.CMMS_DASHBOARD', route: '/cmms/dashboard', icon: 'fa-solid fa-chart-line', module: 'cmms' },
+          { key: 'NAV.CMMS_ASSETS', route: '/cmms/assets', icon: 'fa-solid fa-sitemap', module: 'cmms' },
+          { key: 'NAV.CMMS_PLANS', route: '/cmms/plans', icon: 'fa-solid fa-calendar-check', module: 'cmms' },
+          { key: 'NAV.CMMS_WORK_ORDERS', route: '/cmms/work-orders', icon: 'fa-solid fa-clipboard-list', module: 'cmms' },
+          { key: 'NAV.CMMS_SPARE_PARTS', route: '/cmms/spare-parts', icon: 'fa-solid fa-boxes-stacked', module: 'cmms' },
+        ],
+      },
+      {
         key: 'NAV.MULTI_BRANCH',
         icon: 'fa-solid fa-building-circle-check',
         module: 'multi_branch',
