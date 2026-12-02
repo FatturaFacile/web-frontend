@@ -152,6 +152,7 @@ export * from './payables.model';
 export * from './agent-commissions.model';
 export * from './withholding-recipients.model';
 export * from './collection-remittances.model';
+export * from './corporate-insurance.model';
 export * from './adventure-parks.model';
 export * from './dairy-cheese.model';
 export * from './beekeeping.model';

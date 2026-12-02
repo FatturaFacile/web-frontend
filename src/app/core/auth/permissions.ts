@@ -409,6 +409,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
     },
   },
+  // Corporate insurance and claims (Mod 225): finance keeps the policies, adjustments and claim dossiers; the read-only roles consult them.
+  corporate_insurance: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+      write: ['corporate_insurance.write', 'corporate_insurance.*'],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],

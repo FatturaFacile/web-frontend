@@ -999,6 +999,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'corporate-insurance',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('corporate_insurance')],
+    data: {
+      breadcrumb: 'NAV.CORPORATE_INSURANCE',
+      title: 'PAGE_TITLE.CORPORATE_INSURANCE_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/corporate-insurance/corporate-insurance.routes').then((m) => m.CORPORATE_INSURANCE_ROUTES),
+  },
+  {
     path: 'swiss-ebill',
     canActivate: [
       authGuard,
