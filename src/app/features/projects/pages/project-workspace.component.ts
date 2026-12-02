@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import { GanttZoomLevel, KanbanStatus, WbsNode } from '@domain/models/project-portfolio.model';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';

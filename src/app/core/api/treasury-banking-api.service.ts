@@ -11,7 +11,7 @@ import {
   F24ExportFormat,
   F24Payload,
   F24Prefill,
-  F24QuietanzaPayload,
+  TreasuryF24QuietanzaPayload,
   F24Ravvedimento,
   F24RavvedimentoPayload,
   F24Section,
@@ -151,7 +151,7 @@ export class TreasuryBankingApiService {
 
   registerF24Quietanza(
     id: string,
-    payload: F24QuietanzaPayload,
+    payload: TreasuryF24QuietanzaPayload,
   ): Observable<ApiResponse<F24Delegation>> {
     const body = new FormData();
     body.append('quietanza_date', payload.quietanza_date);
