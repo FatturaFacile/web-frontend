@@ -151,6 +151,7 @@ export * from './gap-views.model';
 export * from './payables.model';
 export * from './agent-commissions.model';
 export * from './withholding-recipients.model';
+export * from './bills-portfolio.model';
 export * from './collection-remittances.model';
 export * from './corporate-insurance.model';
 export * from './responsibility-centers.model';

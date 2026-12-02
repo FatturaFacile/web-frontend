@@ -1027,6 +1027,16 @@ export const routes: Routes = [
       import('./features/down-payments/down-payments.routes').then((m) => m.DOWN_PAYMENTS_ROUTES),
   },
   {
+    path: 'bills-portfolio',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('bills_portfolio')],
+    data: {
+      breadcrumb: 'NAV.BILLS_PORTFOLIO',
+      title: 'PAGE_TITLE.BILLS_PORTFOLIO_VAULT',
+    },
+    loadChildren: () =>
+      import('./features/bills-portfolio/bills-portfolio.routes').then((m) => m.BILLS_PORTFOLIO_ROUTES),
+  },
+  {
     path: 'collection-remittances',
     canActivate: [authGuard, menuEnabledGuard, moduleGuard('collection_remittances')],
     data: {

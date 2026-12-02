@@ -409,6 +409,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
     },
   },
+  // Bills of exchange and checks portfolio (Mod 229): finance works the vault, the bank lists and the protests; the read-only roles consult them.
+  bills_portfolio: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+      write: ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+    },
+  },
   // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
   responsibility_centers: {
     read: [...FINANCE_READERS],
