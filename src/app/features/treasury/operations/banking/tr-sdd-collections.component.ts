@@ -88,7 +88,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
         <nz-alert class="gap" nzType="success" nzShowIcon [nzMessage]="message" nzCloseable />
       }
 
-      <nz-tabset>
+      <nz-tabs>
         <nz-tab [nzTitle]="'tsdd.tab.prepare' | translate">
           <div class="toolbar">
             <nz-select
@@ -356,7 +356,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
             </tbody>
           </nz-table>
         </nz-tab>
-      </nz-tabset>
+      </nz-tabs>
     </nz-card>
 
     <nz-drawer

@@ -50,7 +50,7 @@ const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     TranslatePipe,
   ],
   template: `
-    <nz-tabset nzSize="small" class="tools">
+    <nz-tabs nzSize="small" class="tools">
       <nz-tab [nzTitle]="'tf24.prefill.title' | translate">
         <div class="row">
           <label class="field" for="f24-prefill-year"
@@ -276,7 +276,7 @@ const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
           }
         }
       </nz-tab>
-    </nz-tabset>
+    </nz-tabs>
 
     @if (errors().length > 0) {
       <nz-alert

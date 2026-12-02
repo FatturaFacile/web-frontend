@@ -6,7 +6,7 @@
     </div>
   </div>
 
-  <nz-tabset>
+  <nz-tabs>
     <nz-tab [nzTitle]="'TAX_ENGINE.TAB.JURISDICTIONS' | translate">
       <nz-table #jurisdictionTable [nzData]="jurisdictions()" [nzLoading]="loading()" nzSize="small">
         <thead>
@@ -172,5 +172,5 @@
         </nz-table>
       }
     </nz-tab>
-  </nz-tabset>
+  </nz-tabs>
 </div>
