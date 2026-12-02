@@ -282,3 +282,4 @@ export * from './api/shelf-life-api.service';
 export * from './api/wms-scanning-api.service';
 export * from './api/bank-import-api.service';
 export * from './api/area10-api.service';
+export * from './api/fx-treasury-api.service';

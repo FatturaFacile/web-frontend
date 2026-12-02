@@ -227,3 +227,4 @@ export * from './shelf-life.models';
 export * from './wms-scanning.models';
 export * from './bank-import.models';
 export * from './area10.model';
+export * from './fx-treasury.model';

@@ -241,6 +241,11 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/leave-management/comporto',
   '/leave-management/holidays',
   '/leave-management/policies',
+  '/fx-treasury/risk', // FX exposure, hedge ratio, sensitivity
+  '/fx-treasury/contracts', // FX derivatives, MtM, allocation
+  '/fx-treasury/securities', // securities portfolio
+  '/fx-treasury/cash-pools', // group cash pooling
+  '/fx-treasury/compliance', // ESTV safe harbour, OIC 32 / FER 27
   '/liquidity-planning', // workspace and EBA report
   '/crisis-monitoring', // executive dashboard, CCII, Art. 725 CO, stress test
   '/certified-mail', // PEC / IncaMail / PrivaSphere inbox, deadlines, accounts, reply templates
