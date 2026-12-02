@@ -1940,6 +1940,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.COLLECTION_REMITTANCES',
+        icon: 'fa-solid fa-building-columns',
+        module: 'collection_remittances',
+        children: [
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_WORKBENCH',
+            route: '/collection-remittances',
+            icon: 'fa-solid fa-table-list',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_BATCHES',
+            route: '/collection-remittances/batches',
+            icon: 'fa-solid fa-layer-group',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_MANDATES',
+            route: '/collection-remittances/mandates',
+            icon: 'fa-solid fa-file-signature',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_CREDIT_LINES',
+            route: '/collection-remittances/credit-lines',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_UNPAIDS',
+            route: '/collection-remittances/unpaids',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'collection_remittances',
+          },
+        ],
+      },
+      {
         key: 'NAV.SWISS_EBILL',
         icon: 'fa-solid fa-file-invoice',
         module: 'swiss_ebill',

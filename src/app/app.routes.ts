@@ -916,6 +916,18 @@ export const routes: Routes = [
       import('./features/down-payments/down-payments.routes').then((m) => m.DOWN_PAYMENTS_ROUTES),
   },
   {
+    path: 'collection-remittances',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('collection_remittances')],
+    data: {
+      breadcrumb: 'NAV.COLLECTION_REMITTANCES',
+      title: 'PAGE_TITLE.COLLECTION_REMITTANCES_WORKBENCH',
+    },
+    loadChildren: () =>
+      import('./features/collection-remittances/collection-remittances.routes').then(
+        (m) => m.COLLECTION_REMITTANCES_ROUTES,
+      ),
+  },
+  {
     path: 'swiss-ebill',
     canActivate: [
       authGuard,

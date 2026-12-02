@@ -395,6 +395,20 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['swiss_ebill.write', 'swiss_ebill.*'],
     },
   },
+  // Collection remittances (Mod 146): finance works the remittances, mandates, credit lines and unpaids; the read-only roles consult them.
+  collection_remittances: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: [
+        'collection_remittances.read',
+        'collection_remittances.write',
+        'collection_remittances.*',
+        'treasury.*',
+      ],
+      write: ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
