@@ -326,7 +326,7 @@ interface Feedback {
               <input nz-input formControlName="sdi_series_code" data-test="f-sdi" />
             </label>
           }
-          <label nz-checkbox formControlName="strict_chronological_lock" data-test="f-lock">{{
+          <label nz-checkbox for="mb-sequence-strict-lock" nzId="mb-sequence-strict-lock" formControlName="strict_chronological_lock" data-test="f-lock">{{
             'BRANCH.UI.f_strict_lock' | translate
           }}</label>
           <p class="hint">{{ 'BRANCH.UI.hint_strict_lock' | translate }}</p>

@@ -99,10 +99,10 @@ import {
           </label>
         </div>
         <div class="flags">
-          <label nz-checkbox formControlName="is_headquarters" data-test="f-headquarters">{{
+          <label nz-checkbox for="mb-branch-headquarters" nzId="mb-branch-headquarters" formControlName="is_headquarters" data-test="f-headquarters">{{
             'BRANCH.UI.f_is_headquarters' | translate
           }}</label>
-          <label nz-checkbox formControlName="is_active" data-test="f-active">{{
+          <label nz-checkbox for="mb-branch-active" nzId="mb-branch-active" formControlName="is_active" data-test="f-active">{{
             'BRANCH.UI.f_is_active' | translate
           }}</label>
         </div>
