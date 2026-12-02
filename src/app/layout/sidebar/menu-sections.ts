@@ -2299,6 +2299,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CORPORATE_INSURANCE',
+        icon: 'fa-solid fa-umbrella',
+        module: 'corporate_insurance',
+        children: [
+          {
+            key: 'NAV.CORPORATE_INSURANCE_DASHBOARD',
+            route: '/corporate-insurance',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_POLICIES',
+            route: '/corporate-insurance/policies',
+            icon: 'fa-solid fa-file-shield',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_PREMIUM_ADJUSTMENTS',
+            route: '/corporate-insurance/premium-adjustments',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_CLAIMS',
+            route: '/corporate-insurance/claims',
+            icon: 'fa-solid fa-car-burst',
+            module: 'corporate_insurance',
+          },
+        ],
+      },
+      {
         key: 'NAV.SWISS_EBILL',
         icon: 'fa-solid fa-file-invoice',
         module: 'swiss_ebill',
