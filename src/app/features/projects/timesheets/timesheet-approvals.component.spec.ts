@@ -118,10 +118,15 @@ describe('TimesheetApprovalsComponent', () => {
   });
 
   it('lists the hours waiting for the project manager and the weeks of the line manager', async () => {
-    const { element } = await render();
+    const { component, element } = await render();
 
     expect(element.querySelector('[data-testid="ap-entry-e1"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="ap-entry-e2"]')).not.toBeNull();
+
+    // The weeks of the line manager sit in the second tab, which only renders once it is selected.
+    component.tab.set(1);
+    await settle();
+
     expect(element.querySelector('[data-testid="ap-period-pe1"]')).not.toBeNull();
     expect(element.querySelector('[data-status="UnderLogged"]')).not.toBeNull();
   });

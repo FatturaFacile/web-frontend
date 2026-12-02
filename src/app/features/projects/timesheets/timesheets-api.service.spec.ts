@@ -126,7 +126,10 @@ describe('TimesheetsApiService', () => {
     service.uploadReceipt('r1', 'i1', file).subscribe();
     service.receipt('r1', 'i1').subscribe();
 
-    const upload = http.expectOne(`${base}/expenses/reports/r1/items/i1/receipt`);
+    const upload = http.expectOne({
+      method: 'POST',
+      url: `${base}/expenses/reports/r1/items/i1/receipt`,
+    });
     expect(upload.request.method).toBe('POST');
     expect(upload.request.body instanceof FormData).toBe(true);
     expect((upload.request.body as FormData).get('receipt')).toBeInstanceOf(File);

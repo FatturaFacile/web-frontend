@@ -144,6 +144,10 @@ describe('AttendanceClockWidgetComponent', () => {
   });
 
   it('never reads the position for remote working and says so', async () => {
+    // After the punch the store reloads the status, which carries the remote mode of the shift just started.
+    api['getStatus'].mockImplementation(() =>
+      of(wrap(status({ work_mode: 'remote_smart_working' }))),
+    );
     const fixture = await render();
     fixture.componentInstance.locationOn.set(true);
     fixture.componentInstance.mode.set('remote_smart_working');
@@ -187,7 +191,7 @@ describe('AttendanceClockWidgetComponent', () => {
 
     expect(
       fixture.nativeElement.querySelector('[data-test="privacy-notice"]').textContent,
-    ).toContain('ATTENDANCE.LOCATION_PRIVACY');
+    ).toContain('TIMBRATURE.PRIVACY.GPS_DISCLOSURE');
   });
 
   it('shows the refusal of the API through its dictionary key', async () => {

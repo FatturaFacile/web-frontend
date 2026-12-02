@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 import { describe, expect, it } from 'vitest';
 import { renderPageWithEmptyBackend } from '../../../testing/component-smoke';
 import { CmmsAssetsComponent } from './cmms-assets.component';
@@ -31,7 +32,12 @@ async function render(component: Type<unknown>, answer: (url: string) => unknown
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({
     imports: [component],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      provideNzDateFnsAdapter(),
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(component);

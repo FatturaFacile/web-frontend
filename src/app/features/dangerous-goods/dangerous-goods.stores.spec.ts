@@ -194,6 +194,11 @@ describe('dangerous goods stores', () => {
       api['saveProfile'].mockImplementation((_: string, payload: { ufi_code: string | null }) =>
         envelope({
           ...({} as AdrProfile),
+          ghs_pictograms: [],
+          hazard_statements: [],
+          precautionary_statements: [],
+          cas_numbers: [],
+          ec_numbers: [],
           id: 'p1',
           product_id: 'prod1',
           ufi_code: payload.ufi_code,

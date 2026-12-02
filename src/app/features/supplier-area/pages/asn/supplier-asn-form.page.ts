@@ -686,7 +686,7 @@ export class SupplierAsnFormPageComponent {
         notes: line.notes || null,
       })),
       logisticUnits: value.logisticUnits.map((unit) => ({
-        sscc: unit.sscc,
+        sscc: normalizeSscc(unit.sscc),
         unitType: unit.unitType,
         grossWeightKg: unit.grossWeightKg,
         lines: unit.lines

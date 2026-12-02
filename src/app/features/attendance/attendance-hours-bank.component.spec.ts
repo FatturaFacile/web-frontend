@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,7 @@ import {
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { AttendanceDirectory } from './attendance-directory.service';
 import { AttendanceHoursBankComponent } from './attendance-hours-bank.component';
-import { employee, timeBank, wrap } from './attendance.testing';
+import { employee, ledger, wrap } from './attendance.testing';
 
 describe('AttendanceHoursBankComponent', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
@@ -19,8 +20,8 @@ describe('AttendanceHoursBankComponent', () => {
       getTimeBank: vi.fn(() =>
         of(
           wrap({
-            employee: employee(),
-            ledger: timeBank(),
+            employee,
+            ledger: ledger(),
             transactions: [],
             meal_vouchers_month: 0,
             telework: {
@@ -56,12 +57,13 @@ describe('AttendanceHoursBankComponent', () => {
           meta: { current_page: 1, per_page: 25, total: 1, last_page: 1 },
         }),
       ),
-      adjustTimeBank: vi.fn(() => of(wrap({ transaction: {}, ledger: timeBank() }))),
+      adjustTimeBank: vi.fn(() => of(wrap({ transaction: {}, ledger: ledger() }))),
     };
 
     await TestBed.configureTestingModule({
       imports: [AttendanceHoursBankComponent],
       providers: [
+        provideRouter([]),
         { provide: AttendanceApiService, useValue: api },
         {
           provide: AttendanceDirectory,
@@ -74,7 +76,7 @@ describe('AttendanceHoursBankComponent', () => {
         { provide: PermissionsService, useValue: { canRead: () => true } },
         {
           provide: TranslateService,
-          useValue: { instant: (k: string) => k, locale: () => 'en' },
+          useValue: { instant: (k: string) => k, translate: (k: string) => k, locale: () => 'en' },
         },
         { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
       ],

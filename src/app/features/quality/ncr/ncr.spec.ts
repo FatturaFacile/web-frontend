@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { icons } from '../../../icons-provider';
 import {
@@ -174,6 +175,7 @@ function configure(api: ReturnType<typeof makeApi>, id = 'n1') {
       { provide: CrmApiService, useValue: { getContacts: () => of({ data: [] }) } },
       { provide: InventoryApiService, useValue: { getProducts: () => of({ data: [] }) } },
       { provide: NzMessageService, useValue: messageSpy },
+      { provide: NzModalService, useValue: { confirm: vi.fn() } },
       { provide: TranslateService, useValue: translateSpy },
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => id } } } },
     ],
@@ -649,6 +651,8 @@ describe('analysis editors', () => {
       expect.objectContaining({ root_cause: 'Worn tool', problem_statement: 'Leaks' }),
     );
 
+    // Saving drops the local edits (the analysis input is static here), so the conclusion starts from a new edit.
+    component.setField('a1', 'root_cause', 'Worn tool');
     component.conclude(analysis);
     expect(api.concludeAnalysis).toHaveBeenCalledWith('a1', 'Worn tool');
   });

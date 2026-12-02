@@ -30,6 +30,7 @@ import { SiemShellComponent } from './siem-shell.component';
 import { SiemTechnicalLogsComponent } from './siem-technical-logs.component';
 import { SiemTraceDrawerComponent } from './siem-trace-drawer.component';
 import { SiemStore } from './siem.store';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 
 /** Translations are API-served: the specs only need to see which key (and params) a template asks for. */
 const i18n = {
@@ -103,6 +104,7 @@ function configure(store: ReturnType<typeof fakeStore>, scope?: 'mine' | 'tenant
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      provideNzDateFnsAdapter(),
       { provide: SiemStore, useValue: store },
       { provide: I18nService, useValue: i18n },
       { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
@@ -381,7 +383,7 @@ describe('SiemTraceDrawerComponent', () => {
     expect(body).toContain('SIEM.COMPONENT.CORE_API_LARAVEL');
     expect(body).toContain('SIEM.COMPONENT.QUEUE_WORKER');
     expect(body).toContain('#0 app.php(1): boom()');
-    expect(document.querySelectorAll('[data-test^="span-"]')).toHaveLength(3);
+    expect(document.querySelectorAll('[data-test^="span-"]:not([data-test="span-chain"])')).toHaveLength(3);
   });
 
   it('is closed without a trace and reports its closing', () => {

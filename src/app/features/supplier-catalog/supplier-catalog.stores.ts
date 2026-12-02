@@ -121,7 +121,7 @@ export const SupplierCatalogExplorerStore = signalStore(
           firstValueFrom(api.searchItems(filters)),
           firstValueFrom(api.getFacets({ ...filters, page: undefined, per_page: undefined })),
         ]);
-        patchState(store, { items: items.data, meta: items.meta ?? null, facets: facets.data, loading: false });
+        patchState(store, { items: items.data, meta: items.meta ?? null, facets: { ...EMPTY_FACETS, ...facets.data }, loading: false });
       } catch (error) {
         patchState(store, { loading: false, error: { message: failureOf(error).message ?? undefined } });
       }

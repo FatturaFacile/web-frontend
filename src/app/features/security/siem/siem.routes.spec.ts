@@ -69,7 +69,8 @@ describe('SIEM routes', () => {
   it('guards the pages by the module of their menu entry', () => {
     expect(moduleOfUrl('/security/siem/access')).toBe(SIEM_MODULE);
     expect(moduleOfUrl('/security/siem/technical')).toBe(SIEM_MODULE);
-    expect(moduleOfUrl('/security/sessions')).toBeUndefined();
+    // The own sessions entry declares no module of its own: it inherits the settings group's always-on 'system' module.
+    expect(moduleOfUrl('/security/sessions')).toBe('system');
   });
 
   it('mirrors the access of the API: owners and administrators, or a member granted siem.read / siem.write', () => {
