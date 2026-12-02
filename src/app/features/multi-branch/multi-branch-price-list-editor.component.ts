@@ -106,7 +106,7 @@ import { adjustedPrice, emptyZones, sortedTiers, splitCodes } from './multi-bran
             <input nz-input type="date" formControlName="valid_to" data-test="f-valid-to" />
           </label>
         </div>
-        <label nz-checkbox formControlName="is_active">{{
+        <label nz-checkbox for="mb-price-list-active" nzId="mb-price-list-active" formControlName="is_active">{{
           'BRANCH.UI.f_is_active' | translate
         }}</label>
       </section>

@@ -212,7 +212,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
                 [ngModel]="cuc()"
                 (ngModelChange)="cuc.set(($event ?? '').toUpperCase())"
               />
-              <label nz-checkbox [ngModel]="waive()" (ngModelChange)="waive.set($event)">{{
+              <label nz-checkbox for="tr-sdd-batch-waive" nzId="tr-sdd-batch-waive" [ngModel]="waive()" (ngModelChange)="waive.set($event)">{{
                 'tsdd.batch.waive' | translate
               }}</label>
               <button

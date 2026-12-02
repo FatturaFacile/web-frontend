@@ -588,6 +588,8 @@ export function isTourComplete(draft: PsTourDraft): boolean {
             ></nz-input-number>
             <label
               nz-checkbox
+              [for]="'ps-checkpoint-photo-' + index"
+              [nzId]="'ps-checkpoint-photo-' + index"
               [ngModel]="row.mandatory_photo"
               (ngModelChange)="patchCheckpoint(index, { mandatory_photo: $event })"
             ></label>

@@ -459,7 +459,7 @@ const blankForm = (): F24Form => ({
         }
 
         <label
-          nz-checkbox
+          nz-checkbox for="tr-f24-visto" nzId="tr-f24-visto"
           [ngModel]="form().has_compliance_visto"
           [disabled]="locked()"
           (ngModelChange)="set({ has_compliance_visto: $event })"

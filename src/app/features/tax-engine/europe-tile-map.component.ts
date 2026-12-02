@@ -28,8 +28,8 @@ import { TeTile, TILE_GAP, TILE_SIZE } from './tax-engine.util';
           [attr.data-iso]="tile.iso"
           [attr.aria-pressed]="tile.iso === selected()"
           [class.te-map__tile--selected]="tile.iso === selected()"
-          (click)="select.emit(tile.iso)"
-          (keydown.enter)="select.emit(tile.iso)"
+          (click)="countrySelect.emit(tile.iso)"
+          (keydown.enter)="countrySelect.emit(tile.iso)"
         >
           <title>{{ tooltip(tile) }}</title>
           <rect
@@ -58,7 +58,7 @@ import { TeTile, TILE_GAP, TILE_SIZE } from './tax-engine.util';
 export class EuropeTileMapComponent {
   readonly tiles = input.required<TeTile[]>();
   readonly selected = input<string | null>(null);
-  readonly select = output<string>();
+  readonly countrySelect = output<string>();
 
   protected readonly size = TILE_SIZE;
   protected readonly levels = [0, 1, 2, 3, 4, 5];
