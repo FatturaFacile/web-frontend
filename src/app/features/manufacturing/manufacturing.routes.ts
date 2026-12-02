@@ -69,4 +69,9 @@ export const MANUFACTURING_ROUTES: Routes = [
     data: { breadcrumb: 'MRP.NAV', title: 'MRP.TITLE' },
     loadComponent: () => import('./mrp/mrp-page.component').then((m) => m.MrpPageComponent),
   },
+  {
+    path: 'mps',
+    data: { breadcrumb: 'MPS.NAV', title: 'MPS.TITLE' },
+    loadComponent: () => import('./mps/mps-page.component').then((m) => m.MpsPageComponent),
+  },
 ];

@@ -103,13 +103,19 @@
       <app-document-lines-view [lines]="o.items ?? []" [currency]="o.currency" [showProgress]="true" />
       @if (o.status === 'draft') {
         <app-document-margin-guard documentType="sales_order" [documentId]="o.id" (blockedChange)="marginBlocked.set($event)" />
+        <app-fx-margin-guard-panel
+          documentType="SALES_ORDER"
+          [documentId]="o.id"
+          [lines]="o.items ?? []"
+          [refreshKey]="refreshKey(o)"
+        />
       }
 
       @if (canWrite()) {
         <div class="actions">
           @if (o.status === 'draft') {
             <button nz-button appIconAction="edit" type="button" (click)="edit(o)"></button>
-            <button nz-button appIconAction="confirm" nzType="primary" type="button" [nzLoading]="working()" [disabled]="marginBlocked()" (click)="confirm(o)"></button>
+            <button nz-button appIconAction="confirm" nzType="primary" type="button" [nzLoading]="working()" [disabled]="marginBlocked() || guard.blocked()" (click)="confirm(o)"></button>
             <button
               nz-button appIconAction="delete"
               nzDanger

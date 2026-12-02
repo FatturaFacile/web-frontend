@@ -11,7 +11,14 @@ interface TrNavItem {
 @Component({
   selector: 'app-treasury-operations-shell',
   styleUrl: './treasury-operations-shell.component.scss',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NzMenuModule, PageHeaderComponent, TranslatePipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NzMenuModule,
+    PageHeaderComponent,
+    TranslatePipe,
+  ],
   template: `
     <app-page-header [title]="'TR.TITLE' | translate" [subtitle]="'TR.SUBTITLE' | translate" />
     <ul nz-menu nzMode="horizontal" class="tr-menu">
@@ -40,6 +47,9 @@ export class TreasuryOperationsShellComponent {
     { path: 'payment-run', labelKey: 'TR.NAV_PAYMENT_RUN' },
     { path: 'payment-flows', labelKey: 'tbk.nav.paymentFlows' },
     { path: 'f24', labelKey: 'tbk.nav.f24' },
+    { path: 'f24-credits', labelKey: 'tf24.nav.credits' },
+    { path: 'sdd-mandates', labelKey: 'tsdd.nav.mandates' },
+    { path: 'sdd-collections', labelKey: 'tsdd.nav.collections' },
     { path: 'statement-hub', labelKey: 'tbk.nav.statementHub' },
     { path: 'smart-reconciliation', labelKey: 'tbk.nav.smartReconciliation' },
     { path: 'reconciliation-rules', labelKey: 'TR.NAV_RULES' },

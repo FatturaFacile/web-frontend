@@ -5,6 +5,8 @@ import { Observable } from 'rxjs';
 import {
   ApiResponse,
   RotateScimTokenPayload,
+  MfaComplianceRow,
+  MfaReportFilters,
   SamlProvider,
   ScimGroupMapping,
   ScimGroupMappingsResponse,
@@ -17,6 +19,7 @@ import {
   SecurityAuditFilters,
   SecurityPagedResponse,
   SecurityPolicy,
+  SecurityPosture,
   SsoProvider,
   UpdateSecurityPolicyPayload,
   UpsertSamlProviderPayload,
@@ -41,6 +44,22 @@ export class EnterpriseAuthApiService {
 
   updatePolicy(payload: UpdateSecurityPolicyPayload): Observable<ApiResponse<SecurityPolicy>> {
     return this.http.put<ApiResponse<SecurityPolicy>>(`${this.base}/policy`, payload);
+  }
+
+  /** Real-time security posture score of the tenant with its prioritised recommendations. */
+  getPosture(): Observable<ApiResponse<SecurityPosture>> {
+    return this.http.get<ApiResponse<SecurityPosture>>(`${this.base}/posture`);
+  }
+
+  /** Second factor compliance of the members; without a status filter only the members who have no factor. */
+  getMfaReport(filters: MfaReportFilters = {}): Observable<SecurityPagedResponse<MfaComplianceRow>> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, String(value));
+      }
+    }
+    return this.http.get<SecurityPagedResponse<MfaComplianceRow>>(`${this.base}/mfa-report`, { params });
   }
 
   /** `data` is null while no provider is configured. */

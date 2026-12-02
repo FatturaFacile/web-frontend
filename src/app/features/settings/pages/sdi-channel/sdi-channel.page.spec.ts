@@ -29,7 +29,9 @@ describe('SDI_CHANNEL_PAGE', () => {
 
   it('polls the channel and retries a quarantined message only after confirmation', () => {
     const posts = actionsOf(SDI_CHANNEL_PAGE).filter((action) => action.method === 'POST');
-    expect(posts.map((action) => action.path)).toEqual(['/settings/sdi-channel/poll', '/settings/sdi-channel/quarantine/{id}/retry']);
-    expect(posts.every((action) => !!action.confirmKey)).toBe(true);
+    expect(posts.map((action) => action.path)).toEqual(['/italy/sdi-pec/test-connection', '/settings/sdi-channel/poll', '/settings/sdi-channel/quarantine/{id}/retry']);
+    // The connection test only reads: it needs no confirmation and shows its result.
+    expect(posts.filter((action) => !!action.confirmKey).map((action) => action.path)).toEqual(['/settings/sdi-channel/poll', '/settings/sdi-channel/quarantine/{id}/retry']);
+    expect(posts[0].showResult).toBe(true);
   });
 });

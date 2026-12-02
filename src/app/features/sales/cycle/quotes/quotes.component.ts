@@ -30,6 +30,9 @@ import {
   TranslatePipe,
 } from '@shared';
 import { DownPaymentChainComponent } from '../../../down-payments/down-payment-chain.component';
+import { FxMarginGuardPanelComponent } from '../../../fx-pricing/fx-pricing-margin-guard-panel.component';
+import { FxPricingGuardStore } from '../../../fx-pricing/fx-pricing.stores';
+import { documentRefreshKey } from '../../../fx-pricing/fx-pricing.util';
 import { CycleQuotesFacade } from '../cycle.facades';
 import { DeliveryNoteFormModalComponent, DeliveryNoteSource } from '../shared/delivery-note-form-modal.component';
 import { DocumentFormModalComponent } from '../shared/document-form-modal.component';
@@ -69,9 +72,10 @@ const OPEN_STATUSES = ['draft', 'sent', 'accepted'];
     DocumentFormModalComponent,
     DocumentLinesViewComponent,
     DownPaymentChainComponent,
+    FxMarginGuardPanelComponent,
     SignaturePadComponent,
   ],
-  providers: [CycleQuotesFacade],
+  providers: [CycleQuotesFacade, FxPricingGuardStore],
   templateUrl: './quotes.component.html',
 })
 export class CycleQuotesComponent {
@@ -82,6 +86,9 @@ export class CycleQuotesComponent {
   protected readonly lookups = inject(SalesLookupsService);
   private readonly permissions = inject(PermissionsService);
   protected readonly canWrite = computed(() => this.permissions.canWrite('invoicing'));
+  /** Margin protection of the quote on screen: its actions stay disabled while a line below the minimum margin waits for a manager. */
+  protected readonly guard = inject(FxPricingGuardStore);
+  protected readonly refreshKey = documentRefreshKey;
 
   protected readonly statuses = QUOTE_STATUSES;
   protected readonly statusColor = statusColor;
@@ -123,6 +130,9 @@ export class CycleQuotesComponent {
   }
 
   protected view(quote: CoreQuote): void {
+    if (this.selected()?.id !== quote.id) {
+      this.guard.clear();
+    }
     this.selected.set(quote);
     this.drawerOpen.set(true);
     this.api.getQuote(quote.id).subscribe({
@@ -206,6 +216,10 @@ export class CycleQuotesComponent {
       },
       error: (err: unknown) => {
         this.working.set(false);
+        if (this.guard.handleRefusal(err)) {
+          this.message.error(this.i18n.translate('FXP.ERR.margin_below_minimum'));
+          return;
+        }
         const text = apiErrorText(err);
         if (text) {
           this.message.error(text);

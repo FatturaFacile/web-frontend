@@ -1,0 +1,46 @@
+.clm-mb-16 {
+  margin-bottom: 16px;
+}
+
+.clm-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.clm-sign-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clm-clause-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ant-border-color-split, #f0f0f0);
+}
+
+.clm-clause-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.clm-version-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.clm-fin-metrics {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.clm-modal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -11,7 +11,9 @@ export function forbiddenCodeOf(error: HttpErrorResponse): ForbiddenCode | null 
   return code === 'permission_denied' ||
     code === 'mfa_required' ||
     code === 'company_access_revoked' ||
-    code === 'mfa_cannot_be_disabled'
+    code === 'mfa_cannot_be_disabled' ||
+    code === 'conditional_access_denied' ||
+    code === 'mfa_method_not_allowed'
     ? code
     : null;
 }

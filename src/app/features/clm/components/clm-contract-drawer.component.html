@@ -1,0 +1,187 @@
+<nz-drawer
+  [nzVisible]="visible()"
+  [nzWidth]="680"
+  [nzTitle]="'CLM.DRAWER.CREATE_TITLE' | translate"
+  (nzOnClose)="closed.emit()"
+>
+  <ng-container *nzDrawerContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="onSubmit()">
+      <div class="clm-grid-2">
+        <nz-form-item>
+          <label for="clm-contract-number">{{ 'CLM.FIELD.CONTRACT_NUMBER' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-contract-number" nz-input formControlName="contract_number" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-governing-law">{{ 'CLM.FIELD.GOVERNING_LAW' | translate }}</label>
+          <nz-form-control>
+            <nz-select nzId="clm-governing-law" formControlName="governing_law">
+              @for (law of governingLaws; track law) {
+                <nz-option [nzValue]="law" [nzLabel]="'CLM.GOVERNING_LAW.' + law | translate"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <nz-form-item>
+        <label for="clm-title">{{ 'CLM.FIELD.TITLE' | translate }}</label>
+        <nz-form-control>
+          <input id="clm-title" nz-input formControlName="title" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="clm-grid-3">
+        <nz-form-item>
+          <label for="clm-counterparty-type">{{ 'CLM.FIELD.COUNTERPARTY_TYPE' | translate }}</label>
+          <nz-form-control>
+            <nz-select nzId="clm-counterparty-type" formControlName="counterparty_type">
+              @for (cp of counterpartyTypes; track cp) {
+                <nz-option [nzValue]="cp" [nzLabel]="'CLM.COUNTERPARTY_TYPE.' + cp | translate"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-counterparty-name">{{ 'CLM.FIELD.COUNTERPARTY_NAME' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-counterparty-name" nz-input formControlName="counterparty_name" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-category">{{ 'CLM.FIELD.CATEGORY' | translate }}</label>
+          <nz-form-control>
+            <nz-select nzId="clm-category" formControlName="category">
+              @for (cat of categories; track cat) {
+                <nz-option [nzValue]="cat" [nzLabel]="'CLM.CATEGORY.' + cat | translate"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="clm-grid-3">
+        <nz-form-item>
+          <label for="clm-effective-date">{{ 'CLM.FIELD.EFFECTIVE_DATE' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-effective-date" type="date" nz-input formControlName="effective_date" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-initial-end-date">{{ 'CLM.FIELD.INITIAL_END_DATE' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-initial-end-date" type="date" nz-input formControlName="initial_end_date" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-renewal-type">{{ 'CLM.FIELD.RENEWAL_TYPE' | translate }}</label>
+          <nz-form-control>
+            <nz-select nzId="clm-renewal-type" formControlName="renewal_type">
+              @for (rt of renewalTypes; track rt) {
+                <nz-option [nzValue]="rt" [nzLabel]="'CLM.RENEWAL_TYPE.' + rt | translate"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <div class="clm-grid-2">
+        <nz-form-item>
+          <label for="clm-renewal-term">{{ 'CLM.FIELD.RENEWAL_TERM_MONTHS' | translate }}</label>
+          <nz-form-control>
+            <nz-input-number nzId="clm-renewal-term" formControlName="renewal_term_months" [nzMin]="1" [nzMax]="600"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-notice-days">{{ 'CLM.FIELD.TERMINATION_NOTICE_DAYS' | translate }}</label>
+          <nz-form-control>
+            <nz-input-number nzId="clm-notice-days" formControlName="termination_notice_days" [nzMin]="0" [nzMax]="3650"></nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      @if (computedCancellationDate(); as previewDate) {
+        <nz-alert
+          class="clm-mb-16"
+          nzType="info"
+          nzShowIcon
+          [nzMessage]="('CLM.FIELD.LAST_CANCELLATION_PREVIEW' | translate) + ': ' + previewDate"
+        ></nz-alert>
+      }
+
+      <div class="clm-grid-3">
+        <nz-form-item>
+          <label for="clm-total-value">{{ 'CLM.FIELD.TOTAL_VALUE' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-total-value" nz-input formControlName="total_contract_value" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-currency">{{ 'CLM.FIELD.CURRENCY' | translate }}</label>
+          <nz-form-control>
+            <input id="clm-currency" nz-input formControlName="currency" maxlength="3" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <nz-form-item>
+          <label for="clm-indexation-rule">{{ 'CLM.FIELD.INDEXATION_RULE' | translate }}</label>
+          <nz-form-control>
+            <nz-select nzId="clm-indexation-rule" formControlName="indexation_rule">
+              @for (rule of indexationRules; track rule) {
+                <nz-option [nzValue]="rule" [nzLabel]="'CLM.INDEXATION_RULE.' + rule | translate"></nz-option>
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+
+      <nz-form-item>
+        <label for="clm-clause-templates">{{ 'CLM.FIELD.CLAUSE_TEMPLATES' | translate }}</label>
+        <nz-form-control>
+          <nz-select nzId="clm-clause-templates" nzMode="multiple" formControlName="clause_template_ids">
+            @for (tpl of clauseTemplates(); track tpl.id) {
+              <nz-option
+                [nzValue]="tpl.id"
+                [nzLabel]="tpl.code + ' — ' + tpl.title + (tpl.is_onerous_art_1341 ? ' [Art. 1341]' : '')"
+              ></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      @if (art1341Triggered()) {
+        <nz-alert
+          class="clm-mb-16"
+          nzType="warning"
+          nzShowIcon
+          [nzMessage]="'CLM.ART1341.BADGE' | translate"
+          [nzDescription]="'CLM.ART1341.AUTO_TRIGGERED_BANNER' | translate"
+        ></nz-alert>
+      }
+
+      <nz-form-item>
+        <label for="clm-double-sign">{{ 'CLM.FIELD.REQUIRES_DOUBLE_SIGN' | translate }}</label>
+        <nz-form-control>
+          <nz-switch nzId="clm-double-sign" formControlName="requires_double_signature_art_1341"></nz-switch>
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="clm-drawer-footer">
+        <button nz-button type="button" (click)="closed.emit()">
+          {{ 'CLM.ACTION.CANCEL' | translate }}
+        </button>
+        <button nz-button nzType="primary" type="submit" [nzLoading]="saving()">
+          {{ 'CLM.ACTION.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</nz-drawer>

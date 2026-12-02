@@ -187,6 +187,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/sales/sales.routes').then((m) => m.SALES_ROUTES),
   },
   {
+    path: 'projects',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'projects.menu.portfolio', title: 'projects.title' },
+    loadChildren: () => import('./features/projects/projects.routes').then((m) => m.PROJECTS_ROUTES),
+  },
+  {
     path: 'logistics',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.LOGISTICA_DDT', title: 'PAGE_TITLE.LOGISTICA' },
@@ -265,6 +271,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'clm',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('contracts')],
+    data: {
+      breadcrumb: 'NAV.CLM',
+      title: 'PAGE_TITLE.CLM_REPOSITORY',
+    },
+    loadChildren: () =>
+      import('./features/clm/clm.routes').then((m) => m.CLM_ROUTES),
+  },
+  {
     path: 'associations/governance',
     canActivate: [authGuard, menuEnabledGuard],
     data: {
@@ -316,6 +332,11 @@ export const routes: Routes = [
     path: 'portal',
     data: { breadcrumb: 'NAV.PORTAL', title: 'PAGE_TITLE.AREA_CLIENTI_PORTALE_B2B' },
     loadChildren: () => import('./features/portal/portal.routes').then((m) => m.PORTAL_ROUTES),
+  },
+  {
+    path: 'supplier-area',
+    data: { publicPage: true },
+    loadChildren: () => import('./features/supplier-area/supplier-area.routes').then((m) => m.SUPPLIER_AREA_ROUTES),
   },
   {
     path: 'intrastat',
@@ -546,6 +567,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'certified-mail',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('certified_mail'),
+      moduleGuard('certified_mail'),
+    ],
+    data: { breadcrumb: 'NAV.CERTIFIED_MAIL', title: 'PAGE_TITLE.CERTIFIED_MAIL_INBOX' },
+    loadChildren: () =>
+      import('./features/certified-mail/certified-mail.routes').then((m) => m.CERTIFIED_MAIL_ROUTES),
+  },
+  {
     path: 'payables',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PAYABLES', title: 'PAGE_TITLE.PAYABLES_ITEMS' },
@@ -567,6 +600,13 @@ export const routes: Routes = [
       import('./features/business-intelligence/business-intelligence.routes').then(
         (m) => m.BUSINESS_INTELLIGENCE_ROUTES,
       ),
+  },
+  {
+    path: 'attendance',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.ATTENDANCE', title: 'PAGE_TITLE.ATTENDANCE' },
+    loadChildren: () =>
+      import('./features/attendance/attendance.routes').then((m) => m.ATTENDANCE_ROUTES),
   },
   {
     path: 'shift-planning',
@@ -616,6 +656,14 @@ export const routes: Routes = [
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.PRICING_MANAGEMENT', title: 'PAGE_TITLE.PRICING' },
     loadChildren: () => import('./features/pricing/pricing.routes').then((m) => m.PRICING_ROUTES),
+  },
+  {
+    // The child routes carry `moduleGuard('fx_pricing')`.
+    path: 'fx-pricing',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('fx_pricing')],
+    data: { breadcrumb: 'NAV.FX_PRICING', title: 'PAGE_TITLE.FX_PRICING_LISTS' },
+    loadChildren: () =>
+      import('./features/fx-pricing/fx-pricing.routes').then((m) => m.FX_PRICING_ROUTES),
   },
   {
     path: 'italian-vat',
@@ -689,6 +737,29 @@ export const routes: Routes = [
       import('./features/withholding-recipients/withholding-recipients.routes').then(
         (m) => m.WITHHOLDING_RECIPIENTS_ROUTES,
       ),
+  },
+  {
+    // Embeddable public chat widget (Mod 307): no auth guard and no application shell; the unguessable public key of the channel is
+    // the credential. It must stay before the guarded `portal-chatbot` module.
+    path: 'chatbot/embed/:publicKey',
+    data: { publicPage: true, title: 'PAGE_TITLE.PORTAL_CHATBOT_EMBED' },
+    loadComponent: () =>
+      import('./features/portal-chatbot/chatbot-embed.page').then((m) => m.ChatbotEmbedPageComponent),
+  },
+  {
+    path: 'portal-chatbot',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('portal_chatbot'),
+      moduleGuard('portal_chatbot'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PORTAL_CHATBOT',
+      title: 'PAGE_TITLE.PORTAL_CHATBOT_CONSOLE',
+    },
+    loadChildren: () =>
+      import('./features/portal-chatbot/portal-chatbot.routes').then((m) => m.PORTAL_CHATBOT_ROUTES),
   },
   {
     // Public pre-check-in / kiosk waiver wizard (Mod 299): no auth guard, the unguessable ticket token is the credential, no
@@ -1018,6 +1089,71 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cutting/cutting.routes').then((m) => m.CUTTING_ROUTES),
   },
   {
+    path: 'supplier-catalog',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('supplier_catalog'), moduleGuard('supplier_catalog')],
+    data: {
+      breadcrumb: 'NAV.SUPCAT',
+      title: 'PAGE_TITLE.SUPCAT_CATALOG',
+    },
+    loadChildren: () =>
+      import('./features/supplier-catalog/supplier-catalog.routes').then((m) => m.SUPPLIER_CATALOG_ROUTES),
+  },
+  {
+    path: 'consignment-stock',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('consignment_stock'), moduleGuard('consignment_stock')],
+    data: {
+      breadcrumb: 'NAV.CONSIGNMENT',
+      title: 'PAGE_TITLE.CONSIGNMENT_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
+  },
+  {
+    path: 'multi-branch',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('multi_branch'), moduleGuard('multi_branch')],
+    data: {
+      breadcrumb: 'NAV.MULTI_BRANCH',
+      title: 'PAGE_TITLE.MULTI_BRANCH_BRANCHES',
+    },
+    loadChildren: () =>
+      import('./features/multi-branch/multi-branch.routes').then((m) => m.MULTI_BRANCH_ROUTES),
+  },
+  {
+    path: 'tax-payments',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('tax_payments'), moduleGuard('tax_payments')],
+    data: {
+      breadcrumb: 'NAV.TAXPAY',
+      title: 'PAGE_TITLE.TAXPAY_F24',
+    },
+    loadChildren: () =>
+      import('./features/tax-payments/tax-payments.routes').then((m) => m.TAX_PAYMENTS_ROUTES),
+  },
+  {
+    path: 'dangerous-goods',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dangerous_goods'), moduleGuard('dangerous_goods')],
+    data: {
+      breadcrumb: 'NAV.ADR',
+      title: 'PAGE_TITLE.ADR_CATALOG',
+    },
+    loadChildren: () =>
+      import('./features/dangerous-goods/dangerous-goods.routes').then((m) => m.DANGEROUS_GOODS_ROUTES),
+  },
+  {
+    path: 'packaging',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('packaging_compliance'),
+      moduleGuard('packaging_compliance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PACKAGING',
+      title: 'PAGE_TITLE.PACKAGING_RETURNABLES',
+    },
+    loadChildren: () =>
+      import('./features/packaging-compliance/packaging.routes').then((m) => m.PACKAGING_ROUTES),
+  },
+  {
     path: 'equine',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('equine'), moduleGuard('equine')],
     data: {
@@ -1025,6 +1161,23 @@ export const routes: Routes = [
       title: 'PAGE_TITLE.EQUINE_DASHBOARD',
     },
     loadChildren: () => import('./features/equine/equine.routes').then((m) => m.EQUINE_ROUTES),
+  },
+  {
+    path: 'private-security',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('private_security_vigilance'),
+      moduleGuard('private_security_vigilance'),
+    ],
+    data: {
+      breadcrumb: 'NAV.PRIVATE_SECURITY',
+      title: 'PAGE_TITLE.PRIVATE_SECURITY_OPERATIONS',
+    },
+    loadChildren: () =>
+      import('./features/private-security/private-security.routes').then(
+        (m) => m.PRIVATE_SECURITY_ROUTES,
+      ),
   },
   {
     path: 'statistical-surveys',
@@ -1042,6 +1195,36 @@ export const routes: Routes = [
       import('./features/statistical-surveys/statistical-surveys.routes').then(
         (m) => m.STATISTICAL_SURVEYS_ROUTES,
       ),
+  },
+  {
+    path: 'msp',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('msp'), moduleGuard('msp')],
+    data: {
+      breadcrumb: 'NAV.MSP',
+      title: 'PAGE_TITLE.MSP_DASHBOARD',
+    },
+    loadChildren: () => import('./features/msp/msp.routes').then((m) => m.MSP_ROUTES),
+  },
+  {
+    path: 'university',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('university_sis'),
+      moduleGuard('university_sis_student'),
+    ],
+    data: {
+      breadcrumb: 'NAV.UNIVERSITY',
+      title: 'PAGE_TITLE.UNIVERSITY_HOME',
+    },
+    loadChildren: () =>
+      import('./features/university/university.routes').then((m) => m.UNIVERSITY_ROUTES),
+  },
+  {
+    path: 'private-schools',
+    canActivate: [authGuard],
+    loadChildren: () =>
+      import('./features/private-schools/private-schools.routes').then((m) => m.PRIVATE_SCHOOLS_ROUTES),
   },
   {
     path: 'pool-wellness',
@@ -1078,6 +1261,41 @@ export const routes: Routes = [
     },
     loadChildren: () =>
       import('./features/nutrition/nutrition.routes').then((m) => m.NUTRITION_ROUTES),
+  },
+  {
+    // International tax rules engine (Mod 184): cross-border dashboard, tax rule simulator, pro rata split wizard and the rate / decision matrix administration.
+    path: 'tax-engine',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('tax_engine'), moduleGuard('tax_engine')],
+    data: {
+      breadcrumb: 'NAV.TAX_ENGINE',
+      title: 'PAGE_TITLE.TAX_ENGINE_CROSS_BORDER',
+    },
+    loadChildren: () =>
+      import('./features/tax-engine/tax-engine.routes').then((m) => m.TAX_ENGINE_ROUTES),
+  },
+  {
+    // The clinic pages carry `moduleGuard('surgery_clinic')` and the doctor portal `moduleGuard('surgery_clinic_doctor')` inside the child routes,
+    // so that a doctor (who has no access to the clinic management) can open the portal.
+    path: 'surgery-clinic',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('surgery_clinic')],
+    data: {
+      breadcrumb: 'NAV.SURGERY_CLINIC',
+      title: 'PAGE_TITLE.SURGERY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/surgery-clinic/surgery-clinic.routes').then((m) => m.SURGERY_CLINIC_ROUTES),
+  },
+  {
+    path: 'fiscal/pagopa-ebill',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('pagopa_ebill'), moduleGuard('pagopa_ebill')],
+    data: {
+      breadcrumb: 'NAV.FISCAL_PAGOPA_EBILL',
+      title: 'PAGE_TITLE.PAGOPA_COCKPIT',
+    },
+    loadChildren: () =>
+      import('./features/pagopa-ebill-hub/pagopa-ebill-hub.routes').then(
+        (m) => m.PAGOPA_EBILL_ROUTES,
+      ),
   },
   {
     path: 'bonded-warehouses',
@@ -1245,6 +1463,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'security/siem',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.CONSOLE', title: 'PAGE_TITLE.SIEM' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.SIEM_ROUTES),
+  },
+  {
+    path: 'security/sessions',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'SIEM.NAV.MY_SESSIONS', title: 'PAGE_TITLE.SIEM_MY_SESSIONS' },
+    loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.MY_SESSIONS_ROUTES),
+  },
+  {
     path: 'observability',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.OBSERVABILITY', title: 'PAGE_TITLE.CONNECTOR_STATUS' },
@@ -1275,6 +1505,20 @@ export const routes: Routes = [
     data: { breadcrumb: 'NAV.CONTROLLING', title: 'PAGE_TITLE.CONTROLLING' },
     loadChildren: () =>
       import('./features/controlling/controlling.routes').then((m) => m.CONTROLLING_ROUTES),
+  },
+  {
+    path: 'job-cost-allocation',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('job_cost_allocation'),
+      moduleGuard('job_cost_allocation'),
+    ],
+    data: { breadcrumb: 'NAV.JOBCOST', title: 'PAGE_TITLE.JOBCOST_POOLS' },
+    loadChildren: () =>
+      import('./features/job-cost-allocation/job-cost-allocation.routes').then(
+        (m) => m.JOB_COST_ALLOCATION_ROUTES,
+      ),
   },
   {
     path: 'budgeting',
@@ -1371,6 +1615,13 @@ export const routes: Routes = [
     data: { breadcrumb: 'BREADCRUMB.AUTOMOTIVE_AND_GOMME', title: 'PAGE_TITLE.AUTOMOTIVE' },
     loadChildren: () =>
       import('./features/automotive/automotive.routes').then((m) => m.AUTOMOTIVE_ROUTES),
+  },
+  {
+    path: 'scrap-metal',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'scrap_metal.menu.title', title: 'scrap_metal.menu.title' },
+    loadChildren: () =>
+      import('./features/scrap-metal/scrap-metal.routes').then((m) => m.SCRAP_METAL_ROUTES),
   },
   {
     path: 'rent',
@@ -1472,6 +1723,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/sdi-transmissions/sdi-transmissions.component').then(
         (m) => m.SdiTransmissionsComponent,
+      ),
+  },
+  {
+    path: 'nso-orders',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('invoicing', 'read')],
+    data: { breadcrumb: 'NAV.PA_NSO_ORDERS', title: 'PAGE_TITLE.PA_NSO_ORDERS' },
+    loadComponent: () =>
+      import('./features/public-administration/nso-orders.component').then(
+        (m) => m.NsoOrdersComponent,
       ),
   },
   {

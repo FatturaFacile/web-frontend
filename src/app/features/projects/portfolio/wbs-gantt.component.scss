@@ -27,6 +27,11 @@
   stroke-width: 0.5;
 }
 
+.weekend {
+  fill: var(--ant-color-fill-quaternary, rgba(0, 0, 0, 0.04));
+  pointer-events: none;
+}
+
 .today {
   stroke: var(--ant-color-primary, #1677ff);
   stroke-dasharray: 3 3;

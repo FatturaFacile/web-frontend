@@ -6,6 +6,7 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { AuthApiService, AuthStore } from '@core';
 import { TranslatePipe } from '@shared';
+import { MfaEnrollmentWizardComponent } from '../../components/mfa-enrollment-wizard/mfa-enrollment-wizard.component';
 import { EmailOtpSetupModalComponent } from '../../components/email-otp-setup-modal/email-otp-setup-modal.component';
 import { SmsOtpSetupModalComponent } from '../../components/sms-otp-setup-modal/sms-otp-setup-modal.component';
 import { TwoFactorSetupModalComponent } from '../../components/two-factor-setup-modal/two-factor-setup-modal.component';
@@ -19,7 +20,7 @@ const DEFAULT_RETURN_URL = '/dashboard';
  */
 @Component({
   selector: 'app-two-factor-required',
-  imports: [NzAlertModule, NzButtonModule, NzCardModule, NzIconModule, EmailOtpSetupModalComponent, SmsOtpSetupModalComponent, TwoFactorSetupModalComponent, TranslatePipe],
+  imports: [NzAlertModule, NzButtonModule, NzCardModule, NzIconModule, EmailOtpSetupModalComponent, MfaEnrollmentWizardComponent, SmsOtpSetupModalComponent, TwoFactorSetupModalComponent, TranslatePipe],
   template: `
     <main class="required-wrapper">
       <nz-card [nzBordered]="false" class="required-card">
@@ -29,8 +30,14 @@ const DEFAULT_RETURN_URL = '/dashboard';
           <p>{{ 'ERRORS.TWO_FACTOR_SETUP_REQUIRED' | translate }}</p>
         </div>
 
+        @if (showWizard()) {
+          <app-mfa-enrollment-wizard (completed)="onEnrolled()" data-testid="enrollment-wizard" />
+        } @else {
         <div class="choices">
-          <button nz-button nzType="primary" nzSize="large" nzBlock type="button" data-testid="enroll-totp" (click)="showTotp.set(true)">
+          <button nz-button nzType="primary" nzSize="large" nzBlock type="button" data-testid="enroll-wizard" (click)="showWizard.set(true)">
+            <nz-icon nzType="safety-certificate" /> {{ 'security.enroll.guided' | translate }}
+          </button>
+          <button nz-button nzSize="large" nzBlock type="button" data-testid="enroll-totp" (click)="showTotp.set(true)">
             <nz-icon nzType="mobile" /> {{ 'auth.mfa.method.totp' | translate }}
           </button>
           <button nz-button nzSize="large" nzBlock type="button" data-testid="enroll-email" (click)="showEmail.set(true)">
@@ -43,6 +50,7 @@ const DEFAULT_RETURN_URL = '/dashboard';
             {{ 'HEADER.LOGOUT' | translate }}
           </button>
         </div>
+        }
       </nz-card>
 
       <app-two-factor-setup-modal [(isVisible)]="showTotp" (completed)="onEnrolled()" />
@@ -66,6 +74,7 @@ export class TwoFactorRequiredComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly showWizard = signal(false);
   protected readonly showTotp = signal(false);
   protected readonly showEmail = signal(false);
   protected readonly showSms = signal(false);

@@ -1,0 +1,255 @@
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  opacity: 0.7;
+}
+
+.muted {
+  opacity: 0.5;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.form-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.error-text {
+  color: var(--ant-color-error, #f5222d);
+  font-size: 12px;
+}
+
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.negative {
+  color: var(--ant-color-error, #f5222d);
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Traffic-light KPI cards: a button each, so they are reachable and operable from the keyboard. */
+.light-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.light-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 16px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-left-width: 6px;
+  border-radius: 8px;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px currentColor;
+  }
+
+  &[data-light='green'] {
+    border-left-color: #52c41a;
+    background: rgba(82, 196, 26, 0.08);
+  }
+
+  &[data-light='yellow'] {
+    border-left-color: #faad14;
+    background: rgba(250, 173, 20, 0.1);
+  }
+
+  &[data-light='red'] {
+    border-left-color: #f5222d;
+    background: rgba(245, 34, 45, 0.08);
+  }
+
+  &[data-light='black'] {
+    border-left-color: #262626;
+    background: rgba(38, 38, 38, 0.1);
+  }
+}
+
+.light-title {
+  font-weight: 600;
+}
+
+.light-range {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.light-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+}
+
+.light-figure {
+  display: flex;
+  flex-direction: column;
+
+  > span:first-child {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  > strong {
+    font-size: 18px;
+  }
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat {
+  padding: 12px 16px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 8px;
+}
+
+.stat-title {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.stat-value {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Allocation */
+.alloc-item {
+  margin-bottom: 16px;
+}
+
+.alloc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+.shortfall {
+  margin-top: 12px;
+}
+
+.shortfall-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Override modal */
+.lot-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.lot-box {
+  padding: 12px;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 8px;
+
+  &.recommended {
+    border-color: #52c41a;
+  }
+
+  &.selected {
+    border-color: #faad14;
+  }
+
+  h4 {
+    margin: 0 0 6px;
+    font-size: 13px;
+  }
+}
+
+.violation-list {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.radio-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .toolbar .field {
+    min-width: 100%;
+  }
+}

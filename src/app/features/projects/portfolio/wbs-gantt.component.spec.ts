@@ -192,4 +192,18 @@ describe('WbsGanttComponent', () => {
 
     expect(fixture.componentInstance.scale().endDay).toBeGreaterThan(before.endDay);
   });
+
+  it('shades the non-working days of the project calendar and follows its mask', async () => {
+    expect(element.querySelectorAll('[data-testid="gantt-weekend"]').length).toBeGreaterThan(0);
+
+    fixture.componentRef.setInput('workingDaysMask', '1111111');
+    fixture.detectChanges();
+
+    expect(element.querySelectorAll('[data-testid="gantt-weekend"]')).toHaveLength(0);
+
+    fixture.componentRef.setInput('holidays', [NODES[0].startDate]);
+    fixture.detectChanges();
+
+    expect(element.querySelectorAll('[data-testid="gantt-weekend"]')).toHaveLength(1);
+  });
 });

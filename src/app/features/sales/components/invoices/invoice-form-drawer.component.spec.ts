@@ -13,6 +13,7 @@ import {
   CurrencyApiService,
   I18nService,
   InvoiceApiService,
+  PublicAdministrationApiService,
 } from '@core';
 import { InvoiceFormDrawerComponent } from './invoice-form-drawer.component';
 
@@ -64,7 +65,25 @@ describe('InvoiceFormDrawerComponent', () => {
         provideNzI18n(en_US),
         provideNzDateFnsAdapter(),
         { provide: InvoiceApiService, useValue: invoiceApi },
-        { provide: ClientApiService, useValue: { list: vi.fn().mockReturnValue(of({ data: [] })) } },
+        {
+          provide: ClientApiService,
+          useValue: {
+            list: vi.fn().mockReturnValue(
+              of({
+                data: [
+                  { id: 'cl-pa', company_name: 'Comune di Lugano', country: 'IT', is_public_administration: true },
+                ],
+              }),
+            ),
+          },
+        },
+        {
+          provide: PublicAdministrationApiService,
+          useValue: {
+            getDictionary: vi.fn().mockReturnValue(of({ data: { locale: 'it', texts: {}, catalogs: null } })),
+            previewSplitPayment: vi.fn().mockReturnValue(of({ data: null })),
+          },
+        },
         {
           provide: CatalogApiService,
           useValue: {
@@ -177,6 +196,88 @@ describe('InvoiceFormDrawerComponent', () => {
     expect(invoiceApi.create.mock.calls[0][0].items[0]).toMatchObject({
       competence_start_date: '2026-10-01',
       competence_end_date: '2027-09-30',
+    });
+  });
+
+  describe('public administration', () => {
+    const fillPaForm = (): void => {
+      component.form.patchValue({ contact_id: 'cl-pa', currency: 'EUR', jurisdiction: 'IT' });
+      component.form.controls.items.at(0).patchValue({ description: 'Consulting', unit_price: 100 });
+      fixture.detectChanges();
+    };
+
+    it('shows the PA section with the FPA12 format for a public administration customer', () => {
+      fillPaForm();
+
+      expect(component['paCustomer']()).toBe(true);
+      expect(component['paVisible']()).toBe(true);
+      expect(fixture.nativeElement.querySelector('[data-testid="pa-invoice-section"]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-testid="pa-format"]')?.textContent).toContain(
+        'PA.UI.invoice.format_badge',
+      );
+    });
+
+    it('keeps the section closed for a private customer until the user opens it', () => {
+      component.form.patchValue({ contact_id: 'cl-1', currency: 'EUR', jurisdiction: 'IT' });
+      fixture.detectChanges();
+
+      expect(component['paVisible']()).toBe(false);
+      component['paOpened'].set(true);
+      expect(component['paVisible']()).toBe(true);
+    });
+
+    it('turns the split payment on by itself and leaves it out of the payload', () => {
+      fillPaForm();
+
+      expect(component.form.controls.split_payment.value).toBe(true);
+      component.submit();
+
+      expect(invoiceApi.create).toHaveBeenCalledTimes(1);
+      expect(invoiceApi.create.mock.calls[0][0]).not.toHaveProperty('split_payment');
+    });
+
+    it('sends split_payment false with the exemption reason once the user turns it off', () => {
+      fillPaForm();
+      component.form.controls.split_payment.setValue(false);
+      component.form.controls.split_payment.markAsDirty();
+      fixture.detectChanges();
+
+      expect(component['splitOverride']()).toBe(true);
+      component.submit();
+      expect(invoiceApi.create).not.toHaveBeenCalled();
+      expect(component.form.controls.pa_split_payment_exemption.hasError('required')).toBe(true);
+
+      component.form.controls.pa_split_payment_exemption.setValue('reverse_charge');
+      component.submit();
+
+      expect(invoiceApi.create.mock.calls[0][0]).toMatchObject({
+        split_payment: false,
+        pa_split_payment_exemption: 'reverse_charge',
+      });
+    });
+
+    it('upper-cases CIG and CUP of the header and the lines and sends them', () => {
+      fillPaForm();
+      component.form.patchValue({ pa_cig: 'z1a2b3c4d5', pa_cup: 'b12c34567890123' });
+      component.form.controls.items.at(0).patchValue({ pa_cig: 'y9x8w7v6u5' });
+
+      component.submit();
+
+      const payload = invoiceApi.create.mock.calls[0][0];
+      expect(payload).toMatchObject({ pa_cig: 'Z1A2B3C4D5', pa_cup: 'B12C34567890123' });
+      expect(payload.items[0]).toMatchObject({ pa_cig: 'Y9X8W7V6U5' });
+      expect(payload.items[0]).not.toHaveProperty('pa_cup');
+    });
+
+    it('blocks a malformed CIG and explains it with the dictionary text', () => {
+      fillPaForm();
+      component.form.patchValue({ pa_cig: 'short' });
+
+      component.submit();
+
+      expect(invoiceApi.create).not.toHaveBeenCalled();
+      expect(component.form.controls.pa_cig.hasError('paCig')).toBe(true);
+      expect(component.errorTip('pa_cig')).toBe('PA.ERR.cig_invalid');
     });
   });
 });

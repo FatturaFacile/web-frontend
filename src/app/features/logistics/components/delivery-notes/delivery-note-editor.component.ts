@@ -36,6 +36,9 @@ import {
   TransportReason,
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
+import { packagingAccess } from '../../../packaging-compliance/packaging.access';
+import { PkgDdtPanelComponent } from '../../../packaging-compliance/packaging-ddt-panel.component';
+import { AdrCompliancePanelComponent } from '../../../dangerous-goods/adr-compliance-panel.component';
 import { carriageKey, ddtTypeKey, reasonKey, transportByKey } from '../../logistics.ui';
 
 /** Types that need a commercial counterparty on the document (mirrors DeliveryNoteType::requiresCustomer()). */
@@ -54,6 +57,8 @@ const DEFAULT_REASON: Record<DeliveryNoteType, TransportReason> = {
 @Component({
   selector: 'app-delivery-note-editor',
   imports: [
+    AdrCompliancePanelComponent,
+    PkgDdtPanelComponent,
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
@@ -85,6 +90,8 @@ export class DeliveryNoteEditorComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** The returnable containers panel (Mod 151) shows to the roles with access to the packaging module. */
+  protected readonly packaging = packagingAccess();
   protected readonly editingId = signal<string | null>(null);
   protected readonly step = signal(0);
   protected readonly mode = signal<'standalone' | 'from_orders'>('standalone');
