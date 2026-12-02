@@ -44,6 +44,8 @@ describe('pagopa ebill hooks', () => {
     fixture.componentRef.setInput(input, value);
     fixture.detectChanges();
     await fixture.whenStable();
+    // the components load in an async method that no zoneless pending task tracks: let it settle before the next render
+    await new Promise<void>((resolve) => setTimeout(resolve));
     fixture.detectChanges();
     return fixture;
   }
