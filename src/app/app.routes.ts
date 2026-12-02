@@ -999,6 +999,28 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'responsibility-centers',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('responsibility_centers')],
+    data: {
+      breadcrumb: 'NAV.RC',
+      title: 'PAGE_TITLE.RC_CENTERS',
+    },
+    loadChildren: () =>
+      import('./features/responsibility-centers/responsibility-centers.routes').then(
+        (m) => m.RESPONSIBILITY_CENTERS_ROUTES,
+      ),
+  },
+  {
+    path: 'transfer-pricing',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('transfer_pricing')],
+    data: {
+      breadcrumb: 'NAV.TP',
+      title: 'PAGE_TITLE.TP_AGREEMENTS',
+    },
+    loadChildren: () =>
+      import('./features/transfer-pricing/transfer-pricing.routes').then((m) => m.TRANSFER_PRICING_ROUTES),
+  },
+  {
     path: 'swiss-ebill',
     canActivate: [
       authGuard,
