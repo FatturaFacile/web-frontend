@@ -558,6 +558,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'fx-treasury',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.FX_TREASURY', title: 'PAGE_TITLE.FX_TREASURY' },
+    loadChildren: () =>
+      import('./features/fx-treasury/fx-treasury.routes').then((m) => m.FX_TREASURY_ROUTES),
+  },
+  {
     path: 'crisis-monitoring',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.CRISIS_MONITORING', title: 'PAGE_TITLE.CRISIS_MONITORING' },
@@ -955,6 +962,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'debt-leasing',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('debt_and_leasing'),
+      moduleGuard('debt_and_leasing'),
+    ],
+    data: { breadcrumb: 'NAV.DEBT_LEASING', title: 'PAGE_TITLE.DEBT_LEASING_PFN' },
+    loadChildren: () =>
+      import('./features/debt-leasing/debt-leasing.routes').then((m) => m.DEBT_LEASING_ROUTES),
+  },
+  {
     path: 'subcontracting',
     canActivate: [
       authGuard,
@@ -1007,6 +1026,28 @@ export const routes: Routes = [
     },
     loadChildren: () =>
       import('./features/corporate-insurance/corporate-insurance.routes').then((m) => m.CORPORATE_INSURANCE_ROUTES),
+  },
+  {
+    path: 'responsibility-centers',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('responsibility_centers')],
+    data: {
+      breadcrumb: 'NAV.RC',
+      title: 'PAGE_TITLE.RC_CENTERS',
+    },
+    loadChildren: () =>
+      import('./features/responsibility-centers/responsibility-centers.routes').then(
+        (m) => m.RESPONSIBILITY_CENTERS_ROUTES,
+      ),
+  },
+  {
+    path: 'transfer-pricing',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('transfer_pricing')],
+    data: {
+      breadcrumb: 'NAV.TP',
+      title: 'PAGE_TITLE.TP_AGREEMENTS',
+    },
+    loadChildren: () =>
+      import('./features/transfer-pricing/transfer-pricing.routes').then((m) => m.TRANSFER_PRICING_ROUTES),
   },
   {
     path: 'swiss-ebill',
