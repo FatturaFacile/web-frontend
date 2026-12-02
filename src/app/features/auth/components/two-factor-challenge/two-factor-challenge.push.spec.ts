@@ -88,14 +88,19 @@ describe('TwoFactorChallengeComponent push approval and lock countdown', () => {
     twoFactorPushStatus.mockReturnValue(of({ success: true, data: { status: 'pending' } }));
     const { fixture, component } = create();
 
-    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(PUSH_POLL_INTERVAL_MS);
+    expect(twoFactorPushStatus).toHaveBeenCalledTimes(1);
+
     component['selectMethod']('totp');
-    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(PUSH_POLL_INTERVAL_MS * 3);
+    expect(twoFactorPushStatus).toHaveBeenCalledTimes(1);
 
     component['selectMethod']('push');
-    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(PUSH_POLL_INTERVAL_MS);
+    expect(twoFactorPushStatus).toHaveBeenCalledTimes(2);
     fixture.destroy();
-    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(PUSH_POLL_INTERVAL_MS * 3);
+    expect(twoFactorPushStatus).toHaveBeenCalledTimes(2);
   });
 
   it('shows a failure when the request cannot be opened', () => {

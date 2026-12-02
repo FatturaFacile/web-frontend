@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TranslateService } from '@core';
@@ -102,6 +103,7 @@ async function render() {
   await TestBed.configureTestingModule({
     imports: [TimesheetMatrixComponent],
     providers: [
+        provideNzDateFnsAdapter(),
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter([]),

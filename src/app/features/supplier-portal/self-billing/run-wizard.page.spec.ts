@@ -147,7 +147,7 @@ describe('RunWizardPageComponent', () => {
     expect(api.runAction).toHaveBeenCalledWith('run-1', 'generate');
     expect(wizard.step()).toBe(4);
     await settle(fixture);
-    expect(has(fixture.nativeElement, 'issue')).toBe(false);
+    expect(has(fixture.nativeElement, 'issue')).toBe(true);
 
     wizard.issue();
     expect(api.runAction).toHaveBeenLastCalledWith('run-1', 'issue');

@@ -1,5 +1,6 @@
 import { EnvironmentProviders, Provider, signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { Observable, of } from 'rxjs';
@@ -223,6 +224,7 @@ export function declaration(
 export function baseProviders(api: unknown, canWrite = true): (Provider | EnvironmentProviders)[] {
   return [
     provideRouter([]),
+    provideNzDateFnsAdapter(),
     { provide: PackagingComplianceApiService, useValue: api },
     {
       provide: CrmApiService,

@@ -103,7 +103,7 @@ import { activeFilters, costOption, currentMonthRange, isoDate, paretoOption } f
             <nz-statistic
               [nzTitle]="'CMMS.UI.kpi_mtbf' | translate"
               [nzValue]="
-                dashboard.mtbf_hours === null ? '—' : (dashboard.mtbf_hours | number: '1.1-1')
+                (dashboard.mtbf_hours | number: '1.1-1') ?? '—'
               "
               nzSuffix="h"
             ></nz-statistic>
@@ -113,7 +113,7 @@ import { activeFilters, costOption, currentMonthRange, isoDate, paretoOption } f
             <nz-statistic
               [nzTitle]="'CMMS.UI.kpi_mttr' | translate"
               [nzValue]="
-                dashboard.mttr_hours === null ? '—' : (dashboard.mttr_hours | number: '1.1-1')
+                (dashboard.mttr_hours | number: '1.1-1') ?? '—'
               "
               nzSuffix="h"
             ></nz-statistic>
@@ -123,9 +123,7 @@ import { activeFilters, costOption, currentMonthRange, isoDate, paretoOption } f
             <nz-statistic
               [nzTitle]="'CMMS.UI.kpi_availability' | translate"
               [nzValue]="
-                dashboard.availability_percentage === null
-                  ? '—'
-                  : (dashboard.availability_percentage | number: '1.2-2')
+                (dashboard.availability_percentage | number: '1.2-2') ?? '—'
               "
               nzSuffix="%"
             ></nz-statistic>
@@ -163,9 +161,7 @@ import { activeFilters, costOption, currentMonthRange, isoDate, paretoOption } f
             <nz-statistic
               [nzTitle]="'CMMS.UI.kpi_preventive_ratio' | translate"
               [nzValue]="
-                dashboard.preventive_ratio === null
-                  ? '—'
-                  : (dashboard.preventive_ratio | number: '1.0-0')
+                (dashboard.preventive_ratio | number: '1.0-0') ?? '—'
               "
               nzSuffix="%"
             ></nz-statistic>
@@ -237,10 +233,10 @@ import { activeFilters, costOption, currentMonthRange, isoDate, paretoOption } f
               <td class="num">{{ row.failures_count }}</td>
               <td class="num">{{ row.downtime_minutes | number: '1.0-0' }}</td>
               <td class="num">
-                {{ row.mtbf_hours === null ? '—' : (row.mtbf_hours | number: '1.1-1') }}
+                {{ (row.mtbf_hours | number: '1.1-1') ?? '—' }}
               </td>
               <td class="num">
-                {{ row.mttr_hours === null ? '—' : (row.mttr_hours | number: '1.1-1') }}
+                {{ (row.mttr_hours | number: '1.1-1') ?? '—' }}
               </td>
               <td class="num">
                 @if (row.availability_percentage === null) {

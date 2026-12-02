@@ -80,7 +80,17 @@ describe('packaging stores', () => {
     vi.resetAllMocks();
     api['getOptions'].mockReturnValue(wrapped(OPTIONS));
     TestBed.configureTestingModule({
-      providers: [{ provide: PackagingComplianceApiService, useValue: api }],
+      providers: [
+        { provide: PackagingComplianceApiService, useValue: api },
+        ContainersStore,
+        DeclarationsStore,
+        PackagingDdtStore,
+        PackagingInvoiceStore,
+        PackagingProfileStore,
+        PackagingSpecStore,
+        ReturnablesStore,
+        TariffsStore,
+      ],
     });
   });
 

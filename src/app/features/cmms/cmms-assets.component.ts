@@ -245,7 +245,7 @@ interface Feedback {
                   <nz-statistic
                     [nzTitle]="'CMMS.UI.kpi_mtbf' | translate"
                     [nzValue]="
-                      summary.mtbf_hours === null ? '—' : (summary.mtbf_hours | number: '1.1-1')
+                      (summary.mtbf_hours | number: '1.1-1') ?? '—'
                     "
                     nzSuffix="h"
                   ></nz-statistic>
@@ -254,7 +254,7 @@ interface Feedback {
                   <nz-statistic
                     [nzTitle]="'CMMS.UI.kpi_mttr' | translate"
                     [nzValue]="
-                      summary.mttr_hours === null ? '—' : (summary.mttr_hours | number: '1.1-1')
+                      (summary.mttr_hours | number: '1.1-1') ?? '—'
                     "
                     nzSuffix="h"
                   ></nz-statistic>

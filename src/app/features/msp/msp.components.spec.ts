@@ -293,21 +293,26 @@ describe('msp screens', () => {
       await fixture.whenStable();
       await wait(0);
 
-      expect(api['createRenewalProposal']).toHaveBeenCalledWith('c-1', {});
+      expect(api['createRenewalProposal']).toHaveBeenCalledWith('c-1');
     });
   });
 
   describe('distributor reconciliation', () => {
     interface ReconciliationApi {
+      tab: { set(index: number): void };
       openRun(id: string): void;
       fixFinding(finding: unknown, action: string): Promise<void>;
     }
 
     async function openFindings() {
       const fixture = await render(MspReconciliationComponent);
-      (fixture.componentInstance as unknown as ReconciliationApi).openRun('r-1');
+      const screen = fixture.componentInstance as unknown as ReconciliationApi;
+      screen.tab.set(1);
+      screen.openRun('r-1');
       await fixture.whenStable();
       await wait(0);
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.detectChanges();
       return fixture;
     }
@@ -332,10 +337,13 @@ describe('msp screens', () => {
       const buttons = root(fixture).querySelectorAll('[data-test="fix-finding"]');
 
       expect(buttons).toHaveLength(2);
-      expect(buttons[0].textContent).toContain('MSP.UI.reconciliation.fix.add_seats');
-      expect(buttons[1].textContent).toContain('MSP.UI.reconciliation.fix.create_subscription');
+      // The findings are listed by leakage, so the buttons are found by the fix they offer, not by position.
+      const labels = Array.from(buttons).map((button) => button.textContent ?? '');
+      const addSeats = labels.findIndex((label) => label.includes('MSP.UI.reconciliation.fix.add_seats'));
+      expect(addSeats).toBeGreaterThanOrEqual(0);
+      expect(labels.some((label) => label.includes('MSP.UI.reconciliation.fix.create_subscription'))).toBe(true);
 
-      (buttons[0] as HTMLButtonElement).click();
+      (buttons[addSeats] as HTMLButtonElement).click();
       await fixture.whenStable();
       await wait(0);
 

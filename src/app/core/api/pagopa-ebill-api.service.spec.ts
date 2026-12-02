@@ -127,7 +127,11 @@ describe('PagoPaEbillApiService', () => {
     call().subscribe();
     const request = httpTesting.expectOne((req) => req.url === url);
     expect(request.request.method).toBe(method);
-    request.flush({ success: true, message: 'ok', data: null });
+    request.flush(
+      request.request.responseType === 'blob'
+        ? new Blob()
+        : { success: true, message: 'ok', data: null },
+    );
   });
 
   it('reads the notice and the export as blobs', () => {

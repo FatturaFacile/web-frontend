@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FeeCampaign, FeeCampaignPreviewRow, FeeCampaignSummary, NonProfitApiService } from '@core';
 import { AssociationsExtraApiService } from '@core/api/associations-extra-api.service';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -118,6 +119,7 @@ describe('FeeCampaignWizardComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FeeCampaignWizardComponent],
       providers: [
+        provideNzDateFnsAdapter(),
         { provide: NonProfitApiService, useValue: api },
         { provide: AssociationsExtraApiService, useValue: catalogs },
         { provide: NzMessageService, useValue: message },
@@ -183,7 +185,7 @@ describe('FeeCampaignWizardComponent', () => {
     expect(component['hasDiscount'](preview[0])).toBe(false);
   });
 
-  it('creates and starts the campaign, then reads its progress and items', () => {
+  it('creates and starts the campaign, then reads its progress and items', async () => {
     fill();
     component['form'].patchValue({ include_open_amount_donation_slip: true });
     component['loadPreview']();
@@ -201,7 +203,7 @@ describe('FeeCampaignWizardComponent', () => {
     );
     expect(api.startFeeCampaign).toHaveBeenCalledWith('c-1');
     expect(component['step']()).toBe(2);
-    expect(api.feeCampaign).toHaveBeenCalledWith('c-1');
+    await vi.waitFor(() => expect(api.feeCampaign).toHaveBeenCalledWith('c-1'));
     expect(component['summary']()?.progress_percent).toBe(100);
     expect(component['finished']()).toBe(true);
   });

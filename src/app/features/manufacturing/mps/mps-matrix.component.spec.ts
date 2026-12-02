@@ -174,7 +174,7 @@ describe('MpsMatrixComponent', () => {
 
       expect(api['updateCell']).toHaveBeenCalledWith(
         'b3',
-        { field: 'confirmed_mps_receipt_qty', value: 60, locked: false, note: null },
+        { field: 'confirmed_mps_receipt_qty', value: 60 },
         false,
       );
     });
@@ -275,7 +275,6 @@ describe('MpsMatrixComponent', () => {
         {
           field: 'confirmed_mps_receipt_qty',
           value: 40,
-          locked: false,
           note: 'Customer escalation',
         },
         true,
@@ -304,7 +303,7 @@ describe('MpsMatrixComponent', () => {
 
       expect(api['updateCell']).toHaveBeenCalledWith(
         'b3',
-        { field: 'is_manually_locked', value: null, locked: true, note: null },
+        { field: 'is_manually_locked', value: null, locked: true },
         false,
       );
     });

@@ -404,7 +404,8 @@ describe('inspections', () => {
     component.setDefects('BUR', 0);
 
     expect(component.suggested()).toBe('rejected');
-    expect(component.resultsPayload()).toEqual({
+    const typed = component.resultsPayload();
+    expect(typed).toEqual({
       instrument_id: null,
       results: [
         { characteristic_code: 'DIA', measured_value: 10.9 },
@@ -414,7 +415,7 @@ describe('inspections', () => {
     });
 
     expect(await component.saveResults()).toBe(true);
-    expect(api.recordInspectionResults).toHaveBeenCalledWith('ins-1', component.resultsPayload());
+    expect(api.recordInspectionResults).toHaveBeenCalledWith('ins-1', typed);
   });
 
   it('completes the inspection after saving the results and locks it', async () => {

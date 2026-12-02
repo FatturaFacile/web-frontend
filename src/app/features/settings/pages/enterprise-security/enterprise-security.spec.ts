@@ -178,7 +178,12 @@ describe('enterprise security components', () => {
     fixture.detectChanges();
 
     const payload = fixture.componentInstance.payload();
-    expect(payload.two_factor).toEqual({ require_for: 'roles', roles: ['admin'] });
+    expect(payload.two_factor).toEqual({
+      require_for: 'roles',
+      roles: ['admin'],
+      allowed_methods: [],
+      grace_period_hours: 0,
+    });
     expect(payload.password?.max_age_days).toBeNull();
 
     fixture.componentInstance.form.controls.two_factor.controls.require_for.setValue('all');

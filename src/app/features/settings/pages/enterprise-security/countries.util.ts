@@ -29,6 +29,15 @@ export interface CountryOption {
   priority: boolean;
 }
 
+/** Locale-aware comparison that falls back to the default locale when the language tag is not valid. */
+function compareLabels(a: string, b: string, language: string): number {
+  try {
+    return a.localeCompare(b, language);
+  } catch {
+    return a.localeCompare(b);
+  }
+}
+
 /** Country options named in the language of the user (browser `Intl.DisplayNames`), the priority markets first. */
 export function countryOptions(language: string): CountryOption[] {
   let names: Intl.DisplayNames | null = null;
@@ -46,6 +55,6 @@ export function countryOptions(language: string): CountryOption[] {
 
   return [
     ...PRIORITY_COUNTRIES.map((code) => options.find((option) => option.code === code) as CountryOption),
-    ...options.filter((option) => !option.priority).sort((a, b) => a.label.localeCompare(b.label, language)),
+    ...options.filter((option) => !option.priority).sort((a, b) => compareLabels(a.label, b.label, language)),
   ];
 }

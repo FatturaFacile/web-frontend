@@ -193,7 +193,11 @@ describe('SurgeryClinicApiService', () => {
     const request = httpTesting.expectOne((candidate) => candidate.url === `${base}/${path}`);
 
     expect(request.request.method).toBe(method);
-    request.flush({ success: true, message: 'ok', data: [] });
+    request.flush(
+      request.request.responseType === 'blob'
+        ? new Blob()
+        : { success: true, message: 'ok', data: [] },
+    );
   });
 
   it('sends the filters of the procedure list as query parameters', () => {

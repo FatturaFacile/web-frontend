@@ -96,7 +96,17 @@ describe('cmms stores', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    TestBed.configureTestingModule({ providers: [{ provide: CmmsApiService, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CmmsApiService, useValue: api },
+        CmmsAssetsStore,
+        CmmsPlansStore,
+        CmmsReliabilityStore,
+        CmmsSparePartsStore,
+        CmmsWorkOrderDetailStore,
+        CmmsWorkOrdersStore,
+      ],
+    });
   });
 
   describe('CmmsAssetsStore', () => {

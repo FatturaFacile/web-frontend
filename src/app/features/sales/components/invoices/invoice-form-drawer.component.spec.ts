@@ -211,8 +211,8 @@ describe('InvoiceFormDrawerComponent', () => {
 
       expect(component['paCustomer']()).toBe(true);
       expect(component['paVisible']()).toBe(true);
-      expect(fixture.nativeElement.querySelector('[data-testid="pa-invoice-section"]')).not.toBeNull();
-      expect(fixture.nativeElement.querySelector('[data-testid="pa-format"]')?.textContent).toContain(
+      expect(document.body.querySelector('[data-testid="pa-invoice-section"]')).not.toBeNull();
+      expect(document.body.querySelector('[data-testid="pa-format"]')?.textContent).toContain(
         'PA.UI.invoice.format_badge',
       );
     });

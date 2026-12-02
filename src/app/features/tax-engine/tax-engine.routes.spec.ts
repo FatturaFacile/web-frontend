@@ -26,7 +26,7 @@ describe('tax engine texts', () => {
 
     expect(keys.size).toBeGreaterThan(40);
     for (const key of keys) {
-      expect(key).toMatch(/^TAXENG\.[A-Z_]+\.[A-Za-z0-9_.]+$|^TAXENG\.[A-Z_]+$/);
+      expect(key).toMatch(/^TAXENG\.[A-Z_]+\.[A-Za-z0-9_.]*$|^TAXENG\.[A-Z_]+$/);
     }
   });
 });

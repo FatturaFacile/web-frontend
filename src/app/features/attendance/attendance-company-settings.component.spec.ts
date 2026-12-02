@@ -33,7 +33,7 @@ describe('AttendanceCompanySettingsComponent', () => {
       imports: [AttendanceCompanySettingsComponent],
       providers: [
         { provide: AttendanceApiService, useValue: api },
-        { provide: TranslateService, useValue: { instant: (k: string) => k } },
+        { provide: TranslateService, useValue: { instant: (k: string) => k, translate: (k: string) => k } },
         { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
       ],
     }).compileComponents();
