@@ -1,0 +1,115 @@
+:host {
+  display: block;
+}
+
+.fx-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  a {
+    padding: 4px 14px;
+    border: 1px solid var(--ant-color-border, #d9d9d9);
+    border-radius: 16px;
+    color: inherit;
+    text-decoration: none;
+
+    &.active {
+      background: var(--ant-color-primary, #1677ff);
+      border-color: var(--ant-color-primary, #1677ff);
+      color: #fff;
+    }
+  }
+}
+
+.fx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.fx-spacer {
+  flex: 1;
+}
+
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fx-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  input:not([type='checkbox']),
+  nz-select,
+  nz-date-picker,
+  nz-input-number {
+    width: 100%;
+  }
+}
+
+.fx-full {
+  grid-column: 1 / -1;
+}
+
+.fx-section {
+  margin-bottom: 16px;
+}
+
+.fx-negative {
+  color: var(--ant-color-error, #cf1322);
+}
+
+.fx-positive {
+  color: var(--ant-color-success, #389e0d);
+}
+
+.fx-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.fx-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.fx-tree-children {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.fx-node {
+  min-width: 260px;
+}
+
+.fx-slider-row {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+pre.fx-json {
+  max-height: 360px;
+  overflow: auto;
+  font-size: 12px;
+}

@@ -537,6 +537,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'fx-treasury',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.FX_TREASURY', title: 'PAGE_TITLE.FX_TREASURY' },
+    loadChildren: () =>
+      import('./features/fx-treasury/fx-treasury.routes').then((m) => m.FX_TREASURY_ROUTES),
+  },
+  {
     path: 'crisis-monitoring',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.CRISIS_MONITORING', title: 'PAGE_TITLE.CRISIS_MONITORING' },

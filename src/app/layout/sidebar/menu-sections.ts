@@ -754,6 +754,36 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'treasury',
       },
       {
+        key: 'NAV.FX_TREASURY_RISK',
+        icon: 'fa-solid fa-scale-balanced',
+        route: '/fx-treasury/risk',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_CONTRACTS',
+        icon: 'fa-solid fa-file-contract',
+        route: '/fx-treasury/contracts',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_SECURITIES',
+        icon: 'fa-solid fa-landmark',
+        route: '/fx-treasury/securities',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_CASH_POOLS',
+        icon: 'fa-solid fa-sitemap',
+        route: '/fx-treasury/cash-pools',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_COMPLIANCE',
+        icon: 'fa-solid fa-gavel',
+        route: '/fx-treasury/compliance',
+        module: 'treasury',
+      },
+      {
         key: 'NAV.LIQUIDITY_PLANNING',
         icon: 'fa-solid fa-droplet',
         route: '/liquidity-planning',
