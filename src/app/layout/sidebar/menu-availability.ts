@@ -227,6 +227,13 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/leave-management/policies',
   '/liquidity-planning', // workspace and EBA report
   '/crisis-monitoring', // executive dashboard, CCII, Art. 725 CO, stress test
+  '/industrial-accounting', // BAB, cost flows, variances, ABC costing, WIP valuation (Mod 148)
+  '/industrial-accounting/cost-centers',
+  '/industrial-accounting/bab-matrix',
+  '/industrial-accounting/cost-flows',
+  '/industrial-accounting/variances',
+  '/industrial-accounting/abc-costing',
+  '/industrial-accounting/wip-valuation',
   '/agent-commissions',
   '/agent-commissions/rules',
   '/agent-commissions/ledger',

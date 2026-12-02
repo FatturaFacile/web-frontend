@@ -766,6 +766,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'crisis_monitoring',
       },
       {
+        key: 'NAV.INDUSTRIAL_ACCOUNTING',
+        icon: 'fa-solid fa-industry',
+        module: 'industrial_costing',
+        children: [
+          { key: 'ica.nav.costCenters', route: '/industrial-accounting/cost-centers', icon: 'fa-solid fa-sitemap', module: 'industrial_costing' },
+          { key: 'ica.nav.bab', route: '/industrial-accounting/bab-matrix', icon: 'fa-solid fa-table-cells', module: 'industrial_costing' },
+          { key: 'ica.nav.flows', route: '/industrial-accounting/cost-flows', icon: 'fa-solid fa-diagram-project', module: 'industrial_costing' },
+          { key: 'ica.nav.variances', route: '/industrial-accounting/variances', icon: 'fa-solid fa-scale-unbalanced', module: 'industrial_costing' },
+          { key: 'ica.nav.abc', route: '/industrial-accounting/abc-costing', icon: 'fa-solid fa-layer-group', module: 'industrial_costing' },
+          { key: 'ica.nav.wip', route: '/industrial-accounting/wip-valuation', icon: 'fa-solid fa-boxes-stacked', module: 'industrial_costing' },
+        ],
+      },
+      {
         key: 'AI_FORECAST.NAV',
         icon: 'fa-solid fa-chart-line',
         route: '/ai-forecasting',

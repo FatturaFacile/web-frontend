@@ -708,6 +708,9 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Advanced industrial cost accounting (Mod 148): finance reads and runs the BAB allocation, ABC costing and the inventory valuation; operations
+  // and production managers read the results.
+  industrial_costing: { read: [...FINANCE_READERS, 'operations_manager', 'production'], write: [...FINANCE, 'operations_manager'] },
   // Sales commissions and agent management (Mod 041): commissions are part of someone's pay. Owners, administrators,
   // accountants and sales managers read and maintain the conditions; the approval, invoicing and payment of a statement,
   // the fiscal parameters and the compliance exports are the `settle` ability, reserved to finance.
