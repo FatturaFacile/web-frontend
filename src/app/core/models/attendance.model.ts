@@ -128,7 +128,7 @@ export type AttendanceTimesheetStatus = (typeof ATTENDANCE_TIMESHEET_STATUSES)[n
 export const ATTENDANCE_CLOCK_STATES = ['clocked_out', 'working', 'on_break'] as const;
 export type AttendanceClockState = (typeof ATTENDANCE_CLOCK_STATES)[number];
 
-export const ATTENDANCE_EXPORT_FORMATS = ['csv', 'json', 'pdf'] as const;
+export const ATTENDANCE_EXPORT_FORMATS = ['csv', 'xlsx', 'json', 'pdf'] as const;
 export type AttendanceExportFormat = (typeof ATTENDANCE_EXPORT_FORMATS)[number];
 
 /** The envelope of every attendance answer. */
@@ -670,4 +670,41 @@ export interface AttendanceSecoExportQuery {
 export interface AttendanceDownload {
   blob: Blob;
   filename: string;
+}
+
+/** The live state of an employee on the presence board (derived from the last punch, not a backed enum). */
+export const ATTENDANCE_PRESENCE_STATES = ['working', 'break', 'out'] as const;
+export type AttendancePresenceState = (typeof ATTENDANCE_PRESENCE_STATES)[number];
+
+export interface AttendancePresenceEmployee {
+  employee_id: string;
+  full_name: string;
+  employee_number: string | null;
+  department_id: string | null;
+  state: AttendancePresenceState;
+  /** When the current state began; null while the employee is out. */
+  since: string | null;
+  last_event_type: AttendancePunchType | null;
+  is_within_geofence: boolean | null;
+  virtual_geofence_site_id: string | null;
+}
+
+export interface AttendancePresence {
+  employees: AttendancePresenceEmployee[];
+  totals: Record<AttendancePresenceState, number>;
+}
+
+/** A punch entered by the personnel office for an employee; the reason is mandatory and goes to the audit log. */
+export interface AttendanceManualEntryPayload {
+  employee_id: string;
+  event_type: AttendancePunchType;
+  /** ISO 8601 instant. */
+  occurred_at: string;
+  work_mode?: AttendanceWorkMode;
+  reason: string;
+}
+
+export interface AttendanceManualEntryResult {
+  event: AttendanceClockEvent;
+  timesheet: AttendanceTimesheet | null;
 }

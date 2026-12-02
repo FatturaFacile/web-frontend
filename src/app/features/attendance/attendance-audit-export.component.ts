@@ -206,6 +206,15 @@ export function saveDownload(download: AttendanceDownload): void {
         </button>
         <button
           nz-button
+          data-test="download-lul-xlsx"
+          [nzLoading]="downloading()"
+          [disabled]="downloading()"
+          (click)="downloadLul('xlsx')"
+        >
+          {{ 'TIMBRATURE.EXPORT.LUL_TITLE' | translate }} (XLSX)
+        </button>
+        <button
+          nz-button
           data-test="download-lul-pdf"
           [nzLoading]="downloading()"
           [disabled]="downloading()"
@@ -221,6 +230,15 @@ export function saveDownload(download: AttendanceDownload): void {
           (click)="downloadSeco('csv')"
         >
           {{ 'TIMBRATURE.EXPORT.SECO_TITLE' | translate }} (CSV)
+        </button>
+        <button
+          nz-button
+          data-test="download-seco-xlsx"
+          [nzLoading]="downloading()"
+          [disabled]="rangeError() !== null || downloading()"
+          (click)="downloadSeco('xlsx')"
+        >
+          {{ 'TIMBRATURE.EXPORT.SECO_TITLE' | translate }} (XLSX)
         </button>
         <button
           nz-button
@@ -320,7 +338,9 @@ export class AttendanceAuditExportComponent implements OnInit {
     );
   }
 
-  private async runDownload(call: () => ReturnType<AttendanceApiService['downloadAudit']>): Promise<void> {
+  private async runDownload(
+    call: () => ReturnType<AttendanceApiService['downloadAudit']>,
+  ): Promise<void> {
     this.downloading.set(true);
     try {
       saveDownload(await firstValueFrom(call()));

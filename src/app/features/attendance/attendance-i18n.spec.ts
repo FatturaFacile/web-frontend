@@ -46,6 +46,7 @@ const ERROR_CODES = [
   'retention_lock_active',
   'retention_years_below_minimum',
   'outside_geofence_blocked',
+  'gps_consent_required',
   'adjustment_minutes_zero',
   'adjustment_reason_required',
   'ledger_immutable',

@@ -1255,6 +1255,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'attendance_self',
           },
           {
+            key: 'TIMBRATURE.PRESENCE.TITLE',
+            route: '/attendance/presence',
+            icon: 'fa-solid fa-users-viewfinder',
+            module: 'attendance',
+          },
+          {
             key: 'NAV.ATTENDANCE_APPROVALS',
             route: '/attendance/approvals',
             icon: 'fa-solid fa-clipboard-check',

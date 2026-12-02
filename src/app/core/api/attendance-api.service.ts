@@ -18,12 +18,16 @@ import {
   AttendanceGeofenceSitePayload,
   AttendanceKioskTokenResult,
   AttendanceLulExportQuery,
+  AttendanceManualEntryPayload,
+  AttendanceManualEntryResult,
   AttendanceMonthlyClosePayload,
   AttendanceMonthlyCloseResult,
   AttendanceMonthlyTimesheet,
   AttendancePagedResponse,
   AttendanceProfile,
   AttendanceProfilePayload,
+  AttendancePresence,
+  AttendancePresenceState,
   AttendancePunchPayload,
   AttendanceResponse,
   AttendanceSecoExportQuery,
@@ -68,6 +72,26 @@ export class AttendanceApiService {
     return this.http.get<AttendanceResponse<AttendanceStatus>>(`${this.base}/status`, {
       params: this.params({ employee_id: employeeId }),
     });
+  }
+
+  /** Live team presence (personnel office), optionally narrowed to one state or department. */
+  getPresence(
+    state?: AttendancePresenceState,
+    departmentId?: string,
+  ): Observable<AttendanceResponse<AttendancePresence>> {
+    return this.http.get<AttendanceResponse<AttendancePresence>>(`${this.base}/presence`, {
+      params: this.params({ state, department_id: departmentId }),
+    });
+  }
+
+  /** A missed or wrong punch entered by the personnel office; the reason is mandatory. */
+  createManualEntry(
+    payload: AttendanceManualEntryPayload,
+  ): Observable<AttendanceResponse<AttendanceManualEntryResult>> {
+    return this.http.post<AttendanceResponse<AttendanceManualEntryResult>>(
+      `${this.base}/manual-entry`,
+      payload,
+    );
   }
 
   getActiveSites(): Observable<AttendanceResponse<AttendanceGeofenceSite[]>> {
@@ -385,7 +409,10 @@ export class AttendanceApiService {
       .pipe(
         map((response: HttpResponse<Blob>) => ({
           blob: response.body ?? new Blob(),
-          filename: filenameOfDisposition(response.headers.get('Content-Disposition'), fallbackName),
+          filename: filenameOfDisposition(
+            response.headers.get('Content-Disposition'),
+            fallbackName,
+          ),
         })),
       );
   }
