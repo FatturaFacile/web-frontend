@@ -1022,6 +1022,20 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
+  strategic_financial_planning: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'strategic_financial_planning.read',
+        'strategic_financial_planning.write',
+        'strategic_financial_planning.*',
+        'treasury.*',
+      ],
+      write: ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+    },
+  },
   // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
   certified_mail: {
     read: [...FINANCE_READERS, 'operations_manager'],

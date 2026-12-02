@@ -883,6 +883,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'crisis_monitoring',
       },
       {
+        key: 'NAV.STRATEGIC_FINANCIAL_PLANNING',
+        icon: 'fa-solid fa-chart-column',
+        route: '/financial-planning',
+        module: 'strategic_financial_planning',
+      },
+      {
         key: 'AI_FORECAST.NAV',
         icon: 'fa-solid fa-chart-line',
         route: '/ai-forecasting',

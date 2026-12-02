@@ -574,6 +574,18 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'financial-planning',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('strategic_financial_planning')],
+    data: {
+      breadcrumb: 'NAV.STRATEGIC_FINANCIAL_PLANNING',
+      title: 'PAGE_TITLE.STRATEGIC_FINANCIAL_PLANNING',
+    },
+    loadChildren: () =>
+      import('./features/financial-planning/financial-planning.routes').then(
+        (m) => m.FINANCIAL_PLANNING_ROUTES,
+      ),
+  },
+  {
     path: 'certified-mail',
     canActivate: [
       authGuard,
