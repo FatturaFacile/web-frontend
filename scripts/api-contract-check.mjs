@@ -1,6 +1,6 @@
 // Frontend -> API contract check: every HttpClient call found in the frontend must hit an operation
 // (method + path) that exists in the OpenAPI document, and must not be deprecated.
-// Usage: node scripts/api-contract-check.mjs ../web-api/docs/api/openapi.json src/app
+// Usage: node scripts/api-contract-check.mjs .api/openapi.json src/app
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 

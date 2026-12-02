@@ -4,7 +4,7 @@ Last updated: 2026-11-09
 
 ## Measured API coverage (source of truth)
 
-The matrix below was written by hand and overstates the state. The real figure is measured against `web-api/docs/api/openapi.json` with `node scripts/api-coverage.mjs ../web-api/docs/api/openapi.json src/app [full]` (an endpoint counts as covered when its path appears in a non-spec .ts file under `src/app`; non-deprecated operations only; template-built URLs are not seen).
+The matrix below was written by hand and overstates the state. The real figure is measured against `.api/openapi.json (pnpm run api:fetch)` with `node scripts/api-coverage.mjs .api/openapi.json src/app [full]` (an endpoint counts as covered when its path appears in a non-spec .ts file under `src/app`; non-deprecated operations only; template-built URLs are not seen).
 
 | Date | Covered | Total | % |
 |---|---|---|---|
