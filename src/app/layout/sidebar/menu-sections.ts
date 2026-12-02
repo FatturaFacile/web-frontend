@@ -1249,6 +1249,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'attendance_self',
           },
           {
+            key: 'TIMBRATURE.HOURS_BANK.TITLE',
+            route: '/attendance/hours-bank',
+            icon: 'fa-solid fa-piggy-bank',
+            module: 'attendance_self',
+          },
+          {
             key: 'NAV.ATTENDANCE_APPROVALS',
             route: '/attendance/approvals',
             icon: 'fa-solid fa-clipboard-check',

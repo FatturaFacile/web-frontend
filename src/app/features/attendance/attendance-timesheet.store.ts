@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   AttendanceApiService,
   AttendanceCorrectionPayload,
+  AttendanceDailyDetails,
   AttendanceMonthlyTimesheet,
   AttendanceWorkMode,
 } from '@core';
@@ -19,6 +20,9 @@ export interface TimesheetState {
   loading: boolean;
   saving: boolean;
   loadError: unknown;
+  selectedDayDetails: AttendanceDailyDetails | null;
+  loadingDayDetails: boolean;
+  dayDetailsError: unknown;
 }
 
 const now = currentMonth('Europe/Zurich');
@@ -31,6 +35,9 @@ const initialState: TimesheetState = {
   loading: false,
   saving: false,
   loadError: null,
+  selectedDayDetails: null,
+  loadingDayDetails: false,
+  dayDetailsError: null,
 };
 
 /** State of the monthly timesheet grid: the month on screen, the employee and the day entries. */
@@ -97,6 +104,28 @@ export const TimesheetStore = signalStore(
       async setEmployee(employeeId: string | null): Promise<void> {
         patchState(store, { employeeId });
         await load();
+      },
+      async loadDayDetails(workDate: string): Promise<void> {
+        patchState(store, {
+          selectedDayDetails: null,
+          loadingDayDetails: true,
+          dayDetailsError: null,
+        });
+        try {
+          const response = await firstValueFrom(
+            api.getDailyDetails(workDate, store.employeeId() ?? undefined),
+          );
+          patchState(store, { selectedDayDetails: response.data, loadingDayDetails: false });
+        } catch (error) {
+          patchState(store, { loadingDayDetails: false, dayDetailsError: error });
+        }
+      },
+      clearDayDetails(): void {
+        patchState(store, {
+          selectedDayDetails: null,
+          loadingDayDetails: false,
+          dayDetailsError: null,
+        });
       },
       /** Files a correction request or a missing punch justification for a day. */
       requestCorrection(payload: AttendanceCorrectionPayload): Promise<ActionResult> {

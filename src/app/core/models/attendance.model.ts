@@ -78,6 +78,29 @@ export const ATTENDANCE_SECO_REGIMES = [
 ] as const;
 export type AttendanceSecoRegime = (typeof ATTENDANCE_SECO_REGIMES)[number];
 
+export const ATTENDANCE_TRACKING_MODES = [
+  'standard_detailed',
+  'simplified_daily_total',
+  'exempt_waiver',
+] as const;
+export type AttendanceTrackingMode = (typeof ATTENDANCE_TRACKING_MODES)[number];
+
+export const ATTENDANCE_GEOFENCE_ENFORCEMENT_MODES = [
+  'disabled',
+  'warn_only',
+  'strict_block',
+] as const;
+export type AttendanceGeofenceEnforcementMode =
+  (typeof ATTENDANCE_GEOFENCE_ENFORCEMENT_MODES)[number];
+
+export const ATTENDANCE_AUDIT_LOG_ACTIONS = [
+  'created',
+  'rectified',
+  'approved',
+  'rejected',
+] as const;
+export type AttendanceAuditLogAction = (typeof ATTENDANCE_AUDIT_LOG_ACTIONS)[number];
+
 export const ATTENDANCE_TIME_BANK_BUCKETS = ['gleitzeit', 'ueberzeit_arg'] as const;
 export type AttendanceTimeBankBucket = (typeof ATTENDANCE_TIME_BANK_BUCKETS)[number];
 
@@ -85,6 +108,10 @@ export const ATTENDANCE_TIME_BANK_TRANSACTION_TYPES = [
   'daily_delta',
   'adjustment',
   'payroll_payout',
+  'accrual',
+  'usage',
+  'manual_adjustment',
+  'monthly_close',
 ] as const;
 export type AttendanceTimeBankTransactionType =
   (typeof ATTENDANCE_TIME_BANK_TRANSACTION_TYPES)[number];
@@ -142,9 +169,12 @@ export interface AttendanceProfile {
   timezone: string;
   swiss_seco_regime: AttendanceSecoRegime | null;
   effective_regime: AttendanceSecoRegime | null;
+  tracking_mode?: AttendanceTrackingMode;
   individual_waiver_signed: boolean;
+  waiver_signed_at?: string | null;
   annual_gross_salary_chf: number | null;
   weekly_contractual_minutes: number;
+  contractual_daily_minutes?: number;
   swiss_max_weekly_legal_minutes: number;
   is_cross_border_commuter: boolean;
   telework_max_percentage: number;
@@ -153,6 +183,7 @@ export interface AttendanceProfile {
   geofencing_required_onsite: boolean;
   allow_remote_smart_working: boolean;
   auto_deduct_mandatory_break: boolean;
+  gps_consent_accepted_at?: string | null;
   badge_identifier: string | null;
 }
 
@@ -160,6 +191,7 @@ export interface AttendanceProfile {
 export interface AttendanceProfilePayload {
   jurisdiction?: AttendanceJurisdiction;
   swiss_seco_regime?: AttendanceSecoRegime | null;
+  tracking_mode?: AttendanceTrackingMode;
   individual_waiver_signed?: boolean;
   annual_gross_salary_chf?: number | null;
   weekly_contractual_minutes?: number;
@@ -290,9 +322,32 @@ export interface AttendanceTeleworkQuota {
   year: number;
 }
 
+export interface AttendanceSettings {
+  id: string | null;
+  is_default: boolean;
+  default_country_regime: AttendanceJurisdiction;
+  standard_daily_minutes: number;
+  standard_weekly_minutes: number;
+  annual_overtime_cap_minutes: number;
+  geofence_enforcement_mode: AttendanceGeofenceEnforcementMode;
+  gps_privacy_disclosure_key: string;
+  retention_lock_years: number;
+}
+
+export interface AttendanceSettingsPayload {
+  default_country_regime?: AttendanceJurisdiction;
+  standard_daily_minutes?: number;
+  standard_weekly_minutes?: number;
+  annual_overtime_cap_minutes?: number;
+  geofence_enforcement_mode?: AttendanceGeofenceEnforcementMode;
+  gps_privacy_disclosure_key?: string;
+  retention_lock_years?: number;
+}
+
 export interface AttendanceStatus {
   employee: AttendanceEmployeeSummary;
   profile: AttendanceProfile;
+  settings?: AttendanceSettings;
   state: AttendanceClockState;
   work_mode: AttendanceWorkMode | null;
   work_date: string;
@@ -332,6 +387,19 @@ export interface AttendanceClockPayload {
   longitude?: number;
   accuracy_meters?: number;
   virtual_geofence_site_id?: string;
+}
+
+export interface AttendancePunchPayload {
+  work_mode?: AttendanceWorkMode;
+  channel?: 'web' | 'mobile_app';
+  latitude?: number;
+  longitude?: number;
+  accuracy_meters?: number;
+  wifi_ssid?: string;
+  virtual_geofence_site_id?: string;
+  badge_or_device_identifier?: string;
+  device_info?: string;
+  notes?: string;
 }
 
 export interface AttendanceClockResult {
@@ -439,6 +507,67 @@ export interface AttendanceTimeBankTransaction {
   balance_after_minutes: number;
   effective_date: string;
   reason_code: string | null;
+  reference_type?: string | null;
+  reference_id?: string | null;
+  notes?: string | null;
+}
+
+export interface AttendanceTimeBankLedgerFilters {
+  bucket?: AttendanceTimeBankBucket;
+  type?: AttendanceTimeBankTransactionType;
+  from?: string;
+  to?: string;
+  per_page?: number;
+  page?: number;
+}
+
+export interface AttendanceTimeBankAdjustmentPayload {
+  bucket?: AttendanceTimeBankBucket;
+  type?: 'accrual' | 'usage' | 'payroll_payout' | 'manual_adjustment' | 'monthly_close';
+  minutes_delta: number;
+  entry_date?: string;
+  reason: string;
+  notes?: string | null;
+}
+
+export interface AttendanceTimeBankAdjustmentResult {
+  transaction: AttendanceTimeBankTransaction;
+  ledger: AttendanceTimeBankLedger;
+}
+
+export interface AttendanceAuditLog {
+  id: string;
+  time_entry_id: string | null;
+  employee_id: string;
+  employee?: AttendanceEmployeeSummary;
+  action: AttendanceAuditLogAction;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+  reason: string | null;
+  performed_by_user_id: string | null;
+  performed_at: string;
+  ip_address: string | null;
+  user_agent: string | null;
+}
+
+export interface AttendanceAuditLogFilters {
+  employee_id?: string;
+  time_entry_id?: string;
+  action?: AttendanceAuditLogAction;
+  from?: string;
+  to?: string;
+  per_page?: number;
+  page?: number;
+}
+
+export interface AttendanceDailyDetails {
+  work_date: string;
+  employee: AttendanceEmployeeSummary;
+  profile: AttendanceProfile;
+  timesheet: AttendanceTimesheet | null;
+  events: AttendanceClockEvent[];
+  corrections: AttendanceCorrection[];
+  audit_logs: AttendanceAuditLog[];
 }
 
 export interface AttendanceTimeBankStatus {
@@ -520,6 +649,21 @@ export interface AttendanceAuditQuery {
   employee_id?: string;
   department_id?: string;
   format: AttendanceExportFormat;
+}
+
+export interface AttendanceLulExportQuery {
+  month: string;
+  format: AttendanceExportFormat;
+  employee_id?: string;
+  department_id?: string;
+}
+
+export interface AttendanceSecoExportQuery {
+  from: string;
+  to: string;
+  format: AttendanceExportFormat;
+  employee_id?: string;
+  department_id?: string;
 }
 
 /** A downloaded file: the content and the name the API gave it. */

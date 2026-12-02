@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
@@ -10,6 +12,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
+import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 import {
   AttendanceAnomaly,
   AttendanceCorrectionPayload,
@@ -73,12 +76,15 @@ const SELF = '';
     NzAlertModule,
     NzButtonModule,
     NzCardModule,
+    NzDescriptionsModule,
+    NzDrawerModule,
     NzInputModule,
     NzPopoverModule,
     NzSelectModule,
     NzSpinModule,
     NzTableModule,
     NzTagModule,
+    NzTimelineModule,
   ],
   providers: [TimesheetStore],
   styles: `
@@ -149,6 +155,20 @@ const SELF = '';
       flex-direction: column;
       gap: 4px;
       min-width: 240px;
+    }
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .drawer-section {
+      margin-top: 20px;
+    }
+    .drawer-section h4 {
+      margin-bottom: 10px;
+    }
+    .audit-meta {
+      font-size: 12px;
+      opacity: 0.75;
     }
   `,
   template: `
@@ -407,16 +427,26 @@ const SELF = '';
                   }
                 </td>
                 <td>
-                  @if (!row.locked && !row.future) {
+                  <div class="row-actions">
                     <button
                       nz-button
                       nzSize="small"
-                      data-test="correct"
-                      (click)="openCorrection(row)"
+                      data-test="details"
+                      (click)="openDetails(row)"
                     >
-                      {{ 'ATTENDANCE.CORRECT' | translate }}
+                      <i class="fa-solid fa-eye"></i>
                     </button>
-                  }
+                    @if (!row.locked && !row.future) {
+                      <button
+                        nz-button
+                        nzSize="small"
+                        data-test="correct"
+                        (click)="openCorrection(row)"
+                      >
+                        {{ 'ATTENDANCE.CORRECT' | translate }}
+                      </button>
+                    }
+                  </div>
                 </td>
               </tr>
             }
@@ -452,6 +482,102 @@ const SELF = '';
         (submitted)="submitCorrection($event)"
       ></app-attendance-correction-modal>
     }
+
+    <nz-drawer
+      [nzVisible]="drawerOpen()"
+      [nzWidth]="560"
+      [nzTitle]="drawerTitle()"
+      (nzOnClose)="closeDrawer()"
+    >
+      <ng-container *nzDrawerContent>
+        <nz-spin [nzSpinning]="store.loadingDayDetails()">
+          @if (store.dayDetailsError(); as failure) {
+            <nz-alert nzType="error" nzShowIcon [nzMessage]="describe(failure)"></nz-alert>
+          }
+
+          @if (store.selectedDayDetails(); as details) {
+            @if (details.timesheet; as ts) {
+              <nz-descriptions nzBordered nzSize="small" [nzColumn]="2">
+                <nz-descriptions-item [nzTitle]="'ATTENDANCE.COL_SCHEDULED' | translate">
+                  {{ format(ts.scheduled_minutes) }}
+                </nz-descriptions-item>
+                <nz-descriptions-item [nzTitle]="'ATTENDANCE.COL_WORKED' | translate">
+                  {{ format(ts.actual_worked_minutes) }}
+                </nz-descriptions-item>
+                <nz-descriptions-item [nzTitle]="'ATTENDANCE.COL_BREAK_TIME' | translate">
+                  {{ format(ts.break_minutes) }}
+                </nz-descriptions-item>
+                <nz-descriptions-item [nzTitle]="'ATTENDANCE.COL_FLEXTIME' | translate">
+                  {{ signed(ts.delta_flextime_minutes) }}
+                </nz-descriptions-item>
+              </nz-descriptions>
+            }
+
+            <div class="drawer-section">
+              <h4>{{ 'ATTENDANCE.COL_PUNCHES' | translate }}</h4>
+              @if (details.events.length === 0) {
+                <p class="audit-meta">{{ 'ATTENDANCE.NO_PUNCHES_TODAY' | translate }}</p>
+              } @else {
+                <nz-timeline>
+                  @for (ev of details.events; track ev.id) {
+                    <nz-timeline-item>
+                      <strong>{{ ev.occurred_at_local }}</strong>
+                      —
+                      {{ eventTypeKey(ev.event_type) | translate }}
+                      <nz-tag>{{ sourceKey(ev.channel) | translate }}</nz-tag>
+                      @if (ev.is_manual_correction) {
+                        <nz-tag nzColor="gold">{{
+                          'TIMBRATURE.SOURCE.MANUAL_ADJUSTMENT' | translate
+                        }}</nz-tag>
+                      }
+                    </nz-timeline-item>
+                  }
+                </nz-timeline>
+              }
+            </div>
+
+            <div class="drawer-section" data-test="audit-log-section">
+              <h4>{{ 'TIMBRATURE.AUDIT_LOG.TITLE' | translate }}</h4>
+              @if (details.audit_logs.length === 0) {
+                <p class="audit-meta">—</p>
+              } @else {
+                <nz-timeline>
+                  @for (log of details.audit_logs; track log.id) {
+                    <nz-timeline-item>
+                      <nz-tag [nzColor]="auditActionColor(log.action)">
+                        {{ auditActionKey(log.action) | translate }}
+                      </nz-tag>
+                      <span class="audit-meta">{{ log.performed_at }}</span>
+                      @if (log.reason) {
+                        <div>{{ 'TIMBRATURE.AUDIT_LOG.REASON' | translate }}: {{ log.reason }}</div>
+                      }
+                      @if (log.ip_address) {
+                        <div class="audit-meta">IP: {{ log.ip_address }}</div>
+                      }
+                    </nz-timeline-item>
+                  }
+                </nz-timeline>
+              }
+            </div>
+
+            @if (selectedDetailRow(); as detailRow) {
+              @if (!detailRow.locked && !detailRow.future) {
+                <div class="drawer-section">
+                  <button
+                    nz-button
+                    nzType="primary"
+                    data-test="drawer-correct"
+                    (click)="openCorrectionFromDrawer(detailRow)"
+                  >
+                    {{ 'ATTENDANCE.CORRECT' | translate }}
+                  </button>
+                </div>
+              }
+            }
+          }
+        </nz-spin>
+      </ng-container>
+    </nz-drawer>
   `,
 })
 export class AttendanceTimesheetComponent implements OnInit {
@@ -467,6 +593,12 @@ export class AttendanceTimesheetComponent implements OnInit {
   readonly selected = signal<string>(SELF);
   readonly correctionOpen = signal(false);
   readonly correctionDay = signal<TimesheetRow | null>(null);
+  readonly drawerOpen = signal(false);
+  readonly selectedDetailRow = signal<TimesheetRow | null>(null);
+  readonly drawerTitle = computed(() => {
+    const row = this.selectedDetailRow();
+    return row ? `${row.dayOfMonth} ${row.weekday} (${row.day.date})` : '';
+  });
   /** Hours typed in the inline entry of a day, by date. */
   readonly typedHours = signal<Record<string, number | null>>({});
 
@@ -611,6 +743,57 @@ export class AttendanceTimesheetComponent implements OnInit {
       this.message.success(this.translate.instant('ATTENDANCE.MSG_DAY_RECORDED'));
     } else {
       this.message.error(this.describe(result.error));
+    }
+  }
+
+  openDetails(row: TimesheetRow): void {
+    this.selectedDetailRow.set(row);
+    this.drawerOpen.set(true);
+    void this.store.loadDayDetails(row.day.date);
+  }
+
+  closeDrawer(): void {
+    this.drawerOpen.set(false);
+    this.store.clearDayDetails();
+  }
+
+  openCorrectionFromDrawer(row: TimesheetRow): void {
+    this.closeDrawer();
+    this.openCorrection(row);
+  }
+
+  eventTypeKey(type: string): string {
+    return enumKey('EVENT_TYPE', type);
+  }
+
+  sourceKey(channel: string): string {
+    switch (channel) {
+      case 'mobile_app':
+        return 'TIMBRATURE.SOURCE.MOBILE';
+      case 'kiosk_badge_nfc_qr':
+      case 'hardware_terminal_api':
+        return 'TIMBRATURE.SOURCE.BADGE_RFID';
+      case 'correction':
+        return 'TIMBRATURE.SOURCE.MANUAL_ADJUSTMENT';
+      default:
+        return 'TIMBRATURE.SOURCE.WEB';
+    }
+  }
+
+  auditActionKey(action: string): string {
+    return `TIMBRATURE.AUDIT_LOG.ACTION_${action.toUpperCase()}`;
+  }
+
+  auditActionColor(action: string): string {
+    switch (action) {
+      case 'approved':
+        return 'green';
+      case 'rejected':
+        return 'red';
+      case 'rectified':
+        return 'gold';
+      default:
+        return 'blue';
     }
   }
 

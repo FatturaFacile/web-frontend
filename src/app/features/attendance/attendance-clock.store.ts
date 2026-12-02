@@ -50,6 +50,14 @@ export const ClockStore = signalStore(
     teleworkApplicable: computed(() => status()?.telework.applicable === true),
     remoteAllowed: computed(() => status()?.profile.allow_remote_smart_working === true),
     geofencingRequired: computed(() => status()?.geofencing_required_onsite === true),
+    gpsConsentAccepted: computed(() => Boolean(status()?.profile.gps_consent_accepted_at)),
+    contractualDailyMinutes: computed(() => {
+      const profile = status()?.profile;
+      if (!profile) {
+        return 0;
+      }
+      return profile.contractual_daily_minutes ?? Math.round(profile.weekly_contractual_minutes / 5);
+    }),
   })),
   withMethods((store, api = inject(AttendanceApiService)) => {
     let sequence = 0;
@@ -103,6 +111,19 @@ export const ClockStore = signalStore(
             lastEvent: response.data.event,
             lastDuplicate: response.data.duplicate,
           });
+          await load();
+          patchState(store, { acting: false });
+          return { ok: true };
+        } catch (error) {
+          patchState(store, { acting: false });
+          return { ok: false, error };
+        }
+      },
+      /** Records explicit GDPR / Art. 4 L. 300/1970 punch-time GPS verification consent. */
+      async acceptGpsConsent(): Promise<ActionResult> {
+        patchState(store, { acting: true });
+        try {
+          await firstValueFrom(api.acceptGpsConsent());
           await load();
           patchState(store, { acting: false });
           return { ok: true };

@@ -4,26 +4,38 @@ import { environment } from '@env';
 import { map, Observable } from 'rxjs';
 import {
   AttendanceApprovals,
+  AttendanceAuditLog,
+  AttendanceAuditLogFilters,
   AttendanceAuditQuery,
   AttendanceClockPayload,
   AttendanceClockResult,
   AttendanceCorrection,
   AttendanceCorrectionPayload,
   AttendanceCorrectionStatus,
+  AttendanceDailyDetails,
   AttendanceDownload,
   AttendanceGeofenceSite,
   AttendanceGeofenceSitePayload,
   AttendanceKioskTokenResult,
+  AttendanceLulExportQuery,
   AttendanceMonthlyClosePayload,
   AttendanceMonthlyCloseResult,
   AttendanceMonthlyTimesheet,
   AttendancePagedResponse,
   AttendanceProfile,
   AttendanceProfilePayload,
+  AttendancePunchPayload,
   AttendanceResponse,
+  AttendanceSecoExportQuery,
+  AttendanceSettings,
+  AttendanceSettingsPayload,
   AttendanceSimplifiedPayload,
   AttendanceStatus,
+  AttendanceTimeBankAdjustmentPayload,
+  AttendanceTimeBankAdjustmentResult,
+  AttendanceTimeBankLedgerFilters,
   AttendanceTimeBankStatus,
+  AttendanceTimeBankTransaction,
   AttendanceTimesheet,
 } from '../models';
 
@@ -66,6 +78,58 @@ export class AttendanceApiService {
     return this.http.post<AttendanceResponse<AttendanceClockResult>>(`${this.base}/clock`, payload);
   }
 
+  clockIn(
+    payload: AttendancePunchPayload = {},
+  ): Observable<AttendanceResponse<AttendanceClockResult>> {
+    return this.http.post<AttendanceResponse<AttendanceClockResult>>(
+      `${this.base}/clock-in`,
+      payload,
+    );
+  }
+
+  clockOut(
+    payload: AttendancePunchPayload = {},
+  ): Observable<AttendanceResponse<AttendanceClockResult>> {
+    return this.http.post<AttendanceResponse<AttendanceClockResult>>(
+      `${this.base}/clock-out`,
+      payload,
+    );
+  }
+
+  breakStart(
+    payload: AttendancePunchPayload = {},
+  ): Observable<AttendanceResponse<AttendanceClockResult>> {
+    return this.http.post<AttendanceResponse<AttendanceClockResult>>(
+      `${this.base}/break-start`,
+      payload,
+    );
+  }
+
+  breakEnd(
+    payload: AttendancePunchPayload = {},
+  ): Observable<AttendanceResponse<AttendanceClockResult>> {
+    return this.http.post<AttendanceResponse<AttendanceClockResult>>(
+      `${this.base}/break-end`,
+      payload,
+    );
+  }
+
+  acceptGpsConsent(): Observable<AttendanceResponse<AttendanceProfile>> {
+    return this.http.post<AttendanceResponse<AttendanceProfile>>(`${this.base}/gps-consent`, {
+      accepted: true,
+    });
+  }
+
+  getSettings(): Observable<AttendanceResponse<AttendanceSettings>> {
+    return this.http.get<AttendanceResponse<AttendanceSettings>>(`${this.base}/settings`);
+  }
+
+  updateSettings(
+    payload: AttendanceSettingsPayload,
+  ): Observable<AttendanceResponse<AttendanceSettings>> {
+    return this.http.put<AttendanceResponse<AttendanceSettings>>(`${this.base}/settings`, payload);
+  }
+
   simplifiedDaily(
     payload: AttendanceSimplifiedPayload,
   ): Observable<AttendanceResponse<AttendanceClockResult>> {
@@ -88,11 +152,49 @@ export class AttendanceApiService {
     );
   }
 
+  getDailyDetails(
+    workDate: string,
+    employeeId?: string,
+  ): Observable<AttendanceResponse<AttendanceDailyDetails>> {
+    return this.http.get<AttendanceResponse<AttendanceDailyDetails>>(
+      `${this.base}/timesheets/daily/${workDate}`,
+      { params: this.params({ employee_id: employeeId }) },
+    );
+  }
+
   /** `me` is the signed-in employee. */
   getTimeBank(employeeId = 'me'): Observable<AttendanceResponse<AttendanceTimeBankStatus>> {
     return this.http.get<AttendanceResponse<AttendanceTimeBankStatus>>(
       `${this.base}/time-bank/${employeeId}`,
     );
+  }
+
+  getTimeBankLedger(
+    employeeId = 'me',
+    filters?: AttendanceTimeBankLedgerFilters,
+  ): Observable<AttendancePagedResponse<AttendanceTimeBankTransaction>> {
+    return this.http.get<AttendancePagedResponse<AttendanceTimeBankTransaction>>(
+      `${this.base}/time-bank/${employeeId}/ledger`,
+      { params: this.params({ ...filters }) },
+    );
+  }
+
+  adjustTimeBank(
+    employeeId: string,
+    payload: AttendanceTimeBankAdjustmentPayload,
+  ): Observable<AttendanceResponse<AttendanceTimeBankAdjustmentResult>> {
+    return this.http.post<AttendanceResponse<AttendanceTimeBankAdjustmentResult>>(
+      `${this.base}/time-bank/${employeeId}/adjustments`,
+      payload,
+    );
+  }
+
+  getAuditLogs(
+    filters?: AttendanceAuditLogFilters,
+  ): Observable<AttendancePagedResponse<AttendanceAuditLog>> {
+    return this.http.get<AttendancePagedResponse<AttendanceAuditLog>>(`${this.base}/audit-logs`, {
+      params: this.params({ ...filters }),
+    });
   }
 
   getCorrections(filters?: {
@@ -244,19 +346,46 @@ export class AttendanceApiService {
 
   /** The inspection audit as a file (CSV, JSON or PDF) for an authenticated download. */
   downloadAudit(query: AttendanceAuditQuery): Observable<AttendanceDownload> {
+    return this.downloadFile(
+      `${this.base}/audit-export`,
+      this.params({ ...query }),
+      `attendance-audit-${query.jurisdiction}-${query.from}_${query.to}.${query.format}`,
+    );
+  }
+
+  /** Italy LUL monthly attendance matrix export (CSV, PDF or JSON). */
+  downloadLulExport(query: AttendanceLulExportQuery): Observable<AttendanceDownload> {
+    return this.downloadFile(
+      `${this.base}/exports/lul`,
+      this.params({ ...query }),
+      `lul-presenze-${query.month}.${query.format}`,
+    );
+  }
+
+  /** Switzerland SECO / OLL 1 full inspection audit export (CSV, PDF or JSON). */
+  downloadSecoExport(query: AttendanceSecoExportQuery): Observable<AttendanceDownload> {
+    return this.downloadFile(
+      `${this.base}/exports/seco`,
+      this.params({ ...query }),
+      `seco-audit-${query.from}_${query.to}.${query.format}`,
+    );
+  }
+
+  private downloadFile(
+    url: string,
+    params: HttpParams,
+    fallbackName: string,
+  ): Observable<AttendanceDownload> {
     return this.http
-      .get(`${this.base}/audit-export`, {
-        params: this.params({ ...query }),
+      .get(url, {
+        params,
         observe: 'response',
         responseType: 'blob',
       })
       .pipe(
         map((response: HttpResponse<Blob>) => ({
           blob: response.body ?? new Blob(),
-          filename: filenameOfDisposition(
-            response.headers.get('Content-Disposition'),
-            `attendance-audit-${query.jurisdiction}-${query.from}_${query.to}.${query.format}`,
-          ),
+          filename: filenameOfDisposition(response.headers.get('Content-Disposition'), fallbackName),
         })),
       );
   }

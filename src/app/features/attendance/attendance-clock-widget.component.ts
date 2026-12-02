@@ -84,6 +84,20 @@ const TONE_COLORS = { normal: '#52c41a', warning: '#faad14', exceeded: '#f5222d'
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
     }
+    .clock-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .digital-clock {
+      font-size: 24px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
@@ -138,10 +152,13 @@ const TONE_COLORS = { normal: '#52c41a', warning: '#faad14', exceeded: '#f5222d'
 
       @if (store.status(); as status) {
         <nz-card>
-          <div class="row">
-            <nz-tag [nzColor]="stateColor()" data-test="state">{{ stateKey() | translate }}</nz-tag>
-            <nz-tag>{{ regimeKey() | translate }}</nz-tag>
-            <span>{{ status.employee.full_name }}</span>
+          <div class="clock-header">
+            <div class="row" style="margin-bottom: 0">
+              <nz-tag [nzColor]="stateColor()" data-test="state">{{ stateKey() | translate }}</nz-tag>
+              <nz-tag>{{ regimeKey() | translate }}</nz-tag>
+              <span>{{ status.employee.full_name }}</span>
+            </div>
+            <div class="digital-clock" data-test="digital-clock">{{ digitalClock() }}</div>
           </div>
 
           @if (store.simplified()) {
@@ -276,10 +293,33 @@ const TONE_COLORS = { normal: '#52c41a', warning: '#faad14', exceeded: '#f5222d'
 
             <p class="notice" data-test="privacy-notice">
               {{
-                (usesLocation() ? 'ATTENDANCE.LOCATION_PRIVACY' : 'ATTENDANCE.LOCATION_REMOTE_NOTE')
+                (usesLocation() ? 'TIMBRATURE.PRIVACY.GPS_DISCLOSURE' : 'ATTENDANCE.LOCATION_REMOTE_NOTE')
                   | translate
               }}
             </p>
+
+            @if (usesLocation() && locationOn() && !store.gpsConsentAccepted()) {
+              <nz-alert
+                nzType="info"
+                nzShowIcon
+                style="margin-top: 8px"
+                data-test="gps-consent-banner"
+                [nzMessage]="'TIMBRATURE.PRIVACY.GPS_DISCLOSURE' | translate"
+                [nzAction]="consentAction"
+              ></nz-alert>
+              <ng-template #consentAction>
+                <button
+                  nz-button
+                  nzSize="small"
+                  nzType="primary"
+                  data-test="accept-gps-consent"
+                  [disabled]="store.acting()"
+                  (click)="acceptGpsConsent()"
+                >
+                  {{ 'TIMBRATURE.PRIVACY.ACCEPT_CONSENT' | translate }}
+                </button>
+              </ng-template>
+            }
 
             @if (precheck(); as check) {
               <nz-alert
@@ -326,6 +366,18 @@ const TONE_COLORS = { normal: '#52c41a', warning: '#faad14', exceeded: '#f5222d'
         </nz-card>
 
         <div class="grid" data-test="kpis">
+          <nz-card>
+            <nz-statistic
+              [nzTitle]="'ATTENDANCE.COL_WORKED' | translate"
+              [nzValue]="format(status.live_worked_minutes)"
+            ></nz-statistic>
+          </nz-card>
+          <nz-card>
+            <nz-statistic
+              [nzTitle]="'ATTENDANCE.COL_SCHEDULED' | translate"
+              [nzValue]="format(store.contractualDailyMinutes())"
+            ></nz-statistic>
+          </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="flextimeKey() | translate"
@@ -416,6 +468,21 @@ export class AttendanceClockWidgetComponent implements OnInit {
     return status
       ? formatTimer(workedSeconds(status, this.now(), this.store.serverOffsetMs()))
       : formatTimer(0);
+  });
+
+  readonly digitalClock = computed(() => {
+    const serverNow = this.now() + this.store.serverOffsetMs();
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: this.store.timeZone(),
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).format(new Date(serverNow));
+    } catch {
+      return new Date(serverNow).toISOString().slice(11, 19);
+    }
   });
 
   readonly breakTimer = computed(() => {
@@ -525,6 +592,15 @@ export class AttendanceClockWidgetComponent implements OnInit {
       return;
     }
     this.precheck.set(checkGeofence(position, this.store.sites()));
+  }
+
+  async acceptGpsConsent(): Promise<void> {
+    const result = await this.store.acceptGpsConsent();
+    if (result.ok) {
+      this.message.success(this.translate.instant('TIMBRATURE.PRIVACY.ACCEPT_CONSENT'));
+    } else {
+      this.message.error(this.describe(result.error));
+    }
   }
 
   async punch(action: AttendancePunchType | 'simplified_daily_entry'): Promise<void> {
