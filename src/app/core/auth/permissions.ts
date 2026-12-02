@@ -409,6 +409,39 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
     },
   },
+  // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
+  responsibility_centers: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['responsibility_centers.view', 'responsibility_centers.manage', 'responsibility_centers.*'],
+      write: ['responsibility_centers.manage', 'responsibility_centers.*'],
+    },
+  },
+  // Transfer pricing (Mod 226): agreements, cost plus runs, benchmarks, corridor monitor and the country file dossier; approving a run and exporting the
+  // dossier are further permissions (tp_runs.approve, tp_country_file.export).
+  transfer_pricing: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: [
+        'transfer_pricing.read',
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'tp_country_file.export',
+        'transfer_pricing.*',
+      ],
+      write: [
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'transfer_pricing.*',
+      ],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],

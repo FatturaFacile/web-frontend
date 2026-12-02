@@ -2170,6 +2170,62 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.RC',
+        icon: 'fa-solid fa-sitemap',
+        module: 'responsibility_centers',
+        children: [
+          {
+            key: 'NAV.RC_CENTERS',
+            route: '/responsibility-centers',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'responsibility_centers',
+          },
+          {
+            key: 'NAV.RC_TRANSFERS',
+            route: '/responsibility-centers/transfers',
+            icon: 'fa-solid fa-right-left',
+            module: 'responsibility_centers',
+          },
+        ],
+      },
+      {
+        key: 'NAV.TP',
+        icon: 'fa-solid fa-scale-balanced',
+        module: 'transfer_pricing',
+        children: [
+          {
+            key: 'NAV.TP_AGREEMENTS',
+            route: '/transfer-pricing/agreements',
+            icon: 'fa-solid fa-file-contract',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_RUNS',
+            route: '/transfer-pricing/runs',
+            icon: 'fa-solid fa-calculator',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_MONITOR',
+            route: '/transfer-pricing/corridor-monitor',
+            icon: 'fa-solid fa-chart-simple',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_BENCHMARKS',
+            route: '/transfer-pricing/benchmarks',
+            icon: 'fa-solid fa-ranking-star',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_DOSSIERS',
+            route: '/transfer-pricing/dossiers',
+            icon: 'fa-solid fa-folder-open',
+            module: 'transfer_pricing',
+          },
+        ],
+      },
+      {
         key: 'NAV.SWISS_EBILL',
         icon: 'fa-solid fa-file-invoice',
         module: 'swiss_ebill',
