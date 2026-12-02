@@ -199,7 +199,7 @@ export interface F24Ravvedimento {
   lines: F24DelegationLine[];
 }
 
-export interface F24QuietanzaPayload {
+export interface TreasuryF24QuietanzaPayload {
   quietanza_date: string;
   quietanza_protocol: string;
   quietanza_bank_reference?: string | null;

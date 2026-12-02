@@ -312,10 +312,10 @@ interface Feedback {
             ></nz-input-number>
             <small class="hint">{{ 'BRANCH.UI.hint_pro_rata' | translate }}</small>
           </label>
-          <label nz-checkbox formControlName="is_main_activity">{{
+          <label nz-checkbox for="mb-art36-main-activity" nzId="mb-art36-main-activity" formControlName="is_main_activity">{{
             'BRANCH.UI.f_main_activity' | translate
           }}</label>
-          <label nz-checkbox formControlName="is_active">{{
+          <label nz-checkbox for="mb-art36-active" nzId="mb-art36-active" formControlName="is_active">{{
             'BRANCH.UI.f_is_active' | translate
           }}</label>
           @if (serverError(); as detail) {

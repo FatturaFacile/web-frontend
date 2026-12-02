@@ -88,7 +88,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
         <nz-alert class="gap" nzType="success" nzShowIcon [nzMessage]="message" nzCloseable />
       }
 
-      <nz-tabset>
+      <nz-tabs>
         <nz-tab [nzTitle]="'tsdd.tab.prepare' | translate">
           <div class="toolbar">
             <nz-select
@@ -212,7 +212,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
                 [ngModel]="cuc()"
                 (ngModelChange)="cuc.set(($event ?? '').toUpperCase())"
               />
-              <label nz-checkbox [ngModel]="waive()" (ngModelChange)="waive.set($event)">{{
+              <label nz-checkbox for="tr-sdd-batch-waive" nzId="tr-sdd-batch-waive" [ngModel]="waive()" (ngModelChange)="waive.set($event)">{{
                 'tsdd.batch.waive' | translate
               }}</label>
               <button
@@ -356,7 +356,7 @@ const BATCH_COLORS: Record<SddBatchStatus, string> = {
             </tbody>
           </nz-table>
         </nz-tab>
-      </nz-tabset>
+      </nz-tabs>
     </nz-card>
 
     <nz-drawer

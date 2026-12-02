@@ -171,7 +171,7 @@ const STATUS_COLORS: Record<TeReturnStatus, string> = {
 
         <div class="te-map-row">
           <nz-card [nzTitle]="'TAXENG.MAP.title' | translate" class="te-card">
-            <app-europe-tile-map [tiles]="tiles()" [selected]="selectedCountry()" (select)="selectedCountry.set($event)"></app-europe-tile-map>
+            <app-europe-tile-map [tiles]="tiles()" [selected]="selectedCountry()" (countrySelect)="selectedCountry.set($event)"></app-europe-tile-map>
           </nz-card>
           <nz-card [nzTitle]="'TAXENG.MAP.details' | translate" class="te-card" data-test="country-details">
             @if (selectedSales(); as sales) {

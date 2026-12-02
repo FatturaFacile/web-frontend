@@ -93,7 +93,7 @@ export interface PayslipSplitBatch {
   matched_pages: number;
   unmatched_pages: number;
   status: string;
-  unmatched_pages_report: Array<{ page: number; snippet: string }> | null;
+  unmatched_pages_report: { page: number; snippet: string }[] | null;
 }
 
 export interface ComplianceAlertsResponse {

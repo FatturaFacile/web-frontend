@@ -240,7 +240,10 @@ export const PS_ELIGIBILITY_DEBOUNCE_MS = 250;
                           [class.in-progress]="shift.shift_status === 'in_progress'"
                           [class.man-down]="shift.man_down_alert_active"
                           [class.closed]="!isOpen(shift)"
+                          tabindex="0"
+                          role="button"
                           (click)="editShift(shift)"
+                          (keydown.enter)="editShift(shift)"
                         >
                           {{ shift.scheduled_start_at | date: 'HH:mm' }}–{{ shift.scheduled_end_at | date: 'HH:mm' }}
                           · {{ 'PRIVATE_SECURITY.V.service_type.' + shift.service_type | translate }}

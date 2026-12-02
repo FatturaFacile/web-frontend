@@ -97,7 +97,7 @@ import { QualificationStore } from './qualification.store';
           </ng-template>
         }
 
-        <nz-tabset>
+        <nz-tabs>
           <nz-tab [nzTitle]="'SUPPLIER_QUALIFICATION.DOSSIER.TAB_DOCUMENTS' | translate">
             <app-dossier-matrix [rows]="dossier.rows" (review)="openReview($event)" (history)="openReview($event)" />
           </nz-tab>
@@ -107,7 +107,7 @@ import { QualificationStore } from './qualification.store';
           <nz-tab [nzTitle]="'SUPPLIER_QUALIFICATION.PORTAL.USERS.TITLE' | translate">
             <app-portal-users-panel [supplierId]="supplierId()" />
           </nz-tab>
-        </nz-tabset>
+        </nz-tabs>
       }
     </nz-spin>
 

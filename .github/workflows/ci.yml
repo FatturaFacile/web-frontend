@@ -9,6 +9,10 @@ on:
   pull_request:
   workflow_call:
 
+env:
+  # The Angular compiler of this application no longer fits in the default Node.js heap
+  NODE_OPTIONS: --max-old-space-size=8192
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
