@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [ 1, 2, 3, 4, 5, 6 ]
     env:
       VITEST_SHARDS: '6'
       VITEST_MAX_WORKERS: '3'
@@ -320,7 +320,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Qodana Scan
-        uses: JetBrains/qodana-action@aa698739cd4b8204ad53291bea7e16cd75da3c9f # v2026.3.1
+        uses: JetBrains/qodana-action@latest
         with:
           # Full scan also on pull requests (as on dev) and keep the SARIF report as an artifact
           pr-mode: false
