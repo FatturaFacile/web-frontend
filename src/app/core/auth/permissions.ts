@@ -968,6 +968,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   payables_approval: { read: FINANCE_READERS, write: MANAGERS },
   // Cash flow forecasting and liquidity planning (Mod 017): finance reads and plans, the crisis indicators are board matter.
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
+  // Debt, leasing and bank guarantees (Mod 147): finance reads and maintains loans, mortgages, leases, guarantees and the PFN
+  // (the grants mirror config/permissions.php of the API).
+  debt_and_leasing: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+      write: ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+    },
+  },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
   // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
