@@ -66,6 +66,8 @@
         </nz-form-item>
       }
 
+      <app-pa-contact-section [controls]="paControls" [contact]="contact()" />
+
       <nz-form-item>
         <nz-form-label nzFor="payment_terms_days">{{
           "CRM.CLIENTS.FORM.PAYMENT_TERMS" | translate

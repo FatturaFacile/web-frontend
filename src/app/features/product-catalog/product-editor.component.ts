@@ -5,6 +5,10 @@ import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { PermissionsService, TranslateService } from '@core';
 import { TranslatableFieldsComponent, TranslatePipe } from '@shared';
+import { packagingAccess } from '../packaging-compliance/packaging.access';
+import { PkgProductTabComponent } from '../packaging-compliance/packaging-product-tab.component';
+import { AdrProductTabComponent } from '../dangerous-goods/adr-product-tab.component';
+import { DANGEROUS_GOODS_MODULE } from '../dangerous-goods/dangerous-goods.util';
 import { KitBuilderComponent } from './kit-builder.component';
 import { ProductEditorStore } from './product-editor.store';
 import { PRODUCT_CATALOG_MODULE } from './product-catalog.util';
@@ -19,7 +23,9 @@ import { VariantMatrixComponent } from './variant-matrix.component';
 @Component({
   selector: 'app-pc-product-editor',
   imports: [
+    AdrProductTabComponent,
     KitBuilderComponent,
+    PkgProductTabComponent,
     NzAlertModule,
     NzSpinModule,
     NzTabsModule,
@@ -64,6 +70,20 @@ import { VariantMatrixComponent } from './variant-matrix.component';
           <nz-tab [nzTitle]="'productCatalog.tab.units' | translate">
             <app-pc-uom-packaging [canWrite]="canWrite"></app-pc-uom-packaging>
           </nz-tab>
+          @if (packaging.canRead) {
+            <nz-tab [nzTitle]="'PKG.UI.product_tab_title' | translate">
+              <ng-template nz-tab>
+                <app-pkg-product-tab [productId]="product.id" [canWrite]="packaging.canWrite"></app-pkg-product-tab>
+              </ng-template>
+            </nz-tab>
+          }
+          @if (showAdr) {
+            <nz-tab [nzTitle]="'ADR.UI.profile_title' | translate">
+              <ng-template nz-tab>
+                <app-adr-product-tab [productId]="product.id"></app-adr-product-tab>
+              </ng-template>
+            </nz-tab>
+          }
           <nz-tab [nzTitle]="'translatable.tab' | translate">
             <ng-template nz-tab>
               <app-translatable-fields resource="products" [resourceId]="product.id" [canWrite]="canWrite"></app-translatable-fields>
@@ -86,6 +106,10 @@ export class ProductEditorComponent {
   readonly closed = output<void>();
 
   protected readonly canWrite = this.permissions.canWrite(PRODUCT_CATALOG_MODULE);
+  /** The dangerous goods tab (Mod 236) is offered to the roles with access to that module. */
+  /** The environmental and packaging weights tab (Mod 151) is offered to the roles with access to that module. */
+  protected readonly packaging = packagingAccess();
+  protected readonly showAdr = this.permissions.canRead(DANGEROUS_GOODS_MODULE);
 
   constructor() {
     effect(() => {

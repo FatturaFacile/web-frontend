@@ -28,6 +28,7 @@ describe('SecuritySettingsComponent disable form', () => {
             disableTwoFactor,
             getTwoFactorStatus: () => of({ success: true, data: { enabled: true } }),
             getSessions: () => of({ success: true, data: [[], []] }),
+            listMobileDevices: () => of({ success: true, message: '', data: [] }),
             getTrustedDevices: () => of({ success: true, message: '', data: [], meta: { days: 30, enabled: true } }),
             sendEmailVerificationCode,
             sendSmsVerificationCode,

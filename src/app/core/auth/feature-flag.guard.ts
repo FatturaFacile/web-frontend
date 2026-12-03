@@ -13,6 +13,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   manufacturing: { issue: 255, routePrefix: '/manufacturing' },
   plm: { issue: 256, routePrefix: '/plm' },
   quality: { issue: 257, routePrefix: '/quality' },
+  quality_maintenance: { issue: 199, routePrefix: '/qmc' },
   wms: { issue: 258, routePrefix: '/wms' },
   transportation: { issue: 259, routePrefix: '/transportation' },
   customs: { issue: 260, routePrefix: '/customs' },
@@ -47,6 +48,7 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   tessera_sanitaria: { issue: 299, routePrefix: '/tessera-sanitaria' },
   rent: { issue: 325, routePrefix: '/rent' },
   shift_planning: { issue: 173, routePrefix: '/shift-planning' },
+  attendance: { issue: 172, routePrefix: '/attendance' },
   resource_planning: { issue: 188, routePrefix: '/resource-planning' },
   artisanal_gelato: { issue: 644, routePrefix: '/gelato' },
   italian_vat: { issue: 163, routePrefix: '/italian-vat' },
@@ -74,10 +76,14 @@ export const PREMATURE_OPEN_ISSUE_MODULES: Readonly<
   distribution: { issue: 271, routePrefix: '/distribution' },
   green_care: { issue: 372, routePrefix: '/green-care' },
   withholding_recipients: { issue: 602, routePrefix: '/withholding-recipients' },
+  portal_chatbot: { issue: 553, routePrefix: '/portal-chatbot' },
   adventure_parks: { issue: 545, routePrefix: '/adventure-parks' },
   dairy_cheese: { issue: 544, routePrefix: '/dairy-cheese' },
   beekeeping: { issue: 542, routePrefix: '/beekeeping' },
   solar_om: { issue: 643, routePrefix: '/solar-om' },
+  certified_mail: { issue: 552, routePrefix: '/certified-mail' },
+  tax_engine: { issue: 430, routePrefix: '/tax-engine' },
+  debt_and_leasing: { issue: 393, routePrefix: '/debt-leasing' },
 };
 
 /**

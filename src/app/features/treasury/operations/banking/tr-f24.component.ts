@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzGridModule } from 'ng-zorro-antd/grid';
@@ -32,6 +33,8 @@ import {
   F24ValidationIssue,
 } from '@core/models/treasury-banking.model';
 import { TranslatePipe, downloadBlob } from '@shared';
+import { TrF24ActionsComponent } from './tr-f24-actions.component';
+import { TrF24ToolsComponent } from './tr-f24-tools.component';
 import {
   F24_SECTIONS,
   apiErrorMessages,
@@ -44,6 +47,9 @@ const STATUS_COLORS: Record<F24DelegationStatus, string> = {
   draft: 'default',
   validated: 'blue',
   generated: 'green',
+  submitted: 'cyan',
+  settled: 'purple',
+  rejected: 'red',
   paid: 'purple',
 };
 
@@ -57,6 +63,7 @@ interface F24Form {
   taxpayer_birth_province: string;
   taxpayer_gender: string;
   payment_date: Date | null;
+  has_compliance_visto: boolean;
   lines: F24DelegationLine[];
 }
 
@@ -70,6 +77,7 @@ const blankForm = (): F24Form => ({
   taxpayer_birth_province: '',
   taxpayer_gender: '',
   payment_date: null,
+  has_compliance_visto: false,
   lines: [emptyF24Line()],
 });
 
@@ -86,6 +94,7 @@ const blankForm = (): F24Form => ({
     NzAlertModule,
     NzButtonModule,
     NzCardModule,
+    NzCheckboxModule,
     NzDatePickerModule,
     NzDrawerModule,
     NzGridModule,
@@ -95,6 +104,8 @@ const blankForm = (): F24Form => ({
     NzTableModule,
     NzTagModule,
     TranslatePipe,
+    TrF24ActionsComponent,
+    TrF24ToolsComponent,
   ],
   template: `
     <nz-card [nzTitle]="'tbk.f24.title' | translate">
@@ -126,14 +137,16 @@ const blankForm = (): F24Form => ({
               <td>{{ row.total_payable }}</td>
               <td>
                 <nz-tag [nzColor]="color(row.status)">{{
-                  'tbk.f24.status.' + row.status | translate
+                  'tf24.status.' + row.status | translate
                 }}</nz-tag>
               </td>
               <td>
                 <button nz-button nzType="link" type="button" (click)="open(row.id)">
                   {{ 'tbk.common.open' | translate }}
                 </button>
-                @if (row.status === 'generated') {
+                @if (
+                  row.status !== 'draft' && row.status !== 'validated' && row.status !== 'rejected'
+                ) {
                   <button nz-button nzType="link" type="button" (click)="download(row)">
                     {{ 'tbk.f24.download' | translate }}
                   </button>
@@ -445,6 +458,18 @@ const blankForm = (): F24Form => ({
           />
         }
 
+        <label
+          nz-checkbox for="tr-f24-visto" nzId="tr-f24-visto"
+          [ngModel]="form().has_compliance_visto"
+          [disabled]="locked()"
+          (ngModelChange)="set({ has_compliance_visto: $event })"
+          data-testid="visto"
+          >{{ 'tf24.visto' | translate }}</label
+        >
+        @if (!locked()) {
+          <app-tr-f24-tools [disabled]="locked()" (linesAdded)="addLines($event)" />
+        }
+
         <div class="actions">
           <button
             nz-button
@@ -471,18 +496,23 @@ const blankForm = (): F24Form => ({
             nz-button
             type="button"
             [nzLoading]="busy()"
+            [disabled]="!form().id || locked()"
+            (click)="validate('entratel')"
+            data-testid="validate-entratel"
+          >
+            {{ 'tf24.actions.validateEntratel' | translate }}
+          </button>
+          <button
+            nz-button
+            type="button"
+            [nzLoading]="busy()"
             [disabled]="status() !== 'validated'"
             (click)="generate()"
             data-testid="generate-f24"
           >
             {{ 'tbk.f24.generate' | translate }}
           </button>
-          <button
-            nz-button
-            type="button"
-            [disabled]="status() !== 'generated' && status() !== 'paid'"
-            (click)="downloadCurrent()"
-          >
+          <button nz-button type="button" [disabled]="!hasFile()" (click)="downloadCurrent()">
             {{ 'tbk.f24.download' | translate }}
           </button>
           <button
@@ -505,11 +535,10 @@ const blankForm = (): F24Form => ({
         </div>
         @if (status(); as current) {
           <p>
-            <nz-tag [nzColor]="color(current)">{{
-              'tbk.f24.status.' + current | translate
-            }}</nz-tag>
+            <nz-tag [nzColor]="color(current)">{{ 'tf24.status.' + current | translate }}</nz-tag>
           </p>
         }
+        <app-tr-f24-actions [delegation]="delegation()" (changed)="onChanged($event)" />
       </ng-container>
     </nz-drawer>
   `,
@@ -550,15 +579,27 @@ export class TrF24Component implements OnInit {
   protected readonly taxCodes = signal<F24TaxCode[]>([]);
   protected readonly form = signal<F24Form>(blankForm());
   protected readonly status = signal<F24DelegationStatus | null>(null);
+  protected readonly delegation = signal<F24Delegation | null>(null);
   protected readonly drawerOpen = signal(false);
   protected readonly loading = signal(false);
   protected readonly busy = signal(false);
   protected readonly errors = signal<string[]>([]);
 
   protected readonly balance = computed(() => f24Balance(this.form().lines));
-  protected readonly locked = computed(
-    () => this.status() === 'generated' || this.status() === 'paid',
-  );
+  protected readonly locked = computed(() => {
+    const status = this.status();
+
+    return status !== null && !['draft', 'validated'].includes(status);
+  });
+  protected readonly hasFile = computed(() => {
+    const current = this.delegation();
+
+    return (
+      current !== null &&
+      ['generated', 'submitted', 'settled', 'paid'].includes(current.status) &&
+      (current.export_format === 'entratel' ? !!current.entratel_file_name : !!current.file_name)
+    );
+  });
 
   ngOnInit(): void {
     this.api
@@ -582,6 +623,7 @@ export class TrF24Component implements OnInit {
     if (id === null) {
       this.form.set(blankForm());
       this.status.set(null);
+      this.delegation.set(null);
       this.drawerOpen.set(true);
 
       return;
@@ -615,6 +657,22 @@ export class TrF24Component implements OnInit {
     this.form.update((form) => ({ ...form, lines: [...form.lines, emptyF24Line()] }));
   }
 
+  /** Lines proposed by the prefill and ravvedimento helpers: kept apart from an untouched blank line. */
+  protected addLines(lines: F24DelegationLine[]): void {
+    this.form.update((form) => {
+      const kept = form.lines.filter(
+        (line) => line.tax_code !== '' || line.debit_amount !== '0' || line.credit_amount !== '0',
+      );
+
+      return { ...form, lines: [...kept, ...lines] };
+    });
+  }
+
+  protected onChanged(delegation: F24Delegation): void {
+    this.fill(delegation);
+    this.load();
+  }
+
   protected removeLine(index: number): void {
     this.form.update((form) => ({ ...form, lines: form.lines.filter((_, i) => i !== index) }));
   }
@@ -637,7 +695,7 @@ export class TrF24Component implements OnInit {
     });
   }
 
-  protected validate(): void {
+  protected validate(format?: 'entratel'): void {
     const id = this.form().id;
 
     if (!id) {
@@ -647,7 +705,7 @@ export class TrF24Component implements OnInit {
     this.busy.set(true);
     this.errors.set([]);
     this.api
-      .validateF24Delegation(id)
+      .validateF24Delegation(id, format)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
@@ -701,7 +759,12 @@ export class TrF24Component implements OnInit {
       .downloadF24File(delegation.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((blob) =>
-        downloadBlob(blob, delegation.file_name ?? `F24_${delegation.taxpayer_fiscal_code}.txt`),
+        downloadBlob(
+          blob,
+          (delegation.export_format === 'entratel'
+            ? delegation.entratel_file_name
+            : delegation.file_name) ?? `F24_${delegation.taxpayer_fiscal_code}.txt`,
+        ),
       );
   }
 
@@ -745,6 +808,7 @@ export class TrF24Component implements OnInit {
 
   private fill(delegation: F24Delegation): void {
     this.status.set(delegation.status);
+    this.delegation.set(delegation);
     this.form.set({
       id: delegation.id,
       taxpayer_fiscal_code: delegation.taxpayer_fiscal_code,
@@ -757,6 +821,7 @@ export class TrF24Component implements OnInit {
       taxpayer_birth_province: delegation.taxpayer_birth_province ?? '',
       taxpayer_gender: delegation.taxpayer_gender ?? '',
       payment_date: new Date(`${delegation.payment_date}T00:00:00`),
+      has_compliance_visto: delegation.has_compliance_visto ?? false,
       lines: delegation.lines?.length ? delegation.lines : [emptyF24Line()],
     });
   }
@@ -777,6 +842,7 @@ export class TrF24Component implements OnInit {
       taxpayer_birth_province: form.taxpayer_birth_province || null,
       taxpayer_gender: form.taxpayer_gender || null,
       payment_date: toIsoDate(form.payment_date),
+      has_compliance_visto: form.has_compliance_visto,
       lines: form.lines.map((line) => ({ ...line, id: undefined })),
     };
   }

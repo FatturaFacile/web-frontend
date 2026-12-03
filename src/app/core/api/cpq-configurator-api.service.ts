@@ -14,6 +14,8 @@ import {
   CpqModelRecord,
   CpqOptionRecord,
   CpqPricingFormulaRecord,
+  CpqProductionHandoff,
+  CpqProductionHandoffRequest,
   CpqProposal,
   CpqRecordPayload,
   CpqRoutingMappingRecord,
@@ -244,6 +246,22 @@ export class CpqConfiguratorApiService {
     return this.http.get<CpqConfiguratorEnvelope<CpqProposal>>(
       `${this.base}/instances/${id}/proposal`,
       { params },
+    );
+  }
+
+  getInstanceProductionOrders(id: string): Observable<CpqConfiguratorEnvelope<CpqProductionHandoff[]>> {
+    return this.http.get<CpqConfiguratorEnvelope<CpqProductionHandoff[]>>(
+      `${this.base}/instances/${id}/production-orders`,
+    );
+  }
+
+  handOffInstanceToProduction(
+    id: string,
+    payload: CpqProductionHandoffRequest,
+  ): Observable<CpqConfiguratorEnvelope<CpqProductionHandoff>> {
+    return this.http.post<CpqConfiguratorEnvelope<CpqProductionHandoff>>(
+      `${this.base}/instances/${id}/production-orders`,
+      payload,
     );
   }
 

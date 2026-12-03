@@ -1,0 +1,375 @@
+@if (store.contract(); as contract) {
+  <app-page-header
+    [title]="contract.contract_number + ' — ' + contract.title"
+    [subtitle]="'CLM.STATUS.' + contract.status | translate"
+  >
+    @if (contract.status === 'Draft' || contract.status === 'InNegotiation') {
+      <button nz-button nzType="primary" type="button" (click)="sendSignModalVisible.set(true)">
+        {{ 'CLM.SIGN.SEND_BTN' | translate }}
+      </button>
+    }
+    @if (contract.status === 'Active' || contract.status === 'PendingSignature') {
+      <button nz-button type="button" (click)="noticeModalVisible.set(true)">
+        {{ 'CLM.NOTICE.BTN' | translate }}
+      </button>
+    }
+    @if (contract.status === 'Active' || contract.status === 'Expired') {
+      <button nz-button nzType="default" type="button" (click)="renewModalVisible.set(true)">
+        {{ 'CLM.RENEW.BTN' | translate }}
+      </button>
+    }
+  </app-page-header>
+
+  <nz-tabs>
+    <nz-tab [nzTitle]="'CLM.TAB.OVERVIEW' | translate">
+      <nz-card class="clm-mb-16">
+        <nz-descriptions nzBordered [nzColumn]="3">
+          <nz-descriptions-item [nzTitle]="'CLM.TABLE.COUNTERPARTY' | translate">
+            {{ contract.counterparty_name ?? '—' }}
+            <nz-tag>{{ 'CLM.COUNTERPARTY_TYPE.' + contract.counterparty_type | translate }}</nz-tag>
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.CATEGORY' | translate">
+            {{ 'CLM.CATEGORY.' + contract.category | translate }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.GOVERNING_LAW' | translate">
+            {{ 'CLM.GOVERNING_LAW.' + contract.governing_law | translate }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.EFFECTIVE_DATE' | translate">
+            {{ contract.effective_date }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.INITIAL_END_DATE' | translate">
+            {{ contract.initial_end_date ?? '—' }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.TABLE.CANCELLATION_DEADLINE' | translate">
+            {{ contract.last_valid_cancellation_date ?? '—' }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.TOTAL_VALUE' | translate">
+            {{ contract.total_contract_value | number: '1.2-2' }} {{ contract.currency }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.INDEXATION_RULE' | translate">
+            {{ 'CLM.INDEXATION_RULE.' + contract.indexation_rule | translate }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'CLM.FIELD.RENEWAL_TYPE' | translate">
+            {{ 'CLM.RENEWAL_TYPE.' + contract.renewal_type | translate }}
+          </nz-descriptions-item>
+        </nz-descriptions>
+      </nz-card>
+
+      <nz-card class="clm-mb-16" [nzTitle]="'CLM.SIGN.SECTION_TITLE' | translate">
+        @if (contract.requires_double_signature_art_1341) {
+          <nz-alert
+            class="clm-mb-16"
+            nzType="warning"
+            nzShowIcon
+            [nzMessage]="'CLM.ART1341.BADGE' | translate"
+            [nzDescription]="'CLM.ART1341.AUTO_TRIGGERED_BANNER' | translate"
+          ></nz-alert>
+        }
+
+        @if (store.latestWorkflow(); as wf) {
+          <div class="clm-sign-actions">
+            <nz-tag nzColor="blue">{{ wf.jurisdiction }}</nz-tag>
+            <nz-tag>{{ wf.status }}</nz-tag>
+            @if (!wf.primary_signature_signed_at) {
+              <button nz-button nzType="primary" type="button" (click)="submitPrimarySignature()">
+                {{ 'CLM.SIGN.PRIMARY_BTN' | translate }}
+              </button>
+            }
+            @if (wf.primary_signature_signed_at && wf.requires_double_signature_art_1341 && !wf.double_signature_signed_at) {
+              <button nz-button nzType="primary" type="button" (click)="doubleSignModalVisible.set(true)">
+                {{ 'CLM.SIGN.DOUBLE_BTN' | translate }}
+              </button>
+            }
+          </div>
+        }
+      </nz-card>
+
+      <nz-card [nzTitle]="'CLM.FIELD.CLAUSE_TEMPLATES' | translate">
+        @for (clause of store.clauses(); track clause.id) {
+          <div class="clm-clause-item">
+            <div class="clm-clause-header">
+              <strong>{{ clause.clause_code }} — {{ clause.title }}</strong>
+              @if (clause.is_onerous_art_1341) {
+                <nz-tag nzColor="purple">{{ 'CLM.ART1341.ONEROUS_TAG' | translate }}</nz-tag>
+              }
+            </div>
+            <p>{{ clause.body }}</p>
+          </div>
+        }
+      </nz-card>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'CLM.TAB.OBLIGATIONS' | translate">
+      <div class="clm-toolbar">
+        <button nz-button nzType="primary" type="button" (click)="obligationModalVisible.set(true)">
+          {{ 'CLM.OBL.ADD_BTN' | translate }}
+        </button>
+      </div>
+
+      <nz-table [nzData]="store.obligations()" [nzFrontPagination]="false">
+        <thead>
+          <tr>
+            <th>{{ 'CLM.OBL.TITLE' | translate }}</th>
+            <th>{{ 'CLM.OBL.TYPE' | translate }}</th>
+            <th>{{ 'CLM.OBL.DUE_DATE' | translate }}</th>
+            <th>{{ 'CLM.OBL.RECURRENCE' | translate }}</th>
+            <th>{{ 'CLM.TABLE.STATUS' | translate }}</th>
+            <th>{{ 'CLM.TABLE.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (obl of store.obligations(); track obl.id) {
+            <tr>
+              <td>{{ obl.title }}</td>
+              <td>{{ 'CLM.OBLIGATION_TYPE.' + obl.obligation_type | translate }}</td>
+              <td>{{ obl.due_date }}</td>
+              <td>{{ obl.recurrence_rule ?? '—' }}</td>
+              <td>
+                <nz-tag>{{ 'CLM.OBLIGATION_STATUS.' + obl.status | translate }}</nz-tag>
+              </td>
+              <td>
+                @if (obl.status === 'Pending' || obl.status === 'InProgress' || obl.status === 'Overdue') {
+                  <button nz-button nzSize="small" nzType="primary" type="button" (click)="openCompleteObligation(obl.id)">
+                    {{ 'CLM.OBL.COMPLETE_BTN' | translate }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <nz-empty [nzNotFoundContent]="'CLM.OBL.EMPTY' | translate"></nz-empty>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'CLM.TAB.VERSIONS' | translate">
+      <div class="clm-toolbar">
+        <button nz-button nzType="primary" type="button" (click)="versionModalVisible.set(true)">
+          {{ 'CLM.VER.ADD_BTN' | translate }}
+        </button>
+      </div>
+
+      <nz-timeline>
+        @for (ver of store.versions(); track ver.id) {
+          <nz-timeline-item>
+            <strong>v{{ ver.version_number }}</strong> — {{ ver.change_summary }}
+            <div class="clm-version-meta">
+              <span>{{ ver.created_at | date: 'medium' }}</span>
+              <code>{{ ver.content_hash }}</code>
+            </div>
+          </nz-timeline-item>
+        }
+      </nz-timeline>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'CLM.TAB.LINKED_RECORDS' | translate">
+      @if (store.financialSummary(); as fin) {
+        <nz-card class="clm-mb-16" [nzTitle]="'CLM.LINKS.BURN_DOWN' | translate">
+          <nz-progress [nzPercent]="fin.burn_down_percentage"></nz-progress>
+          <div class="clm-fin-metrics">
+            <span>{{ 'CLM.LINKS.CONSUMED' | translate }}: {{ fin.consumed_contract_value | number: '1.2-2' }} {{ fin.currency }}</span>
+            <span>{{ 'CLM.LINKS.REMAINING' | translate }}: {{ fin.remaining_value | number: '1.2-2' }} {{ fin.currency }}</span>
+          </div>
+        </nz-card>
+      }
+
+      <div class="clm-toolbar">
+        <button nz-button nzType="primary" type="button" (click)="linkModalVisible.set(true)">
+          {{ 'CLM.LINKS.ATTACH_BTN' | translate }}
+        </button>
+      </div>
+
+      <nz-table [nzData]="store.linkedRecords()" [nzFrontPagination]="false">
+        <thead>
+          <tr>
+            <th>{{ 'CLM.LINKS.MODULE' | translate }}</th>
+            <th>{{ 'CLM.LINKS.ENTITY_ID' | translate }}</th>
+            <th>{{ 'CLM.TABLE.VALUE' | translate }}</th>
+            <th>{{ 'CLM.TABLE.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (link of store.linkedRecords(); track link.id) {
+            <tr>
+              <td>{{ 'CLM.LINKED_MODULE.' + link.module_code | translate }}</td>
+              <td>{{ link.external_reference ?? link.linked_entity_id }}</td>
+              <td>{{ link.consumed_amount | number: '1.2-2' }} / {{ link.committed_amount | number: '1.2-2' }} {{ link.currency }}</td>
+              <td>
+                <button nz-button nzDanger nzSize="small" type="button" (click)="detachLink(link.id)">
+                  {{ 'CLM.LINKS.DETACH_BTN' | translate }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">
+                <nz-empty [nzNotFoundContent]="'CLM.LINKS.EMPTY' | translate"></nz-empty>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+  </nz-tabs>
+}
+
+<nz-modal
+  [nzVisible]="sendSignModalVisible()"
+  [nzTitle]="'CLM.SIGN.SEND_BTN' | translate"
+  (nzOnCancel)="sendSignModalVisible.set(false)"
+  (nzOnOk)="submitSendForSignature()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-signer-name">{{ 'CLM.SIGN.SIGNER_NAME' | translate }}</label>
+      <input id="clm-signer-name" nz-input [ngModel]="signerName()" (ngModelChange)="signerName.set($event)" />
+      <label for="clm-signer-email">{{ 'CLM.SIGN.SIGNER_EMAIL' | translate }}</label>
+      <input id="clm-signer-email" nz-input [ngModel]="signerEmail()" (ngModelChange)="signerEmail.set($event)" />
+      <label for="clm-sign-jurisdiction">{{ 'CLM.SIGN.JURISDICTION' | translate }}</label>
+      <nz-select nzId="clm-sign-jurisdiction" [ngModel]="signatureJurisdiction()" (ngModelChange)="signatureJurisdiction.set($event)">
+        <nz-option nzValue="eIDAS" nzLabel="eIDAS"></nz-option>
+        <nz-option nzValue="ZertES" nzLabel="ZertES"></nz-option>
+      </nz-select>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="doubleSignModalVisible()"
+  [nzTitle]="'CLM.SIGN.DOUBLE_BTN' | translate"
+  (nzOnCancel)="doubleSignModalVisible.set(false)"
+  (nzOnOk)="submitDoubleSignatureArt1341()"
+>
+  <ng-container *nzModalContent>
+    <ul>
+      @for (c of store.onerousClauses(); track c.id) {
+        <li><strong>{{ c.clause_code }}</strong> — {{ c.title }}</li>
+      }
+    </ul>
+    <span nz-checkbox [ngModel]="art1341Confirmed()" (ngModelChange)="art1341Confirmed.set($event)">
+      {{ 'CLM.SIGN.ART1341_CONFIRM_LABEL' | translate }}
+    </span>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="noticeModalVisible()"
+  [nzTitle]="'CLM.NOTICE.BTN' | translate"
+  (nzOnCancel)="noticeModalVisible.set(false)"
+  (nzOnOk)="submitTerminationNotice()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      @if (isNoticeLate()) {
+        <nz-alert nzType="error" nzShowIcon [nzMessage]="'CLM.NOTICE.LATE_WARNING' | translate"></nz-alert>
+      }
+      <label for="clm-notice-date">{{ 'CLM.NOTICE.SENT_DATE' | translate }}</label>
+      <input id="clm-notice-date" type="date" nz-input [ngModel]="noticeSentDate()" (ngModelChange)="noticeSentDate.set($event)" />
+      <label for="clm-notice-method">{{ 'CLM.NOTICE.METHOD' | translate }}</label>
+      <nz-select nzId="clm-notice-method" [ngModel]="noticeMethod()" (ngModelChange)="noticeMethod.set($event)">
+        @for (m of noticeMethods; track m) {
+          <nz-option [nzValue]="m" [nzLabel]="m"></nz-option>
+        }
+      </nz-select>
+      <label for="clm-notice-protocol">{{ 'CLM.NOTICE.PROTOCOL' | translate }}</label>
+      <input id="clm-notice-protocol" nz-input [ngModel]="noticeProtocolRef()" (ngModelChange)="noticeProtocolRef.set($event)" />
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="renewModalVisible()"
+  [nzTitle]="'CLM.RENEW.BTN' | translate"
+  (nzOnCancel)="renewModalVisible.set(false)"
+  (nzOnOk)="submitRenewAndIndex()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-renew-end">{{ 'CLM.RENEW.NEW_END_DATE' | translate }}</label>
+      <input id="clm-renew-end" type="date" nz-input [ngModel]="renewNewEndDate()" (ngModelChange)="renewNewEndDate.set($event)" />
+      <label for="clm-renew-pct">{{ 'CLM.RENEW.INDEX_PCT' | translate }}</label>
+      <input id="clm-renew-pct" nz-input [ngModel]="renewIndexPct()" (ngModelChange)="renewIndexPct.set($event)" />
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="obligationModalVisible()"
+  [nzTitle]="'CLM.OBL.ADD_BTN' | translate"
+  (nzOnCancel)="obligationModalVisible.set(false)"
+  (nzOnOk)="submitCreateObligation()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-obl-title">{{ 'CLM.OBL.TITLE' | translate }}</label>
+      <input id="clm-obl-title" nz-input [ngModel]="oblTitle()" (ngModelChange)="oblTitle.set($event)" />
+      <label for="clm-obl-type">{{ 'CLM.OBL.TYPE' | translate }}</label>
+      <nz-select nzId="clm-obl-type" [ngModel]="oblType()" (ngModelChange)="oblType.set($event)">
+        @for (t of obligationTypes; track t) {
+          <nz-option [nzValue]="t" [nzLabel]="'CLM.OBLIGATION_TYPE.' + t | translate"></nz-option>
+        }
+      </nz-select>
+      <label for="clm-obl-due">{{ 'CLM.OBL.DUE_DATE' | translate }}</label>
+      <input id="clm-obl-due" type="date" nz-input [ngModel]="oblDueDate()" (ngModelChange)="oblDueDate.set($event)" />
+      <label for="clm-obl-rrule">{{ 'CLM.OBL.RECURRENCE' | translate }}</label>
+      <input id="clm-obl-rrule" nz-input [ngModel]="oblRrule()" (ngModelChange)="oblRrule.set($event)" />
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="completeModalVisible()"
+  [nzTitle]="'CLM.OBL.COMPLETE_BTN' | translate"
+  (nzOnCancel)="completeModalVisible.set(false)"
+  (nzOnOk)="submitCompleteObligation()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-obl-evidence">{{ 'CLM.OBL.EVIDENCE_ID' | translate }}</label>
+      <input id="clm-obl-evidence" nz-input [ngModel]="completeEvidenceId()" (ngModelChange)="completeEvidenceId.set($event)" />
+      <label for="clm-obl-notes">{{ 'CLM.OBL.NOTES' | translate }}</label>
+      <textarea id="clm-obl-notes" nz-input [ngModel]="completeNotes()" (ngModelChange)="completeNotes.set($event)"></textarea>
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="versionModalVisible()"
+  [nzTitle]="'CLM.VER.ADD_BTN' | translate"
+  (nzOnCancel)="versionModalVisible.set(false)"
+  (nzOnOk)="submitVersionSnapshot()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-ver-summary">{{ 'CLM.VER.SUMMARY' | translate }}</label>
+      <input id="clm-ver-summary" nz-input [ngModel]="versionSummary()" (ngModelChange)="versionSummary.set($event)" />
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [nzVisible]="linkModalVisible()"
+  [nzTitle]="'CLM.LINKS.ATTACH_BTN' | translate"
+  (nzOnCancel)="linkModalVisible.set(false)"
+  (nzOnOk)="submitAttachLink()"
+>
+  <ng-container *nzModalContent>
+    <div class="clm-modal-fields">
+      <label for="clm-link-module">{{ 'CLM.LINKS.MODULE' | translate }}</label>
+      <nz-select nzId="clm-link-module" [ngModel]="linkModuleCode()" (ngModelChange)="linkModuleCode.set($event)">
+        @for (mod of linkedModules; track mod) {
+          <nz-option [nzValue]="mod" [nzLabel]="'CLM.LINKED_MODULE.' + mod | translate"></nz-option>
+        }
+      </nz-select>
+      <label for="clm-link-entity">{{ 'CLM.LINKS.ENTITY_ID' | translate }}</label>
+      <input id="clm-link-entity" nz-input [ngModel]="linkEntityId()" (ngModelChange)="linkEntityId.set($event)" />
+      <span nz-checkbox [ngModel]="linkSyncIndexation()" (ngModelChange)="linkSyncIndexation.set($event)">
+        {{ 'CLM.LINKS.SYNC_INDEXATION' | translate }}
+      </span>
+    </div>
+  </ng-container>
+</nz-modal>

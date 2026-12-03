@@ -1,0 +1,303 @@
+/* Colours come from the design tokens; the status banner uses fixed high-contrast pairs so it reads in a bright warehouse. */
+$ws-border: var(--ff-color-border, var(--ant-color-border));
+$ws-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+$ws-surface: var(--ff-color-surface, var(--ant-color-bg-container));
+$ws-primary: var(--ff-color-primary, var(--ant-color-primary));
+$ws-danger: var(--ff-color-danger, var(--ant-color-error));
+$ws-warning: var(--ff-color-warning, var(--ant-color-warning));
+$ws-success: var(--ff-color-success, var(--ant-color-success));
+
+:host {
+  display: block;
+}
+
+.hint {
+  color: $ws-muted;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.mono {
+  font-family: var(--ff-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  word-break: break-all;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Status banner: full width, big text, icon and words (never colour alone). */
+.ws-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 16px 20px;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+
+  .icon {
+    font-size: 40px;
+    flex: none;
+  }
+
+  .label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .next {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  &--idle {
+    background: #eceff1;
+    color: #263238;
+    border-color: #90a4ae;
+  }
+
+  &--success {
+    background: #1b5e20;
+    color: #ffffff;
+    border-color: #a5d6a7;
+  }
+
+  &--warning {
+    background: #ffc107;
+    color: #1a1a1a;
+    border-color: #7a5b00;
+  }
+
+  &--error {
+    background: #b71c1c;
+    color: #ffffff;
+    border-color: #ffcdd2;
+  }
+}
+
+.ws-terminal:fullscreen {
+  overflow: auto;
+  padding: 16px;
+  background: var(--ff-color-bg, var(--ant-color-bg-layout));
+}
+
+.ws-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  background: var(--ff-color-bg, var(--ant-color-bg-layout));
+}
+
+.ws-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-entry {
+  display: flex;
+  gap: 8px;
+}
+
+.ws-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ws-modes {
+  font-size: 16px;
+}
+
+/* Touch targets of the terminal: at least 56 px, with room for a glove. */
+.ws-touch {
+  min-height: 56px;
+  min-width: 56px;
+  font-size: 18px;
+}
+
+.ws-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(64px, 1fr));
+  gap: 8px;
+  max-width: 360px;
+
+  .display {
+    grid-column: 1 / -1;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 16px;
+    font-size: 32px;
+    font-weight: 700;
+    border: 2px solid $ws-border;
+    border-radius: 8px;
+    background: $ws-surface;
+  }
+
+  button {
+    min-height: 64px;
+    font-size: 24px;
+    font-weight: 600;
+  }
+}
+
+.ws-panel {
+  border: 1px solid $ws-border;
+  border-radius: 8px;
+  padding: 16px;
+  background: $ws-surface;
+  margin-bottom: 16px;
+}
+
+.ws-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ws-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 2px solid $ws-border;
+  font-weight: 600;
+
+  &--active {
+    border-color: $ws-primary;
+    color: $ws-primary;
+  }
+
+  &--done {
+    border-color: $ws-success;
+    color: $ws-success;
+  }
+}
+
+.ws-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+
+  dt {
+    color: $ws-muted;
+    font-size: 13px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    word-break: break-word;
+  }
+}
+
+.ws-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ws-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ws-feed {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid $ws-border;
+  }
+}
+
+tr.ws-selected td {
+  background: var(--ff-color-primary-bg, var(--ant-color-primary-bg));
+  font-weight: 600;
+}
+
+pre.ws-json {
+  max-height: 420px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid $ws-border;
+  background: $ws-surface;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws-banner {
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+}

@@ -46,6 +46,33 @@
   margin-bottom: 8px;
 }
 
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.muted {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.upload-hint {
+  padding: 16px 8px;
+  margin: 0;
+}
+
+.doc-preview {
+  width: 100%;
+  min-height: 560px;
+  border: 0;
+  object-fit: contain;
+}
+
 .row-actions {
   display: flex;
   gap: 4px;

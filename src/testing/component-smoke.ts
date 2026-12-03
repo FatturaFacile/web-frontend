@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 
 /** An empty, successful Laravel envelope that satisfies list, detail and report consumers alike. */
 const EMPTY_ENVELOPE = {
@@ -26,7 +27,12 @@ export async function renderPageWithEmptyBackend(component: Type<unknown>, input
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({
     imports: [component],
-    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      provideNzDateFnsAdapter(),
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(component);

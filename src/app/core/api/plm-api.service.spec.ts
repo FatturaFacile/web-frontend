@@ -110,4 +110,62 @@ describe('PlmApiService', () => {
     service.getViewerManifest('rv-1').subscribe();
     httpMock.expectOne((r) => r.url.endsWith('/plm/revisions/rv-1/viewer-manifest') && r.method === 'GET').flush({ data: {} });
   });
+
+  it('lists technical documents with the filters as query parameters', () => {
+    service.getDocuments({ revision_id: 'rv-1', status: 'approved', search: undefined, per_page: 100 }).subscribe();
+
+    const request = httpMock.expectOne((r) => r.url.endsWith('/plm/documents') && r.params.get('revision_id') === 'rv-1' && r.params.get('status') === 'approved' && !r.params.has('search'));
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: [] });
+  });
+
+  it('creates a document as multipart form data with the file and skips empty fields', () => {
+    const file = new File(['x'], 'drawing.pdf', { type: 'application/pdf' });
+    service.createDocument({ mfg_item_id: 'it-1', revision_id: null, code: 'DWG-1', title: 'Drawing', category: 'drawing', description: '', file }).subscribe();
+
+    const request = httpMock.expectOne((r) => r.url.endsWith('/plm/documents') && r.method === 'POST');
+    const body = request.request.body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get('code')).toBe('DWG-1');
+    expect((body.get('file') as File).name).toBe('drawing.pdf');
+    expect(body.has('revision_id')).toBe(false);
+    expect(body.has('description')).toBe(false);
+    request.flush({ data: {} });
+  });
+
+  it('uploads a version, downloads it as a blob and walks the approval workflow', () => {
+    const file = new File(['y'], 'drawing.pdf');
+    service.uploadDocumentVersion('dc-1', file, 'Tolerances').subscribe();
+    const upload = httpMock.expectOne((r) => r.url.endsWith('/plm/documents/dc-1/versions') && r.method === 'POST');
+    expect((upload.request.body as FormData).get('change_note')).toBe('Tolerances');
+    upload.flush({ data: {} });
+
+    service.downloadDocumentVersion('dc-1', 2, true).subscribe();
+    const download = httpMock.expectOne((r) => r.url.endsWith('/plm/documents/dc-1/versions/2/download'));
+    expect(download.request.responseType).toBe('blob');
+    expect(download.request.params.get('inline')).toBe('1');
+    download.flush(new Blob(['y']));
+
+    service.submitDocument('dc-1').subscribe();
+    httpMock.expectOne((r) => r.url.endsWith('/documents/dc-1/submit') && r.method === 'POST').flush({ data: {} });
+
+    service.decideDocument('dc-1', { decision: 'reject', comment: 'No' }).subscribe();
+    const decide = httpMock.expectOne((r) => r.url.endsWith('/documents/dc-1/decide'));
+    expect(decide.request.body).toEqual({ decision: 'reject', comment: 'No' });
+    decide.flush({ data: {} });
+
+    service.obsoleteDocument('dc-1').subscribe();
+    httpMock.expectOne((r) => r.url.endsWith('/documents/dc-1/obsolete') && r.method === 'POST').flush({ data: {} });
+
+    service.deleteDocument('dc-1').subscribe();
+    httpMock.expectOne((r) => r.url.endsWith('/documents/dc-1') && r.method === 'DELETE').flush(null);
+  });
+
+  it('compares the documents of two revisions', () => {
+    service.compareRevisionDocuments('rv-1', 'rv-2').subscribe();
+
+    const request = httpMock.expectOne((r) => r.url.endsWith('/plm/documents-compare') && r.params.get('from_revision_id') === 'rv-1' && r.params.get('to_revision_id') === 'rv-2');
+    expect(request.request.method).toBe('GET');
+    request.flush({ data: { from: 'rv-1', to: 'rv-2', added: [], removed: [], changed: [], unchanged: [] } });
+  });
 });

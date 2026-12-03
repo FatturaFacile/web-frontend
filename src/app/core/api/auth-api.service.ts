@@ -9,6 +9,7 @@ import {
   ConfirmTwoFactorPayload,
   ConfirmTwoFactorResponse,
   DisableTwoFactorPayload,
+  MobileDevice,
   EmailCodeDispatch,
   EnableSmsTwoFactorPayload,
   PasswordCheckPayload,
@@ -25,6 +26,8 @@ import {
   TwoFactorEnableResponse,
   TwoFactorMethod,
   TwoFactorMethodsResponse,
+  TwoFactorPushRequest,
+  TwoFactorPushStatus,
   TwoFactorStatus,
   TwoFactorWebauthnOptions,
   WebSessionItem,
@@ -141,6 +144,8 @@ export const AUTH_PROBLEM = {
   TwoFactorChallengeInvalid: 'urn:fatturafacile:problem:two-factor-challenge-invalid',
   TwoFactorCodeInvalid: 'urn:fatturafacile:problem:two-factor-code-invalid',
   TwoFactorSetupRequired: 'urn:fatturafacile:problem:two-factor-setup-required',
+  ConditionalAccessDenied: 'urn:fatturafacile:problem:conditional-access-denied',
+  TwoFactorMethodNotAllowed: 'urn:fatturafacile:problem:two-factor-method-not-allowed',
 } as const;
 
 /** Statuses of the challenge calls that the login screen renders inline (no global toast, no sign-out). */
@@ -302,6 +307,43 @@ export class AuthApiService {
       { challenge_token: challengeToken },
       { withCredentials: true, context: CHALLENGE_LOCAL_ERRORS }
     );
+  }
+
+  /** Opens the push approval of a login challenge: the phone is notified and the user chooses the returned number. */
+  requestTwoFactorPush(challengeToken: string): Observable<ApiResponse<TwoFactorPushRequest>> {
+    return this.http.post<ApiResponse<TwoFactorPushRequest>>(
+      `${this.base}/auth/two-factor/challenge/push`,
+      { challenge_token: challengeToken },
+      { withCredentials: true, context: CHALLENGE_LOCAL_ERRORS }
+    );
+  }
+
+  /** The state of the push approval of a login challenge (polled while the user answers on the phone). */
+  twoFactorPushStatus(challengeToken: string, requestId: string): Observable<ApiResponse<TwoFactorPushStatus>> {
+    return this.http.post<ApiResponse<TwoFactorPushStatus>>(
+      `${this.base}/auth/two-factor/challenge/push/status`,
+      { challenge_token: challengeToken, request_id: requestId },
+      { withCredentials: true, context: CHALLENGE_LOCAL_ERRORS }
+    );
+  }
+
+  /** The mobile devices registered by the signed-in user (candidates for the push approval). */
+  listMobileDevices(): Observable<ApiResponse<MobileDevice[]>> {
+    return this.http.get<ApiResponse<MobileDevice[]>>(`${this.base}/mobile/devices`, { withCredentials: true });
+  }
+
+  /** Lets a registered mobile device approve sign-ins (404 when it is unknown, revoked or without a push token). */
+  enablePushApproval(deviceId: string): Observable<ApiResponse<{ push_enabled: boolean }>> {
+    return this.http.post<ApiResponse<{ push_enabled: boolean }>>(
+      `${this.base}/auth/two-factor/push/enable`,
+      { device_id: deviceId },
+      { withCredentials: true }
+    );
+  }
+
+  /** Stops every device of the user from approving sign-ins. */
+  disablePushApproval(): Observable<ApiResponse<{ push_enabled: boolean }>> {
+    return this.http.delete<ApiResponse<{ push_enabled: boolean }>>(`${this.base}/auth/two-factor/push`, { withCredentials: true });
   }
 
   /** Starts the email code factor: checks the password and emails the first code. */

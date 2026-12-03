@@ -1,0 +1,221 @@
+:host {
+  display: block;
+}
+
+.te-card {
+  margin-bottom: 16px;
+}
+
+.te-feedback {
+  margin: 12px 0;
+}
+
+.te-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+}
+
+.te-span {
+  grid-column: 1 / -1;
+}
+
+.te-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  nz-select,
+  nz-date-picker,
+  nz-input-number,
+  input {
+    width: 100%;
+  }
+
+  &--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+  }
+}
+
+.te-actions,
+.te-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+
+  nz-select,
+  nz-date-picker {
+    min-width: 180px;
+  }
+}
+
+.te-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.te-badge-label,
+.te-muted {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.te-thresholds,
+.te-compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+
+.te-wording p {
+  margin-bottom: 6px;
+}
+
+.te-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.te-trace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.te-criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+// --- Pro rata timeline bar ---
+
+.te-timeline {
+  position: relative;
+  height: 56px;
+  margin: 16px 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f0f0f0;
+
+  &__segment {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #1677ff;
+    color: #fff;
+    border-right: 2px solid #fff;
+    text-align: center;
+    overflow: hidden;
+
+    &--alt {
+      background: #fa8c16;
+    }
+
+    small {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+  }
+}
+
+// --- Dashboard ---
+
+.te-gauges,
+.te-map-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.te-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 8px 0 16px;
+}
+
+// --- Tile map: five levels of the revenue, from light to dark ---
+
+.te-map {
+  width: 100%;
+  max-width: 560px;
+
+  &__tile {
+    cursor: pointer;
+    outline: none;
+
+    &:focus-visible .te-map__rect,
+    &--selected .te-map__rect {
+      stroke: #003a8c;
+      stroke-width: 3;
+    }
+  }
+
+  &__label {
+    font-size: 13px;
+    font-weight: 600;
+    fill: #1f1f1f;
+    pointer-events: none;
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  &__swatch {
+    display: inline-block;
+    width: 18px;
+    height: 12px;
+    border-radius: 2px;
+  }
+
+  &__rect--l0 {
+    fill: #f0f0f0;
+    background: #f0f0f0;
+  }
+
+  &__rect--l1 {
+    fill: #d6e4ff;
+    background: #d6e4ff;
+  }
+
+  &__rect--l2 {
+    fill: #adc6ff;
+    background: #adc6ff;
+  }
+
+  &__rect--l3 {
+    fill: #85a5ff;
+    background: #85a5ff;
+  }
+
+  &__rect--l4 {
+    fill: #597ef7;
+    background: #597ef7;
+  }
+
+  &__rect--l5 {
+    fill: #2f54eb;
+    background: #2f54eb;
+  }
+}
