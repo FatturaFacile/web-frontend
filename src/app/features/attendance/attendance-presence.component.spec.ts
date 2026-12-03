@@ -89,7 +89,7 @@ describe('AttendancePresenceComponent', () => {
     const fixture = create();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(api.getPresence).toHaveBeenCalledWith(undefined, undefined);
+    expect(api['getPresence']).toHaveBeenCalledWith(undefined, undefined);
     expect(fixture.componentInstance.totals()).toEqual({ working: 1, break: 0, out: 1 });
     expect(element.querySelectorAll('[data-test="presence-row"]').length).toBe(2);
     expect(element.textContent).toContain('Anna Rossi');
@@ -97,24 +97,24 @@ describe('AttendancePresenceComponent', () => {
 
   it('refreshes every minute and stops when the page is left', () => {
     const fixture = create();
-    expect(api.getPresence).toHaveBeenCalledTimes(1);
+    expect(api['getPresence']).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(PRESENCE_REFRESH_MS);
-    expect(api.getPresence).toHaveBeenCalledTimes(2);
+    expect(api['getPresence']).toHaveBeenCalledTimes(2);
 
     fixture.destroy();
     vi.advanceTimersByTime(PRESENCE_REFRESH_MS * 3);
-    expect(api.getPresence).toHaveBeenCalledTimes(2);
+    expect(api['getPresence']).toHaveBeenCalledTimes(2);
   });
 
   it('filters by state and clears the filter when the same state is chosen again', () => {
     const component = create().componentInstance;
 
     component.selectState('working');
-    expect(api.getPresence).toHaveBeenLastCalledWith('working', undefined);
+    expect(api['getPresence']).toHaveBeenLastCalledWith('working', undefined);
 
     component.selectState('working');
-    expect(api.getPresence).toHaveBeenLastCalledWith(undefined, undefined);
+    expect(api['getPresence']).toHaveBeenLastCalledWith(undefined, undefined);
   });
 
   it('shows a dash for the start of an employee who is out', () => {
@@ -146,10 +146,10 @@ describe('AttendancePresenceComponent', () => {
 
     component.saveManual(payload);
 
-    expect(api.createManualEntry).toHaveBeenCalledWith(payload);
+    expect(api['createManualEntry']).toHaveBeenCalledWith(payload);
     expect(message.success).toHaveBeenCalledWith('TIMBRATURE.PRESENCE.MSG_MANUAL_SAVED');
     expect(component.manualOpen()).toBe(false);
-    expect(api.getPresence).toHaveBeenCalledTimes(2);
+    expect(api['getPresence']).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the dialog open and reports the refusal of a manual punch', () => {
