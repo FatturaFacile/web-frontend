@@ -1596,6 +1596,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/fleet/fleet.routes').then((m) => m.FLEET_ROUTES),
   },
   {
+    path: 'print-designer',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.PRINT_DESIGNER', title: 'PAGE_TITLE.PRINT_DESIGNER' },
+    loadChildren: () =>
+      import('./features/print-designer/print-designer.routes').then((m) => m.PRINT_DESIGNER_ROUTES),
+  },
+  {
     path: 'wms',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.WMS', title: 'PAGE_TITLE.WMS' },
