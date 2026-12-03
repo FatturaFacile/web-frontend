@@ -1212,6 +1212,15 @@ export const routes: Routes = [
     loadChildren: () => import('./features/cmms/cmms.routes').then((m) => m.CMMS_ROUTES),
   },
   {
+    path: 'eam',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('industrial_eam'), moduleGuard('industrial_eam')],
+    data: {
+      breadcrumb: 'NAV.EAM',
+      title: 'PAGE_TITLE.EAM_DASHBOARD',
+    },
+    loadChildren: () => import('./features/eam/eam.routes').then((m) => m.EAM_ROUTES),
+  },
+  {
     path: 'multi-branch',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('multi_branch'), moduleGuard('multi_branch')],
     data: {
