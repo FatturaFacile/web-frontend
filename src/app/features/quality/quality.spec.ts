@@ -142,6 +142,11 @@ describe('QualityInstrumentsComponent', () => {
     component.saveCalibration();
     expect(api.recordCalibration).toHaveBeenCalledWith('ins-1', expect.objectContaining({ result: 'out_of_tolerance', as_found_error: '0.2', next_due_on: null }));
     expect(messageSpy.warning).toHaveBeenCalledWith('QUALITY.OUT_OF_TOLERANCE_RAISED');
+
+    component.openCalibrationModal(instrument);
+    component.calibrationForm.patchValue({ calibrated_on: '2027-06-16', result: 'pass', as_found_error: 0.01, expanded_uncertainty: 0.02, coverage_factor: 2, reference_standard: 'GB-12', traceability_reference: 'METAS 2026-1', decision_rule: 'guard_band' });
+    component.saveCalibration();
+    expect(api.recordCalibration).toHaveBeenLastCalledWith('ins-1', expect.objectContaining({ expanded_uncertainty: '0.02', coverage_factor: '2', reference_standard: 'GB-12', traceability_reference: 'METAS 2026-1', decision_rule: 'guard_band' }));
   });
 });
 
