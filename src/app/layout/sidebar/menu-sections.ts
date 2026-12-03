@@ -3099,6 +3099,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'sustainability',
         children: [
           {
+            key: 'NAV.SUSTAINABILITY_COCKPIT',
+            route: '/sustainability/cockpit',
+            icon: 'fa-solid fa-leaf',
+            module: 'sustainability',
+          },
+          {
             key: 'NAV.SUSTAINABILITY_INVENTORY',
             route: '/sustainability',
             icon: 'fa-solid fa-chart-pie',
@@ -5308,6 +5314,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/settings/audit',
             icon: 'fa-solid fa-link',
             module: 'audit_trail',
+          },
+          {
+            key: 'NAV.AI_GOVERNANCE',
+            route: '/ai-governance',
+            icon: 'fa-solid fa-user-shield',
+            module: 'ai_governance',
           },
           {
             key: 'DATA_SOVEREIGNTY.NAV',

@@ -362,6 +362,13 @@ export const routes: Routes = [
       import('./features/ocr-inbox/ocr-inbox.routes').then((m) => m.OCR_INBOX_ROUTES),
   },
   {
+    path: 'ai-governance',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('ai_governance'), moduleGuard('ai_governance')],
+    data: { breadcrumb: 'AI_GOV.TITLE', title: 'AI_GOV.TITLE' },
+    loadChildren: () =>
+      import('./features/ai-governance/ai-governance.routes').then((m) => m.AI_GOVERNANCE_ROUTES),
+  },
+  {
     path: 'data-sovereignty',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'DATA_SOVEREIGNTY.TITLE', title: 'DATA_SOVEREIGNTY.TITLE' },

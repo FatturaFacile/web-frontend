@@ -1,3 +1,4 @@
+import { AiOptOutToggleComponent } from '../../ai-governance/ai-opt-out-toggle.component';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -56,6 +57,7 @@ interface TimelineEntry {
   imports: [
     OmnichannelSendActionComponent,
     EntityDossierComponent,
+    AiOptOutToggleComponent,
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
@@ -129,6 +131,9 @@ interface TimelineEntry {
       @if (showEbillHub) {
         <app-ebill-hub-recipient-indicator class="c360-card" [customerId]="id" />
       }
+      <nz-card class="c360-card" data-testid="ai-opt-out-card">
+        <ff-ai-opt-out-toggle subjectType="customer" [subjectId]="id" />
+      </nz-card>
 
       @if (showEbill) {
         <app-ebill-customer-card
