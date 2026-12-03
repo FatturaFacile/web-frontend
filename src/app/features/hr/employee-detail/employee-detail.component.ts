@@ -17,12 +17,14 @@ import { EmployeeEditComponent } from './employee-edit.component';
 import { EmployeeContractsComponent } from './employee-contracts.component';
 import { EmployeeDocumentsComponent } from './employee-documents.component';
 import { EmployeeTransferComponent } from './employee-transfer.component';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 /** Employee file at `/hr/employees/:id`. */
 @Component({
   selector: 'app-employee-detail',
   styleUrl: './employee-detail.component.scss',
   imports: [
+    EntityDossierComponent,
     DatePipe,
     RouterLink,
     NzButtonModule,
@@ -65,6 +67,11 @@ import { EmployeeTransferComponent } from './employee-transfer.component';
           </nz-tab>
           <nz-tab [nzTitle]="'hrmEmp.documents' | translate">
             <app-employee-documents [employeeId]="e.id" />
+          </nz-tab>
+          <nz-tab [nzTitle]="'dmsDossier.tab' | translate">
+            <ng-template nzTabContent>
+              <app-entity-dossier entityType="employee" [entityId]="e.id" />
+            </ng-template>
           </nz-tab>
         </nz-tabs>
       }

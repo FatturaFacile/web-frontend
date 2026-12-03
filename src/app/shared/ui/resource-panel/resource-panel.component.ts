@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { Component, computed, inject, input, OnInit, signal, Type } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ResourceApiService, unwrapResponse } from '@core/api/resource-api.service';
@@ -41,6 +42,7 @@ interface ActiveForm {
   selector: 'app-resource-panel',
   styleUrl: './resource-panel.component.scss',
   imports: [
+    NgComponentOutlet,
     FormsModule,
     IconActionDirective,
     ModalActionsDirective,
@@ -92,6 +94,10 @@ export class ResourcePanelComponent implements OnInit {
   });
   protected readonly result = signal<unknown>(null);
   protected readonly resultOpen = signal(false);
+  /** Id of the row whose detail is open, for its digital dossier. */
+  protected readonly dossierId = signal<string | null>(null);
+  /** The dossier component is loaded on demand: the shared layer does not import a feature statically. */
+  protected readonly dossierComponent = signal<Type<unknown> | null>(null);
 
   protected readonly canWrite = computed(() => this.permissions.canWrite(this.config().module));
   protected readonly scopeField = computed(() => this.config().list.scope ?? null);
@@ -257,6 +263,12 @@ export class ResourcePanelComponent implements OnInit {
     const path = this.config().detailPath;
     if (!path) {
       return;
+    }
+    this.dossierId.set(this.config().dossierType ? String(row['id'] ?? '') || null : null);
+    if (this.config().dossierType && this.dossierComponent() === null) {
+      void import('../../../features/dms/dossier/entity-dossier.component').then((module) =>
+        this.dossierComponent.set(module.EntityDossierComponent),
+      );
     }
     this.api
       .request('GET', resolvePath(path, row, this.scopeSources(), rowIdAliases(path, row)))

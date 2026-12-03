@@ -15,6 +15,7 @@ import { downloadBlob, IconActionDirective, ModalActionsDirective, MoneyPipe, Tr
 import { RecordHistoryTabComponent } from '../../../settings/pages/audit/record-history-tab.component';
 import { CrossBorderReadinessComponent } from '../../../customs/cross-border/cross-border-readiness.component';
 import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoice-origin-declaration.component';
+import { EntityDossierComponent } from '../../../dms/dossier/entity-dossier.component';
 
 /**
  * Read-only detail of an invoice: number (assigned by the server), payment term and, for a foreign-currency invoice,
@@ -24,6 +25,7 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
   selector: 'app-invoice-detail-modal',
   styleUrl: './invoice-detail-modal.component.scss',
   imports: [
+    EntityDossierComponent,
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     ModalActionsDirective,
@@ -162,6 +164,8 @@ import { InvoiceOriginDeclarationComponent, isCrossBorderInvoice } from './invoi
               }
             </tbody>
           </nz-table>
+          <h4 class="emails-title">{{ 'dmsDossier.title' | translate }}</h4>
+          <app-entity-dossier entityType="invoice" [entityId]="inv.id" />
           <app-record-history-tab resourceType="Invoice" [resourceId]="inv.id" />
         }
       </ng-container>

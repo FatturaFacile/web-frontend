@@ -34,6 +34,7 @@ import { EbillCustomerCardComponent } from '../../swiss-ebill/ebill-customer-car
 import { SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
 import { CustomerDunningComponent } from '../../debt-collection/customer-dunning.component';
 import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-history-tab.component';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 interface TimelineEntry {
   kind: string;
@@ -47,6 +48,7 @@ interface TimelineEntry {
 @Component({
   selector: 'app-crm-customer-360',
   imports: [
+    EntityDossierComponent,
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
@@ -288,6 +290,10 @@ interface TimelineEntry {
           <app-customer-dunning [customerId]="id" />
         </nz-card>
       }
+
+      <nz-card [nzTitle]="label('dmsDossier.title')" class="c360-card">
+        <app-entity-dossier entityType="contact" [entityId]="id" />
+      </nz-card>
 
       <nz-card class="c360-card">
         <app-record-history-tab resourceType="Contact" [resourceId]="id" />

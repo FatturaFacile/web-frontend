@@ -155,6 +155,8 @@ export interface ResourcePanelConfig {
   create?: ResourceAction;
   /** GET opened in the detail drawer. */
   detailPath?: string;
+  /** Alias of the record type (`supplier`, `contact`...): the detail drawer then shows the digital dossier of the row. */
+  dossierType?: string;
   rowLink?: ResourceRowLink;
   rowActions?: readonly ResourceAction[];
   toolbar?: readonly ResourceAction[];
