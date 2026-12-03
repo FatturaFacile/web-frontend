@@ -156,7 +156,7 @@ export interface PdElement {
     url?: string | null;
     fit?: 'contain' | 'cover';
   };
-  barcode?: { symbology: 'code128' | 'ean13' | 'qr' | 'datamatrix'; value: string };
+  barcode?: { symbology: 'code128' | 'ean13' | 'qr'; value: string };
   table?: PdTableConfig;
   children?: PdElement[];
   divider?: { orientation: 'horizontal' | 'vertical' };
