@@ -5,7 +5,7 @@ import { ResidencePermitType, WorkLocation } from '@core';
 export const WORK_LOCATIONS: readonly WorkLocation[] = ['office', 'remote', 'smart_working', 'client_site', 'field'];
 
 /** The tabs of the employee file, also the value of the `?tab=` query parameter. */
-export const EMPLOYEE_360_TABS = ['profile', 'contracts', 'attendance', 'safety', 'documents'] as const;
+export const EMPLOYEE_360_TABS = ['profile', 'contracts', 'attendance', 'safety', 'documents', 'frontier'] as const;
 export type Employee360Tab = (typeof EMPLOYEE_360_TABS)[number];
 
 export const RESIDENCE_PERMIT_TYPES: readonly ResidencePermitType[] = [
