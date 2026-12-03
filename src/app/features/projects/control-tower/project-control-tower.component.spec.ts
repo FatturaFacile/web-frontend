@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ProjectControlTowerRepository } from '../../../data-access/projects/project-control-tower.repository';
@@ -39,7 +38,7 @@ describe('ProjectControlTowerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [ProjectControlTowerComponent, TranslateModule.forRoot()],
+      imports: [ProjectControlTowerComponent],
       providers: [{ provide: ProjectControlTowerRepository, useValue: repoMock }],
     });
 
