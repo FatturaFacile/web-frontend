@@ -22,6 +22,7 @@ import { AcademyStore } from '@features/academy/academy.store';
 import { ApprovalPendingBadgeComponent } from './approval-pending-badge.component';
 import { AppearanceSwitcherComponent } from './appearance-switcher.component';
 import { NotificationBellComponent } from './notification-bell.component';
+import { TaskCenterComponent } from './task-center.component';
 import { DisplayPreferencesComponent } from './display-preferences.component';
 
 @Component({
@@ -39,6 +40,7 @@ import { DisplayPreferencesComponent } from './display-preferences.component';
     AppearanceSwitcherComponent,
     ApprovalPendingBadgeComponent,
     NotificationBellComponent,
+    TaskCenterComponent,
     DisplayPreferencesComponent,
     TranslatePipe,
   ],

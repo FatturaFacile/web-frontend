@@ -1518,6 +1518,13 @@ export const routes: Routes = [
       import('./features/workspace/workspace.component').then((m) => m.WorkspaceComponent),
   },
   {
+    path: 'platform',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.PLATFORM_DATA_EXPLORER', title: 'PAGE_TITLE.PLATFORM_DATA_EXPLORER' },
+    loadChildren: () =>
+      import('./features/platform-data/platform-data.routes').then((m) => m.PLATFORM_DATA_ROUTES),
+  },
+  {
     path: 'settings',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.IMPOSTAZIONI_AND_TENANT', title: 'PAGE_TITLE.IMPOSTAZIONI' },
