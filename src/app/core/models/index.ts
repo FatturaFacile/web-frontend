@@ -200,6 +200,7 @@ export * from './job-cost-allocation.models';
 export * from './tax-payments.models';
 export * from './packaging-compliance.models';
 export * from './fx-pricing.models';
+export * from './grants.models';
 export * from './cutting.models';
 export * from './supplier-catalog.models';
 export * from './green-care.model';

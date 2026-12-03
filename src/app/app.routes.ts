@@ -1384,6 +1384,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
   },
   {
+    // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): every page carries `moduleGuard('grants')` inside the child routes.
+    path: 'grants',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('grants')],
+    data: {
+      breadcrumb: 'NAV.GRANTS',
+      title: 'PAGE_TITLE.GRANTS_DASHBOARD',
+    },
+    loadChildren: () => import('./features/grants/grants.routes').then((m) => m.GRANTS_ROUTES),
+  },
+  {
     // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
     // so that a patient (who has no access to the practice module) can open the portal.
     path: 'nutrition',

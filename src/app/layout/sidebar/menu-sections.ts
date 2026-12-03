@@ -2718,6 +2718,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.GRANTS',
+        icon: 'fa-solid fa-hand-holding-dollar',
+        module: 'grants',
+        children: [
+          { key: 'NAV.GRANTS_DASHBOARD', route: '/grants', icon: 'fa-solid fa-gauge-high', module: 'grants' },
+          { key: 'NAV.GRANTS_PROJECTS', route: '/grants/projects', icon: 'fa-solid fa-diagram-project', module: 'grants' },
+          { key: 'NAV.GRANTS_SIMULATOR', route: '/grants/simulator', icon: 'fa-solid fa-calculator', module: 'grants' },
+          { key: 'NAV.GRANTS_INSPECTOR', route: '/grants/inspector', icon: 'fa-solid fa-file-invoice', module: 'grants' },
+          { key: 'NAV.GRANTS_TIMESHEETS', route: '/grants/timesheets', icon: 'fa-solid fa-user-clock', module: 'grants' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',
