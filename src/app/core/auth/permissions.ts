@@ -1518,6 +1518,14 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       ],
     },
   },
+  sandbox_admin: {
+    read: MANAGERS,
+    write: MANAGERS,
+    grants: {
+      read: ['sandbox_admin.read', 'sandbox_admin.view', 'sandbox_admin.manage', 'sandbox_admin.*'],
+      write: ['sandbox_admin.manage', 'sandbox_admin.*'],
+    },
+  },
   esterometro: {
     read: FINANCE_READERS,
     write: [...FINANCE],

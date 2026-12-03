@@ -5238,6 +5238,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.SANDBOX_ADMIN',
+            route: '/settings/sandbox',
+            icon: 'fa-solid fa-flask-vial',
+            module: 'sandbox_admin',
+          },
+          {
             key: 'NAV.AUDIT_TRAIL',
             route: '/security/audit-trail',
             icon: 'fa-solid fa-fingerprint',

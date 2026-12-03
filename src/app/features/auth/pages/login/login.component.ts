@@ -35,6 +35,7 @@ import { ThemeSelectorComponent } from '../../components/theme-selector.componen
 import { environment } from '@env';
 import { firstValueFrom } from 'rxjs';
 import { purgeLegacyTokenKeys } from '@core/auth/token-storage.service';
+import { DemoLauncherComponent } from '../../../sandbox-demo/components/demo-launcher.component';
 import { ResendVerificationComponent } from '../../components/resend-verification.component';
 import { TwoFactorChallengeComponent } from '../../components/two-factor-challenge/two-factor-challenge.component';
 import { createLockoutCountdown, formatCountdown, lockoutSecondsOf } from '../../lockout.util';
@@ -59,6 +60,7 @@ const DEMO_CREDENTIALS = { email: 'admin@demo-group.com', password: 'Password123
     NzCheckboxModule,
     NzAlertModule,
     NzIconModule,
+    DemoLauncherComponent,
     ResendVerificationComponent,
     TwoFactorChallengeComponent,
     TranslatePipe,
