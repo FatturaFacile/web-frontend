@@ -1090,6 +1090,18 @@ export const routes: Routes = [
       import('./features/transfer-pricing/transfer-pricing.routes').then((m) => m.TRANSFER_PRICING_ROUTES),
   },
   {
+    path: 'group-consolidation',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('group_consolidation')],
+    data: {
+      breadcrumb: 'NAV.CONS',
+      title: 'PAGE_TITLE.CONS_PERIMETERS',
+    },
+    loadChildren: () =>
+      import('./features/group-consolidation/group-consolidation.routes').then(
+        (m) => m.GROUP_CONSOLIDATION_ROUTES,
+      ),
+  },
+  {
     path: 'swiss-ebill',
     canActivate: [
       authGuard,
