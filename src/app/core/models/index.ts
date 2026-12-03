@@ -196,3 +196,4 @@ export * from './esterometro.model';
 export * from './localization.model';
 export * from './wave-picking.models';
 export * from './wms-enterprise.models';
+export * from './ai-orchestrator.models';
