@@ -424,7 +424,7 @@ export class UniStudyPlansComponent implements OnInit {
     this.timer = setTimeout(() => {
       const careerId = this.persona.careerId();
       if (careerId !== null) {
-        void this.store.preview(careerId);
+        void this.store.requestPreview(careerId);
       }
     }, PREVIEW_DEBOUNCE_MS);
   }

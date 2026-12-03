@@ -468,7 +468,7 @@ export const UniPlansStore = signalStore(
         return outcome;
       },
       setSelection: (courseIds: string[]): void => patchState(store, { selected: courseIds }),
-      preview: runPreview,
+      requestPreview: runPreview,
       edit: (plan: UniStudyPlan | null): void =>
         patchState(store, { editing: plan, selected: plan?.selected_course_ids ?? [] }),
       saveDraft: (
