@@ -2385,6 +2385,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CONS',
+        icon: 'fa-solid fa-diagram-project',
+        module: 'group_consolidation',
+        children: [
+          {
+            key: 'NAV.CONS_PERIMETERS',
+            route: '/group-consolidation/perimeters',
+            icon: 'fa-solid fa-sitemap',
+            module: 'group_consolidation',
+          },
+        ],
+      },
+      {
         key: 'NAV.CORPORATE_INSURANCE',
         icon: 'fa-solid fa-umbrella',
         module: 'corporate_insurance',

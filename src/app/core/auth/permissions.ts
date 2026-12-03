@@ -1096,6 +1096,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
     },
   },
+  // Group consolidation (Mod 383): finance reads the perimeters, the consolidation matrix and the statements; finance writes (runs, finalizes, posts adjustments).
+  group_consolidation: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['group_consolidation.read', 'group_consolidation.write', 'group_consolidation.*'],
+      write: ['group_consolidation.write', 'group_consolidation.*'],
+    },
+  },
   // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
   strategic_financial_planning: {
     read: FINANCE_READERS,
