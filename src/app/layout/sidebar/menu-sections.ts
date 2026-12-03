@@ -1551,6 +1551,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
+            key: 'SUPPLIER_PORTAL_MGMT.NAV',
+            route: '/supplier-portal/management',
+            icon: 'fa-solid fa-link',
+            module: 'supplier_portal',
+          },
+          {
             key: 'NAV.SUPPLIER_PORTAL_BACK_OFFICE',
             route: '/supplier-portal/back-office',
             icon: 'fa-solid fa-sliders',

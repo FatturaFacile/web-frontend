@@ -1611,6 +1611,15 @@ export const routes: Routes = [
       ),
   },
   {
+    // Self-service supplier portal (Mod 050): no auth guard and no application shell, the magic link or session token is the credential.
+    path: 'supplier-portal-area',
+    data: { title: 'SUPPLIER_AREA.TITLE' },
+    loadChildren: () =>
+      import('./features/supplier-portal-area/supplier-area.routes').then(
+        (m) => m.SUPPLIER_AREA_ROUTES,
+      ),
+  },
+  {
     path: 'association-enrolment/:token',
     data: { title: 'PAGE_TITLE.ISCRIZIONE_ONLINE' },
     loadComponent: () =>
