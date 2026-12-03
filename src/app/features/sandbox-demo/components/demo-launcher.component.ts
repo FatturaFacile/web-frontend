@@ -20,7 +20,7 @@ import { SandboxDemoStore } from '../store/sandbox-demo.store';
   imports: [NzAlertModule, NzButtonModule, NzCardModule, NzDrawerModule, NzProgressModule, NzSkeletonModule, NzTagModule],
   template: `
     @if (demo.catalogLoading() && !demo.catalog()) {
-      <nz-skeleton-button [nzActive]="true" [nzSize]="'large'" [nzBlock]="true" data-testid="demo-launcher-skeleton" />
+      <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 1 }" data-testid="demo-launcher-skeleton" />
     } @else if (demo.catalog() && demo.t('launcher.open_button') !== '') {
       <button
         nz-button
