@@ -129,6 +129,8 @@ export * from './italian-vat.model';
 export * from './general-ledger-consolidation.model';
 export * from './general-ledger-localization.model';
 export * from './payroll-compliance.model';
+export * from './frontier-cross-border.model';
+export * from './frontier-telework-level';
 export * from './short-time.model';
 export * from './hr-time-extras.model';
 export * from './tenant-admin.model';

@@ -1288,6 +1288,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'payroll',
           },
           {
+            key: 'NAV.HR_FRONTIER_COMPLIANCE',
+            route: '/hr/frontier-compliance',
+            icon: 'fa-solid fa-person-walking-luggage',
+            module: 'payroll',
+          },
+          {
             key: 'NAV.HR_ITALIAN_PAYROLL',
             route: '/hr/italian-payroll',
             icon: 'fa-solid fa-file-invoice-dollar',
