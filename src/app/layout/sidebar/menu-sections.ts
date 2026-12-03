@@ -3354,6 +3354,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-file-invoice-dollar',
             module: 'returns',
           },
+          {
+            key: 'NAV.RMA_WORKBENCH',
+            route: '/returns/workbench',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'rma_engine',
+          },
+          {
+            key: 'NAV.RMA_ANALYTICS',
+            route: '/returns/analytics',
+            icon: 'fa-solid fa-chart-column',
+            module: 'rma_engine',
+          },
         ],
       },
       {
