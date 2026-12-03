@@ -4151,6 +4151,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.OMNICHANNEL',
+        icon: 'fa-brands fa-whatsapp',
+        module: 'omnichannel',
+        children: [
+          {
+            key: 'NAV.OMNICHANNEL_INBOX',
+            route: '/omnichannel/inbox',
+            icon: 'fa-solid fa-inbox',
+            module: 'omnichannel',
+          },
+          {
+            key: 'NAV.OMNICHANNEL_SETTINGS',
+            route: '/settings/omnichannel',
+            icon: 'fa-solid fa-sliders',
+            module: 'omnichannel',
+          },
+        ],
+      },
+      {
         key: 'NAV.APPOINTMENTS',
         icon: 'fa-solid fa-calendar-check',
         route: '/appointments',

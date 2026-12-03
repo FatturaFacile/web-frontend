@@ -93,6 +93,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/communication/campaigns',
   '/communication/inbox',
   '/communication/preferences',
+  '/omnichannel/inbox',
+  '/settings/omnichannel',
   '/configurator',
   '/cpq-configurator',
   '/construction',

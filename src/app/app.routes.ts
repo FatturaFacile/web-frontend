@@ -1715,6 +1715,13 @@ export const routes: Routes = [
       import('./features/communication/communication.routes').then((m) => m.COMMUNICATION_ROUTES),
   },
   {
+    path: 'omnichannel',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.OMNICHANNEL', titleKey: 'NAV.OMNICHANNEL' },
+    loadChildren: () =>
+      import('./features/omnichannel/omnichannel.routes').then((m) => m.OMNICHANNEL_ROUTES),
+  },
+  {
     path: 'appointments',
     canActivate: [authGuard, menuEnabledGuard],
     data: {
