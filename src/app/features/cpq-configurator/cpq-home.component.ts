@@ -20,6 +20,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { CpqConfiguratorApiService, CpqInstance, CpqModelRecord, PermissionsService } from '@core';
 import { downloadBlob, PageHeaderComponent, TranslatePipe } from '@shared';
 import { CPQ_ADMIN_MODULE, CpqFailure, failureOf, formatMoney } from './cpq-format';
+import { CpqProductionDrawerComponent } from './cpq-production-drawer.component';
 
 /**
  * Entry of the technical-commercial configurator (Mod 230): the published models to configure and the configured
@@ -41,6 +42,7 @@ import { CPQ_ADMIN_MODULE, CpqFailure, failureOf, formatMoney } from './cpq-form
     NzTagModule,
     PageHeaderComponent,
     TranslatePipe,
+    CpqProductionDrawerComponent,
   ],
   template: `
     <app-page-header
@@ -140,6 +142,11 @@ import { CPQ_ADMIN_MODULE, CpqFailure, failureOf, formatMoney } from './cpq-form
                 <button nz-button nzSize="small" (click)="download(instance)">
                   {{ 'CPQ_CONFIGURATOR.PROPOSAL.DOWNLOAD_PDF' | translate }}
                 </button>
+                @if (instance.mfg_bom_id) {
+                  <button nz-button nzSize="small" (click)="production.set(instance)">
+                    {{ 'CPQ_CONFIGURATOR.PRODUCTION.HAND_OFF' | translate }}
+                  </button>
+                }
               </td>
             </tr>
           }
@@ -149,6 +156,8 @@ import { CPQ_ADMIN_MODULE, CpqFailure, failureOf, formatMoney } from './cpq-form
         <nz-empty [nzNotFoundContent]="'CPQ_CONFIGURATOR.NO_INSTANCES' | translate"></nz-empty>
       }
     </nz-card>
+
+    <app-cpq-production-drawer [instance]="production()" (closed)="production.set(null)"></app-cpq-production-drawer>
   `,
   styles: `
     .gap {
@@ -180,6 +189,7 @@ export class CpqHomeComponent implements OnInit {
   readonly loading = signal(false);
   readonly failure = signal<CpqFailure | null>(null);
   readonly search = signal('');
+  readonly production = signal<CpqInstance | null>(null);
   /** Whoever may read the administration of the configurator (managers) gets the link to the definition of the models. */
   readonly canManage = computed(() => this.permissions.canRead(CPQ_ADMIN_MODULE));
   private timer: ReturnType<typeof setTimeout> | null = null;

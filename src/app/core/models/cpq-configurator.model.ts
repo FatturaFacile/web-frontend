@@ -359,6 +359,7 @@ export interface CpqInstance {
   status: string;
   mfg_item_id: string | null;
   mfg_bom_id: string | null;
+  mfg_routing_id?: string | null;
   customer_reference: string | null;
   reuse_count: number;
   confirmed_at: string | null;
@@ -366,6 +367,31 @@ export interface CpqInstance {
   industrial_cost?: string;
   margin_amount?: string;
   margin_percent?: string;
+}
+
+/** A production order planned from a configured instance (BOM and routing passed on without re-entry). */
+export interface CpqProductionHandoff {
+  id: string;
+  instance_id: string;
+  production_order_id: string;
+  order_number: string | null;
+  order_status: string | null;
+  sales_order_id: string | null;
+  quote_id: string | null;
+  quantity: string;
+  planned_start_date: string | null;
+  planned_end_date: string | null;
+  notes: string | null;
+  created_at: string | null;
+}
+
+export interface CpqProductionHandoffRequest {
+  quantity: number;
+  planned_start_date?: string | null;
+  planned_end_date?: string | null;
+  sales_order_id?: string | null;
+  quote_id?: string | null;
+  notes?: string | null;
 }
 
 export interface CpqProposalDossier {

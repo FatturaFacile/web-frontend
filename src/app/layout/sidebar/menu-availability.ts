@@ -445,6 +445,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/events/admin',
   '/plm',
   '/plm/revisions',
+  '/plm/documents',
   '/plm/cad-import',
   '/plm/bom-diff',
   '/plm/where-used',

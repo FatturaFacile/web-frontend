@@ -6,6 +6,9 @@ import {
   PlmBomDiffCostRollupResult,
   PlmCadImportRequest,
   PlmCadImportSession,
+  PlmDocument,
+  PlmDocumentComparison,
+  PlmDocumentFilters,
   PlmChangeOrder,
   PlmChangeOrderFilters,
   PlmChangeOrderRequest,
@@ -152,6 +155,62 @@ export class PlmApiService {
     return this.http.get<PlmResponse<PlmBomDiffCostRollupResult>>(`${this.base}/bom-diff`, { params: this.params(params) });
   }
 
+  // Technical document vault
+  getDocuments(filters?: PlmDocumentFilters): Observable<PlmResponse<PlmDocument[]>> {
+    return this.http.get<PlmResponse<PlmDocument[]>>(`${this.base}/documents`, { params: this.params(filters) });
+  }
+
+  getDocument(id: string): Observable<PlmResponse<PlmDocument>> {
+    return this.http.get<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}`);
+  }
+
+  createDocument(payload: {
+    mfg_item_id: string;
+    revision_id?: string | null;
+    code: string;
+    title: string;
+    category: string;
+    description?: string | null;
+    change_note?: string | null;
+    file: File;
+  }): Observable<PlmResponse<PlmDocument>> {
+    return this.http.post<PlmResponse<PlmDocument>>(`${this.base}/documents`, this.formData(payload));
+  }
+
+  updateDocument(id: string, payload: { title?: string; category?: string; description?: string | null }): Observable<PlmResponse<PlmDocument>> {
+    return this.http.put<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}`, payload);
+  }
+
+  deleteDocument(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/documents/${id}`);
+  }
+
+  uploadDocumentVersion(id: string, file: File, changeNote?: string | null): Observable<PlmResponse<PlmDocument>> {
+    return this.http.post<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}/versions`, this.formData({ file, change_note: changeNote }));
+  }
+
+  downloadDocumentVersion(id: string, version: number, inline = false): Observable<Blob> {
+    return this.http.get(`${this.base}/documents/${id}/versions/${version}/download`, { params: this.params({ inline }), responseType: 'blob' });
+  }
+
+  submitDocument(id: string): Observable<PlmResponse<PlmDocument>> {
+    return this.http.post<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}/submit`, {});
+  }
+
+  decideDocument(id: string, payload: PlmDecisionRequest): Observable<PlmResponse<PlmDocument>> {
+    return this.http.post<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}/decide`, payload);
+  }
+
+  obsoleteDocument(id: string): Observable<PlmResponse<PlmDocument>> {
+    return this.http.post<PlmResponse<PlmDocument>>(`${this.base}/documents/${id}/obsolete`, {});
+  }
+
+  compareRevisionDocuments(fromRevisionId: string, toRevisionId: string): Observable<PlmResponse<PlmDocumentComparison>> {
+    return this.http.get<PlmResponse<PlmDocumentComparison>>(`${this.base}/documents-compare`, {
+      params: this.params({ from_revision_id: fromRevisionId, to_revision_id: toRevisionId }),
+    });
+  }
+
   // Lookups of the manufacturing module the forms pick from
   getItemOptions(): Observable<PlmOption[]> {
     return this.http
@@ -163,6 +222,18 @@ export class PlmApiService {
     return this.http
       .get<{ data: { id: string; bom_number: string; name: string; revision: string }[] }>(`${environment.apiBaseUrl}/manufacturing/boms`, { params: this.params({ per_page: 100 }) })
       .pipe(map((response) => response.data.map((bom) => ({ id: bom.id, label: `${bom.bom_number} (${bom.revision}) - ${bom.name}` }))));
+  }
+
+  private formData(values: Record<string, unknown>): FormData {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(values)) {
+      if (value instanceof File) {
+        form.append(key, value);
+      } else if (value !== undefined && value !== null && value !== '') {
+        form.append(key, String(value));
+      }
+    }
+    return form;
   }
 
   private params(values?: object): HttpParams {
