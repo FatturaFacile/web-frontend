@@ -153,6 +153,7 @@ export * from './gap-views.model';
 export * from './payables.model';
 export * from './agent-commissions.model';
 export * from './withholding-recipients.model';
+export * from './intellectual-property.model';
 export * from './bills-portfolio.model';
 export * from './iot-andon.model';
 export * from './collection-remittances.model';
