@@ -418,6 +418,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
     },
   },
+  // Industrial IoT connector, OEE and Andon board (Mod 163): the shop floor roles work it, every member consults it.
+  industrial_iot: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'member'],
+    grants: {
+      read: ['industrial_iot.read', 'industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
+      write: ['industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
+    },
+  },
   // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
   responsibility_centers: {
     read: [...FINANCE_READERS],
