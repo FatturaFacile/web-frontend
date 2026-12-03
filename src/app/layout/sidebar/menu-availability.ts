@@ -622,6 +622,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/supplier-portal/self-billing/sources',
   '/supplier-portal/rfq-responses',
   '/sustainability',
+  '/sustainability/cockpit',
   '/sustainability/activity',
   '/sustainability/esrs',
   '/sustainability/factors',

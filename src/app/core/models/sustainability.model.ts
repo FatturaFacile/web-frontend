@@ -16,7 +16,7 @@ export type EsgUnit = 'kWh' | 'm3' | 'l' | 'km' | 'EUR' | 'CHF' | 'kg';
 export type EsgRegion = 'IT' | 'CH' | 'EU' | 'GLOBAL';
 export type EsgScope = 1 | 2 | 3;
 export type EsgDataQuality = 'measured' | 'estimated';
-export type EsgPeriodStatus = 'open' | 'closed';
+export type EsgPeriodStatus = 'open' | 'verified' | 'published' | 'closed';
 export type EsgTargetScope = 'scope_1' | 'scope_2' | 'scope_3' | 'total';
 export type EsgTargetStatus = 'draft' | 'active' | 'achieved' | 'missed' | 'cancelled';
 export type EsgPillar = 'environmental' | 'social' | 'governance';
@@ -103,6 +103,12 @@ export interface EsgReportingPeriod {
   currency: 'EUR' | 'CHF';
   employees_fte?: string | null;
   closed_at?: string | null;
+  legal_entity_id?: string | null;
+  year?: number;
+  standard?: 'EFRAG_VSME' | 'EU_CSRD_ESRS' | 'CH_CO_964a_TCFD';
+  notes?: string | null;
+  verified_at?: string | null;
+  published_at?: string | null;
 }
 
 export interface EsgReportingPeriodRequest {

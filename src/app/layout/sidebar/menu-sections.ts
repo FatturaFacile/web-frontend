@@ -3099,6 +3099,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'sustainability',
         children: [
           {
+            key: 'NAV.SUSTAINABILITY_COCKPIT',
+            route: '/sustainability/cockpit',
+            icon: 'fa-solid fa-leaf',
+            module: 'sustainability',
+          },
+          {
             key: 'NAV.SUSTAINABILITY_INVENTORY',
             route: '/sustainability',
             icon: 'fa-solid fa-chart-pie',
