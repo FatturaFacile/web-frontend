@@ -882,7 +882,7 @@ export class ListsComponent implements OnInit {
   }
 
   protected async simulate(): Promise<void> {
-    const outcome = await this.store.quote(this.payload());
+    const outcome = await this.store.requestQuote(this.payload());
     if (!outcome.ok) {
       reportOutcome(this.message, this.translate, outcome, 'portfolio.message.listQuoted');
     }
