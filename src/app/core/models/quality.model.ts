@@ -128,6 +128,8 @@ export interface QualityInstrumentRequest {
   notes: string | null;
 }
 
+export type CalibrationDecisionRule = 'simple_acceptance' | 'guard_band';
+
 export interface QualityCalibration {
   id: string;
   instrument_id: string;
@@ -137,6 +139,11 @@ export interface QualityCalibration {
   as_found_error: string | null;
   as_left_error: string | null;
   laboratory: string | null;
+  expanded_uncertainty: string | null;
+  coverage_factor: string | null;
+  reference_standard: string | null;
+  traceability_reference: string | null;
+  decision_rule: CalibrationDecisionRule | null;
   certificate_number: string | null;
   certificate_document_id: string | null;
   nonconformity_id: string | null;
@@ -150,6 +157,11 @@ export interface QualityCalibrationRequest {
   as_found_error: string | null;
   as_left_error: string | null;
   laboratory: string | null;
+  expanded_uncertainty?: string | null;
+  coverage_factor?: string | null;
+  reference_standard?: string | null;
+  traceability_reference?: string | null;
+  decision_rule?: CalibrationDecisionRule | null;
   certificate_number: string | null;
   notes: string | null;
 }

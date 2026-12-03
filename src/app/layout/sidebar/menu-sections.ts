@@ -4231,6 +4231,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.COLLABORATION_WORKSPACE',
+        icon: 'fa-solid fa-people-arrows',
+        route: '/integrations/collaboration',
+        module: 'collaboration_personal',
+      },
+      {
+        key: 'NAV.VOICE_ASSISTANT',
+        icon: 'fa-solid fa-microphone-lines',
+        module: 'voice_assistant',
+        children: [
+          {
+            key: 'NAV.VOICE_ASSISTANT_CONSOLE',
+            route: '/voice-assistant/console',
+            icon: 'fa-solid fa-comment-dots',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_PICK',
+            route: '/voice-assistant/pick',
+            icon: 'fa-solid fa-boxes-packing',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_LOGS',
+            route: '/voice-assistant/logs',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_SETTINGS',
+            route: '/voice-assistant/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'voice_assistant',
+          },
+        ],
+      },
+      {
         key: 'NAV.APPOINTMENTS',
         icon: 'fa-solid fa-calendar-check',
         route: '/appointments',
@@ -5283,6 +5320,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/settings/ai',
             icon: 'fa-solid fa-robot',
             module: 'system',
+          },
+          {
+            key: 'AI_ORCH.NAV',
+            route: '/settings/ai-orchestrator',
+            icon: 'fa-solid fa-route',
+            module: 'ai_orchestrator',
           },
           {
             key: 'settings.localization.nav',

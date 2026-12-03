@@ -1742,11 +1742,25 @@ export const routes: Routes = [
       import('./features/communication/communication.routes').then((m) => m.COMMUNICATION_ROUTES),
   },
   {
+    path: 'integrations/collaboration',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.COLLABORATION_WORKSPACE', titleKey: 'NAV.COLLABORATION_WORKSPACE' },
+    loadChildren: () =>
+      import('./features/collaboration-workspace/collaboration-workspace.routes').then((m) => m.COLLABORATION_WORKSPACE_ROUTES),
+  },
+  {
     path: 'omnichannel',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.OMNICHANNEL', titleKey: 'NAV.OMNICHANNEL' },
     loadChildren: () =>
       import('./features/omnichannel/omnichannel.routes').then((m) => m.OMNICHANNEL_ROUTES),
+  },
+  {
+    path: 'voice-assistant',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.VOICE_ASSISTANT', titleKey: 'NAV.VOICE_ASSISTANT' },
+    loadChildren: () =>
+      import('./features/voice-assistant/voice-assistant.routes').then((m) => m.VOICE_ASSISTANT_ROUTES),
   },
   {
     path: 'appointments',
