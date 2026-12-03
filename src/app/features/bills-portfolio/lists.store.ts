@@ -139,7 +139,7 @@ export const ListsStore = signalStore(
         clearQuote(): void {
           patchState(store, { quote: null });
         },
-        async quote(payload: BpListPayload): Promise<BpOutcome> {
+        async requestQuote(payload: BpListPayload): Promise<BpOutcome> {
           try {
             patchState(store, {
               quote: (await firstValueFrom(api.quoteList(payload))).data,

@@ -109,7 +109,7 @@ describe('ListsStore', () => {
     api.quoteList.mockReturnValue(of({ data: { net: '99.00' } }));
     const store = TestBed.inject(ListsStore);
 
-    expect((await store.quote({} as never)).ok).toBe(true);
+    expect((await store.requestQuote({} as never)).ok).toBe(true);
     expect(store.quote()).toEqual({ net: '99.00' });
 
     store.clearQuote();
@@ -120,7 +120,7 @@ describe('ListsStore', () => {
     api.quoteList.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 422, error: { code: 'ceiling_exceeded' } })));
     const store = TestBed.inject(ListsStore);
 
-    const outcome = await store.quote({} as never);
+    const outcome = await store.requestQuote({} as never);
 
     expect(outcome.ok).toBe(false);
     expect(store.quote()).toBeNull();
@@ -144,7 +144,7 @@ describe('ListsStore', () => {
     api.quoteList.mockReturnValue(of({ data: { net: '99.00' } }));
     api.createList.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'effect_taken' } })));
     const store = TestBed.inject(ListsStore);
-    await store.quote({} as never);
+    await store.requestQuote({} as never);
 
     const outcome = await store.create({} as never, false);
 
