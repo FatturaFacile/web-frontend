@@ -4219,6 +4219,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.COLLABORATION_WORKSPACE',
+        icon: 'fa-solid fa-people-arrows',
+        route: '/integrations/collaboration',
+        module: 'collaboration_personal',
+      },
+      {
         key: 'NAV.APPOINTMENTS',
         icon: 'fa-solid fa-calendar-check',
         route: '/appointments',
