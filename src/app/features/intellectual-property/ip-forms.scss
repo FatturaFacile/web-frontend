@@ -1,0 +1,139 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 16px;
+}
+
+.grid.wide {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+  font-size: 12px;
+}
+
+.field.grow {
+  flex: 1;
+  min-width: 200px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.feedback {
+  margin-bottom: 12px;
+}
+
+.block {
+  margin-bottom: 16px;
+}
+
+.row-click {
+  cursor: pointer;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--ant-text-color-secondary, #595959);
+}
+
+small.muted {
+  display: block;
+}
+
+.section-title {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.summary .cell {
+  padding: 8px 12px;
+  border: 1px solid var(--ant-border-color-base, #d9d9d9);
+  border-radius: 6px;
+}
+
+.summary .cell.strong {
+  border-color: var(--ant-primary-color, #1677ff);
+}
+
+.summary .cell strong {
+  display: block;
+  font-size: 18px;
+}
+
+.summary .cell span {
+  font-size: 12px;
+  color: var(--ant-text-color-secondary, #595959);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.overdue {
+  color: var(--ant-error-color, #f5222d);
+}
+
+.basis {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.aggregation {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.aggregation th,
+.aggregation td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--ant-border-color-split, #f0f0f0);
+  text-align: left;
+}
+
+.aggregation td.num,
+.aggregation th.num {
+  text-align: right;
+}
