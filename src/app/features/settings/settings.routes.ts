@@ -23,6 +23,12 @@ export const SETTINGS_ROUTES: Routes = [
       import('../omnichannel/settings/omnichannel-settings.component').then((m) => m.OmnichannelSettingsComponent),
   },
   {
+    // Voice assistants (Mod 121): the settings live with the feature, this keeps them reachable from the settings area.
+    path: 'voice-assistant',
+    pathMatch: 'full',
+    redirectTo: '/voice-assistant/settings',
+  },
+  {
     path: 'profile/delegations',
     data: { breadcrumb: 'workflows.delegations.title', titleKey: 'workflows.delegations.title' },
     loadComponent: () =>

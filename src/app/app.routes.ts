@@ -1749,6 +1749,13 @@ export const routes: Routes = [
       import('./features/omnichannel/omnichannel.routes').then((m) => m.OMNICHANNEL_ROUTES),
   },
   {
+    path: 'voice-assistant',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.VOICE_ASSISTANT', titleKey: 'NAV.VOICE_ASSISTANT' },
+    loadChildren: () =>
+      import('./features/voice-assistant/voice-assistant.routes').then((m) => m.VOICE_ASSISTANT_ROUTES),
+  },
+  {
     path: 'appointments',
     canActivate: [authGuard, menuEnabledGuard],
     data: {
