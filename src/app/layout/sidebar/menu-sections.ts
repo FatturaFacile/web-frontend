@@ -2784,6 +2784,15 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CUSTOM_FIELDS',
+        icon: 'fa-solid fa-sliders',
+        module: 'custom_fields',
+        children: [
+          { key: 'NAV.CUSTOM_FIELDS_BUILDER', route: '/custom-fields/builder', icon: 'fa-solid fa-table-list', module: 'custom_fields' },
+          { key: 'NAV.CUSTOM_FIELDS_TEMPLATES', route: '/custom-fields/print-templates', icon: 'fa-solid fa-file-pdf', module: 'custom_fields' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',
