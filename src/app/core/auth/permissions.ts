@@ -817,6 +817,30 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['ai.orchestrator.configure', 'ai.orchestrator.*'],
     },
   },
+  // AI governance and PII gateway (Mod 208): owners and administrators, or a member (the DPO) granted ai_governance.* permissions; every member
+  // reaches the own opt-out and the option lists (ai_governance_self).
+  ai_governance: {
+    read: MANAGERS,
+    write: MANAGERS,
+    grants: {
+      read: [
+        'ai_governance.view',
+        'ai_governance.manage_policies',
+        'ai_governance.manage_budgets',
+        'ai_governance.review_hitl',
+        'ai_governance.manage_opt_outs',
+        'ai_governance.*',
+      ],
+      write: [
+        'ai_governance.manage_policies',
+        'ai_governance.manage_budgets',
+        'ai_governance.review_hitl',
+        'ai_governance.manage_opt_outs',
+        'ai_governance.*',
+      ],
+    },
+  },
+  ai_governance_self: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],

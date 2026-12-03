@@ -5298,6 +5298,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'audit_trail',
           },
           {
+            key: 'NAV.AI_GOVERNANCE',
+            route: '/ai-governance',
+            icon: 'fa-solid fa-user-shield',
+            module: 'ai_governance',
+          },
+          {
             key: 'DATA_SOVEREIGNTY.NAV',
             route: '/data-sovereignty',
             icon: 'fa-solid fa-globe-europe',

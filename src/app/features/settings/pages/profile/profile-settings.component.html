@@ -183,6 +183,11 @@
   </nz-card>
 </div>
 
+<nz-card class="profile-ai-card" [nzTitle]="'AI_GOV.SELF_TITLE' | translate" data-testid="profile-ai-opt-out">
+  <p>{{ 'AI_GOV.SELF_HINT' | translate }}</p>
+  <ff-ai-opt-out-toggle subjectType="self" />
+</nz-card>
+
 <ng-template #fieldError let-control>
   @if (control.hasError('serverError')) {
     {{ control.getError('serverError') }}

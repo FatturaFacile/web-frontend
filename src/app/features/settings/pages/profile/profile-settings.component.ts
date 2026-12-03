@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { AiOptOutToggleComponent } from '../../../ai-governance/ai-opt-out-toggle.component';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -33,6 +34,7 @@ type PasswordField = 'current' | 'password' | 'confirmation';
   selector: 'app-profile-settings',
   styleUrl: './profile-settings.component.scss',
   imports: [
+    AiOptOutToggleComponent,
     IconActionDirective,
     ReactiveFormsModule,
     NzAlertModule,
