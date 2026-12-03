@@ -94,10 +94,10 @@ import { canFinalizeOrExport, RETURN_STATUS_COLORS } from './swiss-vat.util';
             <thead>
               <tr>
                 <th>{{ 'swissVat.field.afcBox' | translate }}</th>
-                <th>Description</th>
-                <th>Base</th>
-                <th>Rate %</th>
-                <th>Amount</th>
+                <th>{{ 'COMMON.DESCRIPTION' | translate }}</th>
+                <th>{{ 'swissVat.recon.col.base' | translate }}</th>
+                <th>{{ 'swissVat.cfg.col.rate' | translate }}</th>
+                <th>{{ 'COMMON.AMOUNT' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -124,10 +124,10 @@ import { canFinalizeOrExport, RETURN_STATUS_COLORS } from './swiss-vat.util';
             <nz-table #qTable [nzData]="recon.quadratura_report.checks" [nzFrontPagination]="false">
               <thead>
                 <tr>
-                  <th>Check</th>
-                  <th>Status</th>
-                  <th>Expected / Actual</th>
-                  <th>Diff</th>
+                  <th>{{ 'swissVat.recon.col.check' | translate }}</th>
+                  <th>{{ 'COMMON.STATUS' | translate }}</th>
+                  <th>{{ 'swissVat.recon.col.expectedActual' | translate }}</th>
+                  <th>{{ 'swissVat.recon.col.diff' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -139,7 +139,7 @@ import { canFinalizeOrExport, RETURN_STATUS_COLORS } from './swiss-vat.util';
                     </td>
                     <td>
                       <nz-tag [nzColor]="chk.passed ? 'green' : chk.severity === 'blocker' ? 'red' : 'gold'">
-                        {{ chk.passed ? 'PASS' : chk.severity.toUpperCase() }}
+                        {{ chk.passed ? ('swissVat.recon.pass' | translate) : (('swissVat.recon.severity.' + chk.severity) | translate) }}
                       </nz-tag>
                     </td>
                     <td>{{ chk.expected }} / {{ chk.actual }}</td>
@@ -154,10 +154,10 @@ import { canFinalizeOrExport, RETURN_STATUS_COLORS } from './swiss-vat.util';
             <nz-table #expTable [nzData]="store.exports()" [nzFrontPagination]="false">
               <thead>
                 <tr>
-                  <th>File</th>
-                  <th>XSD</th>
-                  <th>Exported</th>
-                  <th>Action</th>
+                  <th>{{ 'COMMON.FILE' | translate }}</th>
+                  <th>{{ 'swissVat.recon.col.xsd' | translate }}</th>
+                  <th>{{ 'swissVat.recon.col.exported' | translate }}</th>
+                  <th>{{ 'COMMON.ACTIONS' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,7 +169,7 @@ import { canFinalizeOrExport, RETURN_STATUS_COLORS } from './swiss-vat.util';
                     </td>
                     <td>
                       <nz-tag [nzColor]="exp.xsd_valid && exp.quadratura_passed ? 'green' : 'red'">
-                        {{ exp.xsd_valid ? 'XSD OK' : 'INVALID' }}
+                        {{ (exp.xsd_valid ? 'swissVat.recon.xsdOk' : 'swissVat.recon.xsdInvalid') | translate }}
                       </nz-tag>
                     </td>
                     <td>{{ exp.exported_at }}</td>

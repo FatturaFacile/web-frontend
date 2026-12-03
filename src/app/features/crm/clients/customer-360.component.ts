@@ -32,8 +32,14 @@ import { Customer360PersonsComponent } from './customer-360/customer-360-persons
 import { EbillBadgeComponent } from '../../swiss-ebill/ebill-badge.component';
 import { EbillCustomerCardComponent } from '../../swiss-ebill/ebill-customer-card.component';
 import { SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
+import { EbillHubRecipientIndicatorComponent } from '../../pagopa-ebill-hub/pagopa-ebill-hooks.components';
+import { PAGOPA_EBILL_MODULE } from '../../pagopa-ebill-hub/pagopa-ebill.util';
 import { CustomerDunningComponent } from '../../debt-collection/customer-dunning.component';
 import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-history-tab.component';
+import { packagingAccess } from '../../packaging-compliance/packaging.access';
+import { PkgPartnerProfileComponent } from '../../packaging-compliance/packaging-partner-profile.component';
+import { ShelfLifeRulesComponent } from '../../shelf-life/shelf-life-rules.component';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 interface TimelineEntry {
   kind: string;
@@ -47,9 +53,11 @@ interface TimelineEntry {
 @Component({
   selector: 'app-crm-customer-360',
   imports: [
+    EntityDossierComponent,
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
+    EbillHubRecipientIndicatorComponent,
     RouterLink,
     NzButtonModule,
     NzCardModule,
@@ -61,6 +69,8 @@ interface TimelineEntry {
     NzTimelineModule,
     PageHeaderComponent,
     RecordHistoryTabComponent,
+    ShelfLifeRulesComponent,
+    PkgPartnerProfileComponent,
     CustomerDunningComponent,
     Customer360AddressesComponent,
     Customer360ConsentsComponent,
@@ -110,6 +120,10 @@ interface TimelineEntry {
           }}</nz-descriptions-item>
         </nz-descriptions>
       </nz-card>
+
+      @if (showEbillHub) {
+        <app-ebill-hub-recipient-indicator class="c360-card" [customerId]="id" />
+      }
 
       @if (showEbill) {
         <app-ebill-customer-card
@@ -289,6 +303,21 @@ interface TimelineEntry {
         </nz-card>
       }
 
+      @if (showShelfLife) {
+        <nz-card [nzTitle]="label('shelfLife.rules.customerTab')" class="c360-card">
+          <app-shelf-life-rules [customerId]="id" />
+        </nz-card>
+      }
+
+      @if (packaging.canRead) {
+        <nz-card [nzTitle]="label('PKG.UI.partner_profile_title')" class="c360-card">
+          <app-pkg-partner-profile [contactId]="id" [canWrite]="packaging.canWrite" />
+        </nz-card>
+      }
+      <nz-card [nzTitle]="label('dmsDossier.title')" class="c360-card">
+        <app-entity-dossier entityType="contact" [entityId]="id" />
+      </nz-card>
+
       <nz-card class="c360-card">
         <app-record-history-tab resourceType="Contact" [resourceId]="id" />
       </nz-card>
@@ -314,8 +343,14 @@ export class Customer360Component {
   protected readonly showDunning =
     inject(PermissionsService).canRead('debt_collection') &&
     isFeatureFlagEnabled('debt_collection');
+  /** The minimum shelf-life agreements of the customer show to members who may read the inventory module. */
+  /** The environmental profile of the partner (Mod 151: CONAI status and display mode) shows to the roles with access to that module. */
+  protected readonly packaging = packagingAccess();
+  protected readonly showShelfLife = inject(PermissionsService).canRead('inventory');
   /** The eBill card shows to members who may read the Swiss eBill module. */
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
+  /** The recipient lookup indicator of the eBill hub shows to members who may read the PagoPA and eBill hub module. */
+  protected readonly showEbillHub = inject(PermissionsService).canRead(PAGOPA_EBILL_MODULE);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 

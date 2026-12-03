@@ -73,7 +73,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   ledger: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: { read: ['gl.*', 'gl.journals.post'], write: ['gl.*'] },
   },
   procurement: {
@@ -146,7 +146,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Intercompany mirror postings, reciprocal reconciliation and consolidated statements (Mod 021): finance roles.
   intercompany: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['intercompany.read', 'intercompany.write', 'intercompany.*', 'gl.*'],
       write: ['intercompany.write', 'intercompany.*', 'gl.*'],
@@ -217,7 +217,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Tender management (Mod 169): bids, vault documents and offers are commercial and finance work.
   tender_management: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['tender_management.read', 'tender_management.*'],
       write: ['tender_management.write', 'tender_management.*'],
@@ -225,7 +225,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   expense_management_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['expense_management.settle', 'expense_management.*'],
       write: ['expense_management.settle', 'expense_management.*'],
@@ -250,7 +250,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Statutory financial statements (Mod 167): finance roles prepare, validate and file the dossier; auditors read it.
   statutory_financials: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['statutory_financials.read', 'statutory_financials.write', 'statutory_financials.*'],
       write: ['statutory_financials.write', 'statutory_financials.*'],
@@ -258,7 +258,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   gdo_trade_terms_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['gdo_trade_terms.settle', 'gdo_trade_terms.*'],
       write: ['gdo_trade_terms.settle', 'gdo_trade_terms.*'],
@@ -282,7 +282,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   industrial_laundry_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['industrial_laundry.bill', 'industrial_laundry.*'],
       write: ['industrial_laundry.bill', 'industrial_laundry.*'],
@@ -395,6 +395,80 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['swiss_ebill.write', 'swiss_ebill.*'],
     },
   },
+  // Collection remittances (Mod 146): finance works the remittances, mandates, credit lines and unpaids; the read-only roles consult them.
+  collection_remittances: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: [
+        'collection_remittances.read',
+        'collection_remittances.write',
+        'collection_remittances.*',
+        'treasury.*',
+      ],
+      write: ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+    },
+  },
+  // Bills of exchange and checks portfolio (Mod 229): finance works the vault, the bank lists and the protests; the read-only roles consult them.
+  bills_portfolio: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+      write: ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+    },
+  },
+  // Industrial IoT connector, OEE and Andon board (Mod 163): the shop floor roles work it, every member consults it.
+  industrial_iot: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'member'],
+    grants: {
+      read: ['industrial_iot.read', 'industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
+      write: ['industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
+    },
+  },
+  // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
+  responsibility_centers: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['responsibility_centers.view', 'responsibility_centers.manage', 'responsibility_centers.*'],
+      write: ['responsibility_centers.manage', 'responsibility_centers.*'],
+    },
+  },
+  // Transfer pricing (Mod 226): agreements, cost plus runs, benchmarks, corridor monitor and the country file dossier; approving a run and exporting the
+  // dossier are further permissions (tp_runs.approve, tp_country_file.export).
+  transfer_pricing: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: [
+        'transfer_pricing.read',
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'tp_country_file.export',
+        'transfer_pricing.*',
+      ],
+      write: [
+        'intercompany_agreements.manage',
+        'tp_runs.execute',
+        'tp_runs.approve',
+        'tp_benchmarks.manage',
+        'transfer_pricing.*',
+      ],
+    },
+  },
+  // Corporate insurance and claims (Mod 225): finance keeps the policies, adjustments and claim dossiers; the read-only roles consult them.
+  corporate_insurance: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+      write: ['corporate_insurance.write', 'corporate_insurance.*'],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
@@ -440,6 +514,78 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['cutting.write', 'cutting.*'],
     },
   },
+  // Consignment stock, goods on approval and call-off stock (Mod 186): finance and operations managers write; sales and members read.
+  consignment_stock: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager', 'sales'],
+    grants: {
+      read: ['consignment_stock.read', 'consignment_stock.write', 'consignment_stock.*'],
+      write: ['consignment_stock.write', 'consignment_stock.*'],
+    },
+  },
+  // CMMS (issue 202): operations managers and technicians write; finance and members read.
+  cmms: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['cmms.read', 'cmms.write', 'cmms.*'],
+      write: ['cmms.write', 'cmms.*'],
+    },
+  },
+  // Industrial EAM / CMMS (Mod 149): operations managers and technicians write; finance and members read.
+  industrial_eam: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['industrial_eam.read', 'industrial_eam.write', 'industrial_eam.*'],
+      write: ['industrial_eam.write', 'industrial_eam.*'],
+    },
+  },
+  // Multi-branch (Mod 185): every member reads (the header branch selector needs the list); owners, admins and accountants write.
+  multi_branch: {
+    read: [...ANY_MEMBER],
+    write: [...FINANCE],
+    grants: {
+      read: ['multi_branch.read', 'multi_branch.write', 'multi_branch.*'],
+      write: ['multi_branch.write', 'multi_branch.*'],
+    },
+  },
+  // Job cost allocation and three level full costing (Mod 204): finance writes; project and operations managers and members read.
+  job_cost_allocation: {
+    read: [...FINANCE_READERS, 'project_manager', 'operations_manager', 'member'],
+    write: [...FINANCE],
+    grants: {
+      read: ['job_cost_allocation.read', 'job_cost_allocation.write', 'job_cost_allocation.*'],
+      write: ['job_cost_allocation.write', 'job_cost_allocation.*'],
+    },
+  },
+  // Tax payment compliance (Mod 165): F24, offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations managers and members read.
+  tax_payments: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE],
+    grants: {
+      read: ['tax_payments.read', 'tax_payments.write', 'tax_payments.*'],
+      write: ['tax_payments.write', 'tax_payments.*'],
+    },
+  },
+  // Dangerous goods ADR / SDR / RID, UFI / OPChim and tracked SDS dispatch (Mod 236): finance and operations managers write; sales and members read.
+  dangerous_goods: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['dangerous_goods.read', 'dangerous_goods.write', 'dangerous_goods.*'],
+      write: ['dangerous_goods.write', 'dangerous_goods.*'],
+    },
+  },
+  // Packaging, returnable containers and CONAI / SWICO / SENS / INOBAT / VetroSwiss contributions (Mod 151): finance and operations managers write; sales and members read.
+  packaging_compliance: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
+      write: ['packaging_compliance.write', 'packaging_compliance.*'],
+    },
+  },
   // Equine veterinary clinics, riding schools and stables (Mod 377): finance and operations managers write; sales reads.
   equine: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
@@ -449,13 +595,135 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['equine.write', 'equine.*'],
     },
   },
+  // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads; every area of writes has its own module so a role can be
+  // granted one area only (guards, licenses, shifts, field operations, dispatch, billing). The guards on the street are members: they scan and close interventions.
+  private_security_vigilance: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.write', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_guards: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'hr'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_licenses: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'hr'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_shifts: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_field: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'member'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.field', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_dispatch: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr', 'service_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+    },
+  },
+  private_security_billing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['private_security_vigilance.view', 'private_security_vigilance.*'],
+      write: ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+    },
+  },
+  // Quality management (non-conformities, CAPA, audits, instruments, SPC, complaints): every member reads; production, technical, service and procurement roles write.
+  quality: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'service_manager', 'procurement_manager', 'member'],
+  },
+  // Integrated QMS + CMMS (Mod 066): every member reads; production, technical and operations roles write. The 8D sign-off and the inspection
+  // disposition override are reserved by the API policy to `quality_maintenance.approve`.
+  quality_maintenance: {
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'production', 'technician', 'service_manager', 'operations_manager', 'member'],
+    grants: {
+      read: ['quality_maintenance.read', 'quality_maintenance.write', 'quality_maintenance.*'],
+      write: ['quality_maintenance.write', 'quality_maintenance.*'],
+    },
+  },
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
       write: ['statistical_surveys.write', 'statistical_surveys.*'],
+    },
+  },
+  // Software house, system integrator and MSP (Mod 281): service desk and finance roles write; sales and technicians read.
+  msp: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+    write: [...FINANCE, 'operations_manager', 'service_manager'],
+    grants: {
+      read: ['msp.read', 'msp.write', 'msp.*'],
+      write: ['msp.write', 'msp.*'],
+    },
+  },
+  // University and higher education student information system (Mod 400): the registrar office (finance and operations roles) writes, teachers
+  // (permission `university_sis.teacher`) grade their sessions, students (role member) reach the student endpoints only.
+  university_sis: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: [
+        'university_sis.read',
+        'university_sis.write',
+        'university_sis.teacher',
+        'university_sis.registrar',
+        'university_sis.*',
+      ],
+      write: [
+        'university_sis.write',
+        'university_sis.teacher',
+        'university_sis.registrar',
+        'university_sis.*',
+      ],
+    },
+  },
+  university_sis_student: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: [
+        'university_sis_student.read',
+        'university_sis_student.write',
+        'university_sis_student.*',
+        'university_sis.teacher',
+        'university_sis.*',
+      ],
+      write: [
+        'university_sis_student.write',
+        'university_sis_student.*',
+        'university_sis.teacher',
+        'university_sis.*',
+      ],
     },
   },
   // Swimming pools, wellness centers and water treatment (Mod 362): operations and finance roles write; sales and technicians read.
@@ -476,6 +744,42 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['notary.write', 'notary.*'],
     },
   },
+  // International tax rules engine (Mod 184): finance roles read and write; the global reference rates and rules are read-only for every company.
+  tax_engine: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE],
+    grants: {
+      read: ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
+      write: ['tax_engine.write', 'tax_engine.*'],
+    },
+  },
+  // Dynamic multi-currency price lists (Issue #455): finance roles and sales managers write; the sales roles read.
+  fx_pricing: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager', 'procurement_manager'],
+    write: [...FINANCE, 'sales_manager'],
+    grants: {
+      read: ['fx_pricing.read', 'fx_pricing.write', 'fx_pricing.*'],
+      write: ['fx_pricing.write', 'fx_pricing.*'],
+    },
+  },
+  // Margin protection of quotes and sales orders: whoever writes them evaluates the margin; unlocking is limited by the API to the approvers.
+  fx_pricing_guard: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager', 'procurement_manager'],
+    write: [...FINANCE, 'sales', 'sales_manager'],
+    grants: {
+      read: ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+      write: ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+    },
+  },
+  // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): finance and operations managers write; HR and members only read.
+  grants: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['grants.read', 'grants.write', 'grants.*'],
+      write: ['grants.write', 'grants.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
@@ -485,6 +789,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['nutrition.write', 'nutrition.*'],
     },
   },
+  // SIEM, active sessions and technical logs (Mod 113): owners and administrators; a CISO or DPO is granted `siem.read` / `siem.write` on the member.
+  siem: {
+    read: MANAGERS,
+    write: MANAGERS,
+    grants: {
+      read: ['siem.read', 'siem.write', 'siem.*'],
+      write: ['siem.write', 'siem.*'],
+    },
+  },
+  // PagoPA national node and Swiss eBill hub (Mod 351): finance and operations managers write; finance readers read.
+  pagopa_ebill: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
+      write: ['pagopa_ebill.write', 'pagopa_ebill.*'],
+    },
+  },
   // Patient app of the nutrition practice: a patient (member) reaches the own record only, the API enforces it.
   nutrition_patient: {
     read: [...FINANCE_READERS, 'operations_manager', 'member'],
@@ -492,6 +814,24 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     grants: {
       read: ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
       write: ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+    },
+  },
+  // Outpatient surgery clinic (Mod 309): finance and operations managers work the whole clinic.
+  surgery_clinic: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+      write: ['surgery_clinic.write', 'surgery_clinic.*'],
+    },
+  },
+  // Doctor portal of the clinic: a doctor (member) reaches the own surgeries and fees only, the API enforces it.
+  surgery_clinic_doctor: {
+    read: [...FINANCE_READERS, 'operations_manager', 'member'],
+    write: [...FINANCE, 'operations_manager', 'member'],
+    grants: {
+      read: ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+      write: ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
     },
   },
   // Bonded warehouses, IVA warehouses and AEO (Mod 353): the customs manager and finance roles write; warehouse and operations managers read.
@@ -506,7 +846,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Foreign VAT refund (Mod 227): finance roles work on the ledger, claims and mandates; purchasing and operations managers read.
   foreign_vat_refund: {
     read: [...FINANCE_READERS, 'procurement_manager', 'operations_manager'],
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['foreign_vat_refund.read', 'foreign_vat_refund.write', 'foreign_vat_refund.*'],
       write: ['foreign_vat_refund.write', 'foreign_vat_refund.*'],
@@ -530,7 +870,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   passenger_transport_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['passenger_transport.bill', 'passenger_transport.*'],
       write: ['passenger_transport.bill', 'passenger_transport.*'],
@@ -638,7 +978,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   corporate_conventions_finance: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['corporate_conventions.bill', 'corporate_conventions.*'],
       write: ['corporate_conventions.bill', 'corporate_conventions.*'],
@@ -706,8 +1046,93 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   payables_approval: { read: FINANCE_READERS, write: MANAGERS },
   // Cash flow forecasting and liquidity planning (Mod 017): finance reads and plans, the crisis indicators are board matter.
   liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
+  // Debt, leasing and bank guarantees (Mod 147): finance reads and maintains loans, mortgages, leases, guarantees and the PFN
+  // (the grants mirror config/permissions.php of the API).
+  debt_and_leasing: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+      write: ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+    },
+  },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
   crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  // Advanced industrial cost accounting (Mod 148): finance reads and runs the BAB allocation, ABC costing and the inventory valuation; operations
+  // and production managers read the results.
+  industrial_costing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'production'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['industrial_costing.read', 'industrial_costing.write', 'industrial_costing.*'],
+      write: ['industrial_costing.write', 'industrial_costing.*'],
+    },
+  },
+  // Manufacturing costing (Mod 067): standard cost rollup, order cost ledger, WIP valuation and variance analysis. Finance, operations and production
+  // managers read; finance and operations managers run the rollup and post to the order ledger. Freezing or archiving a standard cost version and
+  // settling an order are abilities the API reserves to finance (a member can be granted manufacturing.costing.freeze / manufacturing.costing.settle).
+  manufacturing_costing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'production'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: [
+        'manufacturing.costing.view',
+        'manufacturing.costing.manage',
+        'manufacturing_costing.read',
+        'manufacturing_costing.write',
+        'manufacturing_costing.*',
+      ],
+      write: [
+        'manufacturing.costing.manage',
+        'manufacturing_costing.write',
+        'manufacturing_costing.*',
+      ],
+    },
+  },
+  manufacturing_costing_freeze: {
+    read: FINANCE_READERS,
+    write: [...FINANCE],
+    grants: {
+      read: ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+      write: ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+    },
+  },
+  manufacturing_costing_settle: {
+    read: FINANCE_READERS,
+    write: [...FINANCE],
+    grants: {
+      read: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+      write: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+    },
+  },
+  // Group consolidation (Mod 383): finance reads the perimeters, the consolidation matrix and the statements; finance writes (runs, finalizes, posts adjustments).
+  group_consolidation: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['group_consolidation.read', 'group_consolidation.write', 'group_consolidation.*'],
+      write: ['group_consolidation.write', 'group_consolidation.*'],
+    },
+  },
+  // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
+  strategic_financial_planning: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'strategic_financial_planning.read',
+        'strategic_financial_planning.write',
+        'strategic_financial_planning.*',
+        'treasury.*',
+      ],
+      write: ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+    },
+  },
+  // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
+  certified_mail: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+  },
   // Sales commissions and agent management (Mod 041): commissions are part of someone's pay. Owners, administrators,
   // accountants and sales managers read and maintain the conditions; the approval, invoicing and payment of a statement,
   // the fiscal parameters and the compliance exports are the `settle` ability, reserved to finance.
@@ -744,9 +1169,18 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       ],
     },
   },
+  // Intellectual property, royalties and Patent Box (Mod 384): finance and operations managers write; HR and the readers of the books read.
+  intellectual_property: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['intellectual_property.read', 'intellectual_property.write', 'intellectual_property.*'],
+      write: ['intellectual_property.write', 'intellectual_property.*'],
+    },
+  },
   withholding_recipients_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['withholding_recipients.settle', 'withholding_recipients.*'],
       write: ['withholding_recipients.settle', 'withholding_recipients.*'],
@@ -754,6 +1188,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Adventure parks and educational farms (Mod 299): managers and operators run the dressing desk, the PPE register and the
   // school bookings; generating the FatturaPA of a school trip is the `invoice` ability (owners, administrators, accountants).
+  // Portal AI chatbot (Mod 307): finance, operations and service staff read the handoff desk and the audit; they and the technicians
+  // answer the handed-off conversations; configuring channels and knowledge is the same write ability.
+  portal_chatbot: {
+    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'sales', 'technician'],
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    grants: {
+      read: ['portal_chatbot.read', 'portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+      write: ['portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+    },
+  },
   adventure_parks: {
     read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'manager', 'operator'],
     write: ['owner', 'admin', 'accountant', 'manager', 'operator'],
@@ -764,7 +1208,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   adventure_parks_invoice: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['adventure_parks.invoice', 'adventure_parks.*'],
       write: ['adventure_parks.invoice', 'adventure_parks.*'],
@@ -783,7 +1227,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   beekeeping_tax: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['beekeeping.tax', 'beekeeping.*'],
       write: ['beekeeping.tax', 'beekeeping.*'],
@@ -801,7 +1245,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   solar_om_billing: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['solar_om.bill', 'solar_om.*'],
       write: ['solar_om.bill', 'solar_om.*'],
@@ -811,7 +1255,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {
     read: [...FINANCE_READERS, 'sales_manager'],
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'debt_collection.read',
@@ -824,7 +1268,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   agent_commissions_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['agent_commissions.settle', 'agent_commissions.*'],
       write: ['agent_commissions.settle', 'agent_commissions.*'],
@@ -836,6 +1280,14 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     grants: { read: ['shift_planning.*'], write: ['shift_planning.*'] },
   },
   shift_planning_self: { read: ANY_MEMBER, write: ANY_MEMBER },
+  // Attendance and time tracking (Mod 072): the personnel office reads the time of every employee, decides the corrections,
+  // closes the month for payroll and manages sites, profiles and the audit; every employee clocks and reads the own time.
+  attendance: {
+    read: ['owner', 'admin', 'hr'],
+    write: ['owner', 'admin', 'hr'],
+    grants: { read: ['attendance.*', 'attendance.write'], write: ['attendance.*', 'attendance.write'] },
+  },
+  attendance_self: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Resource planning and capacity saturation (Mod 079): planners write; members and accountants read the plan.
   resource_planning: {
     read: ['owner', 'admin', 'hr', 'project_manager', 'production', 'member', 'accountant'],
@@ -859,7 +1311,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   dairy_cheese_settle: {
     read: FINANCE,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['dairy_cheese.settle', 'dairy_cheese.*'],
       write: ['dairy_cheese.settle', 'dairy_cheese.*'],
@@ -932,7 +1384,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Spend rules, thresholds and actual volumes of the budget control: owners, administrators, accountants and members granted budgeting.control.manage.
   budgeting_control: {
     read: ANY_MEMBER,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: ['budgeting.control.manage', 'budgeting.*'],
       write: ['budgeting.control.manage', 'budgeting.*'],
@@ -1012,12 +1464,12 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   swiss_vat: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: { read: ['swiss_vat.*'], write: ['swiss_vat.*'] },
   },
   data_migration: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'data_migration.read',
@@ -1039,7 +1491,7 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   esterometro: {
     read: FINANCE_READERS,
-    write: FINANCE,
+    write: [...FINANCE],
     grants: {
       read: [
         'esterometro.read',

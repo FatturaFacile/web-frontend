@@ -40,7 +40,18 @@ export interface ContactResource {
   ebill_opt_in_preferred?: boolean;
   eori_number?: string | null;
   default_incoterm?: string | null;
+  /** 7 characters for a private recipient, 6 (Codice Univoco Ufficio of IPA) for a public administration. */
   sdi_code: string | null;
+  /** Public administration invoicing (issue #285). */
+  is_public_administration?: boolean;
+  is_healthcare_entity?: boolean;
+  /** Read-only: set by the IPA verification. */
+  ipa_office_name?: string | null;
+  ipa_administration_name?: string | null;
+  ipa_status?: 'verified' | 'not_found' | 'inactive' | 'unavailable' | null;
+  ipa_verified_at?: string | null;
+  /** PEPPOL endpoint of the entity for the NSO orders (`0201:ABC123`). */
+  nso_endpoint_id?: string | null;
   /** Parent company of the corporate hierarchy. */
   parent_id?: string | null;
   hierarchy_type?: HierarchyType | null;
@@ -55,7 +66,15 @@ export interface ContactResource {
 }
 
 /** Body of `POST`/`PUT /crm/contacts`. */
-export type ContactPayload = Omit<ContactResource, 'id' | 'addresses'>;
+export type ContactPayload = Omit<
+  ContactResource,
+  | 'id'
+  | 'addresses'
+  | 'ipa_office_name'
+  | 'ipa_administration_name'
+  | 'ipa_status'
+  | 'ipa_verified_at'
+>;
 export type CreateContactPayload = ContactPayload;
 export type UpdateContactPayload = Partial<ContactPayload>;
 

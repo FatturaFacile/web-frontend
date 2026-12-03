@@ -11,6 +11,17 @@ import {
   SelfInvoiceStatus,
 } from '../../core/models/esterometro.model';
 
+/** Translation keys of the store errors (the store keeps the key; the screens translate it). */
+const ESTEROMETRO_ERROR_KEYS = {
+  load: 'ESTEROMETRO.ERRORS.LOAD_FAILED',
+  refresh: 'ESTEROMETRO.ERRORS.REFRESH_FAILED',
+  detail: 'ESTEROMETRO.ERRORS.DETAIL_FAILED',
+  settings: 'ESTEROMETRO.ERRORS.SETTINGS_FAILED',
+  validate: 'ESTEROMETRO.ERRORS.VALIDATE_FAILED',
+  send: 'ESTEROMETRO.ERRORS.SEND_FAILED',
+  batch: 'ESTEROMETRO.ERRORS.BATCH_SEND_FAILED',
+} as const;
+
 export interface EsterometroState {
   dashboard: EsterometroDashboard | null;
   selfInvoices: SelfInvoice[];
@@ -76,7 +87,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           loading: false,
-          error: err instanceof Error ? err.message : 'Failed to load Esterometro data.',
+          error: ESTEROMETRO_ERROR_KEYS.load,
         });
       }
     },
@@ -103,7 +114,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           loading: false,
-          error: err instanceof Error ? err.message : 'Failed to refresh list.',
+          error: ESTEROMETRO_ERROR_KEYS.refresh,
         });
       }
     },
@@ -116,7 +127,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           loading: false,
-          error: err instanceof Error ? err.message : 'Failed to load self-invoice.',
+          error: ESTEROMETRO_ERROR_KEYS.detail,
         });
       }
     },
@@ -161,7 +172,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           submitting: false,
-          error: err instanceof Error ? err.message : 'Validation failed.',
+          error: ESTEROMETRO_ERROR_KEYS.validate,
         });
         return null;
       }
@@ -176,7 +187,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           submitting: false,
-          error: err instanceof Error ? err.message : 'SDI send failed.',
+          error: ESTEROMETRO_ERROR_KEYS.send,
         });
         return null;
       }
@@ -196,7 +207,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           submitting: false,
-          error: err instanceof Error ? err.message : 'Batch send failed.',
+          error: ESTEROMETRO_ERROR_KEYS.batch,
         });
         return null;
       }
@@ -211,7 +222,7 @@ export class EsterometroStore extends signalStore(
       } catch (err: unknown) {
         patchState(store, {
           submitting: false,
-          error: err instanceof Error ? err.message : 'Failed to save settings.',
+          error: ESTEROMETRO_ERROR_KEYS.settings,
         });
         return false;
       }

@@ -53,11 +53,11 @@ import { BEZUGSTEUER_STATUS_COLORS } from './swiss-vat.util';
     <nz-card class="mb-4">
       <div class="flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-1">
-          <span>From</span>
+          <span>{{ 'swissVat.common.from' | translate }}</span>
           <input nz-input type="date" [ngModel]="scanFrom()" (ngModelChange)="scanFrom.set($event)" />
         </label>
         <label class="flex flex-col gap-1">
-          <span>To</span>
+          <span>{{ 'swissVat.common.to' | translate }}</span>
           <input nz-input type="date" [ngModel]="scanTo()" (ngModelChange)="scanTo.set($event)" />
         </label>
         @if (canWrite()) {
@@ -82,15 +82,15 @@ import { BEZUGSTEUER_STATUS_COLORS } from './swiss-vat.util';
       <nz-table #bezTable [nzData]="store.bezugsteuer()" [nzLoading]="store.loading()" [nzPageSize]="10">
         <thead>
           <tr>
-            <th>Date</th>
+            <th>{{ 'COMMON.DATE' | translate }}</th>
             <th>{{ 'swissVat.field.supplier' | translate }}</th>
             <th>{{ 'swissVat.field.country' | translate }}</th>
             <th>{{ 'swissVat.field.serviceCategory' | translate }}</th>
             <th>{{ 'swissVat.field.netChf' | translate }}</th>
             <th>{{ 'swissVat.field.taxChf' | translate }}</th>
             <th>{{ 'swissVat.field.afcBox' | translate }}</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -137,18 +137,18 @@ import { BEZUGSTEUER_STATUS_COLORS } from './swiss-vat.util';
     >
       <ng-container *nzModalContent>
         <div class="flex flex-col gap-3">
-          <input nz-input placeholder="Supplier Name (e.g. AWS EMEA SARL)" [ngModel]="supplierName()" (ngModelChange)="supplierName.set($event)" />
-          <input nz-input placeholder="Country ISO (e.g. DE, US, IE)" maxlength="2" [ngModel]="supplierCountry()" (ngModelChange)="supplierCountry.set($event)" />
+          <input nz-input [placeholder]="'swissVat.bez.ph.supplier' | translate" [ngModel]="supplierName()" (ngModelChange)="supplierName.set($event)" />
+          <input nz-input [placeholder]="'swissVat.bez.ph.country' | translate" maxlength="2" [ngModel]="supplierCountry()" (ngModelChange)="supplierCountry.set($event)" />
           <input nz-input type="date" [ngModel]="invoiceDate()" (ngModelChange)="invoiceDate.set($event)" />
           <nz-select [ngModel]="category()" (ngModelChange)="category.set($event)">
-            <nz-option nzValue="software_cloud" nzLabel="Software / Cloud SaaS" />
-            <nz-option nzValue="consulting" nzLabel="Consulting & Advisory" />
-            <nz-option nzValue="it_services" nzLabel="IT Services" />
-            <nz-option nzValue="marketing" nzLabel="Marketing & Ads" />
-            <nz-option nzValue="royalties" nzLabel="Royalties & Licenses" />
-            <nz-option nzValue="other_cross_border_service" nzLabel="Other Cross-Border Service" />
+            <nz-option nzValue="software_cloud" [nzLabel]="'swissVat.bez.cat.softwareCloud' | translate" />
+            <nz-option nzValue="consulting" [nzLabel]="'swissVat.bez.cat.consulting' | translate" />
+            <nz-option nzValue="it_services" [nzLabel]="'swissVat.bez.cat.itServices' | translate" />
+            <nz-option nzValue="marketing" [nzLabel]="'swissVat.bez.cat.marketing' | translate" />
+            <nz-option nzValue="royalties" [nzLabel]="'swissVat.bez.cat.royalties' | translate" />
+            <nz-option nzValue="other_cross_border_service" [nzLabel]="'swissVat.bez.cat.other' | translate" />
           </nz-select>
-          <input nz-input placeholder="Description" [ngModel]="description()" (ngModelChange)="description.set($event)" />
+          <input nz-input [placeholder]="'COMMON.DESCRIPTION' | translate" [ngModel]="description()" (ngModelChange)="description.set($event)" />
           <nz-input-number [nzMin]="0.01" [nzStep]="100" [ngModel]="amount()" (ngModelChange)="amount.set($event ?? 0)" />
         </div>
       </ng-container>

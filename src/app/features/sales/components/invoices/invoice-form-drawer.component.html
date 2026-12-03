@@ -268,6 +268,40 @@
                   {{ "SALES.INVOICES.FISCAL.LINE_WITHHOLDING_APPLIES" | translate }}
                 </label>
               }
+              @if (paVisible()) {
+                <nz-form-item>
+                  <nz-form-label [nzFor]="'pa-line-pa_cig-' + i">{{ "PA.UI.invoice.line_cig" | translate }}</nz-form-label>
+                  <nz-form-control
+                    [nzErrorTip]="errorTip('items.' + i + '.pa_cig')"
+                    [nzValidateStatus]="item.controls.pa_cig"
+                  >
+                    <input
+                      nz-input
+                      maxlength="10"
+                      autocomplete="off"
+                      formControlName="pa_cig"
+                      [id]="'pa-line-pa_cig-' + i"
+                      [placeholder]="'PA.UI.invoice.line_inherits' | translate"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                  <nz-form-label [nzFor]="'pa-line-pa_cup-' + i">{{ "PA.UI.invoice.line_cup" | translate }}</nz-form-label>
+                  <nz-form-control
+                    [nzErrorTip]="errorTip('items.' + i + '.pa_cup')"
+                    [nzValidateStatus]="item.controls.pa_cup"
+                  >
+                    <input
+                      nz-input
+                      maxlength="15"
+                      autocomplete="off"
+                      formControlName="pa_cup"
+                      [id]="'pa-line-pa_cup-' + i"
+                      [placeholder]="'PA.UI.invoice.line_inherits' | translate"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              }
             </div>
           }
         }
@@ -283,6 +317,21 @@
 
       @if (isItalian()) {
         <app-invoice-fiscal-section [form]="form" [forfettario]="forfettario()" />
+        @if (paVisible()) {
+          <app-pa-invoice-section
+            [controls]="paControls"
+            [publicAdministration]="paCustomer()"
+            [splitOverride]="splitOverride()"
+            [exemptionRequired]="splitOverride()"
+            [splitRequest]="splitRequest()"
+            [currency]="currency()"
+            [nsoOrderId]="template()?.nso_order_id ?? null"
+          />
+        } @else {
+          <button nz-button nzType="dashed" type="button" data-testid="pa-open" (click)="paOpened.set(true)">
+            {{ "PA.UI.invoice.section" | translate }}
+          </button>
+        }
         <app-invoice-totals-breakdown
           [result]="preview()"
           [currency]="currency()"

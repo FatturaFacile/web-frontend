@@ -24,6 +24,7 @@ import {
   TranslateService,
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
+import { EbillIssuersPanelComponent } from './ebill-issuers-panel.component';
 import { EbillSettingsStore } from './ebill-settings.store';
 import { SWISS_EBILL_MODULE } from './swiss-ebill.util';
 
@@ -66,6 +67,7 @@ const BLANK_FORM: SettingsForm = {
   selector: 'app-ebill-settings',
   imports: [
     DatePipe,
+    EbillIssuersPanelComponent,
     FormsModule,
     NzAlertModule,
     NzButtonModule,
@@ -430,6 +432,8 @@ const BLANK_FORM: SettingsForm = {
           }
         </section>
       }
+
+      <app-ebill-issuers-panel />
 
       <div class="actions">
         <button

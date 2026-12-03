@@ -35,11 +35,13 @@ import {
 } from '@core';
 import { BaseTableComponent, IconActionDirective, ModalActionsDirective, MoneyPipe, TableColumnDef, TranslatePipe } from '@shared';
 import { endsNotBefore, notInFuture, revalidateOnStartChange } from '@shared/utils/date-validators';
+import { EntityDossierComponent } from '../../../dms/dossier/entity-dossier.component';
 
 @Component({
   selector: 'app-project-detail-drawer',
   styleUrl: './project-detail-drawer.component.scss',
   imports: [
+    EntityDossierComponent,
     BaseTableComponent,
     TranslatePipe,
     FormsModule,

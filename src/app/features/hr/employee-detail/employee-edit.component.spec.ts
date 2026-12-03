@@ -40,13 +40,13 @@ describe('EmployeeEditComponent', () => {
     });
   });
 
-  it('prefills the form and sends only the editable contact fields', () => {
+  it('prefills the form and sends only the editable fields (contact data and the citizenship flag)', () => {
     api.updateEmployee.mockReturnValue(of({ data: employee }));
     const component = create();
     component.open();
     component.form.patchValue({ phone: ' +41 79 ', personal_email: '' });
     component.submit();
-    expect(api.updateEmployee).toHaveBeenCalledWith('e1', { first_name: 'Anna', last_name: 'Rossi', phone: '+41 79', personal_email: null });
+    expect(api.updateEmployee).toHaveBeenCalledWith('e1', { first_name: 'Anna', last_name: 'Rossi', phone: '+41 79', personal_email: null, is_eu_eea_ch_citizen: null });
   });
 
   it('does not submit an invalid e-mail', () => {

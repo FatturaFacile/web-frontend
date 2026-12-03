@@ -66,7 +66,7 @@ function derivedKeys(): string[] {
     ...values('tbk.f24.sectionName', F24_SECTIONS),
     ...values('tbk.hub.formatName', ['auto', 'camt053', 'camt054', 'cbi', 'csv']),
     ...values('tbk.hub.csv.field', CSV_FIELDS),
-    ...values('tbk.hub.ob.driver', ['refused', 'local', 'sandbox', 'psd2', 'blink']),
+    ...values('tbk.hub.ob.driver', ['refused', 'local', 'sandbox', 'psd2', 'blink', 'fabrick']),
     ...values('tbk.hub.ob.run', ['running', 'completed', 'failed']),
     ...values('tbk.rule', ['structured_reference', 'amount_counterparty', 'fuzzy_invoice']),
     ...values('tbk.kind', ['exact', 'fee_tolerance', 'fx', 'partial']),

@@ -366,9 +366,9 @@ import { FiduciaryPortalStore } from './fiduciary-portal.store';
                     <th>{{ 'fiduciaryPortal.col.postingDate' | translate }}</th>
                     <th>{{ 'fiduciaryPortal.col.entryNumber' | translate }}</th>
                     <th>{{ 'fiduciaryPortal.col.description' | translate }}</th>
-                    <th>Debit</th>
-                    <th>Credit</th>
-                    <th>Balance</th>
+                    <th>{{ 'fiduciaryPortal.col.debit' | translate }}</th>
+                    <th>{{ 'fiduciaryPortal.col.credit' | translate }}</th>
+                    <th>{{ 'fiduciaryPortal.col.balance' | translate }}</th>
                     <th>{{ 'fiduciaryPortal.col.status' | translate }}</th>
                   </tr>
                 </thead>
@@ -542,11 +542,11 @@ import { FiduciaryPortalStore } from './fiduciary-portal.store';
             <nz-table [nzData]="store.exportRuns()" nzSize="small" [nzShowPagination]="false">
               <thead>
                 <tr>
-                  <th>Format</th>
+                  <th>{{ 'fiduciaryPortal.col.format' | translate }}</th>
                   <th>{{ 'fiduciaryPortal.col.period' | translate }}</th>
-                  <th>Entries / Lines</th>
+                  <th>{{ 'fiduciaryPortal.col.entriesLines' | translate }}</th>
                   <th>{{ 'fiduciaryPortal.kpi.unmappedAccounts' | translate }}</th>
-                  <th>File</th>
+                  <th>{{ 'COMMON.FILE' | translate }}</th>
                   <th>{{ 'fiduciaryPortal.col.actions' | translate }}</th>
                 </tr>
               </thead>
@@ -684,9 +684,9 @@ import { FiduciaryPortalStore } from './fiduciary-portal.store';
               <thead>
                 <tr>
                   <th>{{ 'fiduciaryPortal.col.postingDate' | translate }}</th>
-                  <th>Actor</th>
-                  <th>Action</th>
-                  <th>Target</th>
+                  <th>{{ 'fiduciaryPortal.col.actor' | translate }}</th>
+                  <th>{{ 'fiduciaryPortal.col.action' | translate }}</th>
+                  <th>{{ 'fiduciaryPortal.col.target' | translate }}</th>
                   <th>{{ 'fiduciaryPortal.col.description' | translate }}</th>
                 </tr>
               </thead>

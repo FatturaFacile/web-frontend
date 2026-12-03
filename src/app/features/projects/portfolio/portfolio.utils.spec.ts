@@ -12,12 +12,16 @@ import {
   dragDates,
   flattenTree,
   fromDay,
+  GANTT_ZOOM_LEVELS,
   ganttScale,
   ganttWidth,
   kanbanCards,
   kanbanColumn,
+  daysToMask,
   leafNodes,
+  maskToDays,
   monthTicks,
+  nonWorkingBands,
   parentIds,
   percentForColumn,
   portfolioKpis,
@@ -361,5 +365,44 @@ describe('Kanban', () => {
     const critical = NODES.map((entry) => (entry.id === 'n12' ? { ...entry, isCritical: true } : entry));
 
     expect(kanbanCards(critical, { ...all, criticalOnly: true }).map((card) => card.id)).toEqual(['n12']);
+  });
+});
+
+describe('non-working bands and zoom levels', () => {
+  // 2027-01-04 is a Monday.
+  const scale = { startDay: toDay('2027-01-04'), endDay: toDay('2027-01-17'), dayWidth: 10 };
+
+  it('shades Saturday and Sunday as one band each by default', () => {
+    expect(nonWorkingBands(scale)).toEqual([
+      { x: 50, width: 20 },
+      { x: 120, width: 20 },
+    ]);
+  });
+
+  it('follows the project calendar mask and holidays', () => {
+    expect(nonWorkingBands(scale, '1111111')).toEqual([]);
+    expect(nonWorkingBands(scale, '1111111', ['2027-01-06'])).toEqual([{ x: 20, width: 10 }]);
+    expect(nonWorkingBands(scale, 'not-a-mask')).toHaveLength(2);
+  });
+
+  it('offers day, week, month and quarter scales from fine to coarse', () => {
+    const widths = GANTT_ZOOM_LEVELS.map((level) => level.dayWidth);
+
+    expect(GANTT_ZOOM_LEVELS.map((level) => level.key)).toEqual(['PORTFOLIO.ZOOM_DAY', 'PORTFOLIO.ZOOM_WEEK', 'PORTFOLIO.ZOOM_MONTH', 'PORTFOLIO.ZOOM_QUARTER']);
+    expect([...widths].sort((a, b) => b - a)).toEqual(widths);
+  });
+});
+
+describe('project calendar helpers', () => {
+  it('converts the working-day mask to weekday indexes and back', () => {
+    expect(maskToDays('1111100')).toEqual([0, 1, 2, 3, 4]);
+    expect(maskToDays('0111101')).toEqual([1, 2, 3, 4, 6]);
+    expect(daysToMask([0, 1, 2, 3, 4, 5])).toBe('1111110');
+  });
+
+  it('falls back to Monday to Friday for a missing, invalid or empty selection', () => {
+    expect(maskToDays(undefined)).toEqual([0, 1, 2, 3, 4]);
+    expect(maskToDays('xyz')).toEqual([0, 1, 2, 3, 4]);
+    expect(daysToMask([])).toBe('1111100');
   });
 });

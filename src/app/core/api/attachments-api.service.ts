@@ -18,7 +18,9 @@ export type AttachableType =
   | 'service_report'
   | 'ticket'
   | 'appointment'
-  | 'expense';
+  | 'expense'
+  | 'cmms_asset'
+  | 'cmms_work_order';
 
 /** Generic file attachments of business records (`/attachments`). */
 @Service()

@@ -65,7 +65,9 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
           </nz-select>
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1" for="cmp-year">Year</label>
+          <label class="block text-xs font-medium mb-1" for="cmp-year">{{
+            'leaveMgmt.field.year' | translate
+          }}</label>
           <nz-input-number
             id="cmp-year"
             class="w-full"
@@ -76,7 +78,9 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
           />
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1" for="cmp-month">Payroll Month</label>
+          <label class="block text-xs font-medium mb-1" for="cmp-month">{{
+            'leaveMgmt.field.payrollMonth' | translate
+          }}</label>
           <nz-input-number
             id="cmp-month"
             class="w-full"
@@ -135,21 +139,21 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
             [nzStatus]="evalData.italian_comporto.status === 'exceeded' ? 'exception' : 'active'"
           />
           <nz-descriptions nzBordered [nzColumn]="1" nzSize="small">
-            <nz-descriptions-item nzTitle="Window (Months)">{{
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.comporto.windowMonths' | translate">{{
               evalData.italian_comporto.window_months
             }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Max Comporto Days">{{
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.comporto.maxDays' | translate">{{
               evalData.italian_comporto.max_days
             }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Sick Days in Window">{{
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.comporto.sickDays' | translate">{{
               evalData.italian_comporto.sick_days_in_window
             }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Remaining Days">{{
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.comporto.remainingDays' | translate">{{
               evalData.italian_comporto.remaining_days
             }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Status">
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.field.status' | translate">
               <nz-tag [nzColor]="evalData.italian_comporto.status === 'ok' ? 'green' : 'red'">
-                {{ evalData.italian_comporto.status }}
+                {{ 'leaveMgmt.comporto.status.' + evalData.italian_comporto.status | translate }}
               </nz-tag>
             </nz-descriptions-item>
           </nz-descriptions>
@@ -157,24 +161,30 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
 
         <nz-card [nzTitle]="'leaveMgmt.curtailment.title' | translate">
           <nz-descriptions nzBordered [nzColumn]="1" nzSize="small">
-            <nz-descriptions-item nzTitle="Art. 329a CO Base Entitlement">
-              {{ evalData.swiss_curtailment.art329a_base_entitlement_days }} d
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.curtailment.art329a' | translate">
+              {{ evalData.swiss_curtailment.art329a_base_entitlement_days }}
+              {{ 'leaveMgmt.unit.daysShort' | translate }}
             </nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Grace Months (Franchigia)">
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.curtailment.graceMonths' | translate">
               {{ evalData.swiss_curtailment.grace_months }}
             </nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Qualifying Absence Days / Full Months">
-              {{ evalData.swiss_curtailment.qualifying_absence_days }} d ({{
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.curtailment.qualifyingAbsence' | translate">
+              {{ evalData.swiss_curtailment.qualifying_absence_days }}
+              {{ 'leaveMgmt.unit.daysShort' | translate }} ({{
                 evalData.swiss_curtailment.full_absence_months
               }}
-              m)
+              {{ 'leaveMgmt.unit.monthsShort' | translate }})
             </nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Curtailment Fraction (Art. 329b CO)">
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.curtailment.fraction' | translate">
               <nz-tag nzColor="blue">{{ evalData.swiss_curtailment.reduction_fraction }}</nz-tag>
-              (-{{ evalData.swiss_curtailment.reduction_days }} d)
+              (-{{ evalData.swiss_curtailment.reduction_days }}
+              {{ 'leaveMgmt.unit.daysShort' | translate }})
             </nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Net Entitlement">
-              <strong>{{ evalData.swiss_curtailment.net_entitlement_days }} d</strong>
+            <nz-descriptions-item [nzTitle]="'leaveMgmt.curtailment.netEntitlement' | translate">
+              <strong
+                >{{ evalData.swiss_curtailment.net_entitlement_days }}
+                {{ 'leaveMgmt.unit.daysShort' | translate }}</strong
+              >
             </nz-descriptions-item>
           </nz-descriptions>
         </nz-card>
@@ -214,10 +224,10 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
             <tr>
               <th>{{ 'leaveMgmt.field.employee' | translate }}</th>
               <th>{{ 'leaveMgmt.field.country' | translate }}</th>
-              <th nzAlign="right">Days</th>
-              <th nzAlign="right">Hours</th>
+              <th nzAlign="right">{{ 'leaveMgmt.field.days' | translate }}</th>
+              <th nzAlign="right">{{ 'leaveMgmt.field.hours' | translate }}</th>
               <th nzAlign="right">{{ 'leaveMgmt.ledger.curtailment' | translate }}</th>
-              <th>PUC / SUVA / INAIL</th>
+              <th>{{ 'leaveMgmt.field.protocols' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -265,7 +275,7 @@ export class ComportoCurtailmentComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    void this.store.loadDirectory();
+    this.store.loadDirectory().catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
     if (this.canManage()) {
       void this.loadPayroll();
     }
@@ -283,7 +293,7 @@ export class ComportoCurtailmentComponent implements OnInit {
         apply_curtailment: applyCurtailment,
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -295,7 +305,7 @@ export class ComportoCurtailmentComponent implements OnInit {
         country: this.country(),
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 

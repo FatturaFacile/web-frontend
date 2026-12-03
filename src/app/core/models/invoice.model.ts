@@ -2,6 +2,7 @@ import { EbillTransmissionStatus } from './swiss-ebill.model';
 import { QueryFilterParams } from './api.models';
 import { ContactResource } from './client.model';
 import { CustomsOriginType } from './customs-codes.model';
+import type { PaReferenceBlock } from './public-administration.model';
 import {
   DecimalString,
   EnasarcoSettings,
@@ -53,6 +54,15 @@ export interface InvoiceResource {
   incoterm_place?: string | null;
   freight_amount?: number | string | null;
   insurance_amount?: number | string | null;
+  /** Public administration invoicing (issue #285). */
+  pa_cig?: string | null;
+  pa_cup?: string | null;
+  pa_cig_exemption_reason?: string | null;
+  pa_split_payment_exemption?: string | null;
+  pa_reference_block?: PaReferenceBlock | null;
+  pa_reference_id?: string | null;
+  pa_reference_date?: string | null;
+  nso_order_id?: string | null;
 }
 
 export interface InvoiceItemResource {
@@ -72,6 +82,10 @@ export interface InvoiceItemResource {
   fund_applies?: boolean | null;
   competence_start_date?: string | null;
   competence_end_date?: string | null;
+  /** CIG / CUP of the line; empty = the header value applies (issue #285). */
+  pa_cig?: string | null;
+  pa_cup?: string | null;
+  nso_order_line_id?: string | null;
 }
 
 /** GET /sales/invoices/{id} — documented as including contact and items. */
@@ -121,6 +135,8 @@ export interface InvoiceLineItemPayload {
   fund_applies?: boolean;
   competence_start_date?: string | null;
   competence_end_date?: string | null;
+  pa_cig?: string | null;
+  pa_cup?: string | null;
 }
 
 /**
@@ -156,6 +172,14 @@ export interface CreateInvoicePayload {
   withholding?: WithholdingSettings | null;
   enasarco?: EnasarcoSettings | null;
   stamp_duty_charged_to_customer?: boolean | null;
+  /** Public administration invoicing (issue #285); `split_payment` stays omitted for a PA customer unless the user chose it. */
+  pa_cig?: string | null;
+  pa_cup?: string | null;
+  pa_cig_exemption_reason?: string | null;
+  pa_split_payment_exemption?: string | null;
+  pa_reference_block?: PaReferenceBlock | null;
+  pa_reference_id?: string | null;
+  pa_reference_date?: string | null;
 }
 
 /** Query params of `GET /sales/invoices`. */

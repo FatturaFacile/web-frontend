@@ -12,6 +12,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzProgressModule } from 'ng-zorro-antd/progress';
 import { NzSelectModule } from 'ng-zorro-antd/select';
+import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
@@ -23,11 +24,14 @@ import { ProjectPortfolioApiService } from './portfolio-api.service';
 import {
   BaselineVariance,
   BILLING_MODELS,
+  DEFAULT_WORKING_DAYS_MASK,
+  PROJECT_SECTORS,
   PROJECT_STATUSES,
   PROJECT_TYPES,
   Project,
   ProjectBaseline,
   ProjectPayload,
+  ProjectSector,
   ProjectStatus,
   ProjectTemplate,
   ProjectType,
@@ -36,7 +40,11 @@ import {
   BILLING_MODEL_KEYS,
   CIG_PATTERN,
   CUP_PATTERN,
+  daysToMask,
+  maskToDays,
   portfolioKpis,
+  SECTOR_KEYS,
+  WEEKDAY_KEYS,
   PROJECT_TYPE_KEYS,
   STATUS_COLORS,
   STATUS_KEYS,
@@ -64,6 +72,7 @@ type Context = 'IT' | 'CH';
     NzModalModule,
     NzProgressModule,
     NzSelectModule,
+    NzSwitchModule,
     NzSpinModule,
     NzTableModule,
     NzTagModule,
@@ -121,6 +130,11 @@ type Context = 'IT' | 'CH';
       <nz-select data-testid="pf-type-filter" nzAllowClear [nzPlaceHolder]="'PORTFOLIO.FILTER_TYPE' | translate" [ngModel]="typeFilter()" (ngModelChange)="setTypeFilter($event)">
         @for (type of types; track type) {
           <nz-option [nzValue]="type" [nzLabel]="typeKeys[type] | translate" />
+        }
+      </nz-select>
+      <nz-select data-testid="pf-sector-filter" nzAllowClear [nzPlaceHolder]="'PORTFOLIO.SECTOR_ALL' | translate" [ngModel]="sectorFilter()" (ngModelChange)="setSectorFilter($event)">
+        @for (sector of sectors; track sector) {
+          <nz-option [nzValue]="sector" [nzLabel]="sectorKeys[sector] | translate" />
         }
       </nz-select>
       <button nz-button type="button" data-testid="pf-apply" (click)="reload()">{{ 'PORTFOLIO.APPLY' | translate }}</button>
@@ -253,6 +267,30 @@ type Context = 'IT' | 'CH';
                   }
                 </nz-select>
               </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>{{ 'PORTFOLIO.F_SECTOR' | translate }}</nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="sectorType" data-testid="pf-f-sector">
+                  @for (sector of sectors; track sector) {
+                    <nz-option [nzValue]="sector" [nzLabel]="sectorKeys[sector] | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>{{ 'PORTFOLIO.F_WORKING_DAYS' | translate }}</nz-form-label>
+              <nz-form-control>
+                <nz-select formControlName="workingDays" nzMode="multiple" data-testid="pf-f-working-days">
+                  @for (key of weekdayKeys; track key; let index = $index) {
+                    <nz-option [nzValue]="index" [nzLabel]="key | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>{{ 'PORTFOLIO.F_AUTO_SCHEDULE' | translate }}</nz-form-label>
+              <nz-form-control [nzExtra]="'PORTFOLIO.AUTO_SCHEDULE_HINT' | translate"><nz-switch formControlName="autoSchedule" data-testid="pf-f-auto-schedule" /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
               <nz-form-label>{{ 'PORTFOLIO.F_COST_CENTER' | translate }}</nz-form-label>
@@ -417,6 +455,9 @@ export class PortfolioOverviewComponent implements OnInit {
   protected readonly statusColors = STATUS_COLORS;
   protected readonly typeKeys = PROJECT_TYPE_KEYS;
   protected readonly billingKeys = BILLING_MODEL_KEYS;
+  protected readonly sectors = PROJECT_SECTORS;
+  protected readonly sectorKeys = SECTOR_KEYS;
+  protected readonly weekdayKeys = WEEKDAY_KEYS;
 
   readonly projects = signal<Project[]>([]);
   readonly loading = signal(false);
@@ -426,6 +467,7 @@ export class PortfolioOverviewComponent implements OnInit {
   readonly search = signal('');
   readonly statusFilter = signal<ProjectStatus | null>(null);
   readonly typeFilter = signal<ProjectType | null>(null);
+  readonly sectorFilter = signal<ProjectSector | null>(null);
 
   readonly kpis = computed(() => portfolioKpis(this.projects()));
 
@@ -453,6 +495,9 @@ export class PortfolioOverviewComponent implements OnInit {
     targetEndDate: this.fb.control('', [endsNotBefore('startDate')]),
     cupCode: this.fb.control('', [Validators.pattern(CUP_PATTERN)]),
     cigCode: this.fb.control('', [Validators.pattern(CIG_PATTERN)]),
+    sectorType: this.fb.control<ProjectSector>('general'),
+    workingDays: this.fb.control<number[]>(maskToDays(DEFAULT_WORKING_DAYS_MASK)),
+    autoSchedule: this.fb.control(true),
   });
 
   readonly templateForm = this.fb.group({
@@ -488,7 +533,7 @@ export class PortfolioOverviewComponent implements OnInit {
     this.error.set(false);
 
     this.api
-      .portfolio({ status: this.statusFilter(), projectType: this.typeFilter(), search: this.search().trim() })
+      .portfolio({ status: this.statusFilter(), projectType: this.typeFilter(), sectorType: this.sectorFilter(), search: this.search().trim() })
       .subscribe({
         next: (response) => {
           this.projects.set(response.data);
@@ -503,6 +548,11 @@ export class PortfolioOverviewComponent implements OnInit {
 
   setStatusFilter(status: ProjectStatus | null): void {
     this.statusFilter.set(status);
+    this.reload();
+  }
+
+  setSectorFilter(sector: ProjectSector | null): void {
+    this.sectorFilter.set(sector);
     this.reload();
   }
 
@@ -536,6 +586,9 @@ export class PortfolioOverviewComponent implements OnInit {
       targetEndDate: project.targetEndDate ?? '',
       cupCode: project.cupCode ?? '',
       cigCode: project.cigCode ?? '',
+      sectorType: project.sectorType ?? 'general',
+      workingDays: maskToDays(project.workingDaysMask),
+      autoSchedule: project.autoSchedule ?? true,
     });
     this.projectModalOpen.set(true);
   }
@@ -562,6 +615,9 @@ export class PortfolioOverviewComponent implements OnInit {
       targetEndDate: value.targetEndDate || null,
       cupCode: italian && value.cupCode ? value.cupCode.toUpperCase() : null,
       cigCode: italian && value.cigCode ? value.cigCode.toUpperCase() : null,
+      sectorType: value.sectorType,
+      workingDaysMask: daysToMask(value.workingDays),
+      autoSchedule: value.autoSchedule,
     };
     const current = this.editing();
 

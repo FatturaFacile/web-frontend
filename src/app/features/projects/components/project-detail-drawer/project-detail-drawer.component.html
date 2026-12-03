@@ -90,6 +90,11 @@
           <app-base-table [grid]="timesheetsGrid" [columns]="timesheetColumns()" [actionsTemplate]="timesheetActionsTpl" [scroll]="{ x: '900px' }" size="small" exportFileName="project-timesheets" />
         </div>
       </nz-tab>
+      <nz-tab [nzTitle]="'dmsDossier.tab' | translate">
+        <ng-template nzTabContent>
+          <app-entity-dossier entityType="project" [entityId]="project().id" />
+        </ng-template>
+      </nz-tab>
     </nz-tabs>
   </ng-container>
 </nz-modal>

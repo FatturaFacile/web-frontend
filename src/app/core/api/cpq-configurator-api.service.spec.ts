@@ -172,4 +172,18 @@ describe('CpqConfiguratorApiService', () => {
     expect(request.request.params.get('quantity')).toBe('2');
     request.flush(new Blob(['%PDF']));
   });
+
+  it('hands an instance off to production and lists the orders planned from it', () => {
+    const payload = { quantity: 5, planned_start_date: '2027-07-01', sales_order_id: 'so-1' };
+    service.handOffInstanceToProduction('i1', payload).subscribe();
+    const create = httpTesting.expectOne(`${baseUrl}/instances/i1/production-orders`);
+    expect(create.request.method).toBe('POST');
+    expect(create.request.body).toEqual(payload);
+    create.flush({ data: { id: 'h1', order_number: 'MO-1' } });
+
+    service.getInstanceProductionOrders('i1').subscribe();
+    const list = httpTesting.expectOne(`${baseUrl}/instances/i1/production-orders`);
+    expect(list.request.method).toBe('GET');
+    list.flush({ data: [] });
+  });
 });

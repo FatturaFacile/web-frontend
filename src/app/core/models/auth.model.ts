@@ -8,7 +8,7 @@ export interface User {
 }
 
 /** Second factors the API offers at the login challenge (`recovery_code` is the fallback, not a factor to enrol). */
-export type TwoFactorMethod = 'totp' | 'email' | 'sms' | 'webauthn' | 'recovery_code';
+export type TwoFactorMethod = 'totp' | 'email' | 'sms' | 'webauthn' | 'push' | 'recovery_code';
 
 export interface TwoFactorStatus {
   enabled: boolean;
@@ -74,6 +74,8 @@ export interface TwoFactorChallengePayload {
   recovery_code?: string | null;
   email_code?: string | null;
   sms_code?: string | null;
+  /** The approval given on the registered mobile device (see `requestTwoFactorPush`). */
+  push?: { request_id: string };
   webauthn?: TwoFactorWebauthnProof;
   remember_device?: boolean;
   device_name?: string | null;
@@ -102,6 +104,31 @@ export interface SmsCodeDispatch extends EmailCodeDispatch {
 }
 
 /** Answer of `POST /auth/two-factor/challenge/webauthn/options`. */
+/** The push approval opened for a login challenge: the number the user must choose on the phone. */
+export interface TwoFactorPushRequest {
+  request_id: string;
+  /** Two digits (10-99) shown on the sign-in screen and chosen on the phone (number matching). */
+  number: number;
+  expires_in: number;
+}
+
+export type TwoFactorPushState = 'pending' | 'approved' | 'denied' | 'expired';
+
+export interface TwoFactorPushStatus {
+  status: TwoFactorPushState;
+}
+
+/** A mobile device of the user, as listed by `GET /mobile/devices` (the push token is never returned). */
+export interface MobileDevice {
+  id: string;
+  device_id: string;
+  device_name: string | null;
+  platform: string;
+  is_revoked: boolean;
+  push_approval_enabled?: boolean;
+  last_active_at: string | null;
+}
+
 export interface TwoFactorWebauthnOptions {
   ceremony_id: string;
   options: unknown;

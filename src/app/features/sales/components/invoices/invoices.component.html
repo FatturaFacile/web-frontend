@@ -119,6 +119,9 @@
           <li nz-menu-item tabindex="0" (click)="preflightInvoiceId.set(inv.id)" (keydown.enter)="preflightInvoiceId.set(inv.id)" data-testid="sdi-preflight">
             <nz-icon nzType="safety-certificate" /> {{ 'sdiPreflight.menu' | translate }}
           </li>
+          <li nz-menu-item tabindex="0" (click)="paCheckInvoiceId.set(inv.id)" (keydown.enter)="paCheckInvoiceId.set(inv.id)" data-testid="pa-check">
+            <nz-icon nzType="check-circle" /> {{ 'PA.UI.invoice.check_before_send' | translate }}
+          </li>
           <li nz-menu-item tabindex="0" (click)="generateSdiXml(inv)" (keydown.enter)="generateSdiXml(inv)">
             <nz-icon nzType="file-text" /> {{ 'SALES.LBL_GENERA_FATTURAPA_XML' | translate }}
           </li>
@@ -186,7 +189,20 @@
 <app-invoice-form-drawer
   [open]="drawerOpen()"
   [template]="template()"
+  [focusField]="paFocusField()"
   (openChange)="drawerOpen.set($event)"
+  (saved)="facade.reload()"
+/>
+
+<app-pa-invoice-validation-drawer
+  [invoiceId]="paCheckInvoiceId()"
+  (closed)="paCheckInvoiceId.set(null)"
+  (fieldSelected)="fixPaField($event)"
+/>
+
+<app-client-form-drawer
+  [(open)]="contactDrawerOpen"
+  [contact]="contactToFix()"
   (saved)="facade.reload()"
 />
 

@@ -1,3 +1,5 @@
+import type { ApiResponse, LaravelPaginationMeta } from './api.models';
+
 export type DmsDocumentStatus = 'draft' | 'published' | 'archived';
 
 export type DmsRetentionAction = 'archive' | 'delete';
@@ -23,6 +25,16 @@ export interface DmsDocumentResource {
   checked_out_at?: string | null;
   tags?: { id: string; name: string }[];
   metadata?: Record<string, unknown>;
+  /** Confidential documents are only visible to owners, administrators and the roles configured for them. */
+  is_confidential?: boolean;
+  /** Origin of the first file: web, mobile_camera, signature, restore, api. */
+  source?: string;
+  /** Signature state read from the electronic signature envelopes (eIDAS / ZertES). */
+  signature?: DmsSignatureInfo | null;
+  /** Excerpt around the first keyword match of a full-text search. */
+  snippet?: DmsSearchSnippet | null;
+  /** Labels of the records the document is linked to. */
+  link_labels?: DmsLinkLabel[] | null;
   /** Present only when the API embeds it (the list does not yet): `folder_name` and `latest_version` fall back to the folder list and `current_version`. */
   latest_version?: DmsDocumentVersionResource;
   created_at?: string;
@@ -40,6 +52,18 @@ export interface DmsDocumentVersionResource {
   is_attachment_reference?: boolean;
   comment?: string | null;
   uploaded_by?: string | null;
+  /** web, mobile_camera, signature (a signed file), restore (a rollback). */
+  source?: string;
+  /** A signed version is locked for good. */
+  is_locked?: boolean;
+  signature_envelope_id?: string | null;
+  /** Number of the version this one was restored from. */
+  restored_from_version?: number | null;
+  /** The file lives in the encrypted, deduplicated vault. */
+  in_vault?: boolean;
+  capture_metadata?: Record<string, unknown> | null;
+  /** Status of the latest OCR run of this version; null when none ran. */
+  ocr_status?: DmsOcrStatus | null;
   created_at?: string;
 }
 
@@ -318,4 +342,119 @@ export interface DmsPreservationChainStatus {
   chained_packages: number;
   unchained_packages: number;
   packages: DmsPreservationPackageStatus[];
+}
+
+export type DmsSignatureState = 'none' | 'pending' | 'signed' | 'declined' | 'expired' | 'cancelled';
+
+export interface DmsSignatureInfo {
+  status: DmsSignatureState;
+  envelope_id: string | null;
+  /** FES / FEA / FEQ (simple, advanced, qualified). */
+  level: string | null;
+  /** eIDAS or ZertES. */
+  jurisdiction: string | null;
+}
+
+export interface DmsSearchSnippet {
+  source: 'ocr' | 'title' | 'description' | 'metadata';
+  text: string;
+  /** Character ranges of `text` to highlight. */
+  ranges: { start: number; length: number }[];
+}
+
+export interface DmsLinkLabel {
+  id: string;
+  linkable_type: string;
+  linkable_id: string;
+  label: string | null;
+  record_exists: boolean;
+  created_at: string | null;
+}
+
+/** Filters of the full-text search and of the documents of a dossier. */
+export interface DmsSearchParams {
+  q?: string;
+  linkable_type?: string;
+  linkable_id?: string;
+  document_type?: string;
+  folder_id?: string;
+  tags?: string[];
+  date_from?: string;
+  date_to?: string;
+  signature_status?: DmsSignatureState;
+  source?: string;
+  confidential?: boolean;
+  page?: number;
+  per_page?: number;
+}
+
+export interface DmsSearchMeta extends LaravelPaginationMeta {
+  /** Lowercase keywords of the query, used to highlight them. */
+  terms?: string[];
+}
+
+export interface DmsSearchResponse extends ApiResponse<DmsDocumentResource[]> {
+  meta: DmsSearchMeta;
+}
+
+export interface DmsDossierSummary {
+  record: { type: string; id: string };
+  document_count: number;
+  total_bytes: number;
+  confidential_count: number;
+  signed_count: number;
+  pending_signature_count: number;
+  by_type: Record<string, number>;
+  last_activity_at: string | null;
+}
+
+export type DmsDossierUploadStatus = 'created' | 'duplicate' | 'quota_exceeded';
+
+export interface DmsDossierUploadResult {
+  file_name: string;
+  status: DmsDossierUploadStatus;
+  document_id: string | null;
+  existing_document_id: string | null;
+  message: string | null;
+}
+
+export interface DmsDossierUploadOptions {
+  document_type?: string | null;
+  folder_id?: string | null;
+  is_confidential?: boolean;
+  tag_ids?: string[];
+  comment?: string | null;
+  allow_duplicate?: boolean;
+}
+
+export interface DmsStorageUsage {
+  quota_bytes: number | null;
+  physical_bytes: number;
+  logical_bytes: number;
+  saved_bytes: number;
+  available_bytes: number | null;
+  used_ratio: number | null;
+  is_near_limit: boolean;
+  is_full: boolean;
+  blob_count: number;
+  version_count: number;
+}
+
+export interface DmsVersionSummary {
+  version_number: number;
+  original_name: string;
+  mime_type: string | null;
+  size: number;
+  sha256: string;
+  comment: string | null;
+  uploaded_by: string | null;
+  created_at: string | null;
+}
+
+export interface DmsVersionComparison {
+  from: DmsVersionSummary;
+  to: DmsVersionSummary;
+  changes: Record<string, { from: unknown; to: unknown }>;
+  identical_content: boolean;
+  size_delta: number;
 }

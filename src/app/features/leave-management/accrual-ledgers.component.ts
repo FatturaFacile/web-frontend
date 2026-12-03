@@ -48,7 +48,7 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
       <div class="grid grid-cols-1 gap-3 md:grid-cols-5 items-end">
         <div>
           <label class="block text-xs font-medium mb-1" for="ledg-year">{{
-            'leaveMgmt.field.startDate' | translate
+            'leaveMgmt.field.year' | translate
           }}</label>
           <nz-input-number
             id="ledg-year"
@@ -60,7 +60,9 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
           />
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1" for="ledg-month">Month</label>
+          <label class="block text-xs font-medium mb-1" for="ledg-month">{{
+            'leaveMgmt.field.month' | translate
+          }}</label>
           <nz-input-number
             id="ledg-month"
             class="w-full"
@@ -181,7 +183,7 @@ import { DEADLINE_ALERT_COLORS } from './leave-management.util';
               <td>
                 <nz-tag>{{ row.country }}</nz-tag>
               </td>
-              <td>{{ 'leaveMgmt.type.' + row.leave_type | translate }} ({{ row.unit_mode }})</td>
+              <td>{{ 'leaveMgmt.type.' + row.leave_type | translate }} ({{ 'leaveMgmt.unit.' + row.unit_mode | translate }})</td>
               <td nzAlign="right">{{ row.prior_year_carry_over | number: '1.2-2' }}</td>
               <td nzAlign="right">{{ row.accrued_ytd | number: '1.2-2' }}</td>
               <td nzAlign="right">{{ row.curtailment_reduction_ytd | number: '1.2-2' }}</td>
@@ -227,7 +229,7 @@ export class AccrualLedgersComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    void this.store.loadDirectory();
+    this.store.loadDirectory().catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
     void this.reload();
   }
 
@@ -239,7 +241,7 @@ export class AccrualLedgersComponent implements OnInit {
         employee_id: this.employeeId() || undefined,
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -251,10 +253,12 @@ export class AccrualLedgersComponent implements OnInit {
         country: this.country() || undefined,
         employee_id: this.employeeId() || undefined,
       });
-      this.message.success(`${processed}`);
+      this.message.success(
+        this.i18n.translate('leaveMgmt.message.accrualsProcessed', { count: processed }),
+      );
       await this.reload();
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
