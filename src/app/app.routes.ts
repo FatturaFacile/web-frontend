@@ -1882,6 +1882,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'bulk-operations',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('bulk_operations', 'read')],
+    data: { breadcrumb: 'NAV.BULK_OPERATIONS', title: 'PAGE_TITLE.BULK_HISTORY' },
+    loadChildren: () =>
+      import('./features/bulk-operations/bulk-operations.routes').then(
+        (m) => m.BULK_OPERATIONS_ROUTES,
+      ),
+  },
+  {
     path: 'fiduciary-portal',
     canActivate: [authGuard, menuEnabledGuard, moduleGuard('fiduciary_portal', 'read')],
     data: { breadcrumb: 'NAV.FIDUCIARY_PORTAL', title: 'PAGE_TITLE.FIDUCIARY_PORTAL' },
