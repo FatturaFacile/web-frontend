@@ -1,3 +1,4 @@
+import { AiOptOutToggleComponent } from '../../ai-governance/ai-opt-out-toggle.component';
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -47,6 +48,7 @@ interface TimelineEntry {
 @Component({
   selector: 'app-crm-customer-360',
   imports: [
+    AiOptOutToggleComponent,
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
@@ -109,6 +111,10 @@ interface TimelineEntry {
             str(privacy()['regime']).toUpperCase() || 'GDPR'
           }}</nz-descriptions-item>
         </nz-descriptions>
+      </nz-card>
+
+      <nz-card class="c360-card" data-testid="ai-opt-out-card">
+        <ff-ai-opt-out-toggle subjectType="customer" [subjectId]="id" />
       </nz-card>
 
       @if (showEbill) {
