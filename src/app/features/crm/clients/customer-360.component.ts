@@ -23,6 +23,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 import { catchError, forkJoin, of } from 'rxjs';
 import { PageHeaderComponent } from '@shared';
+import { OmnichannelSendActionComponent } from '../../omnichannel/components/omnichannel-send-action.component';
 import { Customer360AddressesComponent } from './customer-360/customer-360-addresses.component';
 import { Customer360ConsentsComponent } from './customer-360/customer-360-consents.component';
 import { Customer360HierarchyComponent } from './customer-360/customer-360-hierarchy.component';
@@ -53,6 +54,7 @@ interface TimelineEntry {
 @Component({
   selector: 'app-crm-customer-360',
   imports: [
+    OmnichannelSendActionComponent,
     EntityDossierComponent,
     DatePipe,
     EbillBadgeComponent,
@@ -82,6 +84,9 @@ interface TimelineEntry {
   template: `
     <app-page-header [title]="name()" [subtitle]="label('CRM.CUSTOMER360.SUBTITLE')" />
     <a nz-button nzType="link" routerLink="/crm/clients">{{ label('CRM.CUSTOMER360.BACK') }}</a>
+    @if (id) {
+      <app-omnichannel-send-action entityType="contact" [entityId]="id" />
+    }
     @if (showEbill && !loading()) {
       <app-ebill-badge [participant]="ebill().ebill_status" [channel]="ebill().ebill_channel_type" />
     }

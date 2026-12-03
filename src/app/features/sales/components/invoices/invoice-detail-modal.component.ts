@@ -17,6 +17,7 @@ import {
 } from '../../../pagopa-ebill-hub/pagopa-ebill-hooks.components';
 import { PAGOPA_EBILL_MODULE } from '../../../pagopa-ebill-hub/pagopa-ebill.util';
 import { downloadBlob, IconActionDirective, ModalActionsDirective, MoneyPipe, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { OmnichannelSendActionComponent } from '../../../omnichannel/components/omnichannel-send-action.component';
 import { RecordHistoryTabComponent } from '../../../settings/pages/audit/record-history-tab.component';
 import { CrossBorderReadinessComponent } from '../../../customs/cross-border/cross-border-readiness.component';
 import { packagingAccess } from '../../../packaging-compliance/packaging.access';
@@ -52,6 +53,7 @@ import { EntityDossierComponent } from '../../../dms/dossier/entity-dossier.comp
     EbillInvoicePanelComponent,
     EbillHubInvoiceStatusComponent,
     PagoPaInvoiceNoticeComponent,
+    OmnichannelSendActionComponent,
   ],
   template: `
     <nz-modal appModalActions

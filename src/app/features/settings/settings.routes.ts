@@ -16,6 +16,13 @@ export const SETTINGS_ROUTES: Routes = [
       import('./settings.component').then((m) => m.SettingsComponent),
   },
   {
+    path: 'omnichannel',
+    canActivate: [moduleGuard('omnichannel', 'write')],
+    data: { breadcrumb: 'NAV.OMNICHANNEL_SETTINGS', titleKey: 'NAV.OMNICHANNEL_SETTINGS' },
+    loadComponent: () =>
+      import('../omnichannel/settings/omnichannel-settings.component').then((m) => m.OmnichannelSettingsComponent),
+  },
+  {
     path: 'profile/delegations',
     data: { breadcrumb: 'workflows.delegations.title', titleKey: 'workflows.delegations.title' },
     loadComponent: () =>
