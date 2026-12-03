@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.steps {
+  margin-bottom: 24px;
+}
+
+.panel {
+  margin-bottom: 16px;
+}
+
+.muted {
+  color: var(--ant-text-color-secondary, rgba(0, 0, 0, 0.45));
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter {
+  min-width: 220px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nav-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.details {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.total-row td {
+  font-weight: 600;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.error-text {
+  color: var(--ant-error-color, #ff4d4f);
+}

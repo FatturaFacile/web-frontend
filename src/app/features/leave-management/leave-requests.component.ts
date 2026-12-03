@@ -25,6 +25,8 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
+import { isOpenForDecision, leaveStatusKey } from './leave-approval.util';
+import { LeaveApprovalPanelComponent } from './leave-approval-panel.component';
 import { LeaveManagementNavComponent } from './leave-management-nav.component';
 import { LeaveManagementStore } from './leave-management.store';
 import {
@@ -59,6 +61,7 @@ import {
     NzTagModule,
     PageHeaderComponent,
     TranslatePipe,
+    LeaveApprovalPanelComponent,
     LeaveManagementNavComponent,
   ],
   template: `
@@ -128,10 +131,10 @@ import {
             <th>{{ 'leaveMgmt.field.leaveType' | translate }}</th>
             <th>{{ 'leaveMgmt.field.startDate' | translate }}</th>
             <th>{{ 'leaveMgmt.field.endDate' | translate }}</th>
-            <th nzAlign="right">Days / Hours</th>
-            <th>PUC / SUVA / INAIL</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th nzAlign="right">{{ 'leaveMgmt.field.daysHours' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.protocols' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.status' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -150,8 +153,8 @@ import {
               <td>{{ row.start_date }}</td>
               <td>{{ row.end_date }}</td>
               <td nzAlign="right">
-                {{ row.requested_days | number: '1.2-2' }}d /
-                {{ row.requested_hours | number: '1.2-2' }}h
+                {{ row.requested_days | number: '1.2-2' }}{{ 'leaveMgmt.unit.daysShort' | translate }} /
+                {{ row.requested_hours | number: '1.2-2' }}{{ 'leaveMgmt.unit.hoursShort' | translate }}
               </td>
               <td>
                 @if (row.inps_medical_certificate_protocol_number) {
@@ -171,12 +174,17 @@ import {
               </td>
               <td>
                 <nz-tag [nzColor]="statusColor(row.status)">
-                  {{ 'leaveMgmt.status.' + row.status | translate }}
+                  {{ statusKey(row.status) | translate }}
                 </nz-tag>
               </td>
               <td>
                 <div class="flex flex-wrap gap-1">
-                  @if (canApprove() && row.status === 'pending_approval' && !row.is_locked) {
+                  @if (row.approval_steps?.length) {
+                    <button nz-button nzSize="small" type="button" data-testid="lm-approval-progress-btn" (click)="progressRow.set(row)">
+                      {{ 'HCM360.APPROVAL_PROGRESS' | translate }}
+                    </button>
+                  }
+                  @if (canApprove() && isOpen(row.status) && !row.is_locked) {
                     <button
                       nz-button
                       nzSize="small"
@@ -198,7 +206,7 @@ import {
                       {{ 'leaveMgmt.action.reject' | translate }}
                     </button>
                   }
-                  @if (row.status === 'pending_approval' || row.status === 'approved') {
+                  @if (isOpen(row.status) || row.status === 'approved') {
                     <button
                       nz-button
                       nzSize="small"
@@ -217,6 +225,19 @@ import {
         </tbody>
       </nz-table>
     </nz-card>
+
+    <nz-drawer
+      [nzVisible]="progressRow() !== null"
+      [nzTitle]="'HCM360.APPROVAL_PROGRESS' | translate"
+      [nzWidth]="480"
+      (nzOnClose)="progressRow.set(null)"
+    >
+      <ng-container *nzDrawerContent>
+        @if (progressRow(); as pr) {
+          <app-leave-approval-panel [request]="pr" [canAct]="canApprove()" (decided)="onDecided()" />
+        }
+      </ng-container>
+    </nz-drawer>
 
     <!-- Standard Leave Request Drawer -->
     <nz-drawer
@@ -298,21 +319,29 @@ import {
               }}</nz-form-label>
               <nz-form-control>
                 <nz-select nzId="req-dur" formControlName="half_day_or_hourly_duration">
-                  <nz-option nzValue="full_day" nzLabel="Full Day" />
-                  <nz-option nzValue="morning" nzLabel="Half Day (Morning)" />
-                  <nz-option nzValue="afternoon" nzLabel="Half Day (Afternoon)" />
-                  <nz-option nzValue="hourly:2.00" nzLabel="2 Hours" />
-                  <nz-option nzValue="hourly:4.00" nzLabel="4 Hours" />
+                  <nz-option nzValue="full_day" [nzLabel]="'leaveMgmt.duration.fullDay' | translate" />
+                  <nz-option
+                    nzValue="morning"
+                    [nzLabel]="'leaveMgmt.duration.halfMorning' | translate"
+                  />
+                  <nz-option
+                    nzValue="afternoon"
+                    [nzLabel]="'leaveMgmt.duration.halfAfternoon' | translate"
+                  />
+                  <nz-option nzValue="hourly:2.00" [nzLabel]="'leaveMgmt.duration.hours2' | translate" />
+                  <nz-option nzValue="hourly:4.00" [nzLabel]="'leaveMgmt.duration.hours4' | translate" />
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
 
             <nz-form-item>
-              <nz-form-label nzFor="req-unit">Unit</nz-form-label>
+              <nz-form-label nzFor="req-unit">{{
+                'leaveMgmt.field.unit' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <nz-select nzId="req-unit" formControlName="duration_unit">
-                  <nz-option nzValue="days" nzLabel="Days" />
-                  <nz-option nzValue="hours" nzLabel="Hours" />
+                  <nz-option nzValue="days" [nzLabel]="'leaveMgmt.unit.days' | translate" />
+                  <nz-option nzValue="hours" [nzLabel]="'leaveMgmt.unit.hours' | translate" />
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
@@ -435,13 +464,13 @@ import {
 
           <nz-form-item>
             <nz-form-label nzFor="sk-puc">{{ 'leaveMgmt.field.puc' | translate }}</nz-form-label>
-            <nz-form-control [nzErrorTip]="'9 chars alphanumeric'">
+            <nz-form-control [nzErrorTip]="'leaveMgmt.hint.pucFormat' | translate">
               <input
                 nz-input
                 id="sk-puc"
                 maxlength="9"
                 formControlName="inps_medical_certificate_protocol_number"
-                placeholder="e.g. PUC123456"
+                [placeholder]="'leaveMgmt.placeholder.puc' | translate"
               />
             </nz-form-control>
           </nz-form-item>
@@ -522,6 +551,8 @@ export class LeaveRequestsComponent implements OnInit {
   protected readonly filterType = signal<string>('');
   protected readonly requestDrawerOpen = signal(false);
   protected readonly sickDrawerOpen = signal(false);
+  /** The request whose approval chain the drawer shows. */
+  protected readonly progressRow = signal<Mod074LeaveRequestRecord | null>(null);
 
   protected readonly canApprove = computed(
     () => this.permissions.canWrite('hr') || this.permissions.canWrite('leave_management'),
@@ -552,7 +583,7 @@ export class LeaveRequestsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.store.loadDirectory();
+    this.store.loadDirectory().catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
     void this.reload();
   }
 
@@ -563,7 +594,7 @@ export class LeaveRequestsComponent implements OnInit {
         leave_type: this.filterType() || undefined,
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -580,7 +611,7 @@ export class LeaveRequestsComponent implements OnInit {
       this.requestDrawerOpen.set(false);
       this.message.success(this.i18n.translate('leaveMgmt.action.newRequest'));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -607,7 +638,7 @@ export class LeaveRequestsComponent implements OnInit {
       this.sickDrawerOpen.set(false);
       this.message.success(this.i18n.translate('leaveMgmt.action.registerSick'));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -619,12 +650,26 @@ export class LeaveRequestsComponent implements OnInit {
       await this.store.decideRequest(row.id, action);
       this.message.success(this.i18n.translate(`leaveMgmt.action.${action}`));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
   protected statusColor(status: LeaveRequestStatusCode): string {
     return STATUS_TAG_COLORS[status] ?? 'default';
+  }
+
+  protected statusKey(status: LeaveRequestStatusCode): string {
+    return leaveStatusKey(status);
+  }
+
+  protected isOpen(status: LeaveRequestStatusCode): boolean {
+    return isOpenForDecision(status);
+  }
+
+  /** A step was decided in the drawer: reload the list (the balance and the status may have moved) and close it. */
+  protected onDecided(): void {
+    this.progressRow.set(null);
+    void this.reload();
   }
 
   protected typeColor(type: LeaveTypeEnum): string {
