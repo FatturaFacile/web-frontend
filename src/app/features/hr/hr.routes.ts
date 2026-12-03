@@ -63,6 +63,13 @@ export const HR_ROUTES: Routes = [
       import('./payroll-compliance/payroll-compliance.component').then((m) => m.PayrollComplianceComponent),
   },
   {
+    path: 'frontier-compliance',
+    canActivate: [moduleGuard('payroll', 'read')],
+    data: { breadcrumb: 'NAV.HR_FRONTIER_COMPLIANCE', title: 'NAV.HR_FRONTIER_COMPLIANCE' },
+    loadComponent: () =>
+      import('./frontier-compliance/frontier-compliance.component').then((m) => m.FrontierComplianceComponent),
+  },
+  {
     path: 'italian-payroll',
     canActivate: [moduleGuard('italian_payroll', 'read')],
     data: { breadcrumb: 'NAV.HR_ITALIAN_PAYROLL', title: 'NAV.HR_ITALIAN_PAYROLL' },

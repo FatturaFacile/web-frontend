@@ -69,6 +69,7 @@ export * from './api/hr-time-api.service';
 export * from './api/payroll-api.service';
 export * from './api/italian-payroll-api.service';
 export * from './api/payroll-compliance-api.service';
+export * from './api/frontier-cross-border-api.service';
 export * from './api/short-time-api.service';
 export * from './api/admin-api.service';
 export * from './api/exports-api.service';

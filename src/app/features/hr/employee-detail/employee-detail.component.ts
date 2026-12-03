@@ -17,6 +17,7 @@ import { EmployeeEditComponent } from './employee-edit.component';
 import { EmployeeContractsComponent } from './employee-contracts.component';
 import { EmployeeDocumentsComponent } from './employee-documents.component';
 import { EmployeeTransferComponent } from './employee-transfer.component';
+import { FrontierProfileCardComponent } from '../frontier-compliance/frontier-profile-card.component';
 
 /** Employee file at `/hr/employees/:id`. */
 @Component({
@@ -37,6 +38,7 @@ import { EmployeeTransferComponent } from './employee-transfer.component';
     EmployeeDocumentsComponent,
     EmployeeTransferComponent,
     EmployeeEditComponent,
+    FrontierProfileCardComponent,
   ],
   template: `
     <app-page-header [title]="employee()?.full_name ?? ('hrmEmp.title' | translate)" />
@@ -66,6 +68,11 @@ import { EmployeeTransferComponent } from './employee-transfer.component';
           <nz-tab [nzTitle]="'hrmEmp.documents' | translate">
             <app-employee-documents [employeeId]="e.id" />
           </nz-tab>
+          @if (canViewFrontier()) {
+            <nz-tab [nzTitle]="'xborder.profile.tab' | translate">
+              <app-frontier-profile-card [employeeId]="e.id" [canWrite]="canWritePayroll()" />
+            </nz-tab>
+          }
         </nz-tabs>
       }
     </nz-card>
@@ -86,6 +93,8 @@ export class EmployeeDetailComponent {
   protected readonly employee = signal<EmployeeResource | null>(null);
   protected readonly loading = signal(true);
   protected readonly canWrite = computed(() => this.permissions.canWrite('hr'));
+  protected readonly canViewFrontier = computed(() => this.permissions.canRead('payroll'));
+  protected readonly canWritePayroll = computed(() => this.permissions.canWrite('payroll'));
 
   constructor() {
     effect(() => {
