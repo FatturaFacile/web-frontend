@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ClientApiService,
   CoreQuote,
+  FxPricingApiService,
   I18nService,
   InventoryApiService,
   PermissionsService,
@@ -45,11 +46,14 @@ describe('CycleQuotesComponent', () => {
     reviseQuote: vi.fn(),
     expireQuotes: vi.fn(),
   };
+  const fxApi = { getDictionary: vi.fn(), evaluateDocument: vi.fn() };
   const message = { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() };
   const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('it') };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    fxApi.getDictionary.mockReturnValue(throwError(() => new Error('no fx pricing')));
+    fxApi.evaluateDocument.mockReturnValue(throwError(() => new Error('no fx pricing')));
     api.getQuotes.mockReturnValue(of(page([quote('draft')])));
     api.getQuote.mockReturnValue(of({ success: true, message: 'ok', data: quote('draft') }));
 
@@ -58,6 +62,7 @@ describe('CycleQuotesComponent', () => {
       providers: [
         provideNzIcons(icons),
         { provide: SalesCycleApiService, useValue: api },
+        { provide: FxPricingApiService, useValue: fxApi },
         { provide: ClientApiService, useValue: { list: vi.fn().mockReturnValue(of(page([]))) } },
         {
           provide: InventoryApiService,
@@ -108,6 +113,22 @@ describe('CycleQuotesComponent', () => {
     api.convertQuoteToOrder.mockReturnValue(throwError(() => error));
     component['convert'](quote('expired'));
     expect(message.error).toHaveBeenCalledWith('The quote has expired');
+  });
+
+  it('maps the refusal of the margin guard (422 margin_below_minimum) to the dictionary text and evaluates the quote again', () => {
+    const refusal = new HttpErrorResponse({
+      status: 422,
+      error: { code: 'margin_below_minimum', detail: 'Margin below the minimum' },
+    });
+    api.convertQuoteToOrder.mockReturnValue(throwError(() => refusal));
+    component['guard'].evaluate('QUOTE', 'q1');
+    fxApi.evaluateDocument.mockClear();
+
+    component['convert'](quote('accepted'));
+
+    expect(message.error).toHaveBeenCalledWith('FXP.ERR.margin_below_minimum');
+    expect(message.error).not.toHaveBeenCalledWith('Margin below the minimum');
+    expect(fxApi.evaluateDocument).toHaveBeenCalledWith('QUOTE', 'q1');
   });
 
   it('creates a new revision', () => {

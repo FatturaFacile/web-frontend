@@ -19,6 +19,7 @@ import {
   InvoiceResource,
   KpiSummary,
 } from '@core';
+import { PluginSlotOutletComponent } from '../plugins/plugin-slot-outlet.component';
 import { PageHeaderComponent, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 
 // Shown instead of 0 so that a missing metric is never mistaken for real data.
@@ -47,6 +48,7 @@ function isFiniteNumber(val: unknown): val is number {
     NzSkeletonModule,
     NzEmptyModule,
     PageHeaderComponent,
+    PluginSlotOutletComponent,
     TranslatePipe,
   ],
   templateUrl: './dashboard.component.html',

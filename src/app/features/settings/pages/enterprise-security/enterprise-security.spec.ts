@@ -18,8 +18,9 @@ const envelope = <T>(data: T) => ({ success: true, message: '', data });
 const policy: SecurityPolicy = {
   password: { min_length: 12, require_mixed_case: true, require_numbers: true, require_symbols: false, check_breached: true, history_count: 3, max_age_days: null },
   lockout: { max_attempts: 5, minutes: 15, backoff: true, max_minutes: 240 },
-  session: { idle_timeout_minutes: null, max_concurrent_sessions: 3 },
-  two_factor: { require_for: 'roles', roles: ['admin'] },
+  session: { idle_timeout_minutes: null, max_concurrent_sessions: 3, absolute_timeout_hours: null },
+  two_factor: { require_for: 'roles', roles: ['admin'], allowed_methods: [], grace_period_hours: 0 },
+  conditional_access: { allowed_countries: [], allowed_ips: [] },
   sso_only: false,
   sso_ready: false,
 };
@@ -97,6 +98,8 @@ describe('enterprise security components', () => {
   const api = {
     getPolicy: vi.fn(),
     updatePolicy: vi.fn(),
+    getPosture: vi.fn(),
+    getMfaReport: vi.fn(),
     getSsoProvider: vi.fn(),
     upsertSsoProvider: vi.fn(),
     refreshSsoDiscovery: vi.fn(),
@@ -114,6 +117,8 @@ describe('enterprise security components', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     api.getPolicy.mockReturnValue(of(envelope(policy)));
+    api.getPosture.mockReturnValue(of(envelope({ score: 40, grade: 'D', categories: [], recommendations: [], mfa_adoption: { enrolled: 0, total: 0, percent: 100, passkey_users: 0 } })));
+    api.getMfaReport.mockReturnValue(of({ success: true, message: '', data: [], meta: { current_page: 1, per_page: 25, total: 0, last_page: 1 } }));
     api.getSsoProvider.mockReturnValue(of(envelope(sso)));
     api.getSamlProvider.mockReturnValue(of(envelope(saml)));
     api.getScimToken.mockReturnValue(of(envelope({ configured: false, token_hint: null, created_at: null, last_used_at: null, expires_at: null })));
@@ -173,7 +178,12 @@ describe('enterprise security components', () => {
     fixture.detectChanges();
 
     const payload = fixture.componentInstance.payload();
-    expect(payload.two_factor).toEqual({ require_for: 'roles', roles: ['admin'] });
+    expect(payload.two_factor).toEqual({
+      require_for: 'roles',
+      roles: ['admin'],
+      allowed_methods: [],
+      grace_period_hours: 0,
+    });
     expect(payload.password?.max_age_days).toBeNull();
 
     fixture.componentInstance.form.controls.two_factor.controls.require_for.setValue('all');

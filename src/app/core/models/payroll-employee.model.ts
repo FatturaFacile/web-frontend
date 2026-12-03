@@ -28,11 +28,15 @@ export interface PayrollEmployeeProfileRecord {
   frontier_regime: 'old' | 'new' | 'not_covered' | null;
   collective_agreement_code: string | null;
   contract_level: string | null;
+  /** CH/LI IBAN for QR bills (valid mod-97, IID 30000-31999). */
+  qr_iban?: string | null;
+  /** Soft checks of `iban`, never a rejection (for example `iban_checksum_invalid`). */
+  iban_warnings?: string[];
 }
 
 /** Every field is optional: the server keeps what is not sent. Decimals are strings. */
 export type PayrollEmployeeProfilePayload = Partial<
-  Omit<PayrollEmployeeProfileRecord, 'employee_id' | 'salary_installments_per_year'>
+  Omit<PayrollEmployeeProfileRecord, 'employee_id' | 'salary_installments_per_year' | 'iban_warnings'>
 > & { salary_installments_per_year?: number };
 
 export interface PayrollInputRecord {

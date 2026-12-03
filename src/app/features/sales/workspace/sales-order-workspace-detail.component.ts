@@ -41,6 +41,7 @@ import {
   WorkspaceOrder,
   WorkspaceOrderLinePayload,
 } from './sales-workspace.models';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 interface DraftLine {
   key: number;
@@ -62,6 +63,7 @@ const ATP_DEBOUNCE_MS = 400;
 @Component({
   selector: 'app-sales-order-workspace-detail',
   imports: [
+    EntityDossierComponent,
     DecimalPipe,
     FormsModule,
     NzAlertModule,
@@ -375,6 +377,14 @@ const ATP_DEBOUNCE_MS = 400;
         <ng-template nzTabContent>
           @if (order(); as o) {
             <app-down-payment-chain [sourceType]="'sales_order'" [sourceId]="o.id" [sourceLabel]="o.order_number" />
+          }
+        </ng-template>
+      </nz-tab>
+
+      <nz-tab [nzTitle]="'dmsDossier.tab' | translate" [nzDisabled]="!order()">
+        <ng-template nzTabContent>
+          @if (order(); as o) {
+            <app-entity-dossier entityType="sales_order" [entityId]="o.id" />
           }
         </ng-template>
       </nz-tab>

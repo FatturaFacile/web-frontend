@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
@@ -22,6 +22,9 @@ import {
   DmsDocumentParams,
   DmsDocumentResource,
   DmsDocumentVersionResource,
+  DmsDossierSummary,
+  DmsDossierUploadOptions,
+  DmsDossierUploadResult,
   DmsExtractionResource,
   DmsFolderResource,
   DmsImportAttachmentRequest,
@@ -29,6 +32,9 @@ import {
   DmsPlaceLegalHoldRequest,
   DmsResolvedLink,
   DmsRetentionPolicyResource,
+  DmsSearchParams,
+  DmsSearchResponse,
+  DmsStorageUsage,
   DmsStoreDocumentRequest,
   DmsStoreFolderRequest,
   DmsStoreRetentionPolicyRequest,
@@ -36,6 +42,7 @@ import {
   DmsTagResource,
   DmsUpdateAiSettingRequest,
   DmsUpdateDocumentRequest,
+  DmsVersionComparison,
   PaginatedResponse,
 } from '../models';
 import { toHttpParams } from '../http/laravel-http.utils';
@@ -172,6 +179,114 @@ export class DmsApiService {
       `${this.base}/dms/documents/${id}/versions`,
       body,
     );
+  }
+
+  // --- DOSSIERS, SEARCH, VERSIONS AND VAULT (issue 210) ---
+  /** Full-text search (keywords inside the OCR text and metadata) with excerpts and filters. */
+  searchDocuments(params: DmsSearchParams): Observable<DmsSearchResponse> {
+    return this.http.get<DmsSearchResponse>(`${this.base}/dms/search`, { params: this.searchParams(params) });
+  }
+
+  /** Aliases of the business records that can hold a digital dossier. */
+  getDossierEntityTypes(): Observable<ApiResponse<string[]>> {
+    return this.http.get<ApiResponse<string[]>>(`${this.base}/dms/dossiers`);
+  }
+
+  getDossierDocuments(type: string, id: string, params: DmsSearchParams = {}): Observable<DmsSearchResponse> {
+    return this.http.get<DmsSearchResponse>(`${this.base}/dms/dossiers/${type}/${id}/documents`, {
+      params: this.searchParams(params),
+    });
+  }
+
+  getDossierSummary(type: string, id: string): Observable<ApiResponse<DmsDossierSummary>> {
+    return this.http.get<ApiResponse<DmsDossierSummary>>(`${this.base}/dms/dossiers/${type}/${id}/summary`);
+  }
+
+  /**
+   * Uploads one file into a dossier. The events carry the upload progress; the final response lists the file as
+   * created, duplicate (already stored) or quota_exceeded.
+   */
+  uploadToDossier(
+    type: string,
+    id: string,
+    file: File,
+    options: DmsDossierUploadOptions = {},
+  ): Observable<HttpEvent<ApiResponse<DmsDossierUploadResult[]>>> {
+    const body = new FormData();
+    body.append('files[]', file, file.name);
+    if (options.document_type) {
+      body.append('document_type', options.document_type);
+    }
+    if (options.folder_id) {
+      body.append('folder_id', options.folder_id);
+    }
+    if (options.comment) {
+      body.append('comment', options.comment);
+    }
+    if (options.is_confidential !== undefined) {
+      body.append('is_confidential', options.is_confidential ? '1' : '0');
+    }
+    if (options.allow_duplicate) {
+      body.append('allow_duplicate', '1');
+    }
+    for (const tagId of options.tag_ids ?? []) {
+      body.append('tag_ids[]', tagId);
+    }
+    return this.http.post<ApiResponse<DmsDossierUploadResult[]>>(
+      `${this.base}/dms/dossiers/${type}/${id}/documents`,
+      body,
+      { observe: 'events', reportProgress: true },
+    );
+  }
+
+  /** Rolls a document back: the old file becomes a new head version. */
+  restoreVersion(
+    id: string,
+    versionId: string,
+    comment?: string | null,
+  ): Observable<ApiResponse<DmsDocumentVersionResource>> {
+    return this.http.post<ApiResponse<DmsDocumentVersionResource>>(
+      `${this.base}/dms/documents/${id}/versions/${versionId}/restore`,
+      comment ? { comment } : {},
+    );
+  }
+
+  compareVersions(id: string, from: number, to: number): Observable<ApiResponse<DmsVersionComparison>> {
+    return this.http.get<ApiResponse<DmsVersionComparison>>(`${this.base}/dms/documents/${id}/versions/compare`, {
+      params: new HttpParams().set('from', from).set('to', to),
+    });
+  }
+
+  /** The file of a version for inline display (PDF and images). */
+  previewVersion(id: string, versionId: string): Observable<Blob> {
+    return this.http.get(`${this.base}/dms/documents/${id}/versions/${versionId}/preview`, {
+      responseType: 'blob',
+    });
+  }
+
+  getStorageUsage(): Observable<ApiResponse<DmsStorageUsage>> {
+    return this.http.get<ApiResponse<DmsStorageUsage>>(`${this.base}/dms/storage`);
+  }
+
+  updateStorageQuota(quotaBytes: number | null): Observable<ApiResponse<DmsStorageUsage>> {
+    return this.http.put<ApiResponse<DmsStorageUsage>>(`${this.base}/dms/storage`, { quota_bytes: quotaBytes });
+  }
+
+  private searchParams(params: DmsSearchParams): HttpParams {
+    let result = new HttpParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value === undefined || value === null || value === '') {
+        continue;
+      }
+      if (Array.isArray(value)) {
+        for (const item of value) {
+          result = result.append(`${key}[]`, String(item));
+        }
+      } else {
+        result = result.set(key, String(value));
+      }
+    }
+    return result;
   }
 
   downloadVersion(id: string, versionId: string): Observable<Blob> {

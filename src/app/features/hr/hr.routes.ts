@@ -6,7 +6,23 @@ export const HR_ROUTES: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'employees',
+    redirectTo: 'dashboard',
+  },
+  {
+    path: 'dashboard',
+    canActivate: [moduleGuard('hr', 'read')],
+    data: { breadcrumb: 'NAV.HR_DASHBOARD', title: 'PAGE_TITLE.HR_DASHBOARD' },
+    loadComponent: () =>
+      import('./hcm-dashboard/hcm-dashboard.component').then((m) => m.HcmDashboardComponent),
+  },
+  {
+    path: 'payroll-reconciliation',
+    canActivate: [moduleGuard('hr', 'read')],
+    data: { breadcrumb: 'NAV.HR_PAYROLL_RECONCILIATION', title: 'PAGE_TITLE.HR_PAYROLL_RECONCILIATION' },
+    loadComponent: () =>
+      import('./payroll-reconciliation/payroll-reconciliation.component').then(
+        (m) => m.PayrollReconciliationComponent,
+      ),
   },
   {
     path: 'employees',
@@ -61,6 +77,13 @@ export const HR_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.HR_PAYROLL_COMPLIANCE', title: 'NAV.HR_PAYROLL_COMPLIANCE' },
     loadComponent: () =>
       import('./payroll-compliance/payroll-compliance.component').then((m) => m.PayrollComplianceComponent),
+  },
+  {
+    path: 'frontier-compliance',
+    canActivate: [moduleGuard('payroll', 'read')],
+    data: { breadcrumb: 'NAV.HR_FRONTIER_COMPLIANCE', title: 'NAV.HR_FRONTIER_COMPLIANCE' },
+    loadComponent: () =>
+      import('./frontier-compliance/frontier-compliance.component').then((m) => m.FrontierComplianceComponent),
   },
   {
     path: 'italian-payroll',

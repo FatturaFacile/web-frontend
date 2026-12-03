@@ -14,6 +14,9 @@ export interface ContactAddress {
   city: string;
   state_canton?: string | null;
   country: string;
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
 }
 
 /** Contact (client/supplier) as exchanged with `/crm/contacts`. */
@@ -22,6 +25,9 @@ export interface ContactResource {
   type: ContactType;
   legal_type?: ContactLegalType | null;
   country: string;
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
   /** Language the contact receives documents in (frozen on a document when it is created). */
   document_language?: string | null;
   company_name: string | null;
@@ -40,7 +46,18 @@ export interface ContactResource {
   ebill_opt_in_preferred?: boolean;
   eori_number?: string | null;
   default_incoterm?: string | null;
+  /** 7 characters for a private recipient, 6 (Codice Univoco Ufficio of IPA) for a public administration. */
   sdi_code: string | null;
+  /** Public administration invoicing (issue #285). */
+  is_public_administration?: boolean;
+  is_healthcare_entity?: boolean;
+  /** Read-only: set by the IPA verification. */
+  ipa_office_name?: string | null;
+  ipa_administration_name?: string | null;
+  ipa_status?: 'verified' | 'not_found' | 'inactive' | 'unavailable' | null;
+  ipa_verified_at?: string | null;
+  /** PEPPOL endpoint of the entity for the NSO orders (`0201:ABC123`). */
+  nso_endpoint_id?: string | null;
   /** Parent company of the corporate hierarchy. */
   parent_id?: string | null;
   hierarchy_type?: HierarchyType | null;
@@ -55,7 +72,16 @@ export interface ContactResource {
 }
 
 /** Body of `POST`/`PUT /crm/contacts`. */
-export type ContactPayload = Omit<ContactResource, 'id' | 'addresses'>;
+export type ContactPayload = Omit<
+  ContactResource,
+  | 'id'
+  | 'addresses'
+  | 'custom_fields_display'
+  | 'ipa_office_name'
+  | 'ipa_administration_name'
+  | 'ipa_status'
+  | 'ipa_verified_at'
+>;
 export type CreateContactPayload = ContactPayload;
 export type UpdateContactPayload = Partial<ContactPayload>;
 

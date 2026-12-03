@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit } from '@angular/core';
+import { Component, inject, input, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -14,8 +14,9 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { CoreDocumentLine, CoreDocumentLinePayload } from '@core';
+import { CoreDocumentLine, CoreDocumentLinePayload, SupPromoteResult } from '@core';
 import { IconActionDirective, TranslatePipe } from '@shared';
+import { SupplierCatalogPickerComponent } from '../../../supplier-catalog/supplier-catalog-picker.component';
 import { SalesLookupsService } from './sales-lookups.service';
 
 export const DECIMAL_PATTERN = /^\d+(\.\d{1,4})?$/;
@@ -93,7 +94,7 @@ export function linesToPayload(lines: FormArray<LineGroup>): CoreDocumentLinePay
 @Component({
   selector: 'app-document-lines-editor',
   styleUrl: './document-lines-editor.component.scss',
-  imports: [IconActionDirective, ReactiveFormsModule, NzButtonModule, NzIconModule, NzInputModule, NzSelectModule, TranslatePipe],
+  imports: [IconActionDirective, ReactiveFormsModule, NzButtonModule, NzIconModule, NzInputModule, NzSelectModule, SupplierCatalogPickerComponent, TranslatePipe],
   template: `
     <div class="lines" role="group" [attr.aria-label]="'SC.LINES.TITLE' | translate">
       @for (line of lines().controls; track line; let i = $index) {
@@ -160,7 +161,13 @@ export function linesToPayload(lines: FormArray<LineGroup>): CoreDocumentLinePay
         </div>
       }
       <button nz-button appIconAction="add" nzType="dashed" type="button" (click)="add()"></button>
+      <button nz-button nzType="dashed" type="button" data-test="search-supplier-catalog" (click)="catalogOpen.set(true)">
+        {{ 'SUPCAT.UI.picker.open' | translate }}
+      </button>
     </div>
+    @if (catalogOpen()) {
+      <app-supplier-catalog-picker [visible]="true" (closed)="catalogOpen.set(false)" (promoted)="addFromCatalog($event)" />
+    }
   `,
 })
 export class DocumentLinesEditorComponent implements OnInit {
@@ -170,6 +177,8 @@ export class DocumentLinesEditorComponent implements OnInit {
   readonly lines = input.required<FormArray<LineGroup>>();
   /** Stricter rules of the lines this editor adds (see `LineGroupOptions`). */
   readonly lineOptions = input<LineGroupOptions>({});
+  /** The "search the virtual supplier catalogue" modal: an article picked there is promoted to a product just in time. */
+  protected readonly catalogOpen = signal(false);
 
   ngOnInit(): void {
     this.lookups.load();
@@ -183,6 +192,36 @@ export class DocumentLinesEditorComponent implements OnInit {
     if (this.lines().length > 1) {
       this.lines().removeAt(index);
     }
+  }
+
+  /** Adds a line for a product promoted from the virtual supplier catalogue and makes the product selectable in every line. */
+  addFromCatalog(product: SupPromoteResult): void {
+    this.lookups.products.update((products) =>
+      products.some((current) => current.id === product.product_id)
+        ? products
+        : [
+            {
+              id: product.product_id,
+              sku: product.sku,
+              barcode: product.barcode,
+              name: product.name,
+              unit_measure: product.unit_measure,
+              cost_price: product.cost_price,
+              sale_price: product.sale_price,
+              tax_rate: product.tax_rate,
+            },
+            ...products,
+          ],
+    );
+
+    this.lines().push(
+      createLineGroup(this.fb, {
+        product_id: product.product_id,
+        description: product.name,
+        unit_price: String(product.sale_price),
+        tax_rate: String(product.tax_rate),
+      }, this.lineOptions()),
+    );
   }
 
   /** Fills description and net price from the catalog when a product is picked. */

@@ -33,6 +33,64 @@ export interface EmployeeResource {
   is_locked?: boolean;
   equipment_assigned?: unknown;
   created_at?: string;
+  /** Linked login user (time tracking and the time bank are keyed on it); only present when the API exposes it. */
+  user_id?: string | null;
+  is_eu_eea_ch_citizen?: boolean | null;
+  /** Current suspension or parental leave period. */
+  status_period?: EmployeeStatusPeriod | null;
+  /** On the detail endpoint only. */
+  emergency_contacts?: EmployeeEmergencyContact[];
+  residence_permits?: EmployeeResidencePermit[];
+  /** Read-through of the payroll profile; present only with the Payroll module. */
+  swiss_permit?: EmployeeSwissPermit | null;
+}
+
+export interface EmployeeStatusPeriod {
+  started_on: string | null;
+  ends_on: string | null;
+  reason: string | null;
+  previous_status: string | null;
+}
+
+export interface EmployeeEmergencyContact {
+  id: string;
+  employee_id: string;
+  name: string;
+  relationship: string | null;
+  phone: string;
+  alternate_phone: string | null;
+  email: string | null;
+  priority: number;
+  notes: string | null;
+}
+
+export type ResidencePermitType =
+  | 'employment'
+  | 'self_employment'
+  | 'family_reasons'
+  | 'study'
+  | 'research'
+  | 'eu_long_term'
+  | 'eu_blue_card'
+  | 'other';
+
+export interface EmployeeResidencePermit {
+  id: string;
+  employee_id: string;
+  permit_type: ResidencePermitType;
+  permit_number: string | null;
+  issued_on: string | null;
+  expires_on: string | null;
+  renewal_requested: boolean;
+  renewal_requested_on: string | null;
+  is_expired: boolean;
+  notes: string | null;
+}
+
+export interface EmployeeSwissPermit {
+  type: string | null;
+  number: string | null;
+  valid_until: string | null;
 }
 
 export interface HireEmployeePayload {

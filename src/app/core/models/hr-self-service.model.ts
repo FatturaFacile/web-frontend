@@ -97,6 +97,13 @@ export interface EmployeeDocumentResource {
   visible_to_employee: boolean;
   status: string;
   created_at: string | null;
+  /** Versions exist for contract, amendment and payslip documents only. */
+  version?: number;
+  version_group_id?: string | null;
+  supersedes_id?: string | null;
+  is_current?: boolean;
+  checksum_sha256?: string | null;
+  uploaded_by?: string | null;
 }
 
 export type LeaveCategory =

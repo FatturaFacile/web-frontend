@@ -103,9 +103,9 @@ import { SELF_INVOICE_DOC_TYPES } from './esterometro.util';
             <div>
               <label for="si-reg-trigger">{{ 'ESTEROMETRO.FORM.REGULARIZATION_TRIGGER' | translate }}</label>
               <nz-select nzId="si-reg-trigger" style="width:100%;" [(ngModel)]="regularizationTrigger">
-                <nz-option nzValue="omitted_4_months" nzLabel="Omessa fattura oltre 4 mesi" />
-                <nz-option nzValue="irregular_30_days" nzLabel="Fattura irregolare entro 30 giorni" />
-                <nz-option nzValue="manual" nzLabel="Regolarizzazione manuale" />
+                <nz-option nzValue="omitted_4_months" [nzLabel]="'ESTEROMETRO.FORM.TRIGGER_OMITTED_4_MONTHS' | translate" />
+                <nz-option nzValue="irregular_30_days" [nzLabel]="'ESTEROMETRO.FORM.TRIGGER_IRREGULAR_30_DAYS' | translate" />
+                <nz-option nzValue="manual" [nzLabel]="'ESTEROMETRO.FORM.TRIGGER_MANUAL' | translate" />
               </nz-select>
             </div>
           }
@@ -234,7 +234,7 @@ export class SelfInvoiceFormModalComponent {
       this.created.emit(res.data);
       this.closed.emit();
     } catch (err: unknown) {
-      this.message.error(err instanceof Error ? err.message : 'Save failed');
+      this.message.error(err instanceof Error ? err.message : this.translate.instant('ESTEROMETRO.ERRORS.SAVE_FAILED'));
     } finally {
       this.saving.set(false);
     }

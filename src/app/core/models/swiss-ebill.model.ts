@@ -268,3 +268,17 @@ export interface EbillKpi {
 }
 
 export type EbillDashboard = Record<EbillKpiStage, EbillKpi>;
+
+/** An eBill issuer (`EbillSettingResource`): a billing entity with its own biller enrollment; the invoice references it by `issuer_setting_id`. */
+export interface EbillIssuer extends EbillSettings {
+  issuer_name: string | null;
+  is_default: boolean;
+}
+
+/** What the issuer form sends to `POST swiss-ebill/issuers` (`SaveEbillIssuerRequest`). */
+export interface EbillIssuerPayload {
+  issuer_name: string;
+  biller_id: string | null;
+  provider: EbillProvider;
+  ebill_enabled: boolean;
+}

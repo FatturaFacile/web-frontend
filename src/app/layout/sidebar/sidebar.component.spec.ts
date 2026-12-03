@@ -39,6 +39,12 @@ describe('menu availability', () => {
     }
   });
 
+  it('enables the fiscal engine menus (multi-branch, tax engine, tax payments, pagoPA/eBill, crisis monitoring)', () => {
+    for (const route of ['/multi-branch', '/multi-branch/branches', '/multi-branch/art36', '/tax-engine', '/tax-engine/simulator', '/tax-payments/f24', '/tax-payments/swiss', '/fiscal/pagopa-ebill', '/crisis-monitoring', '/accounting/tax/stamp-duty', '/accounting/tax/withholdings', '/accounting/tax/enasarco']) {
+      expect(isMenuRouteTested(route)).toBe(true);
+    }
+  });
+
   it('searches without caring about case and accents', () => {
     expect(normalizeMenuSearch('  Contabilità ')).toBe('contabilita');
     expect(normalizeMenuSearch('Übersicht')).toBe('ubersicht');

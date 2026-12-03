@@ -163,6 +163,7 @@
   }
 </ng-template>
 <ng-template #quoteActionsTpl let-q>
+  <app-omnichannel-send-action entityType="quote" [entityId]="q.id" [showStatus]="false" />
   @if (q.status === 'draft') {
     <button nz-button nzType="link" nzSize="small" (click)="submitQuoteForApproval(q.id)">
       <nz-icon nzType="send" /> {{ 'SALES.LBL_INVIA_APPR' | translate }}
@@ -188,6 +189,7 @@
   }
 </ng-template>
 <ng-template #orderActionsTpl let-o>
+  <app-omnichannel-send-action entityType="sales_order" [entityId]="o.id" [showStatus]="false" />
   @if (o.status === 'confirmed') {
     <button nz-button nzType="link" nzSize="small" (click)="approveOrder(o.id)">
       <nz-icon nzType="check" /> {{ 'SALES.LBL_APPROVA' | translate }}

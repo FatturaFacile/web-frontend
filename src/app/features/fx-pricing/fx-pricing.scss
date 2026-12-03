@@ -1,0 +1,270 @@
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: var(--text-secondary, rgba(0, 0, 0, 0.65));
+  font-size: 12px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+
+  .grow {
+    flex: 1 1 260px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    color: var(--text-secondary, rgba(0, 0, 0, 0.65));
+  }
+
+  &.inline {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  nz-input-number,
+  nz-select,
+  nz-date-picker {
+    width: 100%;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 16px;
+
+  &.single {
+    grid-template-columns: 1fr;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px 16px;
+  margin: 8px 0 16px;
+
+  dt {
+    font-size: 12px;
+    color: var(--text-secondary, rgba(0, 0, 0, 0.65));
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.banner {
+  margin-bottom: 16px;
+}
+
+.banner-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+// Live rounding tester.
+.tester {
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+
+  h4 {
+    margin: 0 0 8px;
+  }
+
+  .tester-result {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px 16px;
+    margin-top: 12px;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+
+    .label {
+      font-size: 12px;
+      color: var(--text-secondary, rgba(0, 0, 0, 0.65));
+    }
+
+    .value {
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+// Corridor bar: the bounds and the reference and the latest spot rate.
+.corridor-bounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+// Rows of the items table and of the margin guard.
+.row-breached > td {
+  background: #fff1f0;
+}
+
+.row-override > td:first-child {
+  box-shadow: inset 3px 0 0 #faad14;
+}
+
+.row-no-base > td {
+  color: var(--text-secondary, rgba(0, 0, 0, 0.45));
+}
+
+.price-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.price-input {
+  width: 130px;
+}
+
+.margin-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-color, #1677ff);
+    outline-offset: 2px;
+  }
+}
+
+.breakdown {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  max-width: 360px;
+
+  dt {
+    color: var(--text-secondary, rgba(0, 0, 0, 0.65));
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Tier editor of a rounding profile.
+.tier-row {
+  display: grid;
+  grid-template-columns: 110px 110px minmax(180px, 1fr) 110px 100px 150px auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 8px;
+}
+
+// Wizard.
+.wizard-steps {
+  margin-bottom: 24px;
+}
+
+.wizard-body {
+  min-height: 220px;
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .tier-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

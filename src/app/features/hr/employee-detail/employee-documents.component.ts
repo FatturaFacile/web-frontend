@@ -24,6 +24,8 @@ import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { reportHttpError, saveBlob } from '../shared/hr-http.util';
+import { isVersionedDocument } from './employee-360.utils';
+import { DocumentVersionsDrawerComponent } from './document-versions-drawer.component';
 
 /** Personnel file: documents with health flag, visibility to the employee and retention date. */
 @Component({
@@ -34,6 +36,7 @@ import { reportHttpError, saveBlob } from '../shared/hr-http.util';
     IconActionDirective,
     ModalActionsDirective,
     DatePipe,
+    DocumentVersionsDrawerComponent,
     ReactiveFormsModule,
     NzButtonModule,
     NzCheckboxModule,
@@ -91,6 +94,8 @@ export class EmployeeDocumentsComponent {
   });
   protected readonly saving = signal(false);
   protected readonly formOpen = signal(false);
+  /** The document whose version history is open. */
+  protected readonly versionsOf = signal<EmployeeDocumentResource | null>(null);
   protected readonly file = signal<File | null>(null);
   protected readonly fileMissing = signal(false);
   protected readonly typeOptions = EMPLOYEE_DOCUMENT_TYPES;
@@ -108,6 +113,10 @@ export class EmployeeDocumentsComponent {
 
   protected reload(): void {
     this.grid.reload();
+  }
+
+  protected isVersioned(doc: EmployeeDocumentResource): boolean {
+    return isVersionedDocument(doc.document_type);
   }
 
   protected openForm(): void {

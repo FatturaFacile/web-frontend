@@ -16,6 +16,19 @@ export const SETTINGS_ROUTES: Routes = [
       import('./settings.component').then((m) => m.SettingsComponent),
   },
   {
+    path: 'omnichannel',
+    canActivate: [moduleGuard('omnichannel', 'write')],
+    data: { breadcrumb: 'NAV.OMNICHANNEL_SETTINGS', titleKey: 'NAV.OMNICHANNEL_SETTINGS' },
+    loadComponent: () =>
+      import('../omnichannel/settings/omnichannel-settings.component').then((m) => m.OmnichannelSettingsComponent),
+  },
+  {
+    // Voice assistants (Mod 121): the settings live with the feature, this keeps them reachable from the settings area.
+    path: 'voice-assistant',
+    pathMatch: 'full',
+    redirectTo: '/voice-assistant/settings',
+  },
+  {
     path: 'profile/delegations',
     data: { breadcrumb: 'workflows.delegations.title', titleKey: 'workflows.delegations.title' },
     loadComponent: () =>
@@ -209,6 +222,13 @@ export const SETTINGS_ROUTES: Routes = [
     data: { breadcrumb: 'AI_COG.SETTINGS_TITLE', title: 'AI_COG.SETTINGS_TITLE' },
     loadComponent: () =>
       import('../ai-cognitive/ai-settings-page.component').then((m) => m.AiSettingsPageComponent),
+  },
+  {
+    path: 'ai-orchestrator',
+    canActivate: [moduleGuard('ai_orchestrator', 'read')],
+    data: { breadcrumb: 'AI_ORCH.NAV', title: 'AI_ORCH.TITLE' },
+    loadChildren: () =>
+      import('../ai-orchestrator/ai-orchestrator.routes').then((m) => m.AI_ORCHESTRATOR_ROUTES),
   },
   {
     path: 'tags',

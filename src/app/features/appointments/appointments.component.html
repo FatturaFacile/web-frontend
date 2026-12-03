@@ -294,6 +294,7 @@
       }
 
       <div class="drawer-actions">
+        <app-omnichannel-send-action entityType="appointment" [entityId]="app.id" />
         @if (!app.cancelled_at && !app.service_report_id) {
           <button nz-button nzType="primary" (click)="convertToServiceReport(app)">
             <span nz-icon nzType="form"></span>

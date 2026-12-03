@@ -18,6 +18,11 @@ export const ASSOCIATIONS_ROUTES: Routes = [
     loadComponent: () =>
       import('./associations.component').then((m) => m.AssociationsComponent),
   },
+  {
+    path: 'nonprofit',
+    data: { breadcrumb: 'NAV.NONPROFIT' },
+    loadChildren: () => import('./nonprofit/nonprofit.routes').then((m) => m.NONPROFIT_ROUTES),
+  },
   associationRoute('memberships', 'Tessere & Soci', ASSOC_MEMBERSHIPS_PAGE),
   {
     path: 'members/:id',

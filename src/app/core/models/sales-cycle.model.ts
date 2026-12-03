@@ -49,6 +49,9 @@ export interface CoreQuote {
   superseded_at?: string | null;
   signed_by?: string | null;
   items?: CoreDocumentLine[];
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
 }
 
 export interface CoreDocumentLinePayload {
@@ -69,6 +72,7 @@ export interface CoreQuotePayload {
   valid_until?: string | null;
   status?: 'draft' | 'sent' | 'accepted' | 'rejected' | 'expired';
   custom_text?: string | null;
+  custom_fields?: Record<string, unknown>;
 }
 
 export interface QuoteRevisionPayload {
@@ -233,6 +237,9 @@ export interface CoreDeliveryNote {
   tracking_number?: string | null;
   shipping_address?: string | null;
   items?: CoreDocumentLine[];
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
 }
 
 export interface DeliveryNoteLinePayload {
@@ -417,6 +424,8 @@ export interface SalesListFilterParams {
   page?: number;
   per_page?: number;
   search?: string;
+  /** Custom field filters (Mod 010), `cf_filter[key]=operator:value`. */
+  cf_filter?: Record<string, string>;
 }
 
 export interface SalesOrderLineFilterParams {

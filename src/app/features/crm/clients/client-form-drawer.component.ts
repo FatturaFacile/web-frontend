@@ -29,10 +29,14 @@ import {
 import {
   FISCAL_ERRORS,
   fiscalCodeValidator,
-  sdiCodeValidator,
   swissUidValidator,
   vatNumberValidator,
 } from './fiscal-validators';
+import { nsoEndpointValidator, recipientCodeValidator } from '../../public-administration/pa-codes';
+import { buildContactPaPayload, contactPaValues, PaContactControls } from '../../public-administration/pa-contact.form';
+import { PaContactSectionComponent } from '../../public-administration/pa-contact-section.component';
+import { DynamicCustomFieldsComponent } from '../../custom-fields/dynamic-custom-fields.component';
+import { CfValues, valuesToSave } from '../../custom-fields/custom-fields.util';
 
 interface TextField {
   key:
@@ -68,6 +72,8 @@ const nullable = (v: string): string | null => v.trim() || null;
     NzButtonModule,
     TranslatePipe,
     ViesVerifyComponent,
+    PaContactSectionComponent,
+    DynamicCustomFieldsComponent,
   ],
   templateUrl: './client-form-drawer.component.html',
 })
@@ -86,6 +92,11 @@ export class ClientFormDrawerComponent {
   readonly submitted = signal(false);
   /** The address is optional, but once one of its fields is filled street, postal code and city are required. */
   readonly addressStarted = signal(false);
+  /** Custom fields of the customer (Mod 010): values, display labels, standard fields read by the rules and validity. */
+  readonly customFields = signal<CfValues>({});
+  readonly customDisplay = signal<Record<string, unknown>>({});
+  readonly customContext = signal<CfValues>({});
+  readonly customValid = signal(true);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly legalTypeOptions: { label: string; value: ContactLegalType }[] = [
@@ -127,6 +138,10 @@ export class ClientFormDrawerComponent {
   private readonly country = (): string =>
     (this.form as typeof this.form | undefined)?.controls.country.value ?? '';
 
+  /** Public administration customers have a 6-character recipient code (Codice Univoco Ufficio of IPA). */
+  private readonly isPublicAdministration = (): boolean =>
+    (this.form as typeof this.form | undefined)?.controls.is_public_administration.value ?? false;
+
   readonly form = this.fb.group({
     type: this.fb.control<ContactType>('client', Validators.required),
     legal_type: this.fb.control<ContactLegalType>('company', Validators.required),
@@ -139,7 +154,10 @@ export class ClientFormDrawerComponent {
     vat_number: this.fb.control('', [Validators.maxLength(30), vatNumberValidator(this.country)]),
     fiscal_code: this.fb.control('', [Validators.maxLength(16), fiscalCodeValidator(this.country)]),
     uid_number: this.fb.control('', [Validators.maxLength(20), swissUidValidator]),
-    sdi_code: this.fb.control('', [Validators.maxLength(7), sdiCodeValidator]),
+    sdi_code: this.fb.control('', [Validators.maxLength(7), recipientCodeValidator(this.isPublicAdministration)]),
+    is_public_administration: this.fb.control(false),
+    is_healthcare_entity: this.fb.control(false),
+    nso_endpoint_id: this.fb.control('', [Validators.maxLength(60), nsoEndpointValidator]),
     pec: this.fb.control('', [Validators.email, Validators.maxLength(255)]),
     iban: this.fb.control('', [Validators.maxLength(34)]),
     qr_iban: this.fb.control('', [Validators.maxLength(34)]),
@@ -153,7 +171,20 @@ export class ClientFormDrawerComponent {
     }),
   });
 
+  /** Controls the public administration section edits. */
+  readonly paControls: PaContactControls = {
+    sdi_code: this.form.controls.sdi_code,
+    is_public_administration: this.form.controls.is_public_administration,
+    is_healthcare_entity: this.form.controls.is_healthcare_entity,
+    nso_endpoint_id: this.form.controls.nso_endpoint_id,
+  };
+
   constructor() {
+    // The recipient code is 6 characters for a public administration and 7 otherwise.
+    this.form.controls.is_public_administration.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.sdi_code.updateValueAndValidity({ emitEvent: false }));
+
     // The VAT number and the fiscal code rules depend on the country.
     this.form.controls.country.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.form.controls.vat_number.updateValueAndValidity({ emitEvent: false });
@@ -169,11 +200,17 @@ export class ClientFormDrawerComponent {
       .subscribe(() => this.syncLegalTypeValidators());
     this.syncLegalTypeValidators();
 
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) =>
+      this.customContext.set({ type: value.type, legal_type: value.legal_type, country: value.country, company_name: value.company_name, first_name: value.first_name, last_name: value.last_name, email: value.email, payment_terms_days: value.payment_terms_days }),
+    );
+
     effect(() => {
       if (!this.open()) {
         return;
       }
       const c = this.contact();
+      this.customFields.set({ ...(c?.custom_fields ?? {}) });
+      this.customDisplay.set({ ...(c?.custom_fields_display ?? {}) });
       this.submitted.set(false);
       this.form.reset();
       if (c) {
@@ -191,6 +228,7 @@ export class ClientFormDrawerComponent {
           fiscal_code: c.fiscal_code ?? '',
           uid_number: c.uid_number ?? '',
           sdi_code: c.sdi_code ?? '',
+          ...contactPaValues(c),
           pec: c.pec ?? '',
           iban: c.iban ?? '',
           qr_iban: c.qr_iban ?? '',
@@ -231,7 +269,13 @@ export class ClientFormDrawerComponent {
 
   /** The fields shown for the chosen kind: a person has no company name. */
   visibleTextFields(): TextField[] {
-    return this.textFields.filter((f) => f.key !== 'company_name' || this.isCompany());
+    const publicAdministration = this.isPublicAdministration();
+    return this.textFields.filter(
+      (f) =>
+        (f.key !== 'company_name' || this.isCompany()) &&
+        // A public administration enters the recipient code in its own section.
+        (f.key !== 'sdi_code' || !publicAdministration),
+    );
   }
 
   private syncAddressValidators(): void {
@@ -325,7 +369,7 @@ export class ClientFormDrawerComponent {
   submit(): void {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (this.form.invalid || !this.customValid()) {
       return;
     }
     const v = this.form.getRawValue();
@@ -342,11 +386,13 @@ export class ClientFormDrawerComponent {
       vat_number: nullable(v.vat_number),
       fiscal_code: nullable(v.fiscal_code),
       uid_number: nullable(v.uid_number),
-      sdi_code: nullable(v.sdi_code),
+      sdi_code: nullable(v.sdi_code)?.toUpperCase() ?? null,
+      ...buildContactPaPayload(v),
       pec: nullable(v.pec),
       iban: nullable(v.iban),
       qr_iban: nullable(v.qr_iban),
       payment_terms_days: v.payment_terms_days,
+      custom_fields: valuesToSave(this.contact()?.custom_fields, this.customFields()),
       address: hasAddress
         ? {
             street: v.address.street,
