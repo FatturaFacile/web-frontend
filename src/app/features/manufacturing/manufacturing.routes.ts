@@ -1,4 +1,5 @@
 import { Route, Routes } from '@angular/router';
+import { moduleGuard } from '@core/auth/auth.guard';
 import { MFG_ENGINEERING_PAGE } from './engineering.page';
 import { MFG_PLANNING_PAGE, MFG_QUALITY_PAGE } from './planning-quality.page';
 import { MFG_PRODUCTION_PAGE } from './production.page';
@@ -27,6 +28,12 @@ export const MANUFACTURING_ROUTES: Routes = [
   manufacturingRoute('production', 'Ordini & Esecuzione', MFG_PRODUCTION_PAGE),
   manufacturingRoute('quality', 'Qualità', MFG_QUALITY_PAGE),
   manufacturingRoute('planning', 'Pianificazione & KPI', MFG_PLANNING_PAGE),
+  {
+    path: 'iot-andon',
+    canActivate: [moduleGuard('industrial_iot')],
+    data: { breadcrumb: 'NAV.IOT_ANDON', title: 'PAGE_TITLE.IOT_ANDON_BOARD' },
+    loadChildren: () => import('../iot-andon/iot-andon.routes').then((m) => m.IOT_ANDON_ROUTES),
+  },
   bomRoute('mes-board', 'MFG_MES.TITLE', () =>
     import('./mes/operator-board.component').then((m) => m.OperatorBoardComponent),
   ),

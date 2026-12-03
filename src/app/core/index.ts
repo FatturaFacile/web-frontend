@@ -140,6 +140,7 @@ export * from './api/payables-api.service';
 export * from './api/agent-commissions-api.service';
 export * from './api/withholding-recipients-api.service';
 export * from './api/bills-portfolio-api.service';
+export * from './api/iot-andon-api.service';
 export * from './api/collection-remittances-api.service';
 export * from './api/corporate-insurance-api.service';
 export * from './api/responsibility-centers-api.service';

@@ -4659,6 +4659,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'manufacturing',
           },
           {
+            key: 'NAV.IOT_ANDON',
+            route: '/manufacturing/iot-andon',
+            icon: 'fa-solid fa-tower-broadcast',
+            module: 'industrial_iot',
+          },
+          {
             key: 'NAV.MFG_PRODUCTION',
             route: '/manufacturing/production',
             icon: 'fa-solid fa-gears',
