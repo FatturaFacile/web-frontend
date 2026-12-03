@@ -2815,6 +2815,15 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PLUGINS',
+        icon: 'fa-solid fa-puzzle-piece',
+        module: 'plugins',
+        children: [
+          { key: 'NAV.PLUGINS_CATALOG', route: '/plugins', icon: 'fa-solid fa-store', module: 'plugins' },
+          { key: 'NAV.PLUGINS_INSTALLED', route: '/plugins/installed', icon: 'fa-solid fa-plug', module: 'plugins' },
+        ],
+      },
+      {
         key: 'NAV.CUSTOM_FIELDS',
         icon: 'fa-solid fa-sliders',
         module: 'custom_fields',

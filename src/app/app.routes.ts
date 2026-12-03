@@ -1411,6 +1411,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/grants/grants.routes').then((m) => m.GRANTS_ROUTES),
   },
   {
+    // Plugin framework and extension marketplace (Mod 106): every page carries `moduleGuard('plugins')` inside the child routes.
+    path: 'plugins',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('plugins')],
+    data: {
+      breadcrumb: 'NAV.PLUGINS',
+      title: 'PAGE_TITLE.PLUGINS_CATALOG',
+    },
+    loadChildren: () => import('./features/plugins/plugins.routes').then((m) => m.PLUGINS_ROUTES),
+  },
+  {
     // No-code custom fields, form builder and print / PDF template designer (Mod 010): every page carries `moduleGuard('custom_fields')` inside the child routes.
     path: 'custom-fields',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('custom_fields')],
