@@ -46,6 +46,7 @@ export const SWISS_CANTONS: readonly string[] = [
 export const STATUS_TAG_COLORS: Readonly<Record<LeaveRequestStatusCode, string>> = {
   draft: 'default',
   pending_approval: 'gold',
+  in_approval: 'gold',
   approved: 'green',
   rejected: 'red',
   cancelled: 'default',

@@ -1038,6 +1038,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         children: [
           { key: 'NAV.HR', route: '/hr', icon: 'fa-solid fa-user-tie', module: 'hr' },
           {
+            key: 'NAV.HR_DASHBOARD',
+            route: '/hr/dashboard',
+            icon: 'fa-solid fa-chart-pie',
+            module: 'hr',
+          },
+          {
             key: 'HSE.NAV_MATRIX',
             route: '/hse/compliance-matrix',
             icon: 'fa-solid fa-helmet-safety',
@@ -1080,6 +1086,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'leave_management',
           },
           { key: 'NAV.HR_TIME', route: '/hr/time', icon: 'fa-solid fa-stopwatch', module: 'hr' },
+          {
+            key: 'NAV.HR_PAYROLL_RECONCILIATION',
+            route: '/hr/payroll-reconciliation',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'hr',
+          },
           {
             key: 'NAV.HR_PAYROLL',
             route: '/hr/payroll',

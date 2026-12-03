@@ -4,6 +4,8 @@ import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
+import { WORK_LOCATIONS } from '../employee-detail/employee-360.models';
+import { workLocationKey } from '../employee-detail/employee-360.utils';
 import { CrudTableComponent } from '../shared/crud/crud-table.component';
 import { CrudConfig, CrudOption, crudPage } from '../shared/crud/crud.types';
 import { TimeComplianceComponent } from './time-compliance.component';
@@ -128,6 +130,14 @@ export class TimeComponent implements OnInit {
         defaultValue: 'manual',
         options: () => SOURCES.map((value) => ({ value, labelKey: `hrmTime.sourceValue.${value}` })),
       },
+      {
+        key: 'work_location',
+        labelKey: 'HCM_MD.WORK_LOCATION',
+        type: 'select',
+        nullable: true,
+        options: () => WORK_LOCATIONS.map((value) => ({ value, labelKey: workLocationKey(value) })),
+      },
+      { key: 'work_location_note', labelKey: 'HCM360.WORK_LOCATION_NOTE', type: 'text', nullable: true, maxLength: 255, column: false },
       { key: 'note', labelKey: 'hrmCommon.notes', type: 'text', nullable: true, maxLength: 1000 },
       {
         key: 'reason',
