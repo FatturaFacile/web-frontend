@@ -780,6 +780,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['grants.write', 'grants.*'],
     },
   },
+  // Custom fields, form builder and print / PDF template designer (Mod 010): every member reads the definitions and templates, owners and administrators write them.
+  custom_fields: {
+    read: ANY_MEMBER,
+    write: MANAGERS,
+    grants: {
+      read: ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+      write: ['custom_fields.write', 'custom_fields.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
@@ -1486,6 +1495,26 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'data_migration.execute',
         'data_migration.rollback',
         'data_migration.*',
+      ],
+    },
+  },
+  bulk_operations: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'bulk_operations.read',
+        'bulk_operations.view',
+        'bulk_operations.write',
+        'bulk_operations.manage',
+        'bulk_operations.rollback',
+        'bulk_operations.*',
+      ],
+      write: [
+        'bulk_operations.write',
+        'bulk_operations.manage',
+        'bulk_operations.rollback',
+        'bulk_operations.*',
       ],
     },
   },

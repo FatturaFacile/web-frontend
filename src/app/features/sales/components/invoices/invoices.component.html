@@ -35,6 +35,12 @@
     />
 
     <span class="spacer"></span>
+    <app-cf-grid-tools
+      entity="invoice"
+      [hostColumns]="cfExportColumns"
+      (columnsChange)="cfColumns.set($event)"
+      (filtersChange)="facade.setFilter({ cf_filter: $event })"
+    />
     <button data-tour="invoice-send-sdi" nz-button nzType="default" type="button" (click)="sendBulkSdi()">
       <nz-icon nzType="send" /> {{ 'SALES.LBL_INVIA_SDI_MASSIVO' | translate }}
     </button>

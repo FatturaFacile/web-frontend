@@ -20,6 +20,7 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzQRCodeComponent } from 'ng-zorro-antd/qr-code';
 import { QrBillPreviewComponent } from '../qr-bill-preview/qr-bill-preview.component';
 import {
+  CfDefinition,
   ContactResource,
   CreateCreditNotePayload,
   I18nService,
@@ -43,6 +44,7 @@ import {
   TableColumnDef,
   TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { EbillBadgeComponent } from '../../../swiss-ebill/ebill-badge.component';
+import { customFieldColumns, CustomFieldsGridToolsComponent } from '../../../custom-fields/custom-fields-grid-tools.component';
 import { InvoiceFacade } from '../../services/invoice.facade';
 import { InvoiceDetailModalComponent } from './invoice-detail-modal.component';
 import { InvoiceFormDrawerComponent } from './invoice-form-drawer.component';
@@ -80,6 +82,7 @@ const JURISDICTION_KEYS: { key: string; value: Jurisdiction }[] = [
   selector: 'app-invoices',
   styleUrl: './invoices.component.scss',
   imports: [
+    CustomFieldsGridToolsComponent,
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     ModalActionsDirective,
@@ -193,6 +196,9 @@ export class InvoicesComponent {
   private readonly ebillTpl =
     viewChild<TemplateRef<{ $implicit: InvoiceResource; value: unknown }>>('ebillTpl');
 
+  protected readonly cfColumns = signal<CfDefinition[]>([]);
+  protected readonly cfExportColumns = ['invoice_number', 'invoice_type', 'date', 'due_date', 'currency', 'total_net', 'total_tax', 'total_gross', 'payment_status'];
+
   readonly columns = computed<TableColumnDef<InvoiceResource>[]>(() => [
     {
       key: 'invoice_number',
@@ -259,6 +265,7 @@ export class InvoicesComponent {
       valueGetter: (inv) => inv.ebill_status ?? '',
       customCellTemplate: this.ebillTpl(),
     },
+    ...customFieldColumns<InvoiceResource>(this.cfColumns()),
   ]);
 
   protected readonly paymentOptions = computed(() => {

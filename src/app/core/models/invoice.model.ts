@@ -20,6 +20,9 @@ export type InvoiceType = 'standard' | 'sdi_electronic' | 'ch_qr_bill' | 'credit
 
 /** `InvoiceResource` from the OpenAPI spec (list/detail shape). */
 export interface InvoiceResource {
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
   id: string;
   invoice_number: string;
   issue_date: string;
@@ -145,6 +148,8 @@ export interface InvoiceLineItemPayload {
  */
 export interface CreateInvoicePayload {
   contact_id: string;
+  /** Custom field values (Mod 010). */
+  custom_fields?: Record<string, unknown>;
   /** Document locale (it-CH, de-CH, fr-CH, it-IT, en); omitted = the contact language, else the company default. */
   locale?: string | null;
   invoice_type: InvoiceType;

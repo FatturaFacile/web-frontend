@@ -351,11 +351,13 @@
       </dl>
       }
 
+      <app-dynamic-custom-fields entity="invoice" [(values)]="customFields" [context]="customContext()" (validChange)="customValid.set($event)" />
+
       <p class="hint">{{ "SALES.INVOICES.FORM.SERVER_ASSIGNED_HINT" | translate }}</p>
 
       <div class="actions">
         <button nz-button appIconAction="cancel" type="button" (click)="open.set(false)"></button>
-        <button data-tour="invoice-save-draft" nz-button appIconAction="save" nzType="primary" type="submit" [nzLoading]="saving()" [disabled]="form.invalid"></button>
+        <button data-tour="invoice-save-draft" nz-button appIconAction="save" nzType="primary" type="submit" [nzLoading]="saving()" [disabled]="form.invalid || !customValid()"></button>
       </div>
     </form>
   </ng-container>

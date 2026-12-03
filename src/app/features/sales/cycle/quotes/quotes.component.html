@@ -15,6 +15,12 @@
       }
     </nz-select>
     <span class="spacer"></span>
+    <app-cf-grid-tools
+      entity="quote"
+      [hostColumns]="cfExportColumns"
+      (columnsChange)="cfColumns.set($event)"
+      (filtersChange)="facade.setFilter({ cf_filter: $event })"
+    />
     @if (canWrite()) {
       <button
         nz-button

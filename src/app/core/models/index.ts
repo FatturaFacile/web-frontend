@@ -203,6 +203,7 @@ export * from './packaging-compliance.models';
 export * from './fx-pricing.models';
 export * from './grants.models';
 export * from './plugins.models';
+export * from './custom-fields.models';
 export * from './cutting.models';
 export * from './supplier-catalog.models';
 export * from './green-care.model';

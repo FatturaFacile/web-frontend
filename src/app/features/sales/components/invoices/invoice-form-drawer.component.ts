@@ -42,6 +42,8 @@ import {
 import { endsNotBefore, revalidateOnStartChange } from '@shared/utils/date-validators';
 import { hasSharedRuleError, validationTipKey } from '@shared/utils/validation-tip';
 import { isValidCompetencePair } from '../../../general-ledger/accruals/competence-calculator.util';
+import { DynamicCustomFieldsComponent } from '../../../custom-fields/dynamic-custom-fields.component';
+import { CfValues } from '../../../custom-fields/custom-fields.util';
 import { CrossBorderFieldsComponent } from '../../../customs/cross-border/cross-border-fields.component';
 import {
   applyServerErrors,
@@ -152,6 +154,7 @@ function toIsoDate(d: Date): string {
     DocumentCurrencyRateFieldComponent,
     DocumentLocaleSelectComponent,
     TranslatePipe,
+    DynamicCustomFieldsComponent,
   ],
   templateUrl: './invoice-form-drawer.component.html',
 })
@@ -172,6 +175,13 @@ export class InvoiceFormDrawerComponent {
   readonly focusField = input<string | null>(null);
   readonly saved = output<void>();
   readonly saving = signal(false);
+  /** Custom fields of the invoice (Mod 010): values and validity; the type, the date and the currency are read by the visibility rules. */
+  readonly customFields = signal<CfValues>({});
+  readonly customValid = signal(true);
+  readonly customContext = computed<CfValues>(() => {
+    const v = this.formValue();
+    return { invoice_type: v.invoice_type, currency: v.currency };
+  });
 
   readonly typeOptions: { label: string; value: InvoiceType }[] = [
     { label: 'SALES.INVOICES.TYPES.STANDARD', value: 'standard' },
@@ -659,8 +669,12 @@ export class InvoiceFormDrawerComponent {
         return;
       }
     }
+    if (!this.customValid()) {
+      return;
+    }
     const payload: CreateInvoicePayload = {
       contact_id: v.contact_id,
+      ...(Object.keys(this.customFields()).length > 0 ? { custom_fields: this.customFields() } : {}),
       ...(v.locale ? { locale: v.locale } : {}),
       invoice_type: v.invoice_type,
       date: toIsoDate(v.date),
