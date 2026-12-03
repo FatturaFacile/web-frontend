@@ -255,6 +255,11 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/industrial-accounting/variances',
   '/industrial-accounting/abc-costing',
   '/industrial-accounting/wip-valuation',
+  '/manufacturing-costing', // Standard cost rollup, order cost sheet, WIP valuation, variance analysis (Mod 067)
+  '/manufacturing-costing/rollup',
+  '/manufacturing-costing/orders',
+  '/manufacturing-costing/wip-valuation',
+  '/manufacturing-costing/variance-analysis',
   '/financial-planning', // multi-year three statement plans, scenarios, DSCR and statutory early warning
   '/certified-mail', // PEC / IncaMail / PrivaSphere inbox, deadlines, accounts, reply templates
   '/agent-commissions',
