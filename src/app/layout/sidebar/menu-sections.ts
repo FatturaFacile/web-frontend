@@ -5279,6 +5279,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'AI_ORCH.NAV',
+            route: '/settings/ai-orchestrator',
+            icon: 'fa-solid fa-route',
+            module: 'ai_orchestrator',
+          },
+          {
             key: 'settings.localization.nav',
             route: '/settings/localization',
             icon: 'fa-solid fa-language',

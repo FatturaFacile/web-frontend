@@ -789,6 +789,34 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['custom_fields.write', 'custom_fields.*'],
     },
   },
+  // AI orchestrator (Mod 119): owners and admins configure the routing, residency, budget and keys; finance reads the cost report.
+  ai_orchestrator: {
+    read: [...FINANCE_READERS],
+    write: MANAGERS,
+    grants: {
+      read: ['ai.orchestrator.view', 'ai.orchestrator.configure', 'ai.orchestrator.*'],
+      write: ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+    },
+  },
+  // Calls to the models and the knowledge search: business roles, or a member who holds ai.orchestrator.invoke.
+  ai_orchestrator_invoke: {
+    read: [
+      ...MANAGERS,
+      'accountant',
+      'sales',
+      'sales_manager',
+      'operations_manager',
+      'procurement_manager',
+      'service_manager',
+      'project_manager',
+      'production',
+    ],
+    write: MANAGERS,
+    grants: {
+      read: ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
+      write: ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],

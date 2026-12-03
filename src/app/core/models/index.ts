@@ -242,3 +242,4 @@ export * from './bank-import.models';
 export * from './area10.model';
 export * from './fx-treasury.model';
 export * from './print-designer.models';
+export * from './ai-orchestrator.models';

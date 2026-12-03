@@ -218,6 +218,13 @@ export const SETTINGS_ROUTES: Routes = [
       import('../ai-cognitive/ai-settings-page.component').then((m) => m.AiSettingsPageComponent),
   },
   {
+    path: 'ai-orchestrator',
+    canActivate: [moduleGuard('ai_orchestrator', 'read')],
+    data: { breadcrumb: 'AI_ORCH.NAV', title: 'AI_ORCH.TITLE' },
+    loadChildren: () =>
+      import('../ai-orchestrator/ai-orchestrator.routes').then((m) => m.AI_ORCHESTRATOR_ROUTES),
+  },
+  {
     path: 'tags',
     canActivate: [moduleGuard('system', 'read')],
     data: { breadcrumb: 'COLLABORATION.TAGS.TITLE', title: 'COLLABORATION.TAGS.TITLE' },
