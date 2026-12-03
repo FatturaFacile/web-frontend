@@ -780,6 +780,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['grants.write', 'grants.*'],
     },
   },
+  // Custom fields, form builder and print / PDF template designer (Mod 010): every member reads the definitions and templates, owners and administrators write them.
+  custom_fields: {
+    read: ANY_MEMBER,
+    write: MANAGERS,
+    grants: {
+      read: ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+      write: ['custom_fields.write', 'custom_fields.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
