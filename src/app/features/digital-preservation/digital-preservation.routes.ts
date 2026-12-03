@@ -40,6 +40,12 @@ export const DIGITAL_PRESERVATION_ROUTES: Routes = [
           ),
       },
       {
+        path: 'swiss',
+        data: { breadcrumb: 'PRESERVATION.TAB_SWISS', title: 'PRESERVATION.TITLE' },
+        loadComponent: () =>
+          import('./swiss-integrity-panel.component').then((m) => m.SwissIntegrityPanelComponent),
+      },
+      {
         path: 'audit',
         data: { breadcrumb: 'PRESERVATION.TAB_AUDIT', title: 'PRESERVATION.TITLE' },
         loadComponent: () =>

@@ -11,6 +11,8 @@ import {
   EbillDashboard,
   EbillEnvelope,
   EbillInvoiceLifecycle,
+  EbillIssuer,
+  EbillIssuerPayload,
   EbillLookupPayload,
   EbillParticipant,
   EbillSettings,
@@ -49,6 +51,28 @@ export class SwissEbillApiService {
       `${this.base}/settings/rotate-webhook-secret`,
       {},
     );
+  }
+
+  // --- Issuers (one biller enrollment per billing entity) ---
+
+  listIssuers(): Envelope<EbillIssuer[]> {
+    return this.http.get<EbillEnvelope<EbillIssuer[]>>(`${this.base}/issuers`);
+  }
+
+  createIssuer(payload: EbillIssuerPayload): Envelope<EbillIssuer> {
+    return this.http.post<EbillEnvelope<EbillIssuer>>(`${this.base}/issuers`, payload);
+  }
+
+  makeDefaultIssuer(id: string): Envelope<EbillIssuer> {
+    return this.http.post<EbillEnvelope<EbillIssuer>>(`${this.base}/issuers/${id}/make-default`, {});
+  }
+
+  deleteIssuer(id: string): Envelope<null> {
+    return this.http.delete<EbillEnvelope<null>>(`${this.base}/issuers/${id}`);
+  }
+
+  testIssuerConnection(id: string): Envelope<EbillConnectionTest> {
+    return this.http.post<EbillEnvelope<EbillConnectionTest>>(`${this.base}/issuers/${id}/test-connection`, {});
   }
 
   // --- Participant directory ---

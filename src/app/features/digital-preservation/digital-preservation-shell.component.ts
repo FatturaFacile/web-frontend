@@ -49,5 +49,6 @@ export class DigitalPreservationShellComponent {
     { path: 'exhibition', key: 'PRESERVATION.TAB_EXHIBITION' },
     { path: 'configuration', key: 'PRESERVATION.TAB_CONFIGURATION' },
     { path: 'audit', key: 'PRESERVATION.TAB_AUDIT' },
+    { path: 'swiss', key: 'PRESERVATION.TAB_SWISS' },
   ];
 }

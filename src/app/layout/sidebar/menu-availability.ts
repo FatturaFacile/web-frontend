@@ -12,6 +12,9 @@ import {
  */
 export const TESTED_MENU_ROUTES: readonly string[] = [
   '/accounting',
+  '/accounting/tax/stamp-duty',
+  '/accounting/tax/withholdings',
+  '/accounting/tax/enasarco',
   '/advanced/ai-assistant',
   '/advanced/events-polls',
   '/advanced/security',
@@ -643,6 +646,27 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/workspace',
   // Still disabled (smoke test 2026-11-14, Enterprise Administrator of the demo tenant):
   // '/settings/admin/access-requests': needs a platform administrator (403 for the tenant admin)
+  // Fiscal engines (epic #140): menu-linked fiscal pages
+  '/crisis-monitoring',
+  '/fiscal/pagopa-ebill',
+  '/fiscal/pagopa-ebill/ebill',
+  '/fiscal/pagopa-ebill/pagopa-config',
+  '/multi-branch',
+  '/multi-branch/art36',
+  '/multi-branch/art36-settlement',
+  '/multi-branch/branches',
+  '/multi-branch/pnl',
+  '/multi-branch/price-lists',
+  '/multi-branch/sequences',
+  '/tax-engine',
+  '/tax-engine/pro-rata',
+  '/tax-engine/rates',
+  '/tax-engine/simulator',
+  '/tax-payments/credits',
+  '/tax-payments/f24',
+  '/tax-payments/profile',
+  '/tax-payments/ravvedimento',
+  '/tax-payments/swiss',
   // '/hr/self-service': employee-only page (403 on /hr/me for a user without an employee record)
   // '/portal': token page, not testable from the menu (demo token 404)
   // '/portal/family': token page, not testable from the menu ("Invalid or expired portal link")
