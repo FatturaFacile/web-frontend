@@ -42,6 +42,7 @@ import { apiErrorText } from '../shared/sales-api-helpers';
 import { RouterLink } from '@angular/router';
 import { statusColor, statusKey } from '../shared/sales-status';
 import { SignaturePadComponent } from '../shared/signature-pad.component';
+import { EntityDossierComponent } from '../../../dms/dossier/entity-dossier.component';
 
 const QUOTE_STATUSES = ['draft', 'sent', 'accepted', 'rejected', 'expired', 'converted', 'superseded'];
 const OPEN_STATUSES = ['draft', 'sent', 'accepted'];
@@ -50,6 +51,7 @@ const OPEN_STATUSES = ['draft', 'sent', 'accepted'];
   selector: 'app-cycle-quotes',
   styleUrl: './quotes.component.scss',
   imports: [
+    EntityDossierComponent,
     ModalActionsDirective,
     IconActionDirective,
     DatePipe,

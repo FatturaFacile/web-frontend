@@ -24,6 +24,7 @@ import { EmployeeSafetyTabComponent } from './employee-safety-tab.component';
 import { EmployeeStatusTagComponent } from './employee-status-tag.component';
 import { EmployeeTransferComponent } from './employee-transfer.component';
 import { FrontierProfileCardComponent } from '../frontier-compliance/frontier-profile-card.component';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 /**
  * Employee 360 file at `/hr/employees/:id`. The page loads the employee and owns the tab (`?tab=profile|contracts|
@@ -35,6 +36,7 @@ import { FrontierProfileCardComponent } from '../frontier-compliance/frontier-pr
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [Employee360Store],
   imports: [
+    EntityDossierComponent,
     DatePipe,
     RouterLink,
     NzButtonModule,
@@ -106,6 +108,11 @@ import { FrontierProfileCardComponent } from '../frontier-compliance/frontier-pr
               <app-frontier-profile-card [employeeId]="e.id" [canWrite]="canWritePayroll()" />
             </nz-tab>
           }
+          <nz-tab [nzTitle]="'dmsDossier.tab' | translate">
+            <ng-template nz-tab>
+              <app-entity-dossier entityType="employee" [entityId]="e.id" />
+            </ng-template>
+          </nz-tab>
         </nz-tabs>
       }
     </nz-card>

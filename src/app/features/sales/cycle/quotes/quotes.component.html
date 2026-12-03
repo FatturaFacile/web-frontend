@@ -144,6 +144,9 @@
         </div>
       }
 
+      <h4 class="dossier-title">{{ 'dmsDossier.title' | translate }}</h4>
+      <app-entity-dossier entityType="quote" [entityId]="q.id" />
+
       <app-delivery-note-form-modal [source]="ddtSource(q)" [(visible)]="ddtOpen" />
 
       <nz-modal appModalActions

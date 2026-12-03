@@ -4330,6 +4330,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         children: [
           { key: 'NAV.DMS', route: '/dms', icon: 'fa-solid fa-folder-tree', module: 'documents' },
           {
+            key: 'NAV.DMS_EXPLORER',
+            route: '/dms/explorer',
+            icon: 'fa-solid fa-magnifying-glass',
+            module: 'documents',
+          },
+          {
             key: 'NAV.DMS_WORKFLOWS',
             route: '/dms/workflows',
             icon: 'fa-solid fa-stamp',

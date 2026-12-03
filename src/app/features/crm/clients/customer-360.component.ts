@@ -39,6 +39,7 @@ import { RecordHistoryTabComponent } from '../../settings/pages/audit/record-his
 import { packagingAccess } from '../../packaging-compliance/packaging.access';
 import { PkgPartnerProfileComponent } from '../../packaging-compliance/packaging-partner-profile.component';
 import { ShelfLifeRulesComponent } from '../../shelf-life/shelf-life-rules.component';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 interface TimelineEntry {
   kind: string;
@@ -52,6 +53,7 @@ interface TimelineEntry {
 @Component({
   selector: 'app-crm-customer-360',
   imports: [
+    EntityDossierComponent,
     DatePipe,
     EbillBadgeComponent,
     EbillCustomerCardComponent,
@@ -312,6 +314,9 @@ interface TimelineEntry {
           <app-pkg-partner-profile [contactId]="id" [canWrite]="packaging.canWrite" />
         </nz-card>
       }
+      <nz-card [nzTitle]="label('dmsDossier.title')" class="c360-card">
+        <app-entity-dossier entityType="contact" [entityId]="id" />
+      </nz-card>
 
       <nz-card class="c360-card">
         <app-record-history-tab resourceType="Contact" [resourceId]="id" />
