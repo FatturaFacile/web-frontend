@@ -771,6 +771,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
     },
   },
+  // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): finance and operations managers write; HR and members only read.
+  grants: {
+    read: [...FINANCE_READERS, 'operations_manager'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['grants.read', 'grants.write', 'grants.*'],
+      write: ['grants.write', 'grants.*'],
+    },
+  },
   // Nutrition practice (Mod 270): finance and operations managers write every patient record.
   nutrition: {
     read: [...FINANCE_READERS, 'operations_manager'],
@@ -1094,6 +1103,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     grants: {
       read: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
       write: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+    },
+  },
+  // Group consolidation (Mod 383): finance reads the perimeters, the consolidation matrix and the statements; finance writes (runs, finalizes, posts adjustments).
+  group_consolidation: {
+    read: [...FINANCE_READERS],
+    write: [...FINANCE],
+    grants: {
+      read: ['group_consolidation.read', 'group_consolidation.write', 'group_consolidation.*'],
+      write: ['group_consolidation.write', 'group_consolidation.*'],
     },
   },
   // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.

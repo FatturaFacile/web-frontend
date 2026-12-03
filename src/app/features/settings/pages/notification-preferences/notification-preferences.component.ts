@@ -5,6 +5,7 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import {
   NotificationCategory,
   NotificationChannel,
@@ -18,12 +19,13 @@ import {
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { AlertRulesComponent } from './alert-rules.component';
 import { DeliveryLogComponent } from './delivery-log.component';
+import { EmailTemplatesBrandingComponent } from './email-templates-branding.component';
 import { ScheduledErpReportComponent } from './scheduled-erp-report.component';
 
 /** Per-channel switches and delivery frequency of each notification category, plus the do-not-disturb settings. */
 @Component({
   selector: 'app-notification-preferences',
-  imports: [AlertRulesComponent, DeliveryLogComponent, ScheduledErpReportComponent, FormsModule, PageHeaderComponent, TranslatePipe, NzButtonModule, NzCardModule, NzSwitchModule, NzTableModule],
+  imports: [AlertRulesComponent, DeliveryLogComponent, EmailTemplatesBrandingComponent, ScheduledErpReportComponent, FormsModule, PageHeaderComponent, TranslatePipe, NzButtonModule, NzCardModule, NzSwitchModule, NzTableModule, NzTooltipModule],
   template: `
     <app-page-header [title]="'PLATFORM.NOTIFICATION_PREFERENCES' | translate" [subtitle]="'PLATFORM.NOTIFICATION_PREFERENCES_SUBTITLE' | translate"></app-page-header>
 
@@ -46,11 +48,14 @@ import { ScheduledErpReportComponent } from './scheduled-erp-report.component';
                 <td>{{ 'PLATFORM.CATEGORY_' + category.toUpperCase() | translate }}</td>
                 @for (channel of current.channels; track channel) {
                   <td>
-                    <nz-switch
-                      [ngModel]="isEnabled(channel, category)"
-                      (ngModelChange)="setEnabled(channel, category, $event)"
-                      [attr.aria-label]="('PLATFORM.CHANNEL_' + channel.toUpperCase() | translate) + ' - ' + ('PLATFORM.CATEGORY_' + category.toUpperCase() | translate)"
-                    ></nz-switch>
+                    <span [nz-tooltip]="isMandatory(category) ? ('PLATFORM.MANDATORY_TOOLTIP' | translate) : ''">
+                      <nz-switch
+                        [ngModel]="isEnabled(channel, category)"
+                        [nzDisabled]="isMandatory(category)"
+                        (ngModelChange)="setEnabled(channel, category, $event)"
+                        [attr.aria-label]="('PLATFORM.CHANNEL_' + channel.toUpperCase() | translate) + ' - ' + ('PLATFORM.CATEGORY_' + category.toUpperCase() | translate)"
+                      ></nz-switch>
+                    </span>
                     @if (channel !== 'database' && isEnabled(channel, category)) {
                       <select
                         class="frequency"
@@ -59,7 +64,8 @@ import { ScheduledErpReportComponent } from './scheduled-erp-report.component';
                         [attr.aria-label]="('PLATFORM.FREQUENCY' | translate) + ': ' + ('PLATFORM.CHANNEL_' + channel.toUpperCase() | translate) + ' - ' + ('PLATFORM.CATEGORY_' + category.toUpperCase() | translate)"
                       >
                         <option value="immediate">{{ 'PLATFORM.FREQUENCY_IMMEDIATE' | translate }}</option>
-                        <option value="digest">{{ 'PLATFORM.FREQUENCY_DIGEST' | translate }}</option>
+                        <option value="daily_digest">{{ 'PLATFORM.FREQUENCY_DAILY_DIGEST' | translate }}</option>
+                        <option value="weekly_digest">{{ 'PLATFORM.FREQUENCY_WEEKLY_DIGEST' | translate }}</option>
                       </select>
                     }
                   </td>
@@ -195,6 +201,11 @@ export class NotificationPreferencesComponent implements OnInit {
     this.api.getNotificationPreferences().subscribe((res) => this.state.set(res.data));
     this.api.getNotificationSettings().subscribe((res) => this.settings.set(res.data));
     this.loadDevices();
+  }
+
+  isMandatory(category: NotificationCategory): boolean {
+    const current = this.state() as (NotificationPreferences & { mandatory_categories?: string[] }) | null;
+    return current?.mandatory_categories?.includes(category) ?? false;
   }
 
   isEnabled(channel: NotificationChannel, category: NotificationCategory): boolean {

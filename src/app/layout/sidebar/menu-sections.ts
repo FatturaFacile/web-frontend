@@ -2422,6 +2422,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.CONS',
+        icon: 'fa-solid fa-diagram-project',
+        module: 'group_consolidation',
+        children: [
+          {
+            key: 'NAV.CONS_PERIMETERS',
+            route: '/group-consolidation/perimeters',
+            icon: 'fa-solid fa-sitemap',
+            module: 'group_consolidation',
+          },
+        ],
+      },
+      {
         key: 'NAV.CORPORATE_INSURANCE',
         icon: 'fa-solid fa-umbrella',
         module: 'corporate_insurance',
@@ -2739,6 +2752,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           { key: 'NAV.PACKAGING_DECLARATIONS', route: '/packaging/declarations', icon: 'fa-solid fa-file-signature', module: 'packaging_compliance' },
           { key: 'NAV.PACKAGING_TARIFFS', route: '/packaging/tariffs', icon: 'fa-solid fa-table-list', module: 'packaging_compliance' },
           { key: 'NAV.PACKAGING_CONTAINERS', route: '/packaging/containers', icon: 'fa-solid fa-boxes-stacked', module: 'packaging_compliance' },
+        ],
+      },
+      {
+        key: 'NAV.GRANTS',
+        icon: 'fa-solid fa-hand-holding-dollar',
+        module: 'grants',
+        children: [
+          { key: 'NAV.GRANTS_DASHBOARD', route: '/grants', icon: 'fa-solid fa-gauge-high', module: 'grants' },
+          { key: 'NAV.GRANTS_PROJECTS', route: '/grants/projects', icon: 'fa-solid fa-diagram-project', module: 'grants' },
+          { key: 'NAV.GRANTS_SIMULATOR', route: '/grants/simulator', icon: 'fa-solid fa-calculator', module: 'grants' },
+          { key: 'NAV.GRANTS_INSPECTOR', route: '/grants/inspector', icon: 'fa-solid fa-file-invoice', module: 'grants' },
+          { key: 'NAV.GRANTS_TIMESHEETS', route: '/grants/timesheets', icon: 'fa-solid fa-user-clock', module: 'grants' },
         ],
       },
       {

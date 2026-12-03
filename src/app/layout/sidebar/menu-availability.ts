@@ -369,6 +369,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/transfer-pricing/corridor-monitor',
   '/transfer-pricing/benchmarks',
   '/transfer-pricing/dossiers',
+  '/group-consolidation', // Multi-company, multi-currency group consolidation (Mod 383)
+  '/group-consolidation/perimeters',
   '/foreign-vat-refund/dashboard',
   '/foreign-vat-refund/ledger',
   '/foreign-vat-refund/claims',

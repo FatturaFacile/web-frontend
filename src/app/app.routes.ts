@@ -1107,6 +1107,18 @@ export const routes: Routes = [
       import('./features/transfer-pricing/transfer-pricing.routes').then((m) => m.TRANSFER_PRICING_ROUTES),
   },
   {
+    path: 'group-consolidation',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('group_consolidation')],
+    data: {
+      breadcrumb: 'NAV.CONS',
+      title: 'PAGE_TITLE.CONS_PERIMETERS',
+    },
+    loadChildren: () =>
+      import('./features/group-consolidation/group-consolidation.routes').then(
+        (m) => m.GROUP_CONSOLIDATION_ROUTES,
+      ),
+  },
+  {
     path: 'swiss-ebill',
     canActivate: [
       authGuard,
@@ -1387,6 +1399,16 @@ export const routes: Routes = [
       title: 'PAGE_TITLE.NOTARY_DASHBOARD',
     },
     loadChildren: () => import('./features/notary/notary.routes').then((m) => m.NOTARY_ROUTES),
+  },
+  {
+    // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): every page carries `moduleGuard('grants')` inside the child routes.
+    path: 'grants',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('grants')],
+    data: {
+      breadcrumb: 'NAV.GRANTS',
+      title: 'PAGE_TITLE.GRANTS_DASHBOARD',
+    },
+    loadChildren: () => import('./features/grants/grants.routes').then((m) => m.GRANTS_ROUTES),
   },
   {
     // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
