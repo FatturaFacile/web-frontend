@@ -896,6 +896,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.MANUFACTURING_COSTING',
+        icon: 'fa-solid fa-coins',
+        module: 'manufacturing_costing',
+        children: [
+          { key: 'manufacturing.costing.nav.rollup', route: '/manufacturing-costing/rollup', icon: 'fa-solid fa-sitemap', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.orders', route: '/manufacturing-costing/orders', icon: 'fa-solid fa-file-invoice-dollar', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.wip', route: '/manufacturing-costing/wip-valuation', icon: 'fa-solid fa-boxes-stacked', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.variance', route: '/manufacturing-costing/variance-analysis', icon: 'fa-solid fa-chart-column', module: 'manufacturing_costing' },
+        ],
+      },
+      {
         key: 'NAV.STRATEGIC_FINANCIAL_PLANNING',
         icon: 'fa-solid fa-chart-column',
         route: '/financial-planning',

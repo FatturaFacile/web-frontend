@@ -583,6 +583,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'manufacturing-costing',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.MANUFACTURING_COSTING', title: 'PAGE_TITLE.MANUFACTURING_COSTING' },
+    loadChildren: () =>
+      import('./features/manufacturing-costing/manufacturing-costing.routes').then(
+        (m) => m.MANUFACTURING_COSTING_ROUTES,
+      ),
+  },
+  {
     path: 'financial-planning',
     canActivate: [authGuard, menuEnabledGuard, moduleGuard('strategic_financial_planning')],
     data: {

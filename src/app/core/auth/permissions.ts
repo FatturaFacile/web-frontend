@@ -1050,6 +1050,43 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['industrial_costing.write', 'industrial_costing.*'],
     },
   },
+  // Manufacturing costing (Mod 067): standard cost rollup, order cost ledger, WIP valuation and variance analysis. Finance, operations and production
+  // managers read; finance and operations managers run the rollup and post to the order ledger. Freezing or archiving a standard cost version and
+  // settling an order are abilities the API reserves to finance (a member can be granted manufacturing.costing.freeze / manufacturing.costing.settle).
+  manufacturing_costing: {
+    read: [...FINANCE_READERS, 'operations_manager', 'production'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: [
+        'manufacturing.costing.view',
+        'manufacturing.costing.manage',
+        'manufacturing_costing.read',
+        'manufacturing_costing.write',
+        'manufacturing_costing.*',
+      ],
+      write: [
+        'manufacturing.costing.manage',
+        'manufacturing_costing.write',
+        'manufacturing_costing.*',
+      ],
+    },
+  },
+  manufacturing_costing_freeze: {
+    read: FINANCE_READERS,
+    write: [...FINANCE],
+    grants: {
+      read: ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+      write: ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+    },
+  },
+  manufacturing_costing_settle: {
+    read: FINANCE_READERS,
+    write: [...FINANCE],
+    grants: {
+      read: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+      write: ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+    },
+  },
   // Strategic financial planning (Mod 228): finance reads, plans scenarios and exports the board pack and the bank model.
   strategic_financial_planning: {
     read: FINANCE_READERS,
