@@ -1037,6 +1037,26 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       ],
     },
   },
+  bulk_operations: {
+    read: FINANCE_READERS,
+    write: FINANCE,
+    grants: {
+      read: [
+        'bulk_operations.read',
+        'bulk_operations.view',
+        'bulk_operations.write',
+        'bulk_operations.manage',
+        'bulk_operations.rollback',
+        'bulk_operations.*',
+      ],
+      write: [
+        'bulk_operations.write',
+        'bulk_operations.manage',
+        'bulk_operations.rollback',
+        'bulk_operations.*',
+      ],
+    },
+  },
   esterometro: {
     read: FINANCE_READERS,
     write: FINANCE,
