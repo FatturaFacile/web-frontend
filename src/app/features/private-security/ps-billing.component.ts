@@ -302,7 +302,7 @@ export class PsBillingComponent implements OnInit {
   protected async preview(): Promise<void> {
     const query = this.query();
     if (query !== null) {
-      await this.store.preview(query);
+      await this.store.requestPreview(query);
     }
   }
 

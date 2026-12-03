@@ -589,7 +589,7 @@ export const PsBillingStore = signalStore(
     ),
   })),
   withMethods((store, api = inject(PrivateSecurityApiService)) => ({
-    preview: async (query: PsBillingQuery): Promise<PsOutcome> => {
+    requestPreview: async (query: PsBillingQuery): Promise<PsOutcome> => {
       patchState(store, { loading: true, error: null, generated: null });
       const outcome = await attempt(async () => {
         const response = await firstValueFrom(api.previewBilling(query));

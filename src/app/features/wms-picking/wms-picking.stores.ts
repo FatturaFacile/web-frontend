@@ -189,7 +189,7 @@ export const WavePlanningStore = signalStore(
 
       return {
         load,
-        preview: async (request: WpWaveRequest): Promise<void> => {
+        requestPreview: async (request: WpWaveRequest): Promise<void> => {
           patchState(store, { previewing: true, preview: null, feedback: null });
           try {
             const preview =
