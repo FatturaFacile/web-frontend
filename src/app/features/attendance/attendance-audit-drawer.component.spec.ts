@@ -55,7 +55,7 @@ describe('AttendanceAuditDrawerComponent', () => {
   it('does not load anything while it is closed', () => {
     create();
 
-    expect(api.getAuditLogs).not.toHaveBeenCalled();
+    expect(api['getAuditLogs']).not.toHaveBeenCalled();
   });
 
   it('loads the most recent entries of the employee when it opens', () => {
@@ -64,7 +64,7 @@ describe('AttendanceAuditDrawerComponent', () => {
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
 
-    expect(api.getAuditLogs).toHaveBeenCalledWith({
+    expect(api['getAuditLogs']).toHaveBeenCalledWith({
       employee_id: 'e-1',
       per_page: AUDIT_DRAWER_PAGE_SIZE,
     });
