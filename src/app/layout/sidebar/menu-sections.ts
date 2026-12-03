@@ -5028,6 +5028,22 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
     key: 'NAV.SECTION_SYSTEM',
     items: [
       {
+        key: 'NAV.PRINT_DESIGNER',
+        icon: 'fa-solid fa-print',
+        children: [
+          {
+            key: 'NAV.PRINT_DESIGNER_TEMPLATES',
+            route: '/print-designer/templates',
+            icon: 'fa-solid fa-file-lines',
+          },
+          {
+            key: 'NAV.PRINT_DESIGNER_LETTERHEADS',
+            route: '/print-designer/letterheads',
+            icon: 'fa-solid fa-stamp',
+          },
+        ],
+      },
+      {
         key: 'NAV.OBSERVABILITY',
         icon: 'fa-solid fa-heart-pulse',
         children: [
