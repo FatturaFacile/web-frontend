@@ -149,7 +149,7 @@ export const DEFAULT_OPT_OUT_KEYWORDS: readonly string[] = ['STOP', 'ARRET', 'ST
           @for (field of credentialFields(); track field) {
             <nz-form-item>
               <nz-form-label>{{ 'OMNICHANNEL.SETTINGS.CREDENTIAL_' + field.toUpperCase() | translate }}</nz-form-label>
-              <nz-form-control [nzExtra]="editing() ? ('OMNICHANNEL.SETTINGS.CREDENTIAL_KEEP' | translate) : null">
+              <nz-form-control [nzExtra]="editing() ? ('OMNICHANNEL.SETTINGS.CREDENTIAL_KEEP' | translate) : undefined">
                 <input nz-input type="password" autocomplete="off" [formControl]="credentialControl(field)" [attr.data-testid]="'credential-' + field" />
               </nz-form-control>
             </nz-form-item>

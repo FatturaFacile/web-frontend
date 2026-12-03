@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { TranslateService } from '@core';
 import { TranslatePipe } from '@shared';
 import { OmnichannelMessage } from '../models/omnichannel.models';
@@ -10,7 +10,7 @@ import { channelIcon, tickKind } from '../omnichannel.util';
 /** One chat bubble: channel icon, text, interactive button badges, cascade fallback marker and the delivery ticks. */
 @Component({
   selector: 'app-omnichannel-message-bubble',
-  imports: [DatePipe, NzTagModule, NzToolTipModule, TranslatePipe],
+  imports: [DatePipe, NzTagModule, NzTooltipModule, TranslatePipe],
   template: `
     @let msg = message();
     @if (msg.is_system) {
