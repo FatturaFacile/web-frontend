@@ -96,3 +96,29 @@ export function epochRateBoxes(periodTo: string): {
   }
   return { standard: '302', reduced: '312', accommodation: '342', bezugsteuer: '382' };
 }
+
+/** Steps of the Swiss VAT return wizard, in order. */
+export const SWISS_VAT_WIZARD_STEPS = ['period', 'calculate', 'validate', 'finalize', 'export'] as const;
+export type SwissVatWizardStep = (typeof SWISS_VAT_WIZARD_STEPS)[number];
+
+/** Index of the wizard step an existing return resumes at, from its status. */
+export function wizardStepForStatus(status: SwissVatReturnStatus): number {
+  switch (status) {
+    case 'draft':
+    case 'calculated':
+      return 2;
+    case 'validated':
+      return 3;
+    case 'finalized':
+    case 'submitted':
+      return 4;
+  }
+}
+
+/** True once the return passes both the quadratura and the SuisseTax XSD validation. */
+export function canAdvanceFromValidation(
+  report: QuadraturaReport | null | undefined,
+  validation: { valid: boolean } | null | undefined,
+): boolean {
+  return canFinalizeOrExport(report) && validation?.valid === true;
+}

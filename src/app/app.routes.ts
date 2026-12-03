@@ -238,7 +238,7 @@ export const routes: Routes = [
   },
   {
     path: 'customs',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('customs')],
     data: { breadcrumb: 'BREADCRUMB.DOGANA_IT_CH', title: 'PAGE_TITLE.DOGANA_SPEDIZIONI_IT_CH' },
     loadChildren: () => import('./features/customs/customs.routes').then((m) => m.CUSTOMS_ROUTES),
   },
@@ -340,7 +340,7 @@ export const routes: Routes = [
   },
   {
     path: 'intrastat',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('intrastat')],
     data: { breadcrumb: 'NAV.INTRASTAT', title: 'PAGE_TITLE.ELENCHI_INTRASTAT_UE' },
     loadChildren: () =>
       import('./features/intrastat/intrastat.routes').then((m) => m.INTRASTAT_ROUTES),
@@ -410,7 +410,7 @@ export const routes: Routes = [
   },
   {
     path: 'digital-preservation',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('digital_preservation')],
     data: { breadcrumb: 'PRESERVATION.TITLE', title: 'PRESERVATION.TITLE' },
     loadChildren: () =>
       import('./features/digital-preservation/digital-preservation.routes').then(
@@ -566,7 +566,7 @@ export const routes: Routes = [
   },
   {
     path: 'crisis-monitoring',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('crisis_monitoring')],
     data: { breadcrumb: 'NAV.CRISIS_MONITORING', title: 'PAGE_TITLE.CRISIS_MONITORING' },
     loadChildren: () =>
       import('./features/crisis-monitoring/crisis-monitoring.routes').then(
@@ -695,7 +695,7 @@ export const routes: Routes = [
   },
   {
     path: 'italian-vat',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('italian_vat')],
     data: { breadcrumb: 'NAV.ITALIAN_VAT', title: 'PAGE_TITLE.ITALIAN_VAT_REGISTERS' },
     loadChildren: () =>
       import('./features/italian-vat/italian-vat.routes').then((m) => m.ITALIAN_VAT_ROUTES),

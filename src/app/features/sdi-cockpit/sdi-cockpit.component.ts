@@ -19,9 +19,11 @@ import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
+import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 import { reportHttpError } from '../hr/shared/hr-http.util';
+import { SdiNotificationMonitorComponent } from './sdi-notification-monitor.component';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: 'default',
@@ -72,9 +74,11 @@ const KPI_KEYS: readonly (keyof FpaKpi)[] = [
     NzEmptyModule,
     NzSelectModule,
     NzTableModule,
+    NzTabsModule,
     NzTagModule,
     NzTimelineModule,
     PageHeaderComponent,
+    SdiNotificationMonitorComponent,
     TranslatePipe,
   ],
   styles: [
@@ -100,102 +104,111 @@ const KPI_KEYS: readonly (keyof FpaKpi)[] = [
         </nz-card>
       }
     </div>
-    <nz-card>
-      <div class="toolbar">
-        <nz-select
-          style="width: 220px"
-          nzAllowClear
-          [ngModel]="status()"
-          (ngModelChange)="status.set($event); reload()"
-          [nzPlaceHolder]="'sdiCockpit.allStatuses' | translate"
-          [attr.aria-label]="'sdiCockpit.status' | translate"
-        >
-          @for (value of statuses; track value) {
-            <nz-option
-              [nzValue]="value"
-              [nzLabel]="'sdiCockpit.statuses.' + value | translate"
-            ></nz-option>
+    <nz-tabs>
+      <nz-tab [nzTitle]="'sdiCockpit.tab.documents' | translate">
+        <nz-card>
+          <div class="toolbar">
+            <nz-select
+              style="width: 220px"
+              nzAllowClear
+              [ngModel]="status()"
+              (ngModelChange)="status.set($event); reload()"
+              [nzPlaceHolder]="'sdiCockpit.allStatuses' | translate"
+              [attr.aria-label]="'sdiCockpit.status' | translate"
+            >
+              @for (value of statuses; track value) {
+                <nz-option
+                  [nzValue]="value"
+                  [nzLabel]="'sdiCockpit.statuses.' + value | translate"
+                ></nz-option>
+              }
+            </nz-select>
+            <nz-select
+              style="width: 160px"
+              nzAllowClear
+              [ngModel]="direction()"
+              (ngModelChange)="direction.set($event); reload()"
+              [nzPlaceHolder]="'sdiCockpit.allDirections' | translate"
+              [attr.aria-label]="'sdiCockpit.direction' | translate"
+            >
+              <nz-option
+                nzValue="outbound"
+                [nzLabel]="'sdiCockpit.directions.outbound' | translate"
+              ></nz-option>
+              <nz-option
+                nzValue="inbound"
+                [nzLabel]="'sdiCockpit.directions.inbound' | translate"
+              ></nz-option>
+            </nz-select>
+            <button nz-button type="button" (click)="reload()">
+              {{ 'sdiCockpit.refresh' | translate }}
+            </button>
+          </div>
+          <nz-table
+            #table
+            nzSize="small"
+            [nzFrontPagination]="false"
+            [nzData]="rows()"
+            [nzLoading]="loading()"
+            [nzTotal]="total()"
+            [nzPageIndex]="page()"
+            [nzPageSize]="25"
+            (nzPageIndexChange)="goTo($event)"
+          >
+            <thead>
+              <tr>
+                <th>{{ 'sdiCockpit.document' | translate }}</th>
+                <th>{{ 'sdiCockpit.format' | translate }}</th>
+                <th>{{ 'sdiCockpit.status' | translate }}</th>
+                <th>{{ 'sdiCockpit.sdiIdentifier' | translate }}</th>
+                <th>{{ 'sdiCockpit.progressive' | translate }}</th>
+                <th>{{ 'sdiCockpit.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.data; track row.id) {
+                <tr>
+                  <td>
+                    {{ row.document_type }} {{ row.document_number }}
+                    <span class="muted">{{ row.document_date }}</span>
+                  </td>
+                  <td>{{ row.format_transmission }}</td>
+                  <td>
+                    <nz-tag [nzColor]="color(row.status)">{{
+                      'sdiCockpit.statuses.' + row.status | translate
+                    }}</nz-tag>
+                    @if (row.status === 'rejected' && row.resubmission_deadline_at) {
+                      <nz-tag nzColor="red" data-testid="countdown-badge">{{ countdown(row) }}</nz-tag>
+                    }
+                  </td>
+                  <td>{{ row.sdi_identifier ?? '-' }}</td>
+                  <td>{{ row.transmission_progressive ?? '-' }}</td>
+                  <td>
+                    <button
+                      nz-button
+                      nzSize="small"
+                      type="button"
+                      (click)="open(row)"
+                      data-testid="open-timeline"
+                    >
+                      {{ 'sdiCockpit.timeline' | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+          @if (!loading() && rows().length === 0) {
+            <nz-empty [nzNotFoundContent]="'sdiCockpit.empty' | translate"></nz-empty>
           }
-        </nz-select>
-        <nz-select
-          style="width: 160px"
-          nzAllowClear
-          [ngModel]="direction()"
-          (ngModelChange)="direction.set($event); reload()"
-          [nzPlaceHolder]="'sdiCockpit.allDirections' | translate"
-          [attr.aria-label]="'sdiCockpit.direction' | translate"
-        >
-          <nz-option
-            nzValue="outbound"
-            [nzLabel]="'sdiCockpit.directions.outbound' | translate"
-          ></nz-option>
-          <nz-option
-            nzValue="inbound"
-            [nzLabel]="'sdiCockpit.directions.inbound' | translate"
-          ></nz-option>
-        </nz-select>
-        <button nz-button type="button" (click)="reload()">
-          {{ 'sdiCockpit.refresh' | translate }}
-        </button>
-      </div>
-      <nz-table
-        #table
-        nzSize="small"
-        [nzFrontPagination]="false"
-        [nzData]="rows()"
-        [nzLoading]="loading()"
-        [nzTotal]="total()"
-        [nzPageIndex]="page()"
-        [nzPageSize]="25"
-        (nzPageIndexChange)="goTo($event)"
-      >
-        <thead>
-          <tr>
-            <th>{{ 'sdiCockpit.document' | translate }}</th>
-            <th>{{ 'sdiCockpit.format' | translate }}</th>
-            <th>{{ 'sdiCockpit.status' | translate }}</th>
-            <th>{{ 'sdiCockpit.sdiIdentifier' | translate }}</th>
-            <th>{{ 'sdiCockpit.progressive' | translate }}</th>
-            <th>{{ 'sdiCockpit.actions' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of table.data; track row.id) {
-            <tr>
-              <td>
-                {{ row.document_type }} {{ row.document_number }}
-                <span class="muted">{{ row.document_date }}</span>
-              </td>
-              <td>{{ row.format_transmission }}</td>
-              <td>
-                <nz-tag [nzColor]="color(row.status)">{{
-                  'sdiCockpit.statuses.' + row.status | translate
-                }}</nz-tag>
-                @if (row.status === 'rejected' && row.resubmission_deadline_at) {
-                  <nz-tag nzColor="red" data-testid="countdown-badge">{{ countdown(row) }}</nz-tag>
-                }
-              </td>
-              <td>{{ row.sdi_identifier ?? '-' }}</td>
-              <td>{{ row.transmission_progressive ?? '-' }}</td>
-              <td>
-                <button
-                  nz-button
-                  nzSize="small"
-                  type="button"
-                  (click)="open(row)"
-                  data-testid="open-timeline"
-                >
-                  {{ 'sdiCockpit.timeline' | translate }}
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </nz-table>
-      @if (!loading() && rows().length === 0) {
-        <nz-empty [nzNotFoundContent]="'sdiCockpit.empty' | translate"></nz-empty>
-      }
-    </nz-card>
+        </nz-card>
+      </nz-tab>
+      <nz-tab [nzTitle]="'sdiCockpit.tab.notifications' | translate">
+        <nz-card>
+          <app-sdi-notification-monitor [documents]="rows()" />
+        </nz-card>
+      </nz-tab>
+    </nz-tabs>
     <nz-drawer
       [nzVisible]="selected() !== null"
       nzWidth="480"

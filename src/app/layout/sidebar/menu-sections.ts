@@ -1018,8 +1018,33 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
       {
         key: 'NAV.ACCOUNTING',
         icon: 'fa-solid fa-landmark',
-        route: '/accounting',
         module: 'ledger',
+        children: [
+          {
+            key: 'ACCOUNTING.TAX.NAV_LEDGER',
+            route: '/accounting',
+            icon: 'fa-solid fa-landmark',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.STAMP.TITLE',
+            route: '/accounting/tax/stamp-duty',
+            icon: 'fa-solid fa-stamp',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.WITHHOLDING.TITLE',
+            route: '/accounting/tax/withholdings',
+            icon: 'fa-solid fa-hand-holding-dollar',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.ENASARCO.TITLE',
+            route: '/accounting/tax/enasarco',
+            icon: 'fa-solid fa-user-shield',
+            module: 'ledger',
+          },
+        ],
       },
       {
         key: 'NAV.FINANCE_CURRENCIES',

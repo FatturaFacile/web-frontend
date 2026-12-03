@@ -54,14 +54,14 @@ import { previewInputTaxAdjustment } from './swiss-vat.util';
       <nz-table #adjTable [nzData]="store.adjustments()" [nzLoading]="store.loading()" [nzPageSize]="10">
         <thead>
           <tr>
-            <th>Date</th>
+            <th>{{ 'COMMON.DATE' | translate }}</th>
             <th>{{ 'swissVat.field.adjustmentType' | translate }}</th>
-            <th>Description</th>
+            <th>{{ 'COMMON.DESCRIPTION' | translate }}</th>
             <th>{{ 'swissVat.field.afcBox' | translate }}</th>
             <th>{{ 'swissVat.field.legalBasis' | translate }}</th>
-            <th>Amount CHF</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th>{{ 'swissVat.adjust.col.amountChf' | translate }}</th>
+            <th>{{ 'COMMON.STATUS' | translate }}</th>
+            <th>{{ 'COMMON.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -107,22 +107,22 @@ import { previewInputTaxAdjustment } from './swiss-vat.util';
             <nz-option nzValue="subsidy_reduction" [nzLabel]="'swissVat.adj.subsidy_reduction' | translate" />
           </nz-select>
           <input nz-input type="date" [ngModel]="effectiveDate()" (ngModelChange)="effectiveDate.set($event)" />
-          <input nz-input placeholder="Description" [ngModel]="description()" (ngModelChange)="description.set($event)" />
+          <input nz-input [placeholder]="'COMMON.DESCRIPTION' | translate" [ngModel]="description()" (ngModelChange)="description.set($event)" />
           <nz-select [ngModel]="assetCategory()" (ngModelChange)="assetCategory.set($event)">
-            <nz-option nzValue="movable" nzLabel="Movable Asset (20%/yr, 5 yrs)" />
-            <nz-option nzValue="real_estate" nzLabel="Real Estate (5%/yr, 20 yrs)" />
-            <nz-option nzValue="general" nzLabel="General" />
+            <nz-option nzValue="movable" [nzLabel]="'swissVat.adjust.cat.movable' | translate" />
+            <nz-option nzValue="real_estate" [nzLabel]="'swissVat.adjust.cat.realEstate' | translate" />
+            <nz-option nzValue="general" [nzLabel]="'swissVat.adjust.cat.general' | translate" />
           </nz-select>
           <label for="swiss-vat-adjustments-ctl-1" class="flex flex-col gap-1">
-            <span>Original Cost CHF</span>
+            <span>{{ 'swissVat.adjust.originalCost' | translate }}</span>
             <nz-input-number nzId="swiss-vat-adjustments-ctl-1" [nzMin]="0" [ngModel]="originalCost()" (ngModelChange)="originalCost.set($event ?? 0)" />
           </label>
           <label for="swiss-vat-adjustments-ctl-2" class="flex flex-col gap-1">
-            <span>Years Elapsed</span>
+            <span>{{ 'swissVat.adjust.yearsElapsed' | translate }}</span>
             <nz-input-number nzId="swiss-vat-adjustments-ctl-2" [nzMin]="0" [nzMax]="20" [ngModel]="yearsElapsed()" (ngModelChange)="yearsElapsed.set($event ?? 0)" />
           </label>
           <label for="swiss-vat-adjustments-ctl-3" class="flex flex-col gap-1">
-            <span>Private / Exempt Ratio (%)</span>
+            <span>{{ 'swissVat.adjust.privateRatio' | translate }}</span>
             <nz-input-number nzId="swiss-vat-adjustments-ctl-3" [nzMin]="0" [nzMax]="100" [ngModel]="ratio()" (ngModelChange)="ratio.set($event ?? 100)" />
           </label>
           <div class="text-sm font-semibold">Preview: {{ computedPreview() | money: 'CHF' }}</div>
