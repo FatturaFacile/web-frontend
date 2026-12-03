@@ -37,6 +37,11 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-gauge-high',
         route: '/dashboard',
       },
+      {
+        key: 'NAV.PLATFORM_DATA_EXPLORER',
+        icon: 'fa-solid fa-table-list',
+        route: '/platform/data',
+      },
     ],
   },
   {

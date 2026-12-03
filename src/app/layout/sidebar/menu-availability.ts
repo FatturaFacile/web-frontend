@@ -597,6 +597,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/settings/tenant',
   '/settings/translations',
   '/settings/users',
+  '/platform/data',
   '/subscriptions/billing',
   '/subscriptions/catalog',
   '/supplier-portal',
