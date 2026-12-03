@@ -1151,6 +1151,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       ],
     },
   },
+  // Intellectual property, royalties and Patent Box (Mod 384): finance and operations managers write; HR and the readers of the books read.
+  intellectual_property: {
+    read: [...FINANCE_READERS, 'operations_manager', 'hr'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['intellectual_property.read', 'intellectual_property.write', 'intellectual_property.*'],
+      write: ['intellectual_property.write', 'intellectual_property.*'],
+    },
+  },
   withholding_recipients_settle: {
     read: FINANCE,
     write: [...FINANCE],

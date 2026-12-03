@@ -759,6 +759,23 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'intellectual-property',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('intellectual_property'),
+      moduleGuard('intellectual_property'),
+    ],
+    data: {
+      breadcrumb: 'NAV.INTELLECTUAL_PROPERTY',
+      title: 'PAGE_TITLE.INTELLECTUAL_PROPERTY_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/intellectual-property/intellectual-property.routes').then(
+        (m) => m.INTELLECTUAL_PROPERTY_ROUTES,
+      ),
+  },
+  {
     path: 'withholding-recipients',
     canActivate: [
       authGuard,

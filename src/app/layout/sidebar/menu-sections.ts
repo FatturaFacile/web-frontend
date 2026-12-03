@@ -595,6 +595,43 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.INTELLECTUAL_PROPERTY',
+        icon: 'fa-solid fa-lightbulb',
+        module: 'intellectual_property',
+        children: [
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_DASHBOARD',
+            route: '/intellectual-property',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_FAMILIES',
+            route: '/intellectual-property/families',
+            icon: 'fa-solid fa-folder-tree',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_LICENSING',
+            route: '/intellectual-property/licensing',
+            icon: 'fa-solid fa-file-signature',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_ROYALTIES',
+            route: '/intellectual-property/royalties',
+            icon: 'fa-solid fa-calculator',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_PATENT_BOX',
+            route: '/intellectual-property/patent-box',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'intellectual_property',
+          },
+        ],
+      },
+      {
         key: 'NAV.CERTIFIED_MAIL',
         icon: 'fa-solid fa-envelope-circle-check',
         module: 'certified_mail',

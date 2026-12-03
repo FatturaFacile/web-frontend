@@ -87,6 +87,8 @@ export default tseslint.config(
             'app-mb-base-price-list-select',
             'app-mb-product-select',
             'app-mb-warehouse-select',
+            'app-ip-entity-picker',
+            'app-ip-sku-picker',
           ],
           labelComponents: [
             {
