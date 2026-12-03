@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { moduleGuard } from '@core';
+import { RMA_MODULE } from './rma/rma.util';
 
 export const RETURNS_ROUTES: Routes = [
   {
@@ -56,5 +58,17 @@ export const RETURNS_ROUTES: Routes = [
     path: 'credit-notes',
     data: { breadcrumb: 'NAV.RETURNS_CREDIT_NOTES', title: 'PAGE_TITLE.RETURNS_CREDIT_NOTES' },
     loadComponent: () => import('./returns-credit-notes.component').then((m) => m.ReturnsCreditNotesComponent),
+  },
+  {
+    path: 'workbench',
+    canActivate: [moduleGuard(RMA_MODULE)],
+    data: { breadcrumb: 'NAV.RMA_WORKBENCH', title: 'PAGE_TITLE.RMA_WORKBENCH' },
+    loadComponent: () => import('./rma/rma-workbench.component').then((m) => m.RmaWorkbenchComponent),
+  },
+  {
+    path: 'analytics',
+    canActivate: [moduleGuard(RMA_MODULE)],
+    data: { breadcrumb: 'NAV.RMA_ANALYTICS', title: 'PAGE_TITLE.RMA_ANALYTICS' },
+    loadComponent: () => import('./rma/rma-analytics.component').then((m) => m.RmaAnalyticsComponent),
   },
 ];
