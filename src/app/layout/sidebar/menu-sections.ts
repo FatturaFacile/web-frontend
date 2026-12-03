@@ -1045,6 +1045,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'data_migration',
       },
       {
+        key: 'NAV.BULK_OPERATIONS',
+        icon: 'fa-solid fa-database',
+        module: 'bulk_operations',
+        children: [
+          {
+            key: 'NAV.BULK_HISTORY',
+            route: '/bulk-operations',
+            icon: 'fa-solid fa-clock-rotate-left',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_IMPORT',
+            route: '/bulk-operations/import',
+            icon: 'fa-solid fa-file-import',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_UPDATE',
+            route: '/bulk-operations/bulk-update',
+            icon: 'fa-solid fa-pen-to-square',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_QUALITY',
+            route: '/bulk-operations/data-quality',
+            icon: 'fa-solid fa-broom',
+            module: 'bulk_operations',
+          },
+        ],
+      },
+      {
         key: 'NAV.FIDUCIARY_PORTAL',
         icon: 'fa-solid fa-user-tie',
         route: '/fiduciary-portal',
@@ -2781,6 +2812,15 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           { key: 'NAV.GRANTS_SIMULATOR', route: '/grants/simulator', icon: 'fa-solid fa-calculator', module: 'grants' },
           { key: 'NAV.GRANTS_INSPECTOR', route: '/grants/inspector', icon: 'fa-solid fa-file-invoice', module: 'grants' },
           { key: 'NAV.GRANTS_TIMESHEETS', route: '/grants/timesheets', icon: 'fa-solid fa-user-clock', module: 'grants' },
+        ],
+      },
+      {
+        key: 'NAV.CUSTOM_FIELDS',
+        icon: 'fa-solid fa-sliders',
+        module: 'custom_fields',
+        children: [
+          { key: 'NAV.CUSTOM_FIELDS_BUILDER', route: '/custom-fields/builder', icon: 'fa-solid fa-table-list', module: 'custom_fields' },
+          { key: 'NAV.CUSTOM_FIELDS_TEMPLATES', route: '/custom-fields/print-templates', icon: 'fa-solid fa-file-pdf', module: 'custom_fields' },
         ],
       },
       {

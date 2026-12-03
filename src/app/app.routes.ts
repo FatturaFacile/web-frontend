@@ -1411,6 +1411,16 @@ export const routes: Routes = [
     loadChildren: () => import('./features/grants/grants.routes').then((m) => m.GRANTS_ROUTES),
   },
   {
+    // No-code custom fields, form builder and print / PDF template designer (Mod 010): every page carries `moduleGuard('custom_fields')` inside the child routes.
+    path: 'custom-fields',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('custom_fields')],
+    data: {
+      breadcrumb: 'NAV.CUSTOM_FIELDS',
+      title: 'PAGE_TITLE.CUSTOM_FIELDS_BUILDER',
+    },
+    loadChildren: () => import('./features/custom-fields/custom-fields.routes').then((m) => m.CUSTOM_FIELDS_ROUTES),
+  },
+  {
     // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
     // so that a patient (who has no access to the practice module) can open the portal.
     path: 'nutrition',
@@ -1876,6 +1886,15 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/data-migration/data-migration.routes').then(
         (m) => m.DATA_MIGRATION_ROUTES,
+      ),
+  },
+  {
+    path: 'bulk-operations',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('bulk_operations', 'read')],
+    data: { breadcrumb: 'NAV.BULK_OPERATIONS', title: 'PAGE_TITLE.BULK_HISTORY' },
+    loadChildren: () =>
+      import('./features/bulk-operations/bulk-operations.routes').then(
+        (m) => m.BULK_OPERATIONS_ROUTES,
       ),
   },
   {

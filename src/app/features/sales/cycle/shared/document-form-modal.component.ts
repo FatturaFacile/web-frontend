@@ -21,6 +21,8 @@ import {
 } from '@core';
 import { ModalActionsDirective, TranslatePipe } from '@shared';
 import { endsNotBefore, revalidateOnStartChange } from '@shared/utils/date-validators';
+import { DynamicCustomFieldsComponent } from '../../../custom-fields/dynamic-custom-fields.component';
+import { CfValues, valuesToSave } from '../../../custom-fields/custom-fields.util';
 import { CrossBorderFieldsComponent } from '../../../customs/cross-border/cross-border-fields.component';
 import { createLineGroup, DocumentLinesEditorComponent, LineGroup, linesToPayload } from './document-lines-editor.component';
 import { SalesLookupsService } from './sales-lookups.service';
@@ -42,6 +44,7 @@ export type SalesDocumentKind = 'quote' | 'order';
     NzSelectModule,
     DocumentLinesEditorComponent,
     CrossBorderFieldsComponent,
+    DynamicCustomFieldsComponent,
     TranslatePipe,
   ],
   template: `
@@ -49,7 +52,7 @@ export type SalesDocumentKind = 'quote' | 'order';
       [nzVisible]="visible()"
       [nzTitle]="titleKey() | translate"
       [nzOkLoading]="saving()"
-      [nzOkDisabled]="form.invalid"
+      [nzOkDisabled]="form.invalid || !customValid()"
       nzWidth="960px"
       (nzOnCancel)="visible.set(false)"
       okAction="save"
@@ -119,6 +122,7 @@ export type SalesDocumentKind = 'quote' | 'order';
             </nz-form-control>
           </nz-form-item>
           @if (kind() === 'quote') {
+            <app-dynamic-custom-fields entity="quote" [(values)]="customFields" [context]="customContext()" (validChange)="customValid.set($event)" />
             <nz-form-item>
               <nz-form-label nzFor="doc-text">{{ 'SC.QUOTES.CUSTOM_TEXT' | translate }}</nz-form-label>
               <nz-form-control [nzErrorTip]="'COMMON.VALIDATION.INVALID_VALUE' | translate">
@@ -145,6 +149,10 @@ export class DocumentFormModalComponent {
   readonly saved = output<CoreQuote | CoreOrder>();
 
   protected readonly saving = signal(false);
+  /** Custom fields of the quote (Mod 010): values and validity. */
+  protected readonly customFields = signal<CfValues>({});
+  protected readonly customValid = signal(true);
+  protected readonly customContext = signal<CfValues>({});
 
   protected readonly items: FormArray<LineGroup> = this.fb.array([createLineGroup(this.fb)]);
   protected readonly form = this.fb.group({
@@ -206,6 +214,7 @@ export class DocumentFormModalComponent {
       incoterm: doc && 'incoterm' in doc ? (doc.incoterm ?? null) : null,
       incoterm_place: doc && 'incoterm_place' in doc ? (doc.incoterm_place ?? null) : null,
     });
+    this.customFields.set(doc && 'custom_fields' in doc ? { ...(doc.custom_fields ?? {}) } : {});
     this.items.clear();
     const lines = doc?.items?.length ? doc.items : [undefined];
     for (const line of lines) {
@@ -231,7 +240,12 @@ export class DocumentFormModalComponent {
     this.saving.set(true);
     const request: Observable<ApiResponse<CoreQuote | CoreOrder>> =
       this.kind() === 'quote'
-        ? this.saveQuote(doc, { ...base, valid_until: value.due || null, custom_text: value.custom_text || null })
+        ? this.saveQuote(doc, {
+            ...base,
+            valid_until: value.due || null,
+            custom_text: value.custom_text || null,
+            custom_fields: valuesToSave(doc && 'custom_fields' in doc ? doc.custom_fields : null, this.customFields()),
+          })
         : this.saveOrder(doc, { ...base, due_date: value.due || null, incoterm: value.incoterm || null, incoterm_place: value.incoterm_place?.trim() || null });
     request.subscribe({
       next: (res) => {

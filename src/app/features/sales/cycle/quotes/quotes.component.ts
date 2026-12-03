@@ -13,6 +13,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { Observable } from 'rxjs';
 import {
+  CfDefinition,
   ApiResponse,
   CoreOrder,
   CoreQuote,
@@ -33,6 +34,7 @@ import { DownPaymentChainComponent } from '../../../down-payments/down-payment-c
 import { FxMarginGuardPanelComponent } from '../../../fx-pricing/fx-pricing-margin-guard-panel.component';
 import { FxPricingGuardStore } from '../../../fx-pricing/fx-pricing.stores';
 import { documentRefreshKey } from '../../../fx-pricing/fx-pricing.util';
+import { customFieldColumns, CustomFieldsGridToolsComponent } from '../../../custom-fields/custom-fields-grid-tools.component';
 import { CycleQuotesFacade } from '../cycle.facades';
 import { DeliveryNoteFormModalComponent, DeliveryNoteSource } from '../shared/delivery-note-form-modal.component';
 import { DocumentFormModalComponent } from '../shared/document-form-modal.component';
@@ -52,6 +54,7 @@ const OPEN_STATUSES = ['draft', 'sent', 'accepted'];
   styleUrl: './quotes.component.scss',
   imports: [
     EntityDossierComponent,
+    CustomFieldsGridToolsComponent,
     ModalActionsDirective,
     IconActionDirective,
     DatePipe,
@@ -111,6 +114,9 @@ export class CycleQuotesComponent {
   private readonly statusTpl = viewChild<TemplateRef<{ $implicit: CoreQuote; value: unknown }>>('statusTpl');
   private readonly totalTpl = viewChild<TemplateRef<{ $implicit: CoreQuote; value: unknown }>>('totalTpl');
 
+  protected readonly cfColumns = signal<CfDefinition[]>([]);
+  protected readonly cfExportColumns = ['quote_number', 'date', 'valid_until', 'currency', 'total_net', 'total_tax', 'total_gross', 'status'];
+
   protected readonly columns = computed<TableColumnDef<CoreQuote>[]>(() => {
     this.i18n.currentLanguage();
     return [
@@ -120,6 +126,7 @@ export class CycleQuotesComponent {
       { key: 'valid_until', header: this.i18n.translate('SC.QUOTES.VALID_UNTIL'), width: '120px' },
       { key: 'status', valueGetter: (row) => this.i18n.translate(this.statusKey(row.status)), valueLabel: (value) => this.i18n.translate(this.statusKey(value)), header: this.i18n.translate('SC.COMMON.STATUS'), width: '140px', customCellTemplate: this.statusTpl() },
       { key: 'total_gross', header: this.i18n.translate('SC.COMMON.TOTAL'), width: '140px', align: 'right', customCellTemplate: this.totalTpl() },
+      ...customFieldColumns<CoreQuote>(this.cfColumns()),
     ];
   });
 
