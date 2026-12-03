@@ -95,6 +95,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/communication/preferences',
   '/omnichannel/inbox',
   '/settings/omnichannel',
+  '/integrations/collaboration',
   '/configurator',
   '/cpq-configurator',
   '/construction',

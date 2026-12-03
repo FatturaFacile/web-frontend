@@ -1742,6 +1742,13 @@ export const routes: Routes = [
       import('./features/communication/communication.routes').then((m) => m.COMMUNICATION_ROUTES),
   },
   {
+    path: 'integrations/collaboration',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.COLLABORATION_WORKSPACE', titleKey: 'NAV.COLLABORATION_WORKSPACE' },
+    loadChildren: () =>
+      import('./features/collaboration-workspace/collaboration-workspace.routes').then((m) => m.COLLABORATION_WORKSPACE_ROUTES),
+  },
+  {
     path: 'omnichannel',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.OMNICHANNEL', titleKey: 'NAV.OMNICHANNEL' },
