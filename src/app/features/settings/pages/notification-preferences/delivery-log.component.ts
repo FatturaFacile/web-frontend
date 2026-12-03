@@ -1,15 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NotificationDelivery, PlatformApiService } from '@core';
+import { NotificationDelivery, PlatformApiService, TranslateService } from '@core';
 import { TranslatePipe } from '@shared';
 
 /** The delivery register of the signed-in user: per channel queued, sent, opened or failed (with the error). */
 @Component({
   selector: 'app-delivery-log',
-  imports: [DatePipe, FormsModule, NzCardModule, NzTableModule, TranslatePipe],
+  imports: [DatePipe, FormsModule, NzButtonModule, NzCardModule, NzTableModule, TranslatePipe],
   template: `
     <nz-card [nzTitle]="'PLATFORM.DELIVERY_LOG' | translate">
       <label class="filter">
@@ -38,7 +40,14 @@ import { TranslatePipe } from '@shared';
               <td>{{ 'PLATFORM.CHANNEL_' + row.channel.toUpperCase() | translate }}</td>
               <td>{{ 'PLATFORM.CATEGORY_' + row.category.toUpperCase() | translate }}</td>
               <td>{{ row.title }}</td>
-              <td [title]="row.error ?? ''">{{ 'PLATFORM.STATUS_' + row.status.toUpperCase() | translate }}</td>
+              <td [title]="row.error ?? ''">
+                {{ 'PLATFORM.STATUS_' + row.status.toUpperCase() | translate }}
+                @if (row.status === 'failed') {
+                  <button nz-button nzSize="small" type="button" style="margin-left: 8px;" (click)="retry(row)">
+                    {{ 'PLATFORM.RETRY' | translate }}
+                  </button>
+                }
+              </td>
             </tr>
           }
         </tbody>
@@ -56,8 +65,19 @@ import { TranslatePipe } from '@shared';
 })
 export class DeliveryLogComponent implements OnInit {
   private readonly api = inject(PlatformApiService);
+  private readonly message = inject(NzMessageService);
+  private readonly translate = inject(TranslateService);
 
-  readonly statuses = ['queued', 'sent', 'opened', 'failed'] as const;
+  readonly statuses = ['queued', 'sent', 'delivered', 'opened', 'failed', 'retrying', 'skipped_by_preference'] as const;
+  retry(row: NotificationDelivery): void {
+    this.api.retryNotificationDelivery(row.id).subscribe({
+      next: () => {
+        this.message.success(this.translate.instant('PLATFORM.RETRY_QUEUED'));
+        this.load(this.status());
+      },
+    });
+  }
+
   readonly rows = signal<NotificationDelivery[]>([]);
   readonly status = signal('');
 
