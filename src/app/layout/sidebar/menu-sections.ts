@@ -2644,6 +2644,20 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.EAM',
+        icon: 'fa-solid fa-industry',
+        module: 'industrial_eam',
+        children: [
+          { key: 'NAV.EAM_DASHBOARD', route: '/eam/dashboard', icon: 'fa-solid fa-gauge-high', module: 'industrial_eam' },
+          { key: 'NAV.EAM_ASSETS', route: '/eam/assets', icon: 'fa-solid fa-sitemap', module: 'industrial_eam' },
+          { key: 'NAV.EAM_PLANS', route: '/eam/plans', icon: 'fa-solid fa-calendar-check', module: 'industrial_eam' },
+          { key: 'NAV.EAM_WORK_ORDERS', route: '/eam/work-orders', icon: 'fa-solid fa-clipboard-list', module: 'industrial_eam' },
+          { key: 'NAV.EAM_CALENDAR', route: '/eam/calendar', icon: 'fa-solid fa-calendar-days', module: 'industrial_eam' },
+          { key: 'NAV.EAM_SPARES', route: '/eam/spares', icon: 'fa-solid fa-boxes-stacked', module: 'industrial_eam' },
+          { key: 'NAV.EAM_SAFETY_REGISTER', route: '/eam/safety-register', icon: 'fa-solid fa-shield-halved', module: 'industrial_eam' },
+        ],
+      },
+      {
         key: 'NAV.MULTI_BRANCH',
         icon: 'fa-solid fa-building-circle-check',
         module: 'multi_branch',

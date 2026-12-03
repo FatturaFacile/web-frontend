@@ -1,0 +1,484 @@
+.feedback {
+  margin-bottom: 16px;
+}
+
+.hint {
+  color: var(--ff-color-text-muted);
+  margin: 4px 0 0;
+}
+
+.error-text {
+  color: var(--ant-error-color, #ff4d4f);
+  font-size: 12px;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.section-title {
+  margin: 20px 0 12px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.inline-actions {
+  display: flex;
+  gap: 8px;
+
+  > input {
+    flex: 1 1 auto;
+  }
+}
+
+// --- Frame of the EAM area ---
+
+.eam-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ff-color-border-subtle, #eee);
+}
+
+.eam-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.eam-nav-link {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--ff-color-text-secondary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--ff-color-surface-hover, rgb(0 0 0 / 6%));
+  }
+
+  &.active {
+    color: var(--ant-primary-color, #1677ff);
+    font-weight: 600;
+    background: var(--ff-color-surface-hover, rgb(22 119 255 / 10%));
+  }
+}
+
+.breakdown-cta {
+  font-weight: 700;
+}
+
+// --- Forms and toolbars ---
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    min-width: 160px;
+  }
+
+  .grow {
+    flex: 1 1 280px;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  > span {
+    font-size: 12px;
+    color: var(--ff-color-text-secondary);
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 12px;
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.kit-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.add-line {
+  margin-top: 8px;
+}
+
+// --- Dashboard ---
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+
+  &.two {
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  }
+
+  .warn {
+    border-color: var(--ant-warning-color, #faad14);
+  }
+
+  .danger {
+    border-color: var(--ant-error-color, #ff4d4f);
+  }
+}
+
+.breakdown-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ff-color-border-subtle, #eee);
+}
+
+.downtime-label {
+  margin: 12px 0 0;
+  color: var(--ff-color-text-secondary);
+}
+
+.downtime-big {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+// --- Asset hierarchy ---
+
+.master-detail {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tree-search {
+  margin-bottom: 8px;
+}
+
+.tree-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8c8c8c;
+
+  &.operational {
+    background: #52c41a;
+  }
+
+  &.under_maintenance {
+    background: #fa8c16;
+  }
+
+  &.breakdown_stopped {
+    background: #f5222d;
+    box-shadow: 0 0 0 3px rgb(245 34 45 / 25%);
+  }
+}
+
+.crit-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #8c8c8c;
+
+  &.crit-A {
+    background: #f5222d;
+  }
+
+  &.crit-B {
+    background: #fa8c16;
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px dashed var(--ff-color-border-subtle, #ccc);
+  border-radius: 6px;
+  width: fit-content;
+}
+
+// --- Work orders ---
+
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+
+  .board-column {
+    min-width: 240px;
+  }
+
+  .board-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 8px;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+    border: 1px solid var(--ff-color-border-subtle, #eee);
+    border-radius: 6px;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--ant-primary-color, #1677ff);
+    }
+
+    &.stopped {
+      border-left: 4px solid #f5222d;
+    }
+  }
+}
+
+.loto-panel {
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid var(--ant-warning-color, #faad14);
+  border-radius: 6px;
+
+  &.signed {
+    border-color: var(--ant-success-color, #52c41a);
+  }
+
+  .loto-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+  }
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+}
+
+.signature-hash {
+  font-family: var(--ff-font-mono, monospace);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+// --- Calendar ---
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+}
+
+.cal-scroll {
+  overflow-x: auto;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: 180px repeat(var(--cal-days, 14), minmax(56px, 1fr));
+  min-width: calc(180px + var(--cal-days, 14) * 56px);
+  border: 1px solid var(--ff-color-border-subtle, #eee);
+
+  .cal-head,
+  .cal-resource {
+    padding: 6px 8px;
+    font-size: 12px;
+    background: var(--ff-color-surface-muted, rgb(0 0 0 / 3%));
+    border-bottom: 1px solid var(--ff-color-border-subtle, #eee);
+  }
+
+  .cal-head {
+    text-align: center;
+    border-left: 1px solid var(--ff-color-border-subtle, #eee);
+
+    &.weekend {
+      color: var(--ff-color-text-muted);
+    }
+
+    &.today {
+      font-weight: 700;
+      color: var(--ant-primary-color, #1677ff);
+    }
+  }
+
+  .cal-resource {
+    font-weight: 600;
+    background: transparent;
+  }
+
+  .cal-lane {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 2 / -1;
+    align-items: center;
+    min-height: 26px;
+    border-bottom: 1px solid var(--ff-color-border-subtle, #eee);
+  }
+
+  .cal-bar {
+    height: 20px;
+    margin: 3px 2px;
+    padding: 0 6px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 20px;
+    color: #fff;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-radius: 4px;
+  }
+}
+
+// A production slot that overlaps a maintenance slot of the same work centre.
+.cal-grid .cal-bar.conflict,
+.cal-legend .swatch.conflict {
+  outline: 2px solid #f5222d;
+  outline-offset: -2px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgb(255 255 255 / 35%) 0,
+    rgb(255 255 255 / 35%) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.cal-legend .swatch.conflict {
+  background-color: #fff;
+}
+
+// --- Spares ---
+
+.stock-bar {
+  position: relative;
+  min-width: 140px;
+  height: 10px;
+  background: var(--ff-color-surface-muted, rgb(0 0 0 / 8%));
+  border-radius: 5px;
+
+  .fill {
+    height: 100%;
+    border-radius: 5px;
+    background: #52c41a;
+
+    &.low {
+      background: #fa8c16;
+    }
+
+    &.out {
+      background: #f5222d;
+    }
+  }
+
+  .marker {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 16px;
+    background: #262626;
+  }
+}
+
+// --- Safety register ---
+
+.jurisdiction-switch {
+  margin-bottom: 16px;
+}
+
+.hash {
+  font-family: var(--ff-font-mono, monospace);
+  font-size: 12px;
+}
