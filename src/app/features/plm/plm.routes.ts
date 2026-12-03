@@ -13,6 +13,11 @@ export const PLM_ROUTES: Routes = [
     loadComponent: () => import('./plm-revisions.component').then((m) => m.PlmRevisionsComponent),
   },
   {
+    path: 'documents',
+    data: { breadcrumb: 'NAV.PLM_DOCUMENTS', title: 'PAGE_TITLE.PLM_DOCUMENTS' },
+    loadComponent: () => import('./plm-documents.component').then((m) => m.PlmDocumentsComponent),
+  },
+  {
     path: 'cad-import',
     data: { breadcrumb: 'NAV.PLM_CAD_IMPORT', title: 'PAGE_TITLE.PLM_CAD_IMPORT' },
     loadComponent: () => import('./plm-cad-import.component').then((m) => m.PlmCadImportComponent),

@@ -3467,6 +3467,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'plm',
           },
           {
+            key: 'NAV.PLM_DOCUMENTS',
+            route: '/plm/documents',
+            icon: 'fa-solid fa-folder-open',
+            module: 'plm',
+          },
+          {
             key: 'NAV.PLM_CAD_IMPORT',
             route: '/plm/cad-import',
             icon: 'fa-solid fa-cubes',
