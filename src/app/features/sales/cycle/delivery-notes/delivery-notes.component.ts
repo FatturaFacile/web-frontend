@@ -10,7 +10,9 @@ import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { Observable } from 'rxjs';
-import { ApiResponse, CoreDeliveryNote, I18nService, PermissionsService, SalesCycleApiService } from '@core';
+import { customFieldColumns, CustomFieldsGridToolsComponent } from '../../../custom-fields/custom-fields-grid-tools.component';
+import { RecordCustomFieldsComponent } from '../../../custom-fields/record-custom-fields.component';
+import { ApiResponse, CfDefinition, CoreDeliveryNote, I18nService, PermissionsService, SalesCycleApiService } from '@core';
 import {
   BaseTableComponent,
   IconActionDirective,
@@ -32,6 +34,8 @@ const DDT_STATUSES = ['draft', 'issued', 'dispatched', 'delivered', 'invoiced'];
   selector: 'app-cycle-delivery-notes',
   styleUrl: './delivery-notes.component.scss',
   imports: [
+    CustomFieldsGridToolsComponent,
+    RecordCustomFieldsComponent,
     NzModalModule,
     ModalActionsDirective,
     IconActionDirective,
@@ -72,6 +76,9 @@ export class CycleDeliveryNotesComponent {
   private readonly customerTpl = viewChild<TemplateRef<{ $implicit: CoreDeliveryNote; value: unknown }>>('customerTpl');
   private readonly statusTpl = viewChild<TemplateRef<{ $implicit: CoreDeliveryNote; value: unknown }>>('statusTpl');
 
+  protected readonly cfColumns = signal<CfDefinition[]>([]);
+  protected readonly cfExportColumns = ['ddt_number', 'date', 'currency', 'packages_count', 'gross_weight_kg'];
+
   protected readonly columns = computed<TableColumnDef<CoreDeliveryNote>[]>(() => {
     this.i18n.currentLanguage();
     return [
@@ -80,6 +87,7 @@ export class CycleDeliveryNotesComponent {
       { key: 'date', header: this.i18n.translate('SC.COMMON.DATE'), width: '120px' },
       { key: 'status', valueGetter: (row) => this.i18n.translate(this.statusKey(row.status)), valueLabel: (value) => this.i18n.translate(this.statusKey(value)), header: this.i18n.translate('SC.COMMON.STATUS'), width: '140px', customCellTemplate: this.statusTpl() },
       { key: 'tracking_number', header: this.i18n.translate('SC.DDT.TRACKING'), width: '180px' },
+      ...customFieldColumns<CoreDeliveryNote>(this.cfColumns()),
     ];
   });
 

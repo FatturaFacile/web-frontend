@@ -37,6 +37,11 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-gauge-high',
         route: '/dashboard',
       },
+      {
+        key: 'NAV.PLATFORM_DATA_EXPLORER',
+        icon: 'fa-solid fa-table-list',
+        route: '/platform/data',
+      },
     ],
   },
   {
@@ -1038,6 +1043,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-wand-magic-sparkles',
         route: '/data-migration',
         module: 'data_migration',
+      },
+      {
+        key: 'NAV.BULK_OPERATIONS',
+        icon: 'fa-solid fa-database',
+        module: 'bulk_operations',
+        children: [
+          {
+            key: 'NAV.BULK_HISTORY',
+            route: '/bulk-operations',
+            icon: 'fa-solid fa-clock-rotate-left',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_IMPORT',
+            route: '/bulk-operations/import',
+            icon: 'fa-solid fa-file-import',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_UPDATE',
+            route: '/bulk-operations/bulk-update',
+            icon: 'fa-solid fa-pen-to-square',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_QUALITY',
+            route: '/bulk-operations/data-quality',
+            icon: 'fa-solid fa-broom',
+            module: 'bulk_operations',
+          },
+        ],
       },
       {
         key: 'NAV.FIDUCIARY_PORTAL',
@@ -2779,6 +2815,24 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.PLUGINS',
+        icon: 'fa-solid fa-puzzle-piece',
+        module: 'plugins',
+        children: [
+          { key: 'NAV.PLUGINS_CATALOG', route: '/plugins', icon: 'fa-solid fa-store', module: 'plugins' },
+          { key: 'NAV.PLUGINS_INSTALLED', route: '/plugins/installed', icon: 'fa-solid fa-plug', module: 'plugins' },
+        ],
+      },
+      {
+        key: 'NAV.CUSTOM_FIELDS',
+        icon: 'fa-solid fa-sliders',
+        module: 'custom_fields',
+        children: [
+          { key: 'NAV.CUSTOM_FIELDS_BUILDER', route: '/custom-fields/builder', icon: 'fa-solid fa-table-list', module: 'custom_fields' },
+          { key: 'NAV.CUSTOM_FIELDS_TEMPLATES', route: '/custom-fields/print-templates', icon: 'fa-solid fa-file-pdf', module: 'custom_fields' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',
@@ -4146,6 +4200,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.OMNICHANNEL',
+        icon: 'fa-brands fa-whatsapp',
+        module: 'omnichannel',
+        children: [
+          {
+            key: 'NAV.OMNICHANNEL_INBOX',
+            route: '/omnichannel/inbox',
+            icon: 'fa-solid fa-inbox',
+            module: 'omnichannel',
+          },
+          {
+            key: 'NAV.OMNICHANNEL_SETTINGS',
+            route: '/settings/omnichannel',
+            icon: 'fa-solid fa-sliders',
+            module: 'omnichannel',
+          },
+        ],
+      },
+      {
         key: 'NAV.APPOINTMENTS',
         icon: 'fa-solid fa-calendar-check',
         route: '/appointments',
@@ -4329,6 +4402,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'documents',
         children: [
           { key: 'NAV.DMS', route: '/dms', icon: 'fa-solid fa-folder-tree', module: 'documents' },
+          {
+            key: 'NAV.DMS_EXPLORER',
+            route: '/dms/explorer',
+            icon: 'fa-solid fa-magnifying-glass',
+            module: 'documents',
+          },
           {
             key: 'NAV.DMS_WORKFLOWS',
             route: '/dms/workflows',
@@ -5016,6 +5095,22 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
   {
     key: 'NAV.SECTION_SYSTEM',
     items: [
+      {
+        key: 'NAV.PRINT_DESIGNER',
+        icon: 'fa-solid fa-print',
+        children: [
+          {
+            key: 'NAV.PRINT_DESIGNER_TEMPLATES',
+            route: '/print-designer/templates',
+            icon: 'fa-solid fa-file-lines',
+          },
+          {
+            key: 'NAV.PRINT_DESIGNER_LETTERHEADS',
+            route: '/print-designer/letterheads',
+            icon: 'fa-solid fa-stamp',
+          },
+        ],
+      },
       {
         key: 'NAV.OBSERVABILITY',
         icon: 'fa-solid fa-heart-pulse',

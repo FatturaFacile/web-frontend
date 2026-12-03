@@ -1411,6 +1411,26 @@ export const routes: Routes = [
     loadChildren: () => import('./features/grants/grants.routes').then((m) => m.GRANTS_ROUTES),
   },
   {
+    // Plugin framework and extension marketplace (Mod 106): every page carries `moduleGuard('plugins')` inside the child routes.
+    path: 'plugins',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('plugins')],
+    data: {
+      breadcrumb: 'NAV.PLUGINS',
+      title: 'PAGE_TITLE.PLUGINS_CATALOG',
+    },
+    loadChildren: () => import('./features/plugins/plugins.routes').then((m) => m.PLUGINS_ROUTES),
+  },
+  {
+    // No-code custom fields, form builder and print / PDF template designer (Mod 010): every page carries `moduleGuard('custom_fields')` inside the child routes.
+    path: 'custom-fields',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('custom_fields')],
+    data: {
+      breadcrumb: 'NAV.CUSTOM_FIELDS',
+      title: 'PAGE_TITLE.CUSTOM_FIELDS_BUILDER',
+    },
+    loadChildren: () => import('./features/custom-fields/custom-fields.routes').then((m) => m.CUSTOM_FIELDS_ROUTES),
+  },
+  {
     // The practitioner pages carry `moduleGuard('nutrition')` and the patient portal `moduleGuard('nutrition_patient')` inside the child routes,
     // so that a patient (who has no access to the practice module) can open the portal.
     path: 'nutrition',
@@ -1586,6 +1606,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/fleet/fleet.routes').then((m) => m.FLEET_ROUTES),
   },
   {
+    path: 'print-designer',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.PRINT_DESIGNER', title: 'PAGE_TITLE.PRINT_DESIGNER' },
+    loadChildren: () =>
+      import('./features/print-designer/print-designer.routes').then((m) => m.PRINT_DESIGNER_ROUTES),
+  },
+  {
     path: 'wms',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.WMS', title: 'PAGE_TITLE.WMS' },
@@ -1713,6 +1740,13 @@ export const routes: Routes = [
     data: { breadcrumb: 'NAV.COMMUNICATION', title: 'PAGE_TITLE.COMUNICAZIONI_MULTI_CANALE' },
     loadChildren: () =>
       import('./features/communication/communication.routes').then((m) => m.COMMUNICATION_ROUTES),
+  },
+  {
+    path: 'omnichannel',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.OMNICHANNEL', titleKey: 'NAV.OMNICHANNEL' },
+    loadChildren: () =>
+      import('./features/omnichannel/omnichannel.routes').then((m) => m.OMNICHANNEL_ROUTES),
   },
   {
     path: 'appointments',
@@ -1872,6 +1906,15 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'bulk-operations',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('bulk_operations', 'read')],
+    data: { breadcrumb: 'NAV.BULK_OPERATIONS', title: 'PAGE_TITLE.BULK_HISTORY' },
+    loadChildren: () =>
+      import('./features/bulk-operations/bulk-operations.routes').then(
+        (m) => m.BULK_OPERATIONS_ROUTES,
+      ),
+  },
+  {
     path: 'fiduciary-portal',
     canActivate: [authGuard, menuEnabledGuard, moduleGuard('fiduciary_portal', 'read')],
     data: { breadcrumb: 'NAV.FIDUCIARY_PORTAL', title: 'PAGE_TITLE.FIDUCIARY_PORTAL' },
@@ -1947,6 +1990,13 @@ export const routes: Routes = [
     data: { breadcrumb: 'NAV.WORKSPACE', title: 'NAV.WORKSPACE' },
     loadComponent: () =>
       import('./features/workspace/workspace.component').then((m) => m.WorkspaceComponent),
+  },
+  {
+    path: 'platform',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.PLATFORM_DATA_EXPLORER', title: 'PAGE_TITLE.PLATFORM_DATA_EXPLORER' },
+    loadChildren: () =>
+      import('./features/platform-data/platform-data.routes').then((m) => m.PLATFORM_DATA_ROUTES),
   },
   {
     path: 'settings',

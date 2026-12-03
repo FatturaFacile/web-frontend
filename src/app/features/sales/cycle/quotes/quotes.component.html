@@ -15,6 +15,12 @@
       }
     </nz-select>
     <span class="spacer"></span>
+    <app-cf-grid-tools
+      entity="quote"
+      [hostColumns]="cfExportColumns"
+      (columnsChange)="cfColumns.set($event)"
+      (filtersChange)="facade.setFilter({ cf_filter: $event })"
+    />
     @if (canWrite()) {
       <button
         nz-button
@@ -143,6 +149,9 @@
           }
         </div>
       }
+
+      <h4 class="dossier-title">{{ 'dmsDossier.title' | translate }}</h4>
+      <app-entity-dossier entityType="quote" [entityId]="q.id" />
 
       <app-delivery-note-form-modal [source]="ddtSource(q)" [(visible)]="ddtOpen" />
 

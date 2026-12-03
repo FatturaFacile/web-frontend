@@ -9,6 +9,7 @@ import { packagingAccess } from '../packaging-compliance/packaging.access';
 import { PkgProductTabComponent } from '../packaging-compliance/packaging-product-tab.component';
 import { AdrProductTabComponent } from '../dangerous-goods/adr-product-tab.component';
 import { DANGEROUS_GOODS_MODULE } from '../dangerous-goods/dangerous-goods.util';
+import { RecordCustomFieldsComponent } from '../custom-fields/record-custom-fields.component';
 import { KitBuilderComponent } from './kit-builder.component';
 import { ProductEditorStore } from './product-editor.store';
 import { PRODUCT_CATALOG_MODULE } from './product-catalog.util';
@@ -23,6 +24,7 @@ import { VariantMatrixComponent } from './variant-matrix.component';
 @Component({
   selector: 'app-pc-product-editor',
   imports: [
+    RecordCustomFieldsComponent,
     AdrProductTabComponent,
     KitBuilderComponent,
     PkgProductTabComponent,
@@ -84,6 +86,11 @@ import { VariantMatrixComponent } from './variant-matrix.component';
               </ng-template>
             </nz-tab>
           }
+          <nz-tab [nzTitle]="'CUSTOM_FIELDS.UI.record_tab_title' | translate">
+            <ng-template nz-tab>
+              <app-cf-record-panel entity="product" [recordId]="product.id" [canWrite]="canWrite"></app-cf-record-panel>
+            </ng-template>
+          </nz-tab>
           <nz-tab [nzTitle]="'translatable.tab' | translate">
             <ng-template nz-tab>
               <app-translatable-fields resource="products" [resourceId]="product.id" [canWrite]="canWrite"></app-translatable-fields>

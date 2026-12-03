@@ -112,9 +112,11 @@
         </nz-form-control>
       </nz-form-item>
 
+      <app-dynamic-custom-fields entity="customer" [(values)]="customFields" [context]="customContext()" [display]="customDisplay()" [showErrors]="submitted()" (validChange)="customValid.set($event)" />
+
       <div class="actions">
         <button nz-button type="button" appIconAction="cancel" (click)="open.set(false)"></button>
-        <button nz-button nzType="primary" type="submit" appIconAction="save" [nzLoading]="saving()" [disabled]="form.invalid"></button>
+        <button nz-button nzType="primary" type="submit" appIconAction="save" [nzLoading]="saving()" [disabled]="form.invalid || !customValid()"></button>
       </div>
     </form>
   </ng-container>

@@ -14,6 +14,9 @@ export interface ContactAddress {
   city: string;
   state_canton?: string | null;
   country: string;
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
 }
 
 /** Contact (client/supplier) as exchanged with `/crm/contacts`. */
@@ -22,6 +25,9 @@ export interface ContactResource {
   type: ContactType;
   legal_type?: ContactLegalType | null;
   country: string;
+  /** Custom field values and their display values (Mod 010). */
+  custom_fields?: Record<string, unknown> | null;
+  custom_fields_display?: Record<string, unknown> | null;
   /** Language the contact receives documents in (frozen on a document when it is created). */
   document_language?: string | null;
   company_name: string | null;
@@ -70,6 +76,7 @@ export type ContactPayload = Omit<
   ContactResource,
   | 'id'
   | 'addresses'
+  | 'custom_fields_display'
   | 'ipa_office_name'
   | 'ipa_administration_name'
   | 'ipa_status'

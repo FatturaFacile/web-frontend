@@ -41,6 +41,7 @@ export const SUPPLIERS_PAGE: ResourcePageConfig = {
       titleKey: 'RES.P.suppliers',
       module: 'procurement',
       detailPath: '/procurement/suppliers/{id}',
+      dossierType: 'supplier',
       list: {
         path: '/procurement/suppliers',
         filters: [rf.uuid('category_id')],

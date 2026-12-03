@@ -24,6 +24,7 @@ import { ApprovalPendingBadgeComponent } from './approval-pending-badge.componen
 import { BranchSelectorComponent } from './branch-selector.component';
 import { AppearanceSwitcherComponent } from './appearance-switcher.component';
 import { NotificationBellComponent } from './notification-bell.component';
+import { TaskCenterComponent } from './task-center.component';
 import { DisplayPreferencesComponent } from './display-preferences.component';
 
 @Component({
@@ -43,6 +44,7 @@ import { DisplayPreferencesComponent } from './display-preferences.component';
     ApprovalPendingBadgeComponent,
     BranchSelectorComponent,
     NotificationBellComponent,
+    TaskCenterComponent,
     DisplayPreferencesComponent,
     TranslatePipe,
   ],

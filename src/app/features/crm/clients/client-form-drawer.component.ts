@@ -35,6 +35,8 @@ import {
 import { nsoEndpointValidator, recipientCodeValidator } from '../../public-administration/pa-codes';
 import { buildContactPaPayload, contactPaValues, PaContactControls } from '../../public-administration/pa-contact.form';
 import { PaContactSectionComponent } from '../../public-administration/pa-contact-section.component';
+import { DynamicCustomFieldsComponent } from '../../custom-fields/dynamic-custom-fields.component';
+import { CfValues, valuesToSave } from '../../custom-fields/custom-fields.util';
 
 interface TextField {
   key:
@@ -71,6 +73,7 @@ const nullable = (v: string): string | null => v.trim() || null;
     TranslatePipe,
     ViesVerifyComponent,
     PaContactSectionComponent,
+    DynamicCustomFieldsComponent,
   ],
   templateUrl: './client-form-drawer.component.html',
 })
@@ -89,6 +92,11 @@ export class ClientFormDrawerComponent {
   readonly submitted = signal(false);
   /** The address is optional, but once one of its fields is filled street, postal code and city are required. */
   readonly addressStarted = signal(false);
+  /** Custom fields of the customer (Mod 010): values, display labels, standard fields read by the rules and validity. */
+  readonly customFields = signal<CfValues>({});
+  readonly customDisplay = signal<Record<string, unknown>>({});
+  readonly customContext = signal<CfValues>({});
+  readonly customValid = signal(true);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly legalTypeOptions: { label: string; value: ContactLegalType }[] = [
@@ -192,11 +200,17 @@ export class ClientFormDrawerComponent {
       .subscribe(() => this.syncLegalTypeValidators());
     this.syncLegalTypeValidators();
 
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) =>
+      this.customContext.set({ type: value.type, legal_type: value.legal_type, country: value.country, company_name: value.company_name, first_name: value.first_name, last_name: value.last_name, email: value.email, payment_terms_days: value.payment_terms_days }),
+    );
+
     effect(() => {
       if (!this.open()) {
         return;
       }
       const c = this.contact();
+      this.customFields.set({ ...(c?.custom_fields ?? {}) });
+      this.customDisplay.set({ ...(c?.custom_fields_display ?? {}) });
       this.submitted.set(false);
       this.form.reset();
       if (c) {
@@ -355,7 +369,7 @@ export class ClientFormDrawerComponent {
   submit(): void {
     this.submitted.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (this.form.invalid || !this.customValid()) {
       return;
     }
     const v = this.form.getRawValue();
@@ -378,6 +392,7 @@ export class ClientFormDrawerComponent {
       iban: nullable(v.iban),
       qr_iban: nullable(v.qr_iban),
       payment_terms_days: v.payment_terms_days,
+      custom_fields: valuesToSave(this.contact()?.custom_fields, this.customFields()),
       address: hasAddress
         ? {
             street: v.address.street,
