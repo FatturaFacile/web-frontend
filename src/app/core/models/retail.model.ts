@@ -69,9 +69,9 @@ export interface RetailPosSessionPage {
   total: number;
 }
 
-export type RetailPaymentMethod = 'cash' | 'card' | 'voucher' | 'bank_transfer' | 'mobile' | 'other';
+export type RetailPaymentMethod = 'cash' | 'card' | 'voucher' | 'gift_card' | 'store_credit' | 'bank_transfer' | 'mobile' | 'other';
 
-export type RetailRefundMethod = 'cash' | 'card' | 'other';
+export type RetailRefundMethod = 'cash' | 'card' | 'store_credit' | 'other';
 
 /** One line of a ticket sent to the till: a catalogue product or a free line. */
 export interface RetailTicketLinePayload {
@@ -91,6 +91,10 @@ export interface RetailPaymentPayload {
 export interface RetailTicketPayload {
   pos_session_id: string;
   contact_id?: string | null;
+  /** Made by the till: sending the same sale again returns the sale already registered. */
+  client_uuid?: string;
+  offline_receipt_number?: string | null;
+  offline_created_at?: string | null;
   items: RetailTicketLinePayload[];
   payments: RetailPaymentPayload[];
 }
@@ -145,4 +149,5 @@ export interface RetailReturn {
   total_gross: string;
   cash_refunded: string;
   other_refunded: string;
+  store_credit_code?: string | null;
 }
