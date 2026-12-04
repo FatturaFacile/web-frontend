@@ -121,6 +121,7 @@ export * from './api/travel-api.service';
 export * from './api/sustainability-api.service';
 export * from './api/esg-api.service';
 export * from './api/fleet-api.service';
+export * from './api/fleet-fiscal-api.service';
 export * from './api/pricing-api.service';
 export * from './api/rebates-api.service';
 export * from './api/events-api.service';

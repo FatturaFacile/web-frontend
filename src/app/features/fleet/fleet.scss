@@ -63,3 +63,23 @@
   gap: 4px;
   justify-content: flex-end;
 }
+
+.clickable {
+  cursor: pointer;
+}
+
+.alert-gap {
+  margin-bottom: 16px;
+}
+
+.wizard-steps {
+  margin-bottom: 24px;
+}
+
+.calendar-badge {
+  display: block;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
