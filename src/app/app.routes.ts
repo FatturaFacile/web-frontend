@@ -1422,6 +1422,13 @@ export const routes: Routes = [
     loadChildren: () => import('./features/retail/retail.routes').then((m) => m.RETAIL_ROUTES),
   },
   {
+    // Omnichannel POS terminal (Mod 085): the terminal and the customer screen are full-screen public pages for the shell.
+    path: 'pos',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.POS_TERMINAL' },
+    loadChildren: () => import('./features/pos-terminal/pos-terminal.routes').then((m) => m.POS_TERMINAL_ROUTES),
+  },
+  {
     // The old clock screen called the deprecated /time-attendance/* endpoints: working time now lives in /hr/time.
     path: 'time-attendance',
     pathMatch: 'full',
