@@ -22,6 +22,9 @@ export const F24_STATUS_COLORS: Record<F24DelegationStatus, string> = {
   validated: 'blue',
   generated: 'purple',
   paid: 'green',
+  submitted: 'cyan',
+  settled: 'green',
+  rejected: 'red',
 };
 
 /** Whole days from today to a date: negative once it has passed. */
