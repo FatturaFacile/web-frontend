@@ -4208,6 +4208,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.MCP_CONNECTIONS',
+            route: '/settings/mcp',
+            icon: 'fa-solid fa-plug',
+            module: 'system',
+          },
+          {
             key: 'Tag condivisi',
             route: '/settings/tags',
             icon: 'fa-solid fa-tags',
