@@ -4215,6 +4215,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.NUMBERING_SERIES',
+            route: '/settings/numbering-series',
+            icon: 'fa-solid fa-list-ol',
+            module: 'system',
+          },
+          {
             key: 'Tag condivisi',
             route: '/settings/tags',
             icon: 'fa-solid fa-tags',

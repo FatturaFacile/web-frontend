@@ -497,6 +497,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/settings/localization',
   '/settings/lookups',
   '/settings/mcp',
+  '/settings/numbering-series',
   '/settings/notifications',
   '/settings/sdi-channel',
   '/settings/security/enterprise',
