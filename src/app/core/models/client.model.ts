@@ -1,6 +1,7 @@
 import { EbillChannelType, EbillParticipantStatus } from './swiss-ebill.model';
 import { QueryFilterParams } from './api.models';
 import { HierarchyType } from './customer-360.model';
+import { MdmLegalForm, MdmRegistrySource, MdmVatStatus } from './master-data.models';
 
 export type ContactType = 'client' | 'customer' | 'supplier' | 'both' | 'lead';
 
@@ -48,6 +49,13 @@ export interface ContactResource {
   iban: string | null;
   qr_iban: string | null;
   payment_terms_days: number | null;
+  /** Certified registry metadata (Mod 145), written when the form was filled from an official registry. */
+  registry_source?: MdmRegistrySource | null;
+  rea_number_province?: string | null;
+  share_capital?: number | string | null;
+  legal_form?: MdmLegalForm | null;
+  vat_active_status?: MdmVatStatus | null;
+  registry_last_verified_at?: string | null;
   /** Billing address sent on save. */
   address?: ContactAddress | null;
   /** Addresses of the contact as returned by the API (the billing one is `type: 'billing'`). */

@@ -4,13 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { icons } from '../../../icons-provider';
-import { ClientApiService, ContactResource, I18nService, ViesApiService } from '@core';
+import { ClientApiService, ContactResource, I18nService, MasterDataApiService, ViesApiService } from '@core';
 import { ClientFormDrawerComponent } from './client-form-drawer.component';
 
 describe('ClientFormDrawerComponent validation', () => {
   const api = {
     create: vi.fn().mockReturnValue(of({ success: true, data: {} })),
     update: vi.fn().mockReturnValue(of({ success: true, data: {} })),
+  };
+  const mdmApi = {
+    detectDuplicates: vi.fn().mockReturnValue(of([])),
+    lookupRegistry: vi.fn().mockReturnValue(of({ results: [], meta: { warnings: [] } })),
+    resolveCandidate: vi.fn().mockReturnValue(of({})),
+    mergePreview: vi.fn().mockReturnValue(of([])),
+    merge: vi.fn().mockReturnValue(of([])),
   };
   const viesApi = {
     validate: vi.fn().mockReturnValue(of({ success: true, data: { status: 'valid' } })),
@@ -33,6 +40,7 @@ describe('ClientFormDrawerComponent validation', () => {
         provideNzIcons(icons),
         { provide: ClientApiService, useValue: api },
         { provide: ViesApiService, useValue: viesApi },
+        { provide: MasterDataApiService, useValue: mdmApi },
         { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: I18nService, useValue: { translate: (key: string) => key, instant: (key: string) => key } },
       ],
