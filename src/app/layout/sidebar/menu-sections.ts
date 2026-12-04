@@ -2987,6 +2987,36 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-triangle-exclamation',
             module: 'fleet',
           },
+          {
+            key: 'NAV.FLEET_FISCAL_REGISTRY',
+            route: '/fleet/registry',
+            icon: 'fa-solid fa-car-on',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_COMPLIANCE',
+            route: '/fleet/compliance',
+            icon: 'fa-solid fa-shield-halved',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_EXPENSES',
+            route: '/fleet/expenses',
+            icon: 'fa-solid fa-receipt',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_FRINGE',
+            route: '/fleet/fringe-benefit',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_POOL',
+            route: '/fleet/pool',
+            icon: 'fa-solid fa-calendar-days',
+            module: 'fleet',
+          },
         ],
       },
       {
