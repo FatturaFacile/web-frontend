@@ -29,6 +29,7 @@ import {
   TranslatePipe,
   IconActionDirective,
 } from '@shared';
+import { MASTER_DATA_MODULE } from '../../master-data/master-data.util';
 import { EbillBadgeComponent } from '../../swiss-ebill/ebill-badge.component';
 import { failureOf, SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
 import { ClientFacade } from '../services/client.facade';
@@ -140,6 +141,8 @@ export class ClientsComponent {
   /** Customers ticked for the bulk eBill verification. */
   protected readonly ebillSelection = signal<ContactResource[]>([]);
   protected readonly canWriteEbill = inject(PermissionsService).canWrite(SWISS_EBILL_MODULE);
+  /** The Deduplication Center (Mod 145) is offered to everyone who may read the master data module. */
+  protected readonly canReadMasterData = inject(PermissionsService).canRead(MASTER_DATA_MODULE);
 
   /** Queues the directory check of the ticked customers (all customers when none is ticked). */
   protected bulkVerifyEbill(): void {

@@ -320,6 +320,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/tender-management',
   '/tender-management/vault',
   '/tender-management/benchmarks',
+  '/master-data/deduplication',
   '/statistical-surveys',
   '/statistical-surveys/mappings',
   '/statutory-financials',

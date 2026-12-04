@@ -1166,6 +1166,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'statutory_financials',
       },
       {
+        key: 'NAV.MDM',
+        icon: 'fa-solid fa-object-group',
+        module: 'mdm',
+        children: [
+          {
+            key: 'NAV.MDM_DEDUP',
+            route: '/master-data/deduplication',
+            icon: 'fa-solid fa-clone',
+            module: 'mdm',
+          },
+        ],
+      },
+      {
         key: 'NAV.STATSURVEYS',
         icon: 'fa-solid fa-chart-pie',
         module: 'statistical_surveys',
