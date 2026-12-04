@@ -34,13 +34,11 @@ import {
   EsigProvider,
   EsigRoutingMode,
   EsigSignableType,
-  EsigSignatureBox,
 } from '@core/models/electronic-signature.model';
 import { RadioControlDirective } from '@shared/directives/radio-control.directive';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
 import {
   authMethodsFor,
-  boxAt,
   defaultAuthMethod,
   DraftRecipient,
   eligibleConfigs,
@@ -50,10 +48,13 @@ import {
   levelRank,
   maxLevel,
   recipientProblems,
-  resizeBox,
   toRecipientPayload,
 } from './e-signature.util';
-import { PdfViewBox, PdfViewComponent } from './pdf-view.component';
+import {
+  PlacerBoxChange,
+  PlacerSigner,
+  SignaturePdfPlacerComponent,
+} from './signature-pdf-placer.component';
 import { firstValueFrom } from 'rxjs';
 
 type Step = 0 | 1 | 2 | 3;
@@ -68,7 +69,7 @@ type Step = 0 | 1 | 2 | 3;
   selector: 'app-send-for-signature-drawer',
   imports: [
     FormsModule,
-    PdfViewComponent,
+    SignaturePdfPlacerComponent,
     RadioControlDirective,
     TranslatePipe,
     NzAlertModule,
@@ -189,6 +190,9 @@ type Step = 0 | 1 | 2 | 3;
                     >
                   }
                 </nz-radio-group>
+                <span class="hint">{{
+                  'signatures.jurisdictionHint.' + jurisdiction() | translate
+                }}</span>
               </fieldset>
 
               <label class="field" for="esig-provider">
@@ -215,6 +219,13 @@ type Step = 0 | 1 | 2 | 3;
                   }
                 </nz-select>
               </label>
+              @if (jurisdiction() === 'DUAL' && eligible().length === 0) {
+                <nz-alert
+                  nzType="warning"
+                  nzShowIcon
+                  [nzMessage]="'signatures.wizard.noDualProvider' | translate"
+                ></nz-alert>
+              }
               @if (level() === 'FEQ' && eligible().length === 0) {
                 <nz-alert
                   nzType="warning"
@@ -314,6 +325,9 @@ type Step = 0 | 1 | 2 | 3;
                         }
                       </nz-select>
                     </label>
+                    @if (authHint(recipient.auth_method); as hintKey) {
+                      <span class="hint full">{{ hintKey | translate }}</span>
+                    }
                     <label class="field" [attr.for]="'esig-phone-' + recipient.uid">
                       <span>{{ 'signatures.field.phone' | translate }}</span>
                       <input
@@ -357,71 +371,13 @@ type Step = 0 | 1 | 2 | 3;
             @case (2) {
               @if (previewBlob() !== null && placeable()) {
                 <p class="hint">{{ 'signatures.wizard.placementHint' | translate }}</p>
-                <div class="placement">
-                  <div class="pdf">
-                    <app-esig-pdf-view
-                      mode="place"
-                      [source]="previewBlob()"
-                      [boxes]="viewBoxes()"
-                      (placed)="placeBox($event)"
-                      (moved)="moveBoxOf($event)"
-                    ></app-esig-pdf-view>
-                  </div>
-                  <div class="side">
-                    <label class="field" for="esig-place">
-                      <span>{{ 'signatures.wizard.placeFor' | translate }}</span>
-                      <nz-select
-                        nzId="esig-place"
-                        [ngModel]="placing()"
-                        (ngModelChange)="placing.set($event)"
-                      >
-                        @for (recipient of signers(); track recipient.uid) {
-                          <nz-option
-                            [nzValue]="recipient.uid"
-                            [nzLabel]="label(recipient)"
-                          ></nz-option>
-                        }
-                      </nz-select>
-                    </label>
-                    @for (recipient of signers(); track recipient.uid) {
-                      <div class="placed">
-                        <span>{{ label(recipient) }}</span>
-                        @if (recipient.signature_box; as box) {
-                          <nz-tag nzColor="green">{{
-                            'signatures.wizard.page' | translate: { page: box.page }
-                          }}</nz-tag>
-                          <button
-                            nz-button
-                            nzSize="small"
-                            type="button"
-                            (click)="grow(recipient.uid, 0.04)"
-                          >
-                            +
-                          </button>
-                          <button
-                            nz-button
-                            nzSize="small"
-                            type="button"
-                            (click)="grow(recipient.uid, -0.04)"
-                          >
-                            −
-                          </button>
-                          <button
-                            nz-button
-                            nzSize="small"
-                            nzDanger
-                            type="button"
-                            (click)="clearBox(recipient.uid)"
-                          >
-                            {{ 'signatures.action.remove' | translate }}
-                          </button>
-                        } @else {
-                          <nz-tag>{{ 'signatures.wizard.notPlaced' | translate }}</nz-tag>
-                        }
-                      </div>
-                    }
-                  </div>
-                </div>
+                <app-esig-pdf-placer
+                  [source]="previewBlob()"
+                  [signers]="placerSigners()"
+                  [activeId]="placing()"
+                  (activeIdChange)="placing.set($event)"
+                  (boxChange)="onBoxChange($event)"
+                ></app-esig-pdf-placer>
               } @else {
                 <p class="hint">{{ 'signatures.wizard.noPlacement' | translate }}</p>
               }
@@ -595,19 +551,9 @@ type Step = 0 | 1 | 2 | 3;
       margin: 8px 0 0;
     }
 
-    .placement {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .placed {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
+    .full {
+      grid-column: 1 / -1;
+      margin-bottom: 12px;
     }
 
     .review dt {
@@ -692,7 +638,7 @@ export class SendForSignatureDrawerComponent {
     () => this.lookups()?.sequential_only_providers.includes(this.provider()) ?? false,
   );
   protected readonly authMethods = computed<EsigAuthMethod[]>(() =>
-    authMethodsFor(this.provider(), this.level()),
+    authMethodsFor(this.provider(), this.level(), this.lookups()),
   );
   protected readonly problems = computed(() => recipientProblems(this.recipients(), this.level()));
   protected readonly placeable = computed(
@@ -701,15 +647,12 @@ export class SendForSignatureDrawerComponent {
       (this.file()?.type ?? '').includes('pdf') ||
       (this.file()?.name ?? '').toLowerCase().endsWith('.pdf'),
   );
-  protected readonly viewBoxes = computed<PdfViewBox[]>(() =>
-    this.signers()
-      .filter((recipient) => recipient.signature_box !== null)
-      .map((recipient) => ({
-        id: recipient.uid,
-        label: this.label(recipient),
-        box: recipient.signature_box as EsigSignatureBox,
-        active: recipient.uid === this.placing(),
-      })),
+  protected readonly placerSigners = computed<PlacerSigner[]>(() =>
+    this.signers().map((recipient) => ({
+      id: recipient.uid,
+      label: this.label(recipient),
+      box: recipient.signature_box,
+    })),
   );
   protected readonly documentTitle = computed(
     () => this.file()?.name ?? this.documentLabel() ?? '',
@@ -819,26 +762,20 @@ export class SendForSignatureDrawerComponent {
     );
   }
 
-  protected placeBox(point: { page: number; x: number; y: number }): void {
-    const uid = this.placing();
-    if (uid !== null) {
-      this.patch(uid, { signature_box: boxAt(point.page, point.x, point.y) });
-    }
+  /** A box of the placer was placed, moved, resized or removed. */
+  protected onBoxChange(change: PlacerBoxChange): void {
+    this.patch(change.id, { signature_box: change.box });
   }
 
-  protected moveBoxOf(moved: { id: string; box: EsigSignatureBox }): void {
-    this.patch(moved.id, { signature_box: moved.box });
-  }
-
-  protected clearBox(uid: string): void {
-    this.patch(uid, { signature_box: null });
-  }
-
-  protected grow(uid: string, delta: number): void {
-    const recipient = this.recipients().find((candidate) => candidate.uid === uid);
-    if (recipient?.signature_box) {
-      const box = recipient.signature_box;
-      this.patch(uid, { signature_box: resizeBox(box, box.width + delta, box.height + delta / 3) });
+  /** Translation key of the note an identity check needs, null for the checks that need none. */
+  protected authHint(method: EsigAuthMethod): string | null {
+    switch (method) {
+      case 'graphometric_tablet':
+        return 'signatures.authHint.graphometric_tablet';
+      case 'video_id':
+        return 'signatures.authHint.video_id';
+      default:
+        return null;
     }
   }
 

@@ -1807,6 +1807,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'electronic_signature',
           },
           {
+            key: 'NAV.SIGNATURES_VALIDATOR',
+            route: '/signatures/validator',
+            icon: 'fa-solid fa-certificate',
+            module: 'electronic_signature',
+          },
+          {
             key: 'NAV.SIGNATURES_SETTINGS',
             route: '/signatures/settings',
             icon: 'fa-solid fa-sliders',

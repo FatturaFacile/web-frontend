@@ -22,12 +22,15 @@ import {
   EsigEnvelopeStatus,
   EsigJurisdiction,
   EsigLevel,
+  EsigRecipient,
   PermissionsService,
   TranslateService,
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { AuditTimelineDrawerComponent } from './audit-timeline-drawer.component';
+import { GraphometricCaptureComponent } from './graphometric-capture.component';
 import {
+  awaitsGraphometric,
   daysLeft,
   ESIG_MODULE,
   EsigOutcome,
@@ -52,6 +55,7 @@ import { SignatureCenterStore } from './signature-center.store';
     DatePipe,
     FormsModule,
     AuditTimelineDrawerComponent,
+    GraphometricCaptureComponent,
     PageHeaderComponent,
     SendForSignatureDrawerComponent,
     TranslatePipe,
@@ -238,7 +242,8 @@ import { SignatureCenterStore } from './signature-center.store';
                     left(envelope.expires_at)! <= 3
                   ) {
                     <nz-tag nzColor="volcano">{{
-                      'signatures.center.daysLeft' | translate: { days: left(envelope.expires_at) ?? 0 }
+                      'signatures.center.daysLeft'
+                        | translate: { days: left(envelope.expires_at) ?? 0 }
                     }}</nz-tag>
                   }
                 }
@@ -247,6 +252,24 @@ import { SignatureCenterStore } from './signature-center.store';
                 <button nz-button nzSize="small" type="button" (click)="store.openAudit(envelope)">
                   {{ 'signatures.action.auditTrail' | translate }}
                 </button>
+                @if (canWrite) {
+                  @for (recipient of envelope.recipients ?? []; track recipient.id) {
+                    @if (awaiting(recipient, envelope)) {
+                      <button
+                        nz-button
+                        nzSize="small"
+                        type="button"
+                        [disabled]="busy(envelope.id)"
+                        (click)="openCapture(envelope, recipient)"
+                      >
+                        {{
+                          'signatures.graphometric.capture'
+                            | translate: { name: recipient.full_name }
+                        }}
+                      </button>
+                    }
+                  }
+                }
                 @if (canWrite && open(envelope.status)) {
                   <button
                     nz-button
@@ -305,6 +328,14 @@ import { SignatureCenterStore } from './signature-center.store';
     </nz-spin>
 
     <app-audit-timeline-drawer></app-audit-timeline-drawer>
+
+    <app-graphometric-capture
+      [envelopeId]="capture()?.envelopeId ?? null"
+      [recipient]="capture()?.recipient ?? null"
+      [requiredLevel]="capture()?.level ?? 'FES'"
+      (closed)="capture.set(null)"
+      (signed)="onCaptured()"
+    ></app-graphometric-capture>
 
     @if (canWrite) {
       <app-send-for-signature-drawer
@@ -405,6 +436,12 @@ export class SignatureCenterComponent implements OnInit {
   protected readonly jurisdictions: readonly EsigJurisdiction[] = ESIG_JURISDICTIONS;
   protected readonly newOpen = signal(false);
   protected readonly actionError = signal<string | null>(null);
+  /** The recipient that signs on the tablet right now. */
+  protected readonly capture = signal<{
+    envelopeId: string;
+    recipient: EsigRecipient;
+    level: EsigLevel;
+  } | null>(null);
 
   protected readonly jurisdictionBadgeKey = jurisdictionBadgeKey;
   protected readonly levelColor = levelColor;
@@ -412,6 +449,7 @@ export class SignatureCenterComponent implements OnInit {
   protected readonly recipientColor = recipientStatusColor;
   protected readonly progress = signersProgress;
   protected readonly open = isOpen;
+  protected readonly awaiting = awaitsGraphometric;
   protected readonly left = (iso: string | null) => daysLeft(iso);
 
   protected readonly kpis = () => {
@@ -459,6 +497,19 @@ export class SignatureCenterComponent implements OnInit {
 
   protected async download(envelope: EsigEnvelope, kind: EsigDownloadKind): Promise<void> {
     this.report(await this.store.download(envelope, kind), null);
+  }
+
+  protected openCapture(envelope: EsigEnvelope, recipient: EsigRecipient): void {
+    this.capture.set({
+      envelopeId: envelope.id,
+      recipient,
+      level: envelope.required_level,
+    });
+  }
+
+  protected onCaptured(): void {
+    this.capture.set(null);
+    void this.store.load();
   }
 
   protected onCreated(): void {

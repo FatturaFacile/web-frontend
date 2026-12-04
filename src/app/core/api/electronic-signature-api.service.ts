@@ -13,6 +13,8 @@ import {
   EsigEnvelopeFilters,
   EsigEnvelopeMeta,
   EsigEnvelopePayload,
+  EsigGraphometricPayload,
+  EsigGraphometricResult,
   EsigAuditEntry,
   EsigLookups,
   EsigPolicyAnswer,
@@ -24,6 +26,8 @@ import {
   EsigSignResult,
   EsigTemplate,
   EsigTemplatePayload,
+  EsigTrustListStatus,
+  EsigValidationReport,
   EsigVerifyResult,
 } from '../models';
 
@@ -143,6 +147,40 @@ export class ElectronicSignatureApiService {
       params: toHttpParams({ signable_type: documentType, signable_id: documentId, locale }),
       responseType: 'blob',
     });
+  }
+
+  /** Records a handwritten signature captured on a tablet, in person, for a recipient with `graphometric_tablet`. */
+  signGraphometric(
+    envelopeId: string,
+    recipientId: string,
+    payload: EsigGraphometricPayload,
+  ): Envelope<EsigGraphometricResult> {
+    return this.http.post<EsigApiEnvelope<EsigGraphometricResult>>(
+      `${this.base}/envelopes/${envelopeId}/recipients/${recipientId}/graphometric`,
+      payload,
+    );
+  }
+
+  // --- Signature validator and trust lists ---
+
+  /** Validates the signatures of any .pdf, .p7m, .xml or .p7s file (multipart field `file`). */
+  validateFile(file: File): Envelope<EsigValidationReport> {
+    return this.http.post<EsigApiEnvelope<EsigValidationReport>>(
+      `${this.base}/validator`,
+      esigFormData({ file }),
+    );
+  }
+
+  getTrustLists(): Envelope<EsigTrustListStatus[]> {
+    return this.http.get<EsigApiEnvelope<EsigTrustListStatus[]>>(`${this.base}/trust-lists`);
+  }
+
+  /** Refreshes the EU LOTL and the Swiss TSL (needs `signatures.configure`). */
+  syncTrustLists(): Envelope<EsigTrustListStatus[]> {
+    return this.http.post<EsigApiEnvelope<EsigTrustListStatus[]>>(
+      `${this.base}/trust-lists/sync`,
+      {},
+    );
   }
 
   // --- Provider configurations ---

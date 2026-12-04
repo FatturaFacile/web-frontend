@@ -1,10 +1,39 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { webcrypto } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EsigProviderConfig, EsigTemplate } from '@core';
+import {
+  EsigGraphometricStroke,
+  EsigLookups,
+  EsigProviderConfig,
+  EsigSignatureBox,
+  EsigTemplate,
+} from '@core';
 import {
   authMethodsFor,
+  awaitsGraphometric,
   boxAt,
+  canSubmitGraphometric,
+  certificateCurrentlyValid,
+  clampZoom,
+  eligibleConfigs,
+  ESIG_CREDENTIAL_FIELDS,
+  graphometricIdentityMissing,
+  graphometricPayloadOf,
+  isGraphometricComplete,
+  isValidBox,
+  jurisdictionParts,
+  levelsOf,
+  MIN_GRAPHOMETRIC_POINTS,
+  nextUnplacedSigner,
+  normalizeBox,
+  placeBoxAt,
+  pointToFraction,
+  resizeBoxByDelta,
+  SIGNER_COLORS,
+  signerColor,
+  strokePointOf,
+  validatorFileProblem,
+  validatorVerdict,
   daysLeft,
   defaultAuthMethod,
   DraftRecipient,
@@ -93,8 +122,12 @@ describe('e-signature util', () => {
     });
 
     it('offers the identity checks each provider supports', () => {
-      expect(authMethodsFor('native', 'FES')).toEqual(['email_link', 'sms_otp']);
-      expect(authMethodsFor('native', 'FEA')).toEqual(['sms_otp']);
+      expect(authMethodsFor('native', 'FES')).toEqual([
+        'email_link',
+        'sms_otp',
+        'graphometric_tablet',
+      ]);
+      expect(authMethodsFor('native', 'FEA')).toEqual(['sms_otp', 'graphometric_tablet']);
       expect(authMethodsFor('swisscom', 'FEQ')).toContain('swiss_id');
       expect(authMethodsFor('infocert', 'FEQ')).toContain('spid_cie');
       expect(authMethodsFor('swisscom', 'FES')).toEqual(['sms_otp']);
@@ -314,6 +347,420 @@ describe('e-signature util', () => {
       expect(isTemplateFormValid({ ...form, expiration_days: 91 })).toBe(false);
       expect(isTemplateFormValid({ ...form, min_amount: -1 })).toBe(false);
       expect(isTemplateFormValid({ ...form, name: '' })).toBe(false);
+    });
+  });
+  describe('dual jurisdiction and the new providers', () => {
+    const config = (
+      id: string,
+      provider: EsigProviderConfig['provider'],
+      jurisdiction: EsigProviderConfig['jurisdiction'],
+    ): EsigProviderConfig => ({ id, provider, jurisdiction }) as EsigProviderConfig;
+
+    const lookups = {
+      auth_methods: ['email_link', 'sms_otp', 'mobile_app', 'video_id'],
+      capabilities: {
+        native: { eIDAS: ['FES', 'FEA'], ZertES: ['FES', 'FEA'] },
+        skribble: { eIDAS: ['FES', 'FEA', 'FEQ'], ZertES: ['FES', 'FEA', 'FEQ'] },
+        deepsign: { eIDAS: ['FES', 'FEA', 'FEQ'], ZertES: ['FES', 'FEA', 'FEQ'] },
+        aruba: { eIDAS: ['FES', 'FEA', 'FEQ'], ZertES: [] },
+        swisscom: { eIDAS: [], ZertES: ['FES', 'FEA', 'FEQ'] },
+      },
+      provider_configs: [
+        config('n', 'native', 'BOTH'),
+        config('s', 'skribble', 'BOTH'),
+        config('a', 'aruba', 'BOTH'),
+        config('c', 'swisscom', 'CH'),
+        config('d', 'deepsign', 'EU'),
+      ],
+    } as unknown as EsigLookups;
+
+    it('splits a dual envelope into its two laws', () => {
+      expect(jurisdictionParts('DUAL')).toEqual(['eIDAS', 'ZertES']);
+      expect(jurisdictionParts('ZertES')).toEqual(['ZertES']);
+    });
+
+    it('issues a dual envelope only at the levels both laws allow', () => {
+      expect(levelsOf(lookups, 'native', 'DUAL')).toEqual(['FES', 'FEA']);
+      expect(levelsOf(lookups, 'skribble', 'DUAL')).toEqual(['FES', 'FEA', 'FEQ']);
+      expect(levelsOf(lookups, 'aruba', 'DUAL')).toEqual([]);
+      expect(levelsOf(null, 'native', 'DUAL')).toEqual([]);
+    });
+
+    it('offers for DUAL only configurations that cover both sides and can issue the tier', () => {
+      expect(eligibleConfigs(lookups, 'FEQ', 'DUAL').map((c) => c.id)).toEqual(['s']);
+      expect(eligibleConfigs(lookups, 'FES', 'DUAL').map((c) => c.id)).toEqual(['n', 's']);
+      // A Swiss-only or EU-only configuration cannot serve a dual envelope.
+      expect(eligibleConfigs(lookups, 'FES', 'DUAL').map((c) => c.id)).not.toContain('c');
+      expect(eligibleConfigs(lookups, 'FES', 'DUAL').map((c) => c.id)).not.toContain('d');
+    });
+
+    it('keeps the single jurisdictions as they were', () => {
+      expect(eligibleConfigs(lookups, 'FEQ', 'ZertES').map((c) => c.id)).toEqual(['s', 'c']);
+      expect(eligibleConfigs(lookups, 'FEQ', 'eIDAS').map((c) => c.id)).toEqual(['s', 'a', 'd']);
+    });
+
+    it('asks the three new providers for their credentials', () => {
+      expect(ESIG_CREDENTIAL_FIELDS.skribble.map((f) => f.key)).toEqual([
+        'username',
+        'api_key',
+        'webhook_secret',
+      ]);
+      expect(ESIG_CREDENTIAL_FIELDS.deepsign.map((f) => f.key)).toEqual([
+        'client_id',
+        'client_secret',
+        'webhook_secret',
+      ]);
+      expect(ESIG_CREDENTIAL_FIELDS.aruba.map((f) => f.key)).toEqual([
+        'client_id',
+        'client_secret',
+        'signer_alias',
+        'webhook_secret',
+      ]);
+      expect(ESIG_CREDENTIAL_FIELDS.skribble.find((f) => f.key === 'api_key')?.secret).toBe(true);
+      expect(ESIG_CREDENTIAL_FIELDS.aruba.find((f) => f.key === 'signer_alias')?.secret).toBe(
+        false,
+      );
+    });
+
+    it('sends only the credential keys of the chosen provider', () => {
+      const payload = providerPayloadOf({
+        ...DEFAULT_PROVIDER_FORM,
+        provider: 'aruba',
+        name: 'Aruba',
+        credentials: {
+          client_id: 'id',
+          signer_alias: 'alias',
+          api_key: 'not-aruba',
+          client_secret: ' ',
+        },
+      });
+
+      expect(payload.credentials).toEqual({ client_id: 'id', signer_alias: 'alias' });
+    });
+
+    it('offers video identification from the advanced tier on and filters by the API lookups', () => {
+      expect(authMethodsFor('skribble', 'FEA')).toContain('video_id');
+      expect(authMethodsFor('deepsign', 'FEQ')).toContain('video_id');
+      expect(authMethodsFor('aruba', 'FES')).toEqual(['sms_otp']);
+      expect(authMethodsFor('native', 'FEA', lookups)).toEqual(['sms_otp']);
+      expect(authMethodsFor('skribble', 'FEA', lookups)).toEqual([
+        'sms_otp',
+        'mobile_app',
+        'video_id',
+      ]);
+      // An API that lists nothing leaves the static list as it is.
+      expect(authMethodsFor('native', 'FEA', { auth_methods: [] })).toEqual([
+        'sms_otp',
+        'graphometric_tablet',
+      ]);
+    });
+  });
+
+  describe('placer geometry', () => {
+    const box = (patch: Partial<EsigSignatureBox> = {}): EsigSignatureBox => ({
+      page: 1,
+      x: 0.2,
+      y: 0.3,
+      width: 0.28,
+      height: 0.08,
+      ...patch,
+    });
+
+    it('turns a client point into fractions of the page and keeps it inside', () => {
+      const rect = { left: 100, top: 50, width: 400, height: 800 };
+
+      expect(pointToFraction(300, 450, rect)).toEqual({ x: 0.5, y: 0.5 });
+      expect(pointToFraction(0, 10_000, rect)).toEqual({ x: 0, y: 1 });
+      expect(pointToFraction(10, 10, { left: 0, top: 0, width: 0, height: 0 })).toEqual({
+        x: 0,
+        y: 0,
+      });
+    });
+
+    it('normalises a box to what the API accepts', () => {
+      const normalised = normalizeBox({ page: 0.4, x: 0.95, y: -1, width: 0.01, height: 5 });
+
+      expect(normalised).toEqual({ page: 1, x: 0.95, y: 0, width: 0.05, height: 1 });
+      expect(isValidBox(normalised)).toBe(true);
+      expect(isValidBox(box())).toBe(true);
+      expect(isValidBox(box({ width: 0.04 }))).toBe(false);
+      expect(isValidBox(box({ height: 0.02 }))).toBe(false);
+      expect(isValidBox(box({ page: 0 }))).toBe(false);
+      expect(isValidBox(box({ x: 0.9 }))).toBe(false);
+    });
+
+    it('resizes by the bottom-right corner within the limits and the page', () => {
+      expect(resizeBoxByDelta(box(), 0.1, 0.1)).toMatchObject({ x: 0.2, y: 0.3, width: 0.38 });
+      expect(resizeBoxByDelta(box(), -1, -1)).toMatchObject({ width: 0.05, height: 0.03 });
+      const grown = resizeBoxByDelta(box(), 5, 5);
+
+      expect(grown.x + grown.width).toBeCloseTo(1);
+      expect(grown.y + grown.height).toBeCloseTo(1);
+    });
+
+    it('moves an existing box to the click and keeps its size, a first one gets the default', () => {
+      const moved = placeBoxAt(box({ width: 0.4, height: 0.1 }), 3, 0.5, 0.5);
+
+      expect(moved.page).toBe(3);
+      expect(moved.width).toBe(0.4);
+      expect(moved.x).toBeCloseTo(0.3);
+      expect(placeBoxAt(null, 2, 0.5, 0.5)).toEqual(boxAt(2, 0.5, 0.5));
+      expect(isValidBox(placeBoxAt(box(), 1, 1, 1))).toBe(true);
+    });
+
+    it('gives each signer a colour that cycles', () => {
+      expect(signerColor(0)).toBe(SIGNER_COLORS[0]);
+      expect(signerColor(SIGNER_COLORS.length)).toBe(SIGNER_COLORS[0]);
+      expect(signerColor(-1)).toBe(SIGNER_COLORS[SIGNER_COLORS.length - 1]);
+      expect(new Set(SIGNER_COLORS).size).toBe(SIGNER_COLORS.length);
+    });
+
+    it('clamps the zoom', () => {
+      expect(clampZoom(10)).toBe(50);
+      expect(clampZoom(1000)).toBe(250);
+      expect(clampZoom(124.6)).toBe(125);
+    });
+
+    it('picks the next signer without a box, wrapping around', () => {
+      const signers = [
+        { uid: 'a', signature_box: box() },
+        { uid: 'b', signature_box: null },
+        { uid: 'c', signature_box: null },
+      ];
+
+      expect(nextUnplacedSigner(signers, 'a')).toBe('b');
+      expect(nextUnplacedSigner(signers, 'b')).toBe('c');
+      expect(nextUnplacedSigner(signers, 'c')).toBe('b');
+      expect(
+        nextUnplacedSigner(
+          signers.map((s) => ({ ...s, signature_box: box() })),
+          'a',
+        ),
+      ).toBeNull();
+      expect(nextUnplacedSigner([], null)).toBeNull();
+    });
+  });
+
+  describe('graphometric capture', () => {
+    it('finds the recipients that wait for the tablet', () => {
+      const open = { status: 'pending' } as const;
+
+      expect(
+        awaitsGraphometric(
+          { auth_method: 'graphometric_tablet', role: 'SIGNER', status: 'pending' },
+          open,
+        ),
+      ).toBe(true);
+      expect(
+        awaitsGraphometric(
+          { auth_method: 'graphometric_tablet', role: 'SIGNER', status: 'signed' },
+          open,
+        ),
+      ).toBe(false);
+      expect(
+        awaitsGraphometric({ auth_method: 'sms_otp', role: 'SIGNER', status: 'pending' }, open),
+      ).toBe(false);
+      expect(
+        awaitsGraphometric(
+          { auth_method: 'graphometric_tablet', role: 'CC_RECIPIENT', status: 'pending' },
+          open,
+        ),
+      ).toBe(false);
+      expect(
+        awaitsGraphometric(
+          { auth_method: 'graphometric_tablet', role: 'SIGNER', status: 'pending' },
+          { status: 'completed' },
+        ),
+      ).toBe(false);
+    });
+
+    it('records a pen sample with pressure, time and tilt, scaled to the canvas', () => {
+      const point = strokePointOf(
+        { clientX: 160, clientY: 90, pressure: 0.7, pointerType: 'pen', tiltX: 12, tiltY: -4 },
+        { left: 100, top: 50 },
+        1000,
+        1250.4,
+        2,
+        1,
+      );
+
+      expect(point).toEqual({
+        x: 120,
+        y: 80,
+        pressure: 0.7,
+        t: 250,
+        stroke: 1,
+        tilt_x: 12,
+        tilt_y: -4,
+      });
+    });
+
+    it('treats the missing pressure of a mouse as 0.5 and sends no tilt', () => {
+      const point = strokePointOf(
+        { clientX: 10, clientY: 10, pressure: 0, pointerType: 'mouse' },
+        { left: 0, top: 0 },
+        500,
+        400,
+      );
+
+      expect(point.pressure).toBe(0.5);
+      expect(point.t).toBe(0);
+      expect('tilt_x' in point).toBe(false);
+    });
+
+    const points = (count: number, step: number): EsigGraphometricStroke[] =>
+      Array.from({ length: count }, (_, index) => ({
+        x: index,
+        y: index,
+        pressure: 0.5,
+        t: index * step,
+        stroke: 0,
+      }));
+
+    it('needs enough points over enough time for the API to accept the signature', () => {
+      expect(isGraphometricComplete(points(1, 0))).toBe(false);
+      // Enough points, but drawn in less than 150 ms: a scribble, not a signature.
+      expect(isGraphometricComplete(points(MIN_GRAPHOMETRIC_POINTS, 5))).toBe(false);
+      expect(isGraphometricComplete(points(MIN_GRAPHOMETRIC_POINTS - 1, 100))).toBe(false);
+      expect(isGraphometricComplete(points(MIN_GRAPHOMETRIC_POINTS, 30))).toBe(true);
+      expect(isGraphometricComplete([])).toBe(false);
+    });
+
+    it('numbers the pen-downs of the strokes', () => {
+      const point = strokePointOf(
+        { clientX: 1, clientY: 1, pressure: 0.5, pointerType: 'touch' },
+        { left: 0, top: 0 },
+        0,
+        10,
+        1,
+        3,
+      );
+
+      expect(point.stroke).toBe(3);
+    });
+
+    it('builds the payload with the consents and no identity or image by default', () => {
+      const many = points(MIN_GRAPHOMETRIC_POINTS, 30);
+
+      expect(
+        graphometricPayloadOf(
+          many,
+          { width: 640.4, height: 239.6 },
+          { name: 'pen', pressure_supported: true },
+        ),
+      ).toEqual({
+        strokes: many,
+        canvas: { width: 640, height: 240 },
+        device: { name: 'pen', pressure_supported: true },
+        consent_terms: true,
+        consent_legal: true,
+      });
+    });
+
+    it('adds the visual signature and a cleaned identity to the payload', () => {
+      const payload = graphometricPayloadOf(
+        points(MIN_GRAPHOMETRIC_POINTS, 30),
+        { width: 640, height: 240 },
+        {},
+        {
+          image: 'data:image/png;base64,AAAA',
+          consentTerms: true,
+          consentLegal: true,
+          identity: {
+            id_document_type: 'identity_card',
+            id_document_number: ' AB123 ',
+            fiscal_code: ' rssmra80a01h501u ',
+          },
+        },
+      );
+
+      expect(payload.image).toBe('data:image/png;base64,AAAA');
+      expect(payload.identity).toEqual({
+        id_document_type: 'identity_card',
+        id_document_number: 'AB123',
+        fiscal_code: 'RSSMRA80A01H501U',
+      });
+      expect(
+        graphometricPayloadOf(
+          points(8, 30),
+          { width: 1, height: 1 },
+          {},
+          {
+            consentTerms: true,
+            consentLegal: true,
+            identity: { id_document_number: '  ', fiscal_code: '' },
+          },
+        ).identity,
+      ).toBeUndefined();
+    });
+
+    it('asks for the identity document from the advanced tier on', () => {
+      expect(graphometricIdentityMissing('FES', null)).toBe(false);
+      expect(graphometricIdentityMissing('FEA', null)).toBe(true);
+      expect(graphometricIdentityMissing('FEA', { id_document_type: 'passport' })).toBe(true);
+      expect(
+        graphometricIdentityMissing('FEA', {
+          id_document_type: 'passport',
+          id_document_number: 'X1',
+        }),
+      ).toBe(false);
+    });
+
+    it('can be sent only with strokes, both consents and, if needed, the identity', () => {
+      const drawn = points(MIN_GRAPHOMETRIC_POINTS, 30);
+      const consents = { consentTerms: true, consentLegal: true };
+      const identity = { id_document_type: 'passport' as const, id_document_number: 'X1' };
+
+      expect(canSubmitGraphometric(drawn, consents, 'FES')).toBe(true);
+      expect(canSubmitGraphometric(drawn, { ...consents, consentLegal: false }, 'FES')).toBe(false);
+      expect(canSubmitGraphometric(drawn, { ...consents, consentTerms: false }, 'FES')).toBe(false);
+      expect(canSubmitGraphometric(drawn, consents, 'FEA')).toBe(false);
+      expect(canSubmitGraphometric(drawn, { ...consents, identity }, 'FEA')).toBe(true);
+      expect(canSubmitGraphometric(points(2, 30), { ...consents, identity }, 'FEA')).toBe(false);
+    });
+  });
+
+  describe('validator helpers', () => {
+    it('accepts the four signed formats and refuses anything else', () => {
+      for (const name of ['a.pdf', 'B.P7M', 'c.xml', 'd.p7s']) {
+        expect(validatorFileProblem({ name, size: 10 }), name).toBeNull();
+      }
+      expect(validatorFileProblem({ name: 'a.docx', size: 10 })).toBe(
+        'signatures.validator.problemFormat',
+      );
+      expect(validatorFileProblem({ name: 'a.pdf', size: 15 * 1024 * 1024 + 1 })).toBe(
+        'signatures.validator.problemSize',
+      );
+      expect(validatorFileProblem({ name: 'a.pdf', size: 0 })).toBe(
+        'signatures.validator.problemEmpty',
+      );
+    });
+
+    it('headlines a report as valid, valid with warnings or invalid', () => {
+      expect(validatorVerdict({ is_valid: true, warnings: [] })).toBe('valid');
+      expect(validatorVerdict({ is_valid: true, warnings: ['no_timestamp'] })).toBe('warnings');
+      expect(validatorVerdict({ is_valid: false, warnings: [] })).toBe('invalid');
+    });
+
+    it('tells whether a certificate is inside its validity window', () => {
+      const now = new Date('2027-01-01T00:00:00Z');
+
+      expect(
+        certificateCurrentlyValid(
+          { valid_from: '2026-01-01T00:00:00Z', valid_to: '2028-01-01T00:00:00Z' },
+          now,
+        ),
+      ).toBe(true);
+      expect(
+        certificateCurrentlyValid(
+          { valid_from: '2024-01-01T00:00:00Z', valid_to: '2026-01-01T00:00:00Z' },
+          now,
+        ),
+      ).toBe(false);
+      expect(
+        certificateCurrentlyValid({ valid_from: '2028-01-01T00:00:00Z', valid_to: null }, now),
+      ).toBe(false);
+      expect(certificateCurrentlyValid({ valid_from: null, valid_to: null }, now)).toBe(true);
     });
   });
 });

@@ -7,10 +7,19 @@
 export const ESIG_LEVELS = ['FES', 'FEA', 'FEQ'] as const;
 export type EsigLevel = (typeof ESIG_LEVELS)[number];
 
-export const ESIG_JURISDICTIONS = ['eIDAS', 'ZertES'] as const;
+export const ESIG_JURISDICTIONS = ['eIDAS', 'ZertES', 'DUAL'] as const;
+/** `DUAL` is the cross-border CH-IT envelope: ZertES and eIDAS are satisfied together. */
 export type EsigJurisdiction = (typeof ESIG_JURISDICTIONS)[number];
 
-export const ESIG_PROVIDERS = ['native', 'swisscom', 'infocert', 'namirial'] as const;
+export const ESIG_PROVIDERS = [
+  'native',
+  'swisscom',
+  'infocert',
+  'namirial',
+  'skribble',
+  'deepsign',
+  'aruba',
+] as const;
 export type EsigProvider = (typeof ESIG_PROVIDERS)[number];
 
 export const ESIG_PROVIDER_JURISDICTIONS = ['CH', 'EU', 'BOTH'] as const;
@@ -50,6 +59,8 @@ export const ESIG_AUTH_METHODS = [
   'mobile_app',
   'spid_cie',
   'swiss_id',
+  'video_id',
+  'graphometric_tablet',
 ] as const;
 export type EsigAuthMethod = (typeof ESIG_AUTH_METHODS)[number];
 
@@ -59,6 +70,7 @@ export const ESIG_SIGNABLE_TYPES = [
   'employment_contract',
   'document',
   'upload',
+  'gdpr_consent',
 ] as const;
 export type EsigSignableType = (typeof ESIG_SIGNABLE_TYPES)[number];
 
@@ -86,6 +98,7 @@ export const ESIG_AUDIT_EVENTS = [
   'envelope_cancelled',
   'document_downloaded',
   'document_archived',
+  'graphometric_captured',
 ] as const;
 export type EsigAuditEvent = (typeof ESIG_AUDIT_EVENTS)[number];
 
@@ -460,4 +473,113 @@ export interface EsigProblem {
   detail?: string;
   message?: string;
   errors?: Record<string, string[]>;
+}
+
+// --- Signature validator (any signed file, not only the ones of the platform) ---
+
+export const ESIG_VALIDATOR_EXTENSIONS = ['.pdf', '.p7m', '.xml', '.p7s'] as const;
+
+/** Largest file the validator accepts (the API refuses more than 15 MB). */
+export const ESIG_VALIDATOR_MAX_BYTES = 15 * 1024 * 1024;
+
+export const ESIG_SIGNATURE_FORMATS = ['PAdES', 'CAdES', 'XAdES', 'unknown'] as const;
+export type EsigSignatureFormat = (typeof ESIG_SIGNATURE_FORMATS)[number];
+
+export const ESIG_TRUST_SOURCES = ['eu_lotl', 'zertes_tsl'] as const;
+export type EsigTrustSource = (typeof ESIG_TRUST_SOURCES)[number];
+
+export interface EsigCertificateLink {
+  subject_dn: string;
+  issuer_dn: string;
+  serial_number: string;
+}
+
+export interface EsigValidatedSigner {
+  subject_dn: string;
+  serial_number: string;
+  issuer_dn: string;
+  valid_from: string | null;
+  valid_to: string | null;
+  key_usage: string[];
+  qualified: boolean;
+  qc_statements: string[];
+  trust_anchor_match: EsigTrustSource | null;
+  signing_time: string | null;
+  chain: EsigCertificateLink[];
+  level?: EsigLevel;
+  trust_sources?: EsigTrustSource[];
+  has_timestamp?: boolean;
+}
+
+export interface EsigValidationReport {
+  file_name: string;
+  file_sha256: string;
+  is_valid: boolean;
+  signature_format: EsigSignatureFormat;
+  signature_level_detected: EsigLevel | null;
+  integrity_intact: boolean;
+  timestamp_valid: boolean | null;
+  jurisdiction_compliance: { eidas: boolean; zertes: boolean };
+  signers: EsigValidatedSigner[];
+  /** Codes; the text is `signatures.validator.warning.<code>`. */
+  warnings: string[];
+}
+
+export interface EsigTrustListStatus {
+  source: EsigTrustSource;
+  anchors_count: number;
+  synced_at: string | null;
+}
+
+// --- Graphometric (handwritten, in-person tablet) capture ---
+
+export interface EsigGraphometricStroke {
+  x: number;
+  y: number;
+  pressure: number;
+  /** Milliseconds since the first point of the capture. */
+  t: number;
+  /** Index of the pen-down the point belongs to (0 for the first stroke). */
+  stroke: number;
+  tilt_x?: number;
+  tilt_y?: number;
+}
+
+/** The identity of the signer, which the built-in engine needs from the advanced tier on. */
+export interface EsigGraphometricIdentity {
+  id_document_type?: EsigIdDocumentType;
+  id_document_number?: string;
+  fiscal_code?: string;
+}
+
+export interface EsigGraphometricPayload {
+  strokes: EsigGraphometricStroke[];
+  canvas: { width: number; height: number };
+  device?: { name?: string; pressure_supported?: boolean };
+  /** The visual signature as a `data:image/png;base64` URL. */
+  image?: string;
+  /** The operator confirms that the signer accepted the terms and the legal notice. */
+  consent_terms: boolean;
+  consent_legal: boolean;
+  identity?: EsigGraphometricIdentity;
+}
+
+/** Biometric features the API computed from the strokes. */
+export interface EsigGraphometricFeatures {
+  points: number;
+  strokes: number;
+  duration_ms: number;
+  path_length: number;
+  average_speed: number;
+  peak_speed: number;
+  average_acceleration: number;
+  average_pressure: number;
+  peak_pressure: number;
+  average_tilt: number;
+}
+
+export interface EsigGraphometricResult {
+  status: 'signed' | 'pending';
+  envelope_status: EsigEnvelopeStatus;
+  features: EsigGraphometricFeatures;
 }
