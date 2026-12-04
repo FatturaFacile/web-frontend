@@ -2651,6 +2651,23 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.WORKSHOP_TIRE_SHOP',
+        icon: 'fa-solid fa-car-side',
+        module: 'workshop_tire_shop',
+        children: [
+          { key: 'NAV.WTS_DASHBOARD', route: '/workshop-tire-shop/dashboard', icon: 'fa-solid fa-gauge', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_VEHICLES', route: '/workshop-tire-shop/vehicles', icon: 'fa-solid fa-car', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_TIRE_HOTEL', route: '/workshop-tire-shop/tire-hotel', icon: 'fa-solid fa-circle-dot', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_WAREHOUSE_MAP', route: '/workshop-tire-shop/warehouse-map', icon: 'fa-solid fa-warehouse', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_PICKING', route: '/workshop-tire-shop/picking', icon: 'fa-solid fa-dolly', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_PLANNER', route: '/workshop-tire-shop/planner', icon: 'fa-solid fa-calendar-days', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_WORK_ORDERS', route: '/workshop-tire-shop/work-orders', icon: 'fa-solid fa-clipboard-list', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_CAMPAIGNS', route: '/workshop-tire-shop/campaigns', icon: 'fa-solid fa-bullhorn', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_BOOKING', route: '/workshop-tire-shop/booking', icon: 'fa-solid fa-calendar-check', module: 'workshop_tire_shop' },
+          { key: 'NAV.WTS_TARIFFS', route: '/workshop-tire-shop/tariffs', icon: 'fa-solid fa-file-invoice-dollar', module: 'workshop_tire_shop' },
+        ],
+      },
+      {
         key: 'NAV.CUTTING',
         icon: 'fa-solid fa-scissors',
         module: 'cutting',

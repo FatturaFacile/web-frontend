@@ -505,6 +505,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['erepair.write', 'erepair.*'],
     },
   },
+  // Workshop and tire shop (Mod 124): every member reads; finance, operations, service, warehouse and sales roles write.
+  workshop_tire_shop: {
+    read: ANY_MEMBER,
+    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician', 'warehouse', 'warehouse_manager', 'sales', 'sales_manager'],
+    grants: {
+      read: ['workshop_tire_shop.read', 'workshop_tire_shop.write', 'workshop_tire_shop.*'],
+      write: ['workshop_tire_shop.write', 'workshop_tire_shop.*'],
+    },
+  },
   // 1D / 2D cutting stock and nesting optimizer (Mod 359): finance and operations managers plan; production roles execute the cuts.
   cutting: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
