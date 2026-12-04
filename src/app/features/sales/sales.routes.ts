@@ -64,6 +64,11 @@ export const SALES_ROUTES: Routes = [
       import('./components/invoices/invoices.component').then((m) => m.InvoicesComponent),
   },
   {
+    path: 'documents',
+    data: { breadcrumb: 'NAV.SALES_DOCUMENTS', title: 'NAV.SALES_DOCUMENTS' },
+    loadComponent: () => import('./documents/sales-documents.component').then((m) => m.SalesDocumentsComponent),
+  },
+  {
     path: 'qr-bill',
     data: { breadcrumb: 'BREADCRUMB.SWISS_QR_BILL', title: 'PAGE_TITLE.SWISS_QR_BILL' },
     providers: [

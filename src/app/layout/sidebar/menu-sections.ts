@@ -230,6 +230,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'invoicing',
           },
           {
+            key: 'NAV.SALES_DOCUMENTS',
+            route: '/sales/documents',
+            icon: 'fa-solid fa-file-lines',
+            module: 'invoicing',
+          },
+          {
             key: 'NAV.ORDERS',
             route: '/sales/orders',
             icon: 'fa-solid fa-cart-shopping',
@@ -805,6 +811,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'NAV.TREASURY_OPERATIONS',
         icon: 'fa-solid fa-money-bill-transfer',
         route: '/treasury/operations',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.SCADENZARIO',
+        icon: 'fa-solid fa-calendar-days',
+        route: '/treasury/scadenzario',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.TREASURY_F24',
+        icon: 'fa-solid fa-file-invoice-dollar',
+        route: '/treasury/f24',
         module: 'treasury',
       },
       {

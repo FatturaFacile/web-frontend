@@ -7,6 +7,9 @@ import { ApiResponse, PaginatedResponse } from '../models/api.models';
 import {
   CsvMapping,
   CsvProfile,
+  F24Deadline,
+  ScadenzarioResult,
+  ScadenzarioSource,
   F24Delegation,
   F24Payload,
   F24Section,
@@ -86,6 +89,24 @@ export class TreasuryBankingApiService {
 
   deleteF24Delegation(id: string): Observable<ApiResponse<null>> {
     return this.http.delete<ApiResponse<null>>(`${this.base}/f24/delegations/${id}`);
+  }
+
+  /** Receivables, payables and F24 payments of a period on one calendar. */
+  getScadenzario(params: { from?: string; to?: string; sources?: ScadenzarioSource[] }): Observable<ScadenzarioResult> {
+    return this.http.get<ScadenzarioResult>(`${this.base}/scadenzario`, {
+      params: (params.sources ?? []).reduce((p, source) => p.append('sources[]', source), toHttpParams({ from: params.from, to: params.to })),
+    });
+  }
+
+  getF24Deadlines(year?: number): Observable<ApiResponse<F24Deadline[]>> {
+    return this.http.get<ApiResponse<F24Deadline[]>>(`${this.base}/f24/deadlines`, {
+      params: year ? toHttpParams({ year }) : undefined,
+    });
+  }
+
+  /** Printable summary of a delegation: a working paper, not the official form. */
+  downloadF24SummaryPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.base}/f24/delegations/${id}/pdf`, { responseType: 'blob' });
   }
 
   validateF24Delegation(id: string): Observable<ApiResponse<F24ValidationResult>> {
