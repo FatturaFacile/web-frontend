@@ -205,6 +205,7 @@ export * from './api/grants-api.service';
 export * from './api/plugins-api.service';
 export * from './api/custom-fields-api.service';
 export * from './api/fiscal-printers-api.service';
+export * from './api/aruba-api.service';
 export * from './api/cutting-api.service';
 export * from './api/supplier-catalog-api.service';
 export * from './api/public-administration-api.service';

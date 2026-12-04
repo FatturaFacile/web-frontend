@@ -22,6 +22,7 @@ import { QrBillPreviewComponent } from '../qr-bill-preview/qr-bill-preview.compo
 import {
   CfDefinition,
   ContactResource,
+  ArubaApiService,
   CreateCreditNotePayload,
   I18nService,
   InvoiceApiService,
@@ -124,6 +125,7 @@ export class InvoicesComponent {
   private readonly translate = inject(TranslateService);
   protected readonly facade = inject(InvoiceFacade);
   private readonly api = inject(InvoiceApiService);
+  private readonly aruba = inject(ArubaApiService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
   private readonly i18n = inject(I18nService);
@@ -403,6 +405,13 @@ export class InvoicesComponent {
     }
     this.paFocusField.set(paFieldElementId(selection.target));
     this.duplicate(inv);
+  }
+
+  /** Sends the invoice to the SDI through the Aruba channel of the company (the API refuses it when Aruba is not the active channel). */
+  protected confirmAruba(inv: InvoiceResource): void {
+    this.confirm('ARUBA.MSG.confirmSend', () =>
+      this.run(inv, this.aruba.sendInvoice(inv.id), 'ARUBA.MSG.sent', () => this.facade.reload()),
+    );
   }
 
   generateSdiXml(inv: InvoiceResource): void {

@@ -213,6 +213,7 @@ export * from './grants.models';
 export * from './plugins.models';
 export * from './custom-fields.models';
 export * from './fiscal-printers.models';
+export * from './aruba.models';
 export * from './cutting.models';
 export * from './supplier-catalog.models';
 export * from './green-care.model';

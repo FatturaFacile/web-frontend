@@ -2060,6 +2060,13 @@ export const routes: Routes = [
       ),
   },
   {
+    // Aruba Fatturazione Elettronica API v2: each child route carries its own module guard.
+    path: 'aruba',
+    canActivate: [authGuard, menuEnabledGuard],
+    data: { breadcrumb: 'NAV.ARUBA', title: 'PAGE_TITLE.ARUBA_SENT' },
+    loadChildren: () => import('./features/aruba/aruba.routes').then((m) => m.ARUBA_ROUTES),
+  },
+  {
     path: 'accounting',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'BREADCRUMB.CONTABILITA_AND_FISCALE', title: 'PAGE_TITLE.CONTABILITA' },

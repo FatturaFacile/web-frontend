@@ -122,6 +122,9 @@
           <li nz-menu-item tabindex="0" (click)="confirmSdi(inv)" (keydown.enter)="confirmSdi(inv)">
             <nz-icon nzType="send" /> {{ "SALES.INVOICES.ACTIONS.SEND_SDI" | translate }}
           </li>
+          <li nz-menu-item tabindex="0" (click)="confirmAruba(inv)" (keydown.enter)="confirmAruba(inv)" data-testid="aruba-send">
+            <nz-icon nzType="cloud-upload" /> {{ "ARUBA.ACTION.sendToSdi" | translate }}
+          </li>
           <li nz-menu-item tabindex="0" (click)="preflightInvoiceId.set(inv.id)" (keydown.enter)="preflightInvoiceId.set(inv.id)" data-testid="sdi-preflight">
             <nz-icon nzType="safety-certificate" /> {{ 'sdiPreflight.menu' | translate }}
           </li>
