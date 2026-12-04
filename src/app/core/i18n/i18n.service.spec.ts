@@ -5,7 +5,7 @@ import { NzI18nService } from 'ng-zorro-antd/i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
 
-/** What GET /i18n/dictionary answers: the envelope with the entries and their version hash. */
+/** What GET /i18n/bundles/{locale} answers: the envelope with the entries and their version hash. */
 const dictionary = (locale: string, entries: Record<string, unknown>, hash = 'h1') => ({
   success: true,
   message: 'ok',
@@ -17,9 +17,9 @@ describe('I18nService', () => {
   let httpTesting: HttpTestingController;
 
   const dictionaryRequests = (locale: string): TestRequest[] =>
-    httpTesting.match((req) => req.url.endsWith('/i18n/dictionary') && req.params.get('locale') === locale);
+    httpTesting.match((req) => req.url.endsWith(`/i18n/bundles/${locale}`));
   const expectDictionary = (locale: string): TestRequest =>
-    httpTesting.expectOne((req) => req.url.endsWith('/i18n/dictionary') && req.params.get('locale') === locale);
+    httpTesting.expectOne((req) => req.url.endsWith(`/i18n/bundles/${locale}`));
 
   beforeEach(() => {
     localStorage.setItem('lang', 'it');
@@ -231,7 +231,7 @@ describe('I18nService', () => {
       // HttpTestingController.match() removes what it returns: keep the requests to answer them.
       const pending: TestRequest[] = [];
       await vi.waitFor(() => {
-        pending.push(...httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')));
+        pending.push(...httpTesting.match((req) => req.url.includes('/i18n/bundles/')));
         expect(pending.length).toBeGreaterThan(0);
       });
       pending.forEach((req) => req.flush(dictionary(req.request.params.get('locale') ?? 'de', { k: 'Wert' })));
@@ -250,7 +250,7 @@ describe('I18nService', () => {
       const switching = service.switchLocale('fr-CH');
       const pending: TestRequest[] = [];
       await vi.waitFor(() => {
-        pending.push(...httpTesting.match((req) => req.url.endsWith('/i18n/dictionary')));
+        pending.push(...httpTesting.match((req) => req.url.includes('/i18n/bundles/')));
         expect(pending.length).toBeGreaterThan(0);
       });
       pending.forEach((req) => req.flush(dictionary('fr', { k: 'v' })));

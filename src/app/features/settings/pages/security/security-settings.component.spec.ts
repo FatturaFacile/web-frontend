@@ -53,7 +53,7 @@ describe('SecuritySettingsComponent', () => {
     // The dictionaries are answered from the seeded API dictionaries; the API mock answers synchronously.
     const answerTranslations = () =>
       http
-        .match((req) => req.url.includes('/i18n/dictionary'))
+        .match((req) => req.url.includes('/i18n/bundles/'))
         .forEach((req) => {
           const locale = req.request.params.get('locale') ?? 'en';
           req.flush({

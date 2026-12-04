@@ -608,6 +608,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/settings/sdi-channel',
   '/settings/security/enterprise',
   '/settings/tenant',
+  '/settings/terminology',
   '/settings/translations',
   '/settings/users',
   '/platform/data',
