@@ -41,6 +41,7 @@ export const PROCUREMENT_ADMIN_PAGE: ResourcePageConfig = {
                 req(rf.text('approver_value')),
                 rf.decimal('threshold_min'),
                 rf.decimal('threshold_max'),
+                rf.select('currency', ['CHF', 'EUR']),
               ],
               { required: true },
             ),

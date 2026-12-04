@@ -50,7 +50,33 @@ export interface PurchaseOrderConfirmation {
   confirmed_at: string;
   price_variance_total: DecimalString;
   quantity_variance_total: DecimalString;
+  review_status: ConfirmationReviewStatus;
+  promised_delivery_date: string | null;
+  price_applied: boolean;
+  applied_at: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_notes: string | null;
+  rejection_reason: string | null;
   lines?: PurchaseOrderConfirmationLine[];
+}
+
+/** Review state of a supplier confirmation: beyond the tolerance it waits (pending) until a buyer decides. */
+export const CONFIRMATION_REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'auto_accepted'] as const;
+export type ConfirmationReviewStatus = (typeof CONFIRMATION_REVIEW_STATUSES)[number];
+
+export interface ApproveConfirmationPayload {
+  apply_price: boolean;
+  notes?: string | null;
+}
+
+export interface RejectConfirmationPayload {
+  reason: string;
+}
+
+/** Whether a confirmation still waits for the decision of a buyer. */
+export function isConfirmationPending(confirmation: Pick<PurchaseOrderConfirmation, 'review_status'>): boolean {
+  return confirmation.review_status === 'pending';
 }
 
 export interface ConfirmationLinePayload {
@@ -159,7 +185,51 @@ export interface Dropshipment {
   ddt_issued_at: string | null;
   delivered_at: string | null;
   billing_authorized_at: string | null;
+  vat_scheme: DropshipVatScheme | null;
+  vat_scheme_source: 'auto' | 'manual';
+  vat_buyer_country: string | null;
+  vat_supplier_country: string | null;
+  vat_customer_country: string | null;
+  vat_reverse_charge_purchase: boolean;
+  vat_reverse_charge_sale: boolean;
+  vat_import: boolean;
+  vat_zero_rated_sale: boolean;
+  vat_requires_foreign_registration: boolean;
+  vat_annotation_keys: string[];
+  vat_legal_reference: string | null;
+  intrastat_required: boolean;
+  intrastat_flow: 'arrivals' | 'dispatches' | null;
+  vat_override_reason: string | null;
+  vat_overridden_at: string | null;
   virtual_stock_movements?: DropshipMovement[];
+}
+
+export type DropshipVatScheme =
+  | 'domestic'
+  | 'national_triangulation'
+  | 'eu_triangulation'
+  | 'intra_eu_acquisition'
+  | 'intra_eu_supply'
+  | 'foreign_domestic'
+  | 'import'
+  | 'export'
+  | 'out_of_scope';
+
+export const DROPSHIP_VAT_SCHEMES: readonly DropshipVatScheme[] = [
+  'domestic',
+  'national_triangulation',
+  'eu_triangulation',
+  'intra_eu_acquisition',
+  'intra_eu_supply',
+  'foreign_domestic',
+  'import',
+  'export',
+  'out_of_scope',
+];
+
+export interface OverrideDropshipVatSchemePayload {
+  vat_scheme: DropshipVatScheme;
+  reason: string;
 }
 
 export interface DropshipFilters {

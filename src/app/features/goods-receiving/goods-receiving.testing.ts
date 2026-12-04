@@ -14,6 +14,7 @@ export const ALL_ABILITIES: GrAbilities = {
   approve_tolerance: true,
   reject_tolerance: true,
   resolve_quality: true,
+  raise_ncr: true,
   cancel: true,
   download_voucher: true,
 };
@@ -26,6 +27,7 @@ export const NO_ABILITIES: GrAbilities = {
   approve_tolerance: false,
   reject_tolerance: false,
   resolve_quality: false,
+  raise_ncr: false,
   cancel: false,
   download_voucher: false,
 };

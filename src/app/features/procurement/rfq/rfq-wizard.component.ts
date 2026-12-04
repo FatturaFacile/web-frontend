@@ -102,9 +102,10 @@ export class RfqWizardComponent implements OnInit {
   readonly priceWeight = signal<number>(60);
   readonly leadTimeWeight = signal<number>(25);
   readonly supplierRatingWeight = signal<number>(15);
+  readonly paymentTermsWeight = signal<number>(0);
 
   readonly weightsSum = computed(
-    () => this.priceWeight() + this.leadTimeWeight() + this.supplierRatingWeight(),
+    () => this.priceWeight() + this.leadTimeWeight() + this.supplierRatingWeight() + this.paymentTermsWeight(),
   );
   readonly weightsValid = computed(() => this.weightsSum() === 100);
 
@@ -443,6 +444,7 @@ export class RfqWizardComponent implements OnInit {
             price_weight: this.priceWeight(),
             lead_time_weight: this.leadTimeWeight(),
             supplier_rating_weight: this.supplierRatingWeight(),
+            payment_terms_weight: this.paymentTermsWeight(),
           },
           supplier_ids: this.selectedSupplierIds(),
         };
@@ -504,6 +506,7 @@ export class RfqWizardComponent implements OnInit {
         price_weight: this.priceWeight(),
         lead_time_weight: this.leadTimeWeight(),
         supplier_rating_weight: this.supplierRatingWeight(),
+        payment_terms_weight: this.paymentTermsWeight(),
       },
       supplier_ids: this.selectedSupplierIds(),
       lines: linePayloads,
@@ -525,6 +528,7 @@ export class RfqWizardComponent implements OnInit {
         this.priceWeight.set(rfq.evaluation_weights?.price_weight ?? 60);
         this.leadTimeWeight.set(rfq.evaluation_weights?.lead_time_weight ?? 25);
         this.supplierRatingWeight.set(rfq.evaluation_weights?.supplier_rating_weight ?? 15);
+        this.paymentTermsWeight.set(rfq.evaluation_weights?.payment_terms_weight ?? 0);
 
         if (rfq.lines && rfq.lines.length > 0) {
           this.lines.set(

@@ -20,6 +20,7 @@ import {
   QcRule,
   QcRulePayload,
   QualityResolutionPayload,
+  RaiseNcrPayload,
   ToleranceSetting,
   ToleranceSettingPayload,
   ToleranceSettingsData,
@@ -201,6 +202,13 @@ export class GoodsReceivingApiService {
         payload,
         OWN_ERRORS,
       )
+      .pipe(map((body) => normalizeReceipt(body.data)));
+  }
+
+  /** Raises a supplier-defect Non-Conformity Report from a receipt line; the receipt comes back with the NCR on the line. */
+  raiseNcr(id: string, lineId: string, payload: RaiseNcrPayload): Observable<GoodsReceipt> {
+    return this.http
+      .post<Envelope<GoodsReceipt>>(`${this.base}/${id}/lines/${lineId}/ncr`, payload, OWN_ERRORS)
       .pipe(map((body) => normalizeReceipt(body.data)));
   }
 

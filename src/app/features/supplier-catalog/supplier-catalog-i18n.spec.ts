@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import {
   SUP_IMPORT_FORMATS,
   SUP_IMPORT_STATUSES,
+  SUP_ORIGIN_DOCUMENT_TYPES,
+  SUP_ORIGIN_VALIDITIES,
+  SUP_PREFERENTIAL_STATUSES,
   SUP_RULE_TYPES,
   SUP_STRATEGIES,
 } from '@core';
@@ -53,10 +56,16 @@ function literalKeys(): string[] {
 function derivedKeys(): string[] {
   return [
     ...new Set(
-      [...SUP_IMPORT_FORMATS, ...SUP_IMPORT_STATUSES, ...SUP_RULE_TYPES, ...SUP_STRATEGIES].map(
-        (value) => `SUPCAT.V.${value}`,
-      ),
+      [
+        ...SUP_IMPORT_FORMATS,
+        ...SUP_IMPORT_STATUSES,
+        ...SUP_RULE_TYPES,
+        ...SUP_STRATEGIES,
+        ...SUP_PREFERENTIAL_STATUSES,
+        ...SUP_ORIGIN_DOCUMENT_TYPES,
+      ].map((value) => `SUPCAT.V.${value}`),
     ),
+    ...SUP_ORIGIN_VALIDITIES.map((value) => `SUPCAT.V.validity_${value}`),
   ];
 }
 

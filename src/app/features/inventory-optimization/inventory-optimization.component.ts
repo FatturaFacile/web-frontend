@@ -8,6 +8,9 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { IoBalancingComponent } from './io-balancing.component';
 import { IoCapitalComponent } from './io-capital.component';
+import { IoConsortiumComponent } from './io-consortium.component';
+import { ConsortiumStore } from './io-consortium.store';
+import { IoPurchaseDraftsComponent } from './io-purchase-drafts.component';
 import { IoMatrixComponent } from './io-matrix.component';
 import { IoParametersComponent } from './io-parameters.component';
 import { IoPolicyDrawerComponent } from './io-policy-drawer.component';
@@ -27,9 +30,11 @@ import { InventoryOptimizationStore } from './io.store';
     TranslatePipe,
     IoBalancingComponent,
     IoCapitalComponent,
+    IoConsortiumComponent,
     IoMatrixComponent,
     IoParametersComponent,
     IoPolicyDrawerComponent,
+    IoPurchaseDraftsComponent,
   ],
   styleUrl: './io.scss',
   template: `
@@ -113,6 +118,25 @@ import { InventoryOptimizationStore } from './io.store';
       <nz-tab [nzTitle]="'MEIO.UI.tab.capital' | translate">
         <app-io-capital></app-io-capital>
       </nz-tab>
+      <nz-tab [nzTitle]="'MEIO.UI.cons.tab.buy' | translate">
+        @if (consortium.feedback(); as feedback) {
+          <nz-alert
+            class="io-feedback"
+            data-test="cons-feedback"
+            nzShowIcon
+            nzCloseable
+            role="status"
+            [nzType]="feedback.type"
+            [nzMessage]="feedback.key | translate: feedback.params ?? {}"
+            [nzDescription]="feedback.text ?? null"
+            (nzOnClose)="consortium.dismissFeedback()"
+          ></nz-alert>
+        }
+        <app-io-purchase-drafts></app-io-purchase-drafts>
+      </nz-tab>
+      <nz-tab [nzTitle]="'MEIO.UI.cons.tab.consortium' | translate">
+        <app-io-consortium></app-io-consortium>
+      </nz-tab>
     </nz-tabs>
 
     <app-io-policy-drawer [(open)]="policyOpen"></app-io-policy-drawer>
@@ -120,6 +144,7 @@ import { InventoryOptimizationStore } from './io.store';
 })
 export class InventoryOptimizationComponent implements OnInit {
   protected readonly store = inject(InventoryOptimizationStore);
+  protected readonly consortium = inject(ConsortiumStore);
   protected readonly policyOpen = signal(false);
 
   ngOnInit(): void {

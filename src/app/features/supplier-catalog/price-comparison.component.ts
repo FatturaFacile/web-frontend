@@ -154,6 +154,9 @@ import { allocationOf, allocationsOf, discountChain, feedbackOf, offerOf, parseM
                   <strong>{{ 'SUPCAT.V.' + name | translate }}</strong>
                 </div>
                 <div class="total">{{ summary.total_net | currency: matrix.base_currency : 'symbol' : '1.2-2' }}</div>
+                @if (summary.total_landed !== undefined && summary.total_landed !== summary.total_net) {
+                  <div class="hint" data-test="landed-total">{{ 'SUPCAT.UI.comparison.landed_total' | translate }}: {{ summary.total_landed | currency: matrix.base_currency : 'symbol' : '1.2-2' }}</div>
+                }
                 <div class="hint">{{ 'SUPCAT.UI.comparison.savings_list' | translate }}: {{ summary.savings_vs_list | currency: matrix.base_currency : 'symbol' : '1.2-2' }}</div>
                 <div class="hint">{{ 'SUPCAT.UI.comparison.savings_single' | translate }}: {{ summary.savings_vs_single | currency: matrix.base_currency : 'symbol' : '1.2-2' }}</div>
                 @if (summary.longest_lead_time_days !== null) {
@@ -217,6 +220,18 @@ import { allocationOf, allocationsOf, discountChain, feedbackOf, offerOf, parseM
                         }
                         @if (o.best_price) {
                           <nz-tag nzColor="green">{{ 'SUPCAT.UI.comparison.best_price' | translate }}</nz-tag>
+                        }
+                        @if (o.duty_rate_percent) {
+                          <nz-tag [nzColor]="o.preferential_applied ? 'green' : 'default'" data-test="duty">{{ 'SUPCAT.UI.comparison.duty' | translate: { rate: o.duty_rate_percent } }}</nz-tag>
+                        }
+                        @if (o.preferential_applied && !o.duty_rate_percent) {
+                          <nz-tag nzColor="green" data-test="duty-free">{{ 'SUPCAT.UI.comparison.duty_free' | translate }}</nz-tag>
+                        }
+                        @if (o.origin_warning) {
+                          <nz-tag nzColor="orange" data-test="origin-warning">{{ 'SUPCAT.UI.comparison.origin_warning' | translate }}</nz-tag>
+                        }
+                        @if (o.best_landed) {
+                          <nz-tag nzColor="blue">{{ 'SUPCAT.UI.comparison.best_landed' | translate }}</nz-tag>
                         }
                         @if (o.excluded_by_lead_time) {
                           <nz-tag nzColor="red">{{ 'SUPCAT.UI.comparison.too_slow' | translate }}</nz-tag>

@@ -101,6 +101,19 @@ describe('DockSchedulingApiService', () => {
       'appointments/a1/booking-link',
       () => service.createBookingLink('a1'),
     ],
+    ['getSettings', 'GET', 'settings', () => service.getSettings()],
+    [
+      'saveSettings',
+      'PUT',
+      'settings',
+      () => service.saveSettings({ grace_period_minutes: 90, booking_link_ttl_hours: 48 }),
+    ],
+    [
+      'bookPurchaseOrderSlot',
+      'POST',
+      'purchase-orders/po1/appointment',
+      () => service.bookPurchaseOrderSlot('po1', { pallet_count: 8, send_link: true }),
+    ],
     ['getYardBoard', 'GET', 'yard/board', () => service.getYardBoard()],
     [
       'callToDock',

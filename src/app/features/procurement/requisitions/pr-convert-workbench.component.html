@@ -243,6 +243,19 @@
           </nz-radio-group>
         </div>
 
+        <div class="consolidate-section">
+          <label
+            for="pr-convert-workbench-consolidate"
+            nzId="pr-convert-workbench-consolidate"
+            nz-checkbox
+            [nzChecked]="consolidateMatchingItems()"
+            (nzCheckedChange)="consolidateMatchingItems.set($event)"
+            data-testid="convert-consolidate-toggle"
+          >
+            {{ 'PR.CONVERT.CONSOLIDATE_ITEMS' | translate }}
+          </label>
+        </div>
+
         @if (targetType() === 'po') {
           <div class="supplier-section">
             <span class="section-label">{{ 'PR.CONVERT.SUPPLIER_LABEL' | translate }} *</span>

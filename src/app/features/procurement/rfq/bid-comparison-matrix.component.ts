@@ -82,6 +82,9 @@ export class BidComparisonMatrixComponent implements OnInit {
 
   readonly matrix = this.store.matrix;
 
+  /** True when the RFQ scores the payment terms as a fourth criterion. */
+  readonly hasPaymentWeight = computed(() => (this.matrix()?.evaluation_weights.payment_terms_weight ?? 0) > 0);
+
   readonly selectedCount = computed(() => Object.keys(this.selectedLineAwards()).length);
 
   readonly resolvedAwardMode = computed<AwardMode>(() => {

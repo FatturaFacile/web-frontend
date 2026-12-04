@@ -44,7 +44,7 @@ import {
   DockWarehouseRef,
   LoadingDock,
 } from '@core';
-import { TranslatePipe } from '@shared';
+import { AdrLoadPanelComponent, TranslatePipe } from '@shared';
 import { DockSchedulerStore } from './dock-scheduling.stores';
 import {
   absoluteBookingUrl,
@@ -70,6 +70,7 @@ interface PickedSlot {
 @Component({
   selector: 'app-dock-appointment-drawer',
   imports: [
+    AdrLoadPanelComponent,
     FormsModule,
     NzAlertModule,
     NzButtonModule,
@@ -99,6 +100,11 @@ interface PickedSlot {
       (nzOnClose)="close()"
     >
       <ng-container *nzDrawerContent>
+        @if (appointment(); as current) {
+          @if (current.adr?.has_dangerous_goods) {
+            <app-adr-load-panel class="feedback" data-test="drawer-adr" [assessment]="current.adr" />
+          }
+        }
         @if (error(); as problem) {
           <nz-alert
             class="feedback"

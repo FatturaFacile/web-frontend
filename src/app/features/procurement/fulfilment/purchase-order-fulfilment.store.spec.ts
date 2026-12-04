@@ -23,6 +23,8 @@ describe('PurchaseOrderFulfilmentStore', () => {
     runReminders: vi.fn(),
     listConfirmations: vi.fn(),
     recordConfirmation: vi.fn(),
+    approveConfirmation: vi.fn(),
+    rejectConfirmation: vi.fn(),
     dispatch: vi.fn(),
     listDispatches: vi.fn(),
     listReminders: vi.fn(),
@@ -67,10 +69,41 @@ describe('PurchaseOrderFulfilmentStore', () => {
   });
 
   it('prepends a recorded confirmation and flags reviews', () => {
-    api.recordConfirmation.mockReturnValue(of({ id: 'c-1', requires_review: true }));
+    api.recordConfirmation.mockReturnValue(of({ id: 'c-1', requires_review: true, review_status: 'pending' }));
     store.recordConfirmation('po-1', { confirmation_number: 'C-1' }).subscribe();
     expect(store.latestConfirmation()?.id).toBe('c-1');
     expect(store.confirmationsNeedingReview()).toBe(1);
+  });
+
+  it('replaces a pending confirmation with the approved one and clears the review count', () => {
+    api.recordConfirmation.mockReturnValue(of({ id: 'c-1', requires_review: true, review_status: 'pending' }));
+    api.approveConfirmation.mockReturnValue(of({ id: 'c-1', requires_review: true, review_status: 'approved', price_applied: true }));
+    store.recordConfirmation('po-1', { confirmation_number: 'C-1' }).subscribe();
+    store.approveConfirmation('po-1', 'c-1', { apply_price: true, notes: null }).subscribe();
+
+    expect(api.approveConfirmation).toHaveBeenCalledWith('po-1', 'c-1', { apply_price: true, notes: null });
+    expect(store.confirmations()).toHaveLength(1);
+    expect(store.latestConfirmation()?.review_status).toBe('approved');
+    expect(store.confirmationsNeedingReview()).toBe(0);
+  });
+
+  it('replaces a pending confirmation with the rejected one and keeps the reason', () => {
+    api.recordConfirmation.mockReturnValue(of({ id: 'c-1', requires_review: true, review_status: 'pending' }));
+    api.rejectConfirmation.mockReturnValue(of({ id: 'c-1', review_status: 'rejected', rejection_reason: 'Price too high' }));
+    store.recordConfirmation('po-1', { confirmation_number: 'C-1' }).subscribe();
+    store.rejectConfirmation('po-1', 'c-1', { reason: 'Price too high' }).subscribe();
+
+    expect(store.latestConfirmation()?.rejection_reason).toBe('Price too high');
+    expect(store.confirmationsNeedingReview()).toBe(0);
+  });
+
+  it('rethrows a failed review after storing the message', () => {
+    api.rejectConfirmation.mockReturnValue(throwError(() => ({ error: { message: 'not pending' } })));
+    let failed = false;
+    store.rejectConfirmation('po-1', 'c-1', { reason: 'abc' }).subscribe({ error: () => (failed = true) });
+    expect(failed).toBe(true);
+    expect(store.error()).toBe('not pending');
+    expect(store.busy()).toBe(false);
   });
 
   it('rethrows mutation errors after storing the message', () => {

@@ -470,7 +470,7 @@ export const routes: Routes = [
   },
   {
     path: 'supplier-portal',
-    canActivate: [authGuard, menuEnabledGuard],
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('supplier_portal')],
     data: { breadcrumb: 'NAV.SUPPLIER_PORTAL', title: 'SUPPLIER_PORTAL.TITLE' },
     loadChildren: () =>
       import('./features/supplier-portal/supplier-portal.routes').then(

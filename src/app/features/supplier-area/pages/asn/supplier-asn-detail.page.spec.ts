@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpResponse } from '@angular/common/http';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -45,6 +46,7 @@ describe('SupplierAsnDetailPageComponent', () => {
     asn: ReturnType<typeof vi.fn>;
     submitAsn: ReturnType<typeof vi.fn>;
     cancelAsn: ReturnType<typeof vi.fn>;
+    downloadAsnDocument: ReturnType<typeof vi.fn>;
   };
   let messages: ReturnType<typeof messageStub>;
 
@@ -80,6 +82,7 @@ describe('SupplierAsnDetailPageComponent', () => {
       asn: vi.fn().mockReturnValue(of(asn())),
       submitAsn: vi.fn().mockReturnValue(of(asn({ status: 'SUBMITTED', canSubmit: false, canEdit: false }))),
       cancelAsn: vi.fn().mockReturnValue(of(asn({ status: 'CANCELLED', canCancel: false }))),
+      downloadAsnDocument: vi.fn(),
     };
   });
 
@@ -118,5 +121,39 @@ describe('SupplierAsnDetailPageComponent', () => {
     repository.asn.mockReturnValue(throwError(() => httpError(404)));
     const fixture = await setup();
     expect(fixture.nativeElement.textContent).toContain('SUPPLIER_AREA.ERROR.NOT_FOUND');
+  });
+
+  it('downloads the packing list and the label sheet of the notice, or the label of one unit', async () => {
+    const blob = new Blob(['%PDF'], { type: 'application/pdf' });
+    repository.downloadAsnDocument.mockReturnValue(of(new HttpResponse({ body: blob })));
+    URL.createObjectURL = vi.fn().mockReturnValue('blob:x');
+    URL.revokeObjectURL = vi.fn();
+    repository.asn.mockReturnValue(
+      of(asn({ logisticUnits: [{ id: 'u1', sscc: '306141411234567897', unitType: 'pallet', grossWeightKg: null, lines: [] }] })),
+    );
+    const fixture = await setup();
+    fixture.nativeElement.querySelector('[data-test="download-packing-list"]').click();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('[data-test="print-sscc-labels"]').click();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('[data-test="print-unit-label"]').click();
+    await fixture.whenStable();
+    expect(repository.downloadAsnDocument).toHaveBeenCalledWith('a1', 'packing-list', null);
+    expect(repository.downloadAsnDocument).toHaveBeenCalledWith('a1', 'sscc-labels', null);
+    expect(repository.downloadAsnDocument).toHaveBeenCalledWith('a1', 'sscc-labels', '306141411234567897');
+  });
+
+  it('disables the label sheet while the notice has no logistic units', async () => {
+    const fixture = await setup();
+    expect(fixture.nativeElement.querySelector('[data-test="print-sscc-labels"]').disabled).toBe(true);
+  });
+
+  it('shows the error when the document cannot be downloaded', async () => {
+    repository.downloadAsnDocument.mockReturnValue(throwError(() => httpError(500)));
+    const fixture = await setup();
+    fixture.nativeElement.querySelector('[data-test="download-packing-list"]').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
   });
 });

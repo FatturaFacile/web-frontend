@@ -6,10 +6,13 @@ import { toHttpParams } from '../http/laravel-http.utils';
 import {
   TmsCarrier,
   TmsTariffBand,
+  TmsTariffSurcharge,
   TmsTariffTable,
   TmsTrackingEvent,
   TmsTransportOrder,
   TmsTrip,
+  TmsWeightFinding,
+  TmsZone,
   TransportationList,
   TransportationResponse,
 } from '../models';
@@ -31,6 +34,9 @@ export interface TmsCarrierPayload {
   currency?: string;
   is_active?: boolean;
   notes?: string | null;
+  volumetric_kg_per_cbm?: number | null;
+  ldm_weight_kg?: number | null;
+  weight_tolerance_percent?: number;
 }
 
 export interface TmsTariffTablePayload {
@@ -87,6 +93,13 @@ export interface TmsRateRequest {
   distance_km?: number | null;
   origin_zone?: string | null;
   destination_zone?: string | null;
+  volume_cbm?: number | null;
+  loading_meters?: number | null;
+  origin_country?: string | null;
+  origin_postcode?: string | null;
+  destination_country?: string | null;
+  destination_postcode?: string | null;
+  surcharges?: string[];
   date?: string | null;
   currency?: string | null;
 }
@@ -134,6 +147,13 @@ export interface TmsFreightInvoiceLine {
   variance_amount: string | number | null;
   variance_percent: string | number | null;
   audit_status: string;
+  billed_weight_kg: string | null;
+  expected_weight_kg: string | null;
+  chargeable_weight_kg: string | null;
+  weight_variance_kg: string | null;
+  weight_finding: TmsWeightFinding | null;
+  purchase_order_id: string | null;
+  delivery_note_reference: string | null;
   order_number?: string | null;
 }
 
@@ -164,7 +184,14 @@ export interface TmsFreightInvoicePayload {
   invoice_date: string;
   currency?: string | null;
   notes?: string | null;
-  lines?: { transport_order_id?: string | null; description?: string | null; billed_amount: number }[];
+  lines?: {
+    transport_order_id?: string | null;
+    description?: string | null;
+    billed_amount: number;
+    billed_weight_kg?: number | null;
+    purchase_order_id?: string | null;
+    delivery_note_reference?: string | null;
+  }[];
 }
 
 export interface TmsFreightInvoiceFilters extends TmsListFilters {
@@ -188,6 +215,19 @@ export class TransportationExtraApiService {
 
   calculateRate(payload: TmsRateRequest): Observable<TransportationResponse<TmsRateOffer>> {
     return this.http.post<TransportationResponse<TmsRateOffer>>(`${this.base}/rates/calculate`, payload);
+  }
+
+  // Typed tariff surcharges and rating zones
+  getTariffSurcharges(carrierId: string): Observable<TransportationList<TmsTariffSurcharge>> {
+    return this.http.get<TransportationList<TmsTariffSurcharge>>(`${this.base}/tariff-surcharges`, { params: toHttpParams({ carrier_id: carrierId, per_page: 100 }) });
+  }
+
+  getZones(country?: string): Observable<TransportationList<TmsZone>> {
+    return this.http.get<TransportationList<TmsZone>>(`${this.base}/zones`, { params: toHttpParams({ per_page: 100, ...(country ? { country } : {}) }) });
+  }
+
+  resolveZone(country: string, postcode: string): Observable<TransportationResponse<{ zone: string | null }>> {
+    return this.http.get<TransportationResponse<{ zone: string | null }>>(`${this.base}/zones/resolve`, { params: toHttpParams({ country, postcode }) });
   }
 
   // Carriers

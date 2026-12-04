@@ -29,7 +29,7 @@ export type SupImportStatus = (typeof SUP_IMPORT_STATUSES)[number];
 export const SUP_RULE_TYPES = ['family', 'manufacturer', 'merchandise_group'] as const;
 export type SupRuleType = (typeof SUP_RULE_TYPES)[number];
 
-export const SUP_STRATEGIES = ['lowest_cost', 'fastest', 'single_supplier', 'manual'] as const;
+export const SUP_STRATEGIES = ['lowest_cost', 'lowest_landed_cost', 'fastest', 'single_supplier', 'manual'] as const;
 export type SupStrategy = (typeof SUP_STRATEGIES)[number];
 
 export const SUP_AVAILABILITY = ['available', 'new', 'suspended', 'discontinued'] as const;
@@ -196,6 +196,14 @@ export interface SupOffer {
   excluded_by_lead_time?: boolean;
   best_price?: boolean;
   fastest?: boolean;
+  best_landed?: boolean;
+  duty_rate_percent?: number;
+  landed_unit?: number;
+  total_landed?: number;
+  origin_country?: string | null;
+  preferential_applied?: boolean;
+  origin_agreement?: string | null;
+  origin_warning?: string | null;
 }
 
 export interface SupItemDetail extends Omit<SupItem, 'valid_until' | 'last_imported_at'> {
@@ -341,6 +349,8 @@ export interface SupAllocation {
   net_unit: number;
   total_net: number;
   total_list: number;
+  duty_rate_percent?: number;
+  total_landed?: number;
   lead_time_days: number | null;
   moq_penalty: boolean;
   fallback: boolean;
@@ -351,6 +361,7 @@ export interface SupStrategySummary {
   supplier_id: string | null;
   total_net: number;
   total_list: number;
+  total_landed?: number;
   savings_vs_list: number;
   savings_vs_single: number;
   covered_lines: number;
@@ -456,4 +467,117 @@ export interface SupMarginSummary {
   skipped: { item_id: string; reason: string }[];
   quotes_updated: number;
   products: { product_id: string; old_cost: number; new_cost: number; old_sale: number; new_sale: number }[];
+}
+
+// --- ETIM class to category mapping ---
+
+export interface SupEtimMapping {
+  id: string;
+  etim_class_code: string;
+  etim_version: string | null;
+  product_category_id: string;
+  product_category_name: string | null;
+  is_active: boolean;
+}
+
+export interface SupEtimMappingPayload {
+  etim_class_code: string;
+  etim_version: string | null;
+  product_category_id: string;
+  is_active: boolean;
+}
+
+export interface SupEtimMappingFilters {
+  search?: string;
+  page?: number;
+  per_page?: number;
+}
+
+// --- Preferential origin and proofs of origin ---
+
+export const SUP_PREFERENTIAL_STATUSES = ['none', 'claimed', 'certified'] as const;
+export type SupPreferentialStatus = (typeof SUP_PREFERENTIAL_STATUSES)[number];
+
+export const SUP_ORIGIN_DOCUMENT_TYPES = ['eur1', 'rex_declaration', 'approved_exporter'] as const;
+export type SupOriginDocumentType = (typeof SUP_ORIGIN_DOCUMENT_TYPES)[number];
+
+export const SUP_ORIGIN_VALIDITIES = ['valid', 'expiring', 'expired', 'revoked'] as const;
+export type SupOriginValidity = (typeof SUP_ORIGIN_VALIDITIES)[number];
+
+export interface SupOriginStatus {
+  id: string;
+  supplier_id: string;
+  item_id: string | null;
+  origin_country: string;
+  preferential_status: SupPreferentialStatus;
+  agreement_code: string | null;
+  hs_code: string | null;
+  duty_rate_percent: number;
+  preferential_duty_rate_percent: number | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  notes: string | null;
+}
+
+export interface SupOriginStatusPayload {
+  supplier_id?: string;
+  item_id?: string | null;
+  origin_country: string;
+  preferential_status: SupPreferentialStatus;
+  agreement_code: string | null;
+  hs_code: string | null;
+  duty_rate_percent: number;
+  preferential_duty_rate_percent: number | null;
+  valid_from: string | null;
+  valid_until: string | null;
+  notes: string | null;
+}
+
+export interface SupOriginStatusFilters {
+  supplier_id?: string;
+  item_id?: string;
+  preferential_status?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface SupOriginDocument {
+  id: string;
+  supplier_id: string;
+  document_type: SupOriginDocumentType;
+  number: string;
+  issue_date: string;
+  valid_until: string | null;
+  issuing_authority: string | null;
+  agreement_code: string | null;
+  status: 'active' | 'revoked';
+  validity: SupOriginValidity;
+  days_left: number | null;
+  has_file: boolean;
+  file_name: string | null;
+  notes: string | null;
+  item_ids: string[];
+}
+
+export interface SupOriginDocumentPayload {
+  supplier_id?: string;
+  document_type: SupOriginDocumentType;
+  number: string;
+  issue_date: string;
+  valid_until: string | null;
+  issuing_authority: string | null;
+  agreement_code: string | null;
+  status: 'active' | 'revoked';
+  notes: string | null;
+  item_ids: string[];
+  file?: File | null;
+}
+
+export interface SupOriginDocumentFilters {
+  supplier_id?: string;
+  document_type?: string;
+  status?: string;
+  expiring_within_days?: number;
+  page?: number;
+  per_page?: number;
 }

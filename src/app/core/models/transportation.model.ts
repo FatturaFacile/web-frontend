@@ -1,11 +1,12 @@
 /** Transportation management (TMS). Mirrors the API of the Transportation module: dashboard payload and enums of the screens. */
 
+import { AdrLoadAssessment, AdrLoadItem } from './adr-load.model';
 export type TmsCarrierMode = 'road' | 'air' | 'sea' | 'rail' | 'courier';
 export type TmsRateBasis = 'flat' | 'weight' | 'distance' | 'weight_distance';
 export type TmsOrderStatus = 'draft' | 'planned' | 'in_transit' | 'delivered' | 'cancelled' | 'exception';
 export type TmsTripStatus = 'planned' | 'dispatched' | 'in_progress' | 'completed' | 'cancelled';
 export type TmsTrackingEventType = 'picked_up' | 'in_transit' | 'at_hub' | 'out_for_delivery' | 'delivered' | 'exception' | 'delay';
-export type TmsAuditStatus = 'pending' | 'matched' | 'over_billed' | 'under_billed' | 'unmatched';
+export type TmsAuditStatus = 'pending' | 'matched' | 'over_billed' | 'under_billed' | 'weight_discrepancy' | 'unmatched';
 export type TmsDisputeStatus = 'none' | 'open' | 'resolved_accepted' | 'resolved_credited' | 'rejected';
 
 export const TMS_CARRIER_MODES: readonly TmsCarrierMode[] = ['road', 'air', 'sea', 'rail', 'courier'];
@@ -13,7 +14,7 @@ export const TMS_RATE_BASES: readonly TmsRateBasis[] = ['flat', 'weight', 'dista
 export const TMS_ORDER_STATUSES: readonly TmsOrderStatus[] = ['draft', 'planned', 'in_transit', 'delivered', 'cancelled', 'exception'];
 export const TMS_TRIP_STATUSES: readonly TmsTripStatus[] = ['planned', 'dispatched', 'in_progress', 'completed', 'cancelled'];
 export const TMS_TRACKING_EVENT_TYPES: readonly TmsTrackingEventType[] = ['picked_up', 'in_transit', 'at_hub', 'out_for_delivery', 'delivered', 'exception', 'delay'];
-export const TMS_AUDIT_STATUSES: readonly TmsAuditStatus[] = ['pending', 'matched', 'over_billed', 'under_billed', 'unmatched'];
+export const TMS_AUDIT_STATUSES: readonly TmsAuditStatus[] = ['pending', 'matched', 'over_billed', 'under_billed', 'weight_discrepancy', 'unmatched'];
 export const TMS_DISPUTE_STATUSES: readonly TmsDisputeStatus[] = ['none', 'open', 'resolved_accepted', 'resolved_credited', 'rejected'];
 
 export interface TransportationResponse<T> {
@@ -48,6 +49,48 @@ export interface TmsCarrier {
   currency: string;
   is_active: boolean;
   notes: string | null;
+  /** kg charged per cubic metre; empty means the carrier does not charge volumetric weight. */
+  volumetric_kg_per_cbm?: string | null;
+  /** kg charged per loading meter; empty means the carrier does not charge loading meter weight. */
+  ldm_weight_kg?: string | null;
+  /** Percent of the expected weight the billed weight may differ before the audit flags it. */
+  weight_tolerance_percent?: string;
+}
+
+export type TmsSurchargeType = 'adr' | 'tail_lift' | 'island' | 'toll' | 'fuel' | 'other';
+export type TmsSurchargeMode = 'percent' | 'fixed';
+export type TmsWeightFinding = 'overweight' | 'underweight';
+
+export const TMS_SURCHARGE_TYPES: readonly TmsSurchargeType[] = ['adr', 'tail_lift', 'island', 'toll', 'fuel', 'other'];
+/** Surcharge types a shipment asks for (the others always apply while active). */
+export const TMS_REQUESTABLE_SURCHARGES: readonly TmsSurchargeType[] = ['adr', 'tail_lift', 'island', 'toll'];
+export const TMS_SURCHARGE_MODES: readonly TmsSurchargeMode[] = ['percent', 'fixed'];
+
+export interface TmsTariffSurcharge {
+  id: string;
+  carrier_id: string;
+  tariff_table_id: string | null;
+  surcharge_type: TmsSurchargeType;
+  calc_mode: TmsSurchargeMode;
+  value: string;
+  label: string | null;
+  is_active: boolean;
+}
+
+export interface TmsZonePrefix {
+  id: string;
+  postcode_prefix: string;
+}
+
+export interface TmsZone {
+  id: string;
+  country: string;
+  code: string;
+  name: string;
+  is_active: boolean;
+  /** A global reference zone is read only. */
+  is_global: boolean;
+  prefixes?: TmsZonePrefix[];
 }
 
 export interface TmsTariffTable {
@@ -152,9 +195,17 @@ export interface TmsTransportOrder {
   delivery_to: string | null;
   weight_kg: string;
   volume_cbm: string;
+  loading_meters?: string | null;
+  origin_country?: string | null;
+  origin_postcode?: string | null;
+  destination_country?: string | null;
+  destination_postcode?: string | null;
+  surcharge_types?: TmsSurchargeType[];
   pallets: number;
   distance_km: string | null;
   goods_description: string | null;
+  adr?: AdrLoadAssessment;
+  adr_items?: AdrLoadItem[];
   carrier_id: string | null;
   currency: string;
   expected_cost: string | null;

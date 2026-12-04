@@ -100,6 +100,40 @@
                             {{ col.total_landed_cost ?? 0 | number: '1.2-2' }} {{ col.currency_code ?? m.currency_code }}
                           </strong>
                         </div>
+                        @if (col.cost_breakdown; as cost) {
+                          <div class="tco-breakdown">
+                            <div>
+                              <small>{{ 'RFQ.MATRIX.SHIPPING' | translate }}:</small>
+                              <span>{{ cost.shipping_cost | number: '1.2-2' }}</span>
+                            </div>
+                            <div>
+                              <small>{{ 'RFQ.MATRIX.INSURANCE' | translate }}:</small>
+                              <span>{{ cost.insurance_cost | number: '1.2-2' }}</span>
+                            </div>
+                            <div>
+                              <small>{{ 'RFQ.MATRIX.CUSTOMS_DUTY' | translate }}:</small>
+                              <span>{{ cost.customs_duty | number: '1.2-2' }}</span>
+                            </div>
+                            <div>
+                              <small>{{ 'RFQ.MATRIX.OTHER_CHARGES' | translate }}:</small>
+                              <span>{{ cost.other_landed_charges | number: '1.2-2' }}</span>
+                            </div>
+                            <div>
+                              <small>{{ 'RFQ.MATRIX.FINANCING_COST' | translate }}:</small>
+                              <span>{{ cost.financing_cost | number: '1.2-2' }}</span>
+                            </div>
+                          </div>
+                          <div>
+                            <small>{{ 'RFQ.MATRIX.TCO' | translate }}:</small>
+                            <strong>{{ cost.total_cost_of_ownership | number: '1.2-2' }} {{ col.currency_code ?? m.currency_code }}</strong>
+                          </div>
+                        }
+                        @if (hasPaymentWeight()) {
+                          <div>
+                            <small>{{ 'RFQ.MATRIX.PAYMENT_SCORE' | translate }}:</small>
+                            <strong>{{ col.payment_terms_score ?? '0.00' }}</strong>
+                          </div>
+                        }
                         <div>
                           <small>{{ 'RFQ.MATRIX.OVERALL_SCORE' | translate }}:</small>
                           <strong>{{ col.weighted_overall_score ?? '0.00' }}</strong>

@@ -166,6 +166,23 @@
                 (ngModelChange)="supplierRatingWeight.set($event ?? 0)"
               />
             </div>
+
+            <div class="weight-row">
+              <label for="weight-payment-terms">{{ 'RFQ.WIZARD.WEIGHT_PAYMENT_TERMS' | translate }}</label>
+              <nz-slider
+                [nzMin]="0"
+                [nzMax]="100"
+                [ngModel]="paymentTermsWeight()"
+                (ngModelChange)="paymentTermsWeight.set($event)"
+              />
+              <nz-input-number
+                id="weight-payment-terms"
+                [nzMin]="0"
+                [nzMax]="100"
+                [ngModel]="paymentTermsWeight()"
+                (ngModelChange)="paymentTermsWeight.set($event ?? 0)"
+              />
+            </div>
           </div>
         </div>
       }

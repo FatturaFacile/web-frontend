@@ -9,6 +9,7 @@ import {
   GrLine,
   GrTrackingRow,
   QualityResolutionPayload,
+  RaiseNcrPayload,
 } from '@domain/goods-receiving/goods-receiving.models';
 import { DateFormatPipe, downloadBlob, PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -32,6 +33,7 @@ import {
 import { GoodsReceivingStore } from './goods-receiving.store';
 import { GrProblemAlertComponent } from './gr-problem-alert.component';
 import { GrQualityResolutionModalComponent } from './gr-quality-resolution-modal.component';
+import { GrRaiseNcrModalComponent } from './gr-raise-ncr-modal.component';
 import { GrToleranceApprovalComponent } from './gr-tolerance-approval.component';
 import { GrToleranceBadgeComponent } from './gr-tolerance-badge.component';
 
@@ -48,6 +50,7 @@ interface TrackingBreakdownRow extends GrTrackingRow {
     DateFormatPipe,
     GrProblemAlertComponent,
     GrQualityResolutionModalComponent,
+    GrRaiseNcrModalComponent,
     GrToleranceApprovalComponent,
     GrToleranceBadgeComponent,
     NzButtonModule,
@@ -213,6 +216,15 @@ interface TrackingBreakdownRow extends GrTrackingRow {
                     {{ 'GR.ACTION.RESOLVE_QUALITY' | translate }}
                   </button>
                 }
+                @if (line.ncr_id) {
+                  <nz-tag nzColor="red" data-testid="ncr-tag">
+                    {{ 'GR.NCR.RAISED' | translate: { number: line.ncr_number ?? '' } }}
+                  </nz-tag>
+                } @else if (receipt.abilities.raise_ncr && line.received_quantity > 0) {
+                  <button nz-button nzSize="small" nzDanger type="button" (click)="ncrLine.set(line)" data-testid="action-raise-ncr">
+                    {{ 'GR.ACTION.RAISE_NCR' | translate }}
+                  </button>
+                }
               </td>
             </tr>
           }
@@ -256,6 +268,7 @@ interface TrackingBreakdownRow extends GrTrackingRow {
         (resolved)="resolve($event)"
         (closed)="resolvingLine.set(null)"
       />
+      <app-gr-raise-ncr-modal [line]="ncrLine()" [saving]="store.saving()" (raised)="raiseNcr($event)" (closed)="ncrLine.set(null)" />
     } @else if (store.error()) {
       <app-gr-problem-alert [problem]="store.error()" />
       <a nz-button routerLink="/procurement/goods-receiving">{{ 'GR.ACTION.BACK' | translate }}</a>
@@ -322,6 +335,7 @@ export class GrDetailPageComponent implements OnInit {
   protected readonly quantityText = formatQuantity;
 
   protected readonly resolvingLine = signal<GrLine | null>(null);
+  protected readonly ncrLine = signal<GrLine | null>(null);
   protected readonly previewUrl = signal<SafeResourceUrl | null>(null);
   private objectUrl: string | null = null;
 
@@ -437,6 +451,24 @@ export class GrDetailPageComponent implements OnInit {
         if (result) {
           this.resolvingLine.set(null);
           this.notify('success', 'GR.MSG.QUALITY_RESOLVED');
+          this.store.refreshReceipt(id);
+        }
+      });
+  }
+
+  raiseNcr(payload: RaiseNcrPayload): void {
+    const id = this.id;
+    const line = this.ncrLine();
+    if (!id || !line) {
+      return;
+    }
+    this.store
+      .raiseNcr(id, line.id, payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result) {
+          this.ncrLine.set(null);
+          this.notify('success', 'GR.MSG.NCR_RAISED');
           this.store.refreshReceipt(id);
         }
       });

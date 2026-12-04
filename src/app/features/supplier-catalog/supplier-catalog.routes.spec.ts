@@ -7,6 +7,8 @@ describe('supplier catalog routes', () => {
       '',
       'imports',
       'discounts',
+      'etim-mappings',
+      'origin',
       'comparison',
       'price-diffs',
       'price-diffs/:id',

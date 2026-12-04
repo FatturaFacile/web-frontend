@@ -1,3 +1,4 @@
+import { AdrLoadAssessment, AdrLoadItem } from './adr-load.model';
 /**
  * Dock scheduling and yard management (Mod 237): contract of the `/api/v1/dock-scheduling` endpoints and of the public carrier portal and
  * gatehouse kiosk (`/api/v1/public/dock-booking`, `/dock-kiosk`, `/dock-scheduling`). Dates are ISO-8601 strings; labels never come from the
@@ -257,6 +258,8 @@ export interface DockAppointment {
   token_expires_at: string | null;
   qr_access_code: string | null;
   yard: DockYardState | null;
+  adr?: AdrLoadAssessment;
+  adr_items?: AdrLoadItem[];
   booking_link?: DockBookingLink | null;
 }
 
@@ -298,6 +301,19 @@ export interface DockAppointmentPayload {
   warehouse_id?: string | null;
   send_link?: boolean;
 }
+
+/** Tenant settings of the module: free time, arrival tolerance and lifetime of the carrier booking link. */
+export interface DockSettings {
+  grace_period_minutes: number;
+  late_arrival_tolerance_minutes: number;
+  booking_link_ttl_hours: number;
+}
+
+/** Appointment booked from a purchase order: the pending slot and the carrier link (reference and direction come from the order). */
+export type DockPurchaseOrderBookingPayload = Omit<
+  DockAppointmentPayload,
+  'reference_type' | 'reference_id' | 'direction'
+>;
 
 export interface DockReschedulePayload {
   loading_dock_id?: string | null;

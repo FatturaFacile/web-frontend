@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { SupplierErrorFormatter } from '../core/supplier-api-error';
 import { SupplierOrdersRepository } from '../data-access/repositories/supplier-orders.repository';
 import { Asn, AsnInput, OrderWorkspace, Page } from '../domain/orders.model';
-import { failed, Outcome, succeeded } from './store.utils';
+import { failed, Outcome, saveDownload, succeeded } from './store.utils';
 
 export interface AsnState {
   asns: Page<Asn> | null;
@@ -18,6 +18,8 @@ export interface AsnState {
   orderLoading: boolean;
   orderError: string | null;
   saving: boolean;
+  /** Document being downloaded (packing-list or sscc-labels). */
+  downloading: string | null;
 }
 
 /** Advance shipping notices (ASN): list, detail, draft create/edit, submit and cancel. */
@@ -33,6 +35,7 @@ export const AsnStore = signalStore(
     orderLoading: false,
     orderError: null,
     saving: false,
+    downloading: null,
   }),
   withMethods((store, repository = inject(SupplierOrdersRepository), errors = inject(SupplierErrorFormatter)) => {
     /** Runs a save-like action on the current notice and keeps the answer as the current notice. */
@@ -95,6 +98,24 @@ export const AsnStore = signalStore(
 
       cancel(id: string, reason: string | null): Promise<Outcome<Asn>> {
         return act(() => firstValueFrom(repository.cancelAsn(id, reason)));
+      },
+
+      /** Saves the packing list or the SSCC label sheet of a notice (of one unit when `sscc` is given). */
+      async downloadDocument(
+        asn: Pick<Asn, 'id' | 'asnNumber'>,
+        kind: 'packing-list' | 'sscc-labels',
+        sscc: string | null = null,
+      ): Promise<Outcome> {
+        patchState(store, { downloading: kind });
+        try {
+          const response = await firstValueFrom(repository.downloadAsnDocument(asn.id, kind, sscc));
+          saveDownload(response, `${kind}-${asn.asnNumber}.pdf`);
+          patchState(store, { downloading: null });
+          return succeeded(undefined);
+        } catch (error) {
+          patchState(store, { downloading: null });
+          return failed(error, errors, 'SUPPLIER_ORDERS.ASN.DOCUMENT_FAILED');
+        }
       },
     };
   }),

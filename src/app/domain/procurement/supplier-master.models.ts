@@ -67,7 +67,7 @@ export type BlockIssueCode = (typeof BLOCK_ISSUE_CODES)[number];
 export const BLOCK_MODES = ['off', 'warn', 'block'] as const;
 export type BlockMode = (typeof BLOCK_MODES)[number];
 
-export const PO_STAGES = ['create', 'approve', 'issue'] as const;
+export const PO_STAGES = ['create', 'approve', 'issue', 'payment'] as const;
 export type PoStage = (typeof PO_STAGES)[number];
 
 export const LOOKUP_STATUSES = [
@@ -189,6 +189,7 @@ export const DOCUMENT_TYPES = [
   'duvri',
   'suva_attestation',
   'avs_attestation',
+  'betreibungsauszug',
   'commercial_register_extract',
   'iso_9001',
   'iso_14001',
@@ -705,6 +706,7 @@ export interface RatingSettings {
   block_mode_create: BlockMode;
   block_mode_approve: BlockMode;
   block_mode_issue: BlockMode;
+  block_mode_payment: BlockMode;
   block_on_certifications: boolean;
   block_on_rating: boolean;
   block_on_status: boolean;

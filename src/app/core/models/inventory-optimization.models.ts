@@ -159,6 +159,7 @@ export interface IoParameter {
   ordering_cost: number;
   unit_holding_cost: number;
   current_stock_qty: number;
+  suggested_po_qty?: number;
   suggested_action: IoSuggestedAction;
   below_rop: boolean;
 }

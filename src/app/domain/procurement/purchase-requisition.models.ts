@@ -223,6 +223,8 @@ export interface ConvertRequisitionLineItemPayload {
 export interface ConvertRequisitionLinesPayload {
   target_type: 'rfq' | 'po';
   supplier_id?: string;
+  /** Merge lines of the same item (and allocation) into one document line. */
+  consolidate_matching_items?: boolean;
   items: ConvertRequisitionLineItemPayload[];
 }
 

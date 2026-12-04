@@ -91,6 +91,53 @@ const PAYMENT_COLORS: Record<string, string> = { unpaid: 'default', partially_pa
             }
           </p>
         }
+        @if (invoice.matching; as matching) {
+          <h3>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.TITLE' | st }}</h3>
+          @if (matching.status) {
+            <p data-test="matching-status">
+              {{ 'SUPPLIER_SELF.INVOICE.MATCHING.STATUS' | st }}:
+              <app-supplier-tag prefix="SUPPLIER_SELF.INVOICE.MATCHING.STATE" [value]="matching.status" color="blue" />
+            </p>
+          }
+          @if (matching.totals; as totals) {
+            <p data-test="matching-totals">
+              {{ 'SUPPLIER_SELF.INVOICE.MATCHING.ORDERED_VALUE' | st }}: {{ totals.ordered_value }} ·
+              {{ 'SUPPLIER_SELF.INVOICE.MATCHING.RECEIVED_VALUE' | st }}: {{ totals.received_value }} ·
+              {{ 'SUPPLIER_SELF.INVOICE.MATCHING.INVOICE_NET' | st }}: {{ totals.invoice_net }} ·
+              {{ 'SUPPLIER_SELF.INVOICE.MATCHING.VARIANCE' | st }}: {{ totals.variance_amount }} ({{ totals.variance_percentage }} %)
+            </p>
+          }
+          <nz-table nzSize="small" data-test="matching-lines" [nzData]="matching.lines" [nzFrontPagination]="false">
+            <thead>
+              <tr>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.LINE' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.UNIT_PRICE' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.ORDERED' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.RECEIVED' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.INVOICED' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.TO_INVOICE' | st }}</th>
+                <th>{{ 'SUPPLIER_SELF.INVOICE.MATCHING.FLAGS' | st }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of matching.lines; track line.line_number) {
+                <tr>
+                  <td>{{ line.line_number }} {{ line.description }}</td>
+                  <td>{{ line.unit_price }}</td>
+                  <td>{{ line.quantity_ordered }} {{ line.uom }}</td>
+                  <td>{{ line.quantity_received }}</td>
+                  <td>{{ line.quantity_invoiced }}</td>
+                  <td>{{ line.quantity_to_invoice }}</td>
+                  <td>
+                    @for (flag of line.flags; track flag) {
+                      <app-supplier-tag prefix="SUPPLIER_SELF.INVOICE.MATCHING.FLAG" [value]="flag" color="orange" />
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
       </section>
     }
   `,

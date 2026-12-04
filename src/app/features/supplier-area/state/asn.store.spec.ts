@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -10,7 +11,7 @@ import { AsnStore } from './asn.store';
 const INPUT = { supplierDdtNumber: 'DDT-1' } as AsnInput;
 
 describe('AsnStore', () => {
-  let repository: Record<'asns' | 'asn' | 'workspace' | 'createAsn' | 'updateAsn' | 'submitAsn' | 'cancelAsn', ReturnType<typeof vi.fn>>;
+  let repository: Record<'asns' | 'asn' | 'workspace' | 'createAsn' | 'updateAsn' | 'submitAsn' | 'cancelAsn' | 'downloadAsnDocument', ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     repository = {
@@ -21,6 +22,7 @@ describe('AsnStore', () => {
       updateAsn: vi.fn(),
       submitAsn: vi.fn(),
       cancelAsn: vi.fn(),
+      downloadAsnDocument: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -105,5 +107,22 @@ describe('AsnStore', () => {
     const outcome = await store.create(INPUT);
     expect(outcome).toMatchObject({ ok: false, message: 'SSCC 123 is not valid' });
     expect(store.saving()).toBe(false);
+  });
+
+  it('saves the packing list of a notice and reports a failure with the fallback text', async () => {
+    URL.createObjectURL = vi.fn().mockReturnValue('blob:x');
+    URL.revokeObjectURL = vi.fn();
+    repository.downloadAsnDocument.mockReturnValueOnce(of(new HttpResponse({ body: new Blob(['%PDF']) })));
+    const store = TestBed.inject(AsnStore);
+    const saved = await store.downloadDocument({ id: 'a1', asnNumber: 'ASN-1' }, 'packing-list');
+    expect(saved.ok).toBe(true);
+    expect(repository.downloadAsnDocument).toHaveBeenCalledWith('a1', 'packing-list', null);
+    expect(store.downloading()).toBeNull();
+
+    repository.downloadAsnDocument.mockReturnValueOnce(throwError(() => httpError(500)));
+    const failed = await store.downloadDocument({ id: 'a1', asnNumber: 'ASN-1' }, 'sscc-labels', '306141411234567897');
+    expect(failed.ok).toBe(false);
+    expect(repository.downloadAsnDocument).toHaveBeenLastCalledWith('a1', 'sscc-labels', '306141411234567897');
+    expect(store.downloading()).toBeNull();
   });
 });

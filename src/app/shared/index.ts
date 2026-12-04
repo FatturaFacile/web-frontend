@@ -1,5 +1,6 @@
 export * from './ui/page-header/page-header.component';
 export * from './ui/alert/alert.component';
+export * from './ui/adr-load-panel/adr-load-panel.component';
 export * from './ui/badge/badge.component';
 export * from './ui/button/button.component';
 export * from './ui/card/card.component';

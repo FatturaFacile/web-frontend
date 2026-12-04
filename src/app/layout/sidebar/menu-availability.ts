@@ -667,6 +667,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/warranty-rma/vendor-claims',
   '/wms',
   '/wms/cross-dock',
+  '/wms/cross-dock-adr',
   '/wms/docks',
   '/wms/slotting',
   '/wms/tasks',

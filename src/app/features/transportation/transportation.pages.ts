@@ -1,5 +1,5 @@
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
-import { TMS_AUDIT_STATUSES, TMS_CARRIER_MODES, TMS_DISPUTE_STATUSES, TMS_ORDER_STATUSES, TMS_RATE_BASES, TMS_TRACKING_EVENT_TYPES, TMS_TRIP_STATUSES } from '@core';
+import { TMS_AUDIT_STATUSES, TMS_CARRIER_MODES, TMS_REQUESTABLE_SURCHARGES, TMS_SURCHARGE_MODES, TMS_SURCHARGE_TYPES, TMS_DISPUTE_STATUSES, TMS_ORDER_STATUSES, TMS_RATE_BASES, TMS_TRACKING_EVENT_TYPES, TMS_TRIP_STATUSES } from '@core';
 
 const ACTIVE = rf.bool('is_active', { defaultValue: true });
 const CARRIER = req(rf.uuid('carrier_id'));
@@ -14,8 +14,22 @@ const carrierFields = [
   rf.text('service_level', { maxLength: 60 }),
   CURRENCY,
   ACTIVE,
+  rf.decimal('volumetric_kg_per_cbm', { min: 0 }),
+  rf.decimal('ldm_weight_kg', { min: 0 }),
+  rf.decimal('weight_tolerance_percent', { min: 0, max: 100, defaultValue: '2' }),
   rf.textarea('notes', { maxLength: 5000 }),
 ];
+const surchargeFields = (create: boolean) => [
+  ...(create ? [CARRIER] : []),
+  req(rf.select('surcharge_type', TMS_SURCHARGE_TYPES)),
+  req(rf.select('calc_mode', TMS_SURCHARGE_MODES, { defaultValue: 'fixed' })),
+  req(rf.decimal('value', { min: 0 })),
+  rf.text('label', { maxLength: 120 }),
+  rf.uuid('tariff_table_id'),
+  ACTIVE,
+];
+const zoneFields = [req(rf.text('country', { maxLength: 2 })), req(rf.text('code', { maxLength: 30 })), req(rf.text('name', { maxLength: 120 })), ACTIVE];
+const notGlobal = (row: Record<string, unknown>): boolean => row['is_global'] !== true;
 const tableFields = (create: boolean) => [
   ...(create ? [CARRIER] : []),
   req(rf.text('name', { maxLength: 160 })),
@@ -76,12 +90,38 @@ export const TMS_CARRIERS_PAGE: ResourcePageConfig = {
       rowActions: [edit('/transportation/tariff-bands/{id}', bandFields(false)), remove('/transportation/tariff-bands/{id}')],
     },
     {
+      id: 'surcharges',
+      titleKey: 'TMS.TAB_SURCHARGES',
+      module: 'transportation',
+      detailPath: '/transportation/tariff-surcharges/{id}',
+      list: { path: '/transportation/tariff-surcharges', columns: [tagCol('surcharge_type'), tagCol('calc_mode'), col('value', 'decimal'), ...cols('label'), col('is_active', 'bool')], filters: [rf.uuid('carrier_id'), rf.uuid('tariff_table_id'), rf.select('surcharge_type', TMS_SURCHARGE_TYPES)] },
+      create: act('POST', 'TMS.ACTION_NEW_SURCHARGE', '/transportation/tariff-surcharges', { fields: surchargeFields(true) }),
+      rowActions: [edit('/transportation/tariff-surcharges/{id}', surchargeFields(false)), remove('/transportation/tariff-surcharges/{id}')],
+    },
+    {
+      id: 'zones',
+      titleKey: 'TMS.TAB_ZONES',
+      module: 'transportation',
+      detailPath: '/transportation/zones/{id}',
+      list: { path: '/transportation/zones', columns: [...cols('country', 'code', 'name'), col('is_active', 'bool'), col('is_global', 'bool')], filters: [rf.text('country', { maxLength: 2 }), rf.text('search')] },
+      create: act('POST', 'TMS.ACTION_NEW_ZONE', '/transportation/zones', { fields: zoneFields }),
+      rowActions: [act('PUT', 'RES.ACTION.EDIT', '/transportation/zones/{id}', { prefill: true, fields: zoneFields, visible: notGlobal }), remove('/transportation/zones/{id}', notGlobal)],
+    },
+    {
+      id: 'zone-prefixes',
+      titleKey: 'TMS.TAB_ZONE_PREFIXES',
+      module: 'transportation',
+      list: { path: '/transportation/zone-prefixes', columns: [...cols('country', 'postcode_prefix'), col('is_global', 'bool')], filters: [rf.uuid('zone_id'), rf.text('country', { maxLength: 2 })] },
+      create: act('POST', 'TMS.ACTION_NEW_ZONE_PREFIX', '/transportation/zone-prefixes', { fields: [req(rf.uuid('zone_id')), req(rf.text('postcode_prefix', { maxLength: 12 }))] }),
+      rowActions: [act('PUT', 'RES.ACTION.EDIT', '/transportation/zone-prefixes/{id}', { prefill: true, fields: [req(rf.text('postcode_prefix', { maxLength: 12 }))], visible: notGlobal }), remove('/transportation/zone-prefixes/{id}', notGlobal)],
+    },
+    {
       id: 'rate',
       titleKey: 'TMS.TAB_RATE_CALCULATOR',
       module: 'transportation',
       list: { path: '', columns: [] },
       toolbar: [act('POST', 'TMS.ACTION_CALCULATE_RATE', '/transportation/rates/calculate', {
-        fields: [CARRIER, req(rf.decimal('weight_kg', { positive: true })), rf.decimal('distance_km', { min: 0 }), rf.text('origin_zone', { maxLength: 30 }), rf.text('destination_zone', { maxLength: 30 }), rf.date('date'), rf.text('currency', { maxLength: 3 })],
+        fields: [CARRIER, req(rf.decimal('weight_kg', { positive: true })), rf.decimal('volume_cbm', { min: 0 }), rf.decimal('loading_meters', { min: 0 }), rf.decimal('distance_km', { min: 0 }), rf.text('origin_zone', { maxLength: 30 }), rf.text('destination_zone', { maxLength: 30 }), rf.text('origin_country', { maxLength: 2 }), rf.text('origin_postcode', { maxLength: 12 }), rf.text('destination_country', { maxLength: 2 }), rf.text('destination_postcode', { maxLength: 12 }), rf.multiselect('surcharges', TMS_REQUESTABLE_SURCHARGES), rf.date('date'), rf.text('currency', { maxLength: 3 })],
         showResult: true,
       })],
     },
@@ -94,16 +134,22 @@ const orderFields = [
   req(rf.text('origin_location', { maxLength: 255 })),
   rf.text('origin_city', { maxLength: 100 }),
   rf.text('origin_zone', { maxLength: 30 }),
+  rf.text('origin_country', { maxLength: 2 }),
+  rf.text('origin_postcode', { maxLength: 12 }),
   req(rf.text('destination_name', { maxLength: 160 })),
   req(rf.text('destination_location', { maxLength: 255 })),
   rf.text('destination_city', { maxLength: 100 }),
   rf.text('destination_zone', { maxLength: 30 }),
+  rf.text('destination_country', { maxLength: 2 }),
+  rf.text('destination_postcode', { maxLength: 12 }),
   rf.datetime('pickup_from'),
   rf.datetime('pickup_to', { notBefore: 'pickup_from' }),
   rf.datetime('delivery_from'),
   rf.datetime('delivery_to', { notBefore: 'delivery_from' }),
   req(rf.decimal('weight_kg', { positive: true })),
   rf.decimal('volume_cbm', { min: 0, defaultValue: '0' }),
+  rf.decimal('loading_meters', { min: 0 }),
+  rf.multiselect('surcharge_types', TMS_REQUESTABLE_SURCHARGES),
   rf.integer('pallets', { min: 0, defaultValue: 0 }),
   rf.decimal('distance_km', { min: 0 }),
   rf.text('goods_description', { maxLength: 255 }),
@@ -215,7 +261,7 @@ const invoiceFields = (create: boolean) => [
   req(rf.date('invoice_date')),
   CURRENCY,
   rf.textarea('notes', { maxLength: 5000 }),
-  rf.lines('lines', [rf.uuid('transport_order_id'), rf.text('description', { maxLength: 255 }), req(rf.decimal('billed_amount', { min: 0 }))], { required: create }),
+  rf.lines('lines', [rf.uuid('transport_order_id'), rf.text('description', { maxLength: 255 }), req(rf.decimal('billed_amount', { min: 0 })), rf.decimal('billed_weight_kg', { min: 0 }), rf.uuid('purchase_order_id'), rf.text('delivery_note_reference', { maxLength: 60 })], { required: create }),
 ];
 
 /** Freight invoice audit: carrier invoices against the expected rate, with variance and disputes. */
@@ -227,12 +273,13 @@ export const TMS_AUDIT_PAGE: ResourcePageConfig = {
       titleKey: 'TMS.TAB_INVOICES',
       module: 'transportation',
       detailPath: '/transportation/freight-invoices/{id}',
+      rowLink: { labelKey: 'TMS.OPEN_AUDIT_LINES', route: '/transportation/audit/{id}' },
       list: { path: '/transportation/freight-invoices', columns: [...cols('invoice_number'), col('carrier.name'), col('invoice_date', 'date'), col('total_amount', 'decimal'), col('expected_total', 'decimal'), col('variance_amount', 'decimal'), tagCol('audit_status'), tagCol('dispute_status')], filters: [rf.uuid('carrier_id'), rf.select('audit_status', TMS_AUDIT_STATUSES), rf.select('dispute_status', TMS_DISPUTE_STATUSES), rf.date('from'), rf.date('to'), rf.text('search')] },
       create: act('POST', 'TMS.ACTION_NEW_INVOICE', '/transportation/freight-invoices', { fields: invoiceFields(true) }),
       rowActions: [
         act('PUT', 'RES.ACTION.EDIT', '/transportation/freight-invoices/{id}', { prefill: true, fields: invoiceFields(false), visible: whenIn('dispute_status', 'none') }),
         act('POST', 'TMS.ACTION_AUDIT', '/transportation/freight-invoices/{id}/audit', { fields: [rf.decimal('tolerance_percent', { min: 0, max: 100 })], visible: whenIn('dispute_status', 'none', 'open') }),
-        act('POST', 'TMS.ACTION_DISPUTE', '/transportation/freight-invoices/{id}/dispute', { fields: [req(rf.textarea('reason', { maxLength: 2000 }))], visible: (row) => row['dispute_status'] === 'none' && ['over_billed', 'under_billed', 'unmatched'].includes(String(row['audit_status'])) }),
+        act('POST', 'TMS.ACTION_DISPUTE', '/transportation/freight-invoices/{id}/dispute', { fields: [req(rf.textarea('reason', { maxLength: 2000 }))], visible: (row) => row['dispute_status'] === 'none' && ['over_billed', 'under_billed', 'weight_discrepancy', 'unmatched'].includes(String(row['audit_status'])) }),
         act('POST', 'TMS.ACTION_RESOLVE_DISPUTE', '/transportation/freight-invoices/{id}/resolve-dispute', { fields: [req(rf.select('resolution', ['accepted', 'credited', 'rejected'])), req(rf.textarea('note', { maxLength: 2000 })), rf.decimal('credited_amount', { positive: true })], visible: whenIn('dispute_status', 'open') }),
         remove('/transportation/freight-invoices/{id}', whenIn('dispute_status', 'none')),
       ],
