@@ -38,4 +38,8 @@ export interface QueryFilterParams {
   page?: number;
   per_page?: number;
   search?: string;
+  /** Custom field filters (Mod 010): key => `operator:value`, sent as `cf_filter[key]`. */
+  cf_filter?: Record<string, string>;
+  /** Custom field sort (Mod 010): a custom field key, `-key` for descending. */
+  cf_sort?: string;
 }

@@ -1,0 +1,126 @@
+/* Colours come from the design tokens (light and dark themes); a state is always shown with a text or icon too. */
+$bo-danger: var(--ff-color-danger, var(--ant-color-error));
+$bo-warning: var(--ff-color-warning, var(--ant-color-warning));
+$bo-success: var(--ff-color-success, var(--ant-color-success));
+$bo-info: var(--ff-color-info, var(--ant-color-info));
+$bo-border: var(--ff-color-border, var(--ant-color-border));
+$bo-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+
+.hint {
+  color: $bo-muted;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(160px, 1fr) auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.upload-hint {
+  margin: 0;
+  color: $bo-muted;
+}
+
+/* Rows of the preview, highlighted by their validation status. */
+tr.row-error > td {
+  background: color-mix(in srgb, #{$bo-danger} 12%, transparent);
+}
+
+tr.row-warning > td {
+  background: color-mix(in srgb, #{$bo-warning} 14%, transparent);
+}
+
+tr.row-duplicate > td {
+  background: color-mix(in srgb, #{$bo-info} 12%, transparent);
+}
+
+.cell-differs {
+  background: color-mix(in srgb, #{$bo-warning} 18%, transparent);
+  font-weight: 600;
+}
+
+.cell-chosen {
+  outline: 2px solid $bo-success;
+  outline-offset: -2px;
+}
+
+.issue-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.mono {
+  font-family: var(--ff-font-mono, monospace);
+  word-break: break-all;
+}
+
+.compare-grid {
+  display: grid;
+  gap: 12px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  overflow-x: auto;
+}
+
+.counter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

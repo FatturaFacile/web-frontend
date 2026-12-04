@@ -19,6 +19,9 @@ import {
   TranslationDictionary,
 } from './i18n.types';
 import { RegionalFormatOverrides } from './regional-format';
+import { TRANSLATION_BUNDLE_STORAGE } from './customizer/bundle-storage';
+import { dictionaryKeyOfLocaleCode, TranslationsUpdatedEvent } from './customizer/customizer.models';
+import { TranslationRenderRegistry } from './customizer/translation-render-registry';
 
 function getInitialTenantId(): string {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -27,11 +30,18 @@ function getInitialTenantId(): string {
   return '';
 }
 
-/** Body of GET /i18n/dictionary (inside the `{ success, message, data }` envelope). */
+/**
+ * Body of GET /i18n/bundles/{locale} (inside the `{ success, message, data }` envelope): the whole bundle or, when the request carried
+ * the version the client holds, the delta since it.
+ */
 interface DictionaryData {
   locale: string;
   version_hash: string;
-  entries: TranslationDictionary;
+  mode?: 'full' | 'delta';
+  entries?: TranslationDictionary;
+  added?: TranslationDictionary;
+  updated?: TranslationDictionary;
+  deleted?: string[];
 }
 
 /** Answer of the dictionary endpoint: the envelope, or the bare `{ translations }` of the legacy endpoint. */
@@ -87,6 +97,8 @@ function nzLocaleOf(language: SupportedLanguage): NzI18nInterface {
 export class I18nService {
   private readonly http = inject(HttpClient);
   private readonly nzI18n = inject(NzI18nService, { optional: true });
+  private readonly storage = inject(TRANSLATION_BUNDLE_STORAGE);
+  private readonly renderRegistry = inject(TranslationRenderRegistry);
 
   private readonly apiUrl = environment.apiBaseUrl; // URL base del backend Laravel (versionata)
 
@@ -113,8 +125,16 @@ export class I18nService {
   readonly fallbackChain: SupportedLanguage[] = ['en', 'it'];
   private readonly warnedPlaceholders = new Set<string>();
 
+  /** Counts the dictionary updates pushed by the server: a text was saved or reset by an administrator, in this or another session. */
+  readonly remoteUpdates = signal(0);
+
   // Richieste HTTP in corso per deduplicare chiamate concorrenti dello stesso tenant
   private readonly inFlightRequests = new Map<string, Promise<TranslationDictionary>>();
+
+  /** The languages whose dictionary is loaded in memory (the editor revalidates exactly these after a change). */
+  loadedLanguages(): string[] {
+    return Object.keys(this.dictionaries()).filter((lang) => Object.keys(this.dictionaries()[lang] ?? {}).length > 0);
+  }
 
   readonly currentDictionary = computed<TranslationDictionary>(() => {
     // The regional variant is complete (it derives from its language); until it is loaded the language itself is shown.
@@ -291,6 +311,56 @@ export class I18nService {
     return this.requestDictionary(lang);
   }
 
+  /**
+   * Applies a change pushed by the server (the `translations.updated` event of the tenant channel): every loaded dictionary of the
+   * changed locales is patched in memory from the delta since the version it holds, so the open pages re-render at once without a
+   * reload. A version the event announces and the client already holds is skipped (the save was made from this very session).
+   */
+  async applyRemoteUpdate(event: TranslationsUpdatedEvent): Promise<void> {
+    const tasks: Promise<unknown>[] = [];
+
+    for (const code of event.localeCodes) {
+      const lang = dictionaryKeyOfLocaleCode(code);
+      if (!this.dictionaries()[lang]) {
+        continue;
+      }
+
+      const announced = event.versionHashes?.[code] ?? (event.localeCodes.length === 1 ? event.versionHash : null);
+      if (announced && announced === this.hashes()[lang]) {
+        continue;
+      }
+
+      tasks.push(this.refresh(lang));
+    }
+
+    await Promise.all(tasks);
+    this.remoteUpdates.update((count) => count + 1);
+  }
+
+  /** Patches the cached dictionary of a language with texts the client already knows (a save of this session): no request needed. */
+  patchEntries(lang: string, changed: Readonly<Record<string, string>>, removed: readonly string[] = []): void {
+    this.dictionaries.update((curr) => {
+      const next: TranslationDictionary = { ...(curr[lang] ?? {}), ...changed };
+      for (const key of removed) {
+        delete next[key];
+      }
+      return { ...curr, [lang]: next };
+    });
+  }
+
+  /** A request that never returns the answer of an older one: it waits for the request in flight and asks again. */
+  private async refresh(lang: string): Promise<TranslationDictionary> {
+    const inFlight = this.inFlightRequests.get(`${lang}:${this.currentTenantId()}`);
+    if (inFlight) {
+      await inFlight.catch(() => undefined);
+    }
+    return this.requestDictionary(lang);
+  }
+
+  private storageKey(lang: string): string {
+    return `${this.currentTenantId() || 'guest'}:${lang}`;
+  }
+
   private requestDictionary(lang: string): Promise<TranslationDictionary> {
     const tenantId = this.currentTenantId();
     const flightKey = `${lang}:${tenantId}`;
@@ -299,13 +369,19 @@ export class I18nService {
       return inFlight;
     }
 
-    const endpoint = `${this.apiUrl}/i18n/dictionary`;
-    const params = new HttpParams().set('locale', lang);
+    const endpoint = `${this.apiUrl}/i18n/bundles/${encodeURIComponent(lang)}`;
+    let params = new HttpParams();
     let headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
-    const knownHash = this.hashes()[lang];
+    const memoryHash = this.hashes()[lang];
     const cached = this.dictionaries()[lang];
-    if (knownHash && cached) {
+    // The ETag of a bundle kept from an earlier visit is known synchronously: even the first request of this visit can be a 304.
+    const knownHash = (cached ? memoryHash : undefined) ?? this.storage.peekHash(this.storageKey(lang));
+    if (knownHash) {
       headers = headers.set('If-None-Match', `"${knownHash}"`);
+    }
+    if (cached && memoryHash) {
+      // The version held by the client: the API answers with what changed since, not with the whole dictionary.
+      params = params.set('since_version', memoryHash);
     }
 
     const requestPromise = (async (): Promise<TranslationDictionary> => {
@@ -316,8 +392,8 @@ export class I18nService {
         return this.storeDictionary(lang, res);
       } catch (error) {
         // 304: the dictionary did not change since the hash we sent
-        if (error instanceof HttpErrorResponse && error.status === 304 && cached) {
-          return cached;
+        if (error instanceof HttpErrorResponse && error.status === 304) {
+          return cached ?? (await this.restoreStored(lang));
         }
         // Il dizionario non viene memorizzato: la prossima richiesta riprova
         console.error(`Impossibile caricare le traduzioni per la lingua ${lang} e tenant ${tenantId}`, error);
@@ -331,25 +407,61 @@ export class I18nService {
     return requestPromise;
   }
 
+  /**
+   * The API said 304 to the hash of a bundle kept from an earlier visit: the entries come from the storage. When they are gone
+   * (storage cleared meanwhile) the stored hash is dropped and the whole dictionary is downloaded.
+   */
+  private async restoreStored(lang: string): Promise<TranslationDictionary> {
+    const stored = await this.storage.read(this.storageKey(lang));
+    if (stored && Object.keys(stored.entries).length > 0) {
+      this.dictionaries.update((curr) => ({ ...curr, [lang]: stored.entries }));
+      this.hashes.update((curr) => ({ ...curr, [lang]: stored.hash }));
+      return stored.entries;
+    }
+
+    await this.storage.clear(this.storageKey(lang));
+    this.inFlightRequests.delete(`${lang}:${this.currentTenantId()}`);
+    return this.requestDictionary(lang);
+  }
+
   private storeDictionary(lang: string, res: HttpResponse<DictionaryResponse>): TranslationDictionary {
     const cached = this.dictionaries()[lang];
     if (res.status === 304 && cached) {
       return cached;
     }
 
-    // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
     const body = res.body;
+    const hash = body?.data?.version_hash ?? res.headers.get('ETag')?.replace(/^W\//, '').replaceAll('"', '') ?? null;
+
+    // Delta: the texts added, changed and removed since the version this client holds.
+    if (body?.data?.mode === 'delta') {
+      if (!cached) {
+        throw new Error('Delta traduzioni senza dizionario di partenza');
+      }
+      const merged: TranslationDictionary = { ...cached, ...body.data.added, ...body.data.updated };
+      for (const key of body.data.deleted ?? []) {
+        delete merged[key];
+      }
+      this.keepDictionary(lang, merged, hash);
+      return merged;
+    }
+
+    // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
     const dict = body?.data?.entries ?? body?.translations;
     if (!dict || typeof dict !== 'object' || Object.keys(dict).length === 0) {
       throw new Error('Risposta traduzioni vuota o non valida');
     }
 
-    const hash = body?.data?.version_hash ?? res.headers.get('ETag')?.replace(/^W\//, '').replaceAll('"', '') ?? null;
+    this.keepDictionary(lang, dict, hash);
+    return dict;
+  }
+
+  private keepDictionary(lang: string, dict: TranslationDictionary, hash: string | null): void {
     this.dictionaries.update((curr) => ({ ...curr, [lang]: dict }));
     if (hash) {
       this.hashes.update((curr) => ({ ...curr, [lang]: hash }));
+      void this.storage.write(this.storageKey(lang), { hash, entries: dict });
     }
-    return dict;
   }
 
   async saveTranslation(key: string, value: string): Promise<void> {
@@ -407,8 +519,14 @@ export class I18nService {
       this.missingKeys.add(key);
     }
     const text = resolved ?? key;
+    const rendered = params ? this.interpolate(key, text, params, this.locale()) : text;
 
-    return params ? this.interpolate(key, text, params, this.locale()) : text;
+    // Provenance of the rendered text for the visual editor (no DOM instrumentation): see TranslationRenderRegistry.
+    if (resolved !== undefined) {
+      this.renderRegistry.record(rendered, key);
+    }
+
+    return rendered;
   }
 
   /** Text of a key in the dictionary of a given language (not the active one), e.g. a document printed in another language. */

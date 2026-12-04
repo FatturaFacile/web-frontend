@@ -1,9 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ESIG_LEVELS,
+  ESIG_VALIDATOR_EXTENSIONS,
+  ESIG_VALIDATOR_MAX_BYTES,
   EsigAuthMethod,
   EsigEnvelope,
   EsigEnvelopeStatus,
+  EsigGraphometricIdentity,
+  EsigGraphometricPayload,
+  EsigGraphometricStroke,
   EsigJurisdiction,
   EsigLevel,
   EsigLookups,
@@ -21,6 +26,8 @@ import {
   EsigSignatureBox,
   EsigTemplate,
   EsigTemplatePayload,
+  EsigValidatedSigner,
+  EsigValidationReport,
 } from '@core/models/electronic-signature.model';
 
 /** Module key of the access map (`MODULE_ACCESS`): follow and start signature requests. */
@@ -189,6 +196,12 @@ export function levelsOf(
   provider: EsigProvider,
   jurisdiction: EsigJurisdiction,
 ): EsigLevel[] {
+  if (jurisdiction === 'DUAL') {
+    // Both laws at once: only what the provider can issue under eIDAS and ZertES alike.
+    const eidas = lookups?.capabilities[provider]?.['eIDAS'] ?? [];
+    const zertes = lookups?.capabilities[provider]?.['ZertES'] ?? [];
+    return eidas.filter((level) => zertes.includes(level));
+  }
   return lookups?.capabilities[provider]?.[jurisdiction] ?? [];
 }
 
@@ -199,6 +212,7 @@ export function configCanIssue(
   level: EsigLevel,
   jurisdiction: EsigJurisdiction,
 ): boolean {
+  // A DUAL envelope needs a configuration that covers both the Swiss and the EU side (BOTH).
   const covers =
     config.jurisdiction === 'BOTH' ||
     (config.jurisdiction === 'CH' && jurisdiction === 'ZertES') ||
@@ -246,6 +260,22 @@ export const ESIG_CREDENTIAL_FIELDS: Record<EsigProvider, CredentialField[]> = {
   ],
   namirial: [
     { key: 'api_key', secret: true },
+    { key: 'webhook_secret', secret: true },
+  ],
+  skribble: [
+    { key: 'username', secret: false },
+    { key: 'api_key', secret: true },
+    { key: 'webhook_secret', secret: true },
+  ],
+  deepsign: [
+    { key: 'client_id', secret: false },
+    { key: 'client_secret', secret: true },
+    { key: 'webhook_secret', secret: true },
+  ],
+  aruba: [
+    { key: 'client_id', secret: false },
+    { key: 'client_secret', secret: true },
+    { key: 'signer_alias', secret: false },
     { key: 'webhook_secret', secret: true },
   ],
 };
@@ -368,6 +398,25 @@ export function boxAt(page: number, centerX: number, centerY: number): EsigSigna
   };
 }
 
+/** The box of a signer put on a point of a page: an existing box keeps its size, a first one gets the default size. */
+export function placeBoxAt(
+  existing: EsigSignatureBox | null,
+  page: number,
+  centerX: number,
+  centerY: number,
+): EsigSignatureBox {
+  if (existing === null) {
+    return boxAt(page, centerX, centerY);
+  }
+  return normalizeBox({
+    page,
+    x: centerX - existing.width / 2,
+    y: centerY - existing.height / 2,
+    width: existing.width,
+    height: existing.height,
+  });
+}
+
 /** The same box moved by a delta (fractions), kept inside the page. */
 export function moveBox(box: EsigSignatureBox, deltaX: number, deltaY: number): EsigSignatureBox {
   return {
@@ -413,19 +462,40 @@ export function downloadName(envelope: Pick<EsigEnvelope, 'title'>, suffix: stri
 }
 
 /** The identity checks each provider offers a signer, by tier. */
-export function authMethodsFor(provider: EsigProvider, level: EsigLevel): EsigAuthMethod[] {
+export function authMethodsFor(
+  provider: EsigProvider,
+  level: EsigLevel,
+  lookups: Pick<EsigLookups, 'auth_methods'> | null = null,
+): EsigAuthMethod[] {
+  const methods = baseAuthMethods(provider, level);
+  const known = lookups?.auth_methods ?? [];
+  // The API lists the methods it supports: what it does not know is not offered (the static list is the fallback).
+  const supported = known.length > 0 ? methods.filter((method) => known.includes(method)) : methods;
+  return supported.length > 0 ? supported : methods;
+}
+
+function baseAuthMethods(provider: EsigProvider, level: EsigLevel): EsigAuthMethod[] {
   if (level === 'FES') {
-    return provider === 'native' || provider === 'namirial'
-      ? ['email_link', 'sms_otp']
-      : ['sms_otp'];
+    switch (provider) {
+      case 'native':
+        return ['email_link', 'sms_otp', 'graphometric_tablet'];
+      case 'namirial':
+        return ['email_link', 'sms_otp'];
+      default:
+        return ['sms_otp'];
+    }
   }
   switch (provider) {
     case 'native':
-      return ['sms_otp'];
+      return ['sms_otp', 'graphometric_tablet'];
     case 'swisscom':
       return ['sms_otp', 'mobile_app', 'swiss_id'];
     case 'infocert':
       return ['sms_otp', 'mobile_app', 'spid_cie'];
+    case 'skribble':
+    case 'deepsign':
+    case 'aruba':
+      return ['sms_otp', 'mobile_app', 'video_id'];
     default:
       return ['sms_otp', 'mobile_app'];
   }
@@ -573,4 +643,289 @@ export function templatePayloadOf(form: TemplateFormValue): EsigTemplatePayload 
     amount_currency: form.min_amount === null ? null : form.amount_currency,
     is_active: form.is_active,
   };
+}
+
+// --- Visual placement (pure geometry of the placer) ---
+
+export const MIN_BOX_WIDTH = 0.05;
+export const MIN_BOX_HEIGHT = 0.03;
+export const MIN_ZOOM = 50;
+export const MAX_ZOOM = 250;
+export const ZOOM_STEP = 25;
+
+/** Colours of the per-signer boxes of the placer (cycled by the position of the signer). */
+export const SIGNER_COLORS: readonly string[] = [
+  '#1e407c',
+  '#c2410c',
+  '#15803d',
+  '#7e22ce',
+  '#be123c',
+  '#0e7490',
+  '#a16207',
+  '#4338ca',
+];
+
+export function signerColor(index: number): string {
+  const size = SIGNER_COLORS.length;
+  return SIGNER_COLORS[((index % size) + size) % size];
+}
+
+export function clampZoom(zoom: number): number {
+  return clamp(Math.round(zoom), MIN_ZOOM, MAX_ZOOM);
+}
+
+/** A client point as a fraction of the page rectangle (0..1, origin at the top left), kept inside the page. */
+export function pointToFraction(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+): { x: number; y: number } {
+  if (rect.width <= 0 || rect.height <= 0) {
+    return { x: 0, y: 0 };
+  }
+  return {
+    x: clamp((clientX - rect.left) / rect.width, 0, 1),
+    y: clamp((clientY - rect.top) / rect.height, 0, 1),
+  };
+}
+
+/** The box as the API accepts it: page >= 1, size within the limits and the whole box inside the page. */
+export function normalizeBox(box: EsigSignatureBox): EsigSignatureBox {
+  const width = clamp(box.width, MIN_BOX_WIDTH, 1);
+  const height = clamp(box.height, MIN_BOX_HEIGHT, 1);
+  return {
+    page: Math.max(1, Math.floor(box.page)),
+    x: clamp(box.x, 0, 1 - width),
+    y: clamp(box.y, 0, 1 - height),
+    width,
+    height,
+  };
+}
+
+/** Whether a box is something the API accepts as it is (see the `signature_box` rules of the backend). */
+export function isValidBox(box: EsigSignatureBox): boolean {
+  const e = 1e-9;
+  return (
+    Number.isInteger(box.page) &&
+    box.page >= 1 &&
+    box.width >= MIN_BOX_WIDTH - e &&
+    box.width <= 1 + e &&
+    box.height >= MIN_BOX_HEIGHT - e &&
+    box.height <= 1 + e &&
+    box.x >= -e &&
+    box.y >= -e &&
+    box.x + box.width <= 1 + e &&
+    box.y + box.height <= 1 + e
+  );
+}
+
+/** The box with its bottom-right corner dragged by a delta (fractions); the top-left corner stays put. */
+export function resizeBoxByDelta(
+  box: EsigSignatureBox,
+  deltaX: number,
+  deltaY: number,
+): EsigSignatureBox {
+  const width = clamp(box.width + deltaX, MIN_BOX_WIDTH, 1 - box.x);
+  const height = clamp(box.height + deltaY, MIN_BOX_HEIGHT, 1 - box.y);
+  return { ...box, width, height };
+}
+
+/** The signer that still has no box after the given one (wraps around); null when everybody is placed. */
+export function nextUnplacedSigner(
+  signers: readonly Pick<DraftRecipient, 'uid' | 'signature_box'>[],
+  afterUid: string | null,
+): string | null {
+  if (signers.length === 0) {
+    return null;
+  }
+  const start = Math.max(
+    0,
+    signers.findIndex((signer) => signer.uid === afterUid),
+  );
+  for (let offset = 1; offset <= signers.length; offset += 1) {
+    const candidate = signers[(start + offset) % signers.length];
+    if (candidate.signature_box === null) {
+      return candidate.uid;
+    }
+  }
+  return null;
+}
+
+// --- Jurisdictions and identity checks ---
+
+/** The eIDAS and ZertES halves a jurisdiction stands for (`DUAL` needs both). */
+export function jurisdictionParts(jurisdiction: EsigJurisdiction): ('eIDAS' | 'ZertES')[] {
+  return jurisdiction === 'DUAL' ? ['eIDAS', 'ZertES'] : [jurisdiction];
+}
+
+/** Whether a recipient waits for the in-person tablet capture. */
+export function awaitsGraphometric(
+  recipient: Pick<EsigRecipient, 'auth_method' | 'role' | 'status'>,
+  envelope: Pick<EsigEnvelope, 'status'>,
+): boolean {
+  return (
+    recipient.auth_method === 'graphometric_tablet' &&
+    recipient.role !== 'CC_RECIPIENT' &&
+    isOpen(envelope.status) &&
+    ['pending', 'viewed', 'signing'].includes(recipient.status)
+  );
+}
+
+// --- Graphometric capture ---
+
+/** A pointer sample as the canvas capture needs it. */
+export interface PointerSample {
+  clientX: number;
+  clientY: number;
+  pressure: number;
+  pointerType: string;
+  tiltX?: number;
+  tiltY?: number;
+}
+
+/** A stroke point in canvas pixels (`scale` = canvas pixels per displayed pixel); a mouse reports no real pressure: a constant 0.5. */
+export function strokePointOf(
+  sample: PointerSample,
+  rect: { left: number; top: number },
+  startedAt: number,
+  now: number,
+  scale = 1,
+  stroke = 0,
+): EsigGraphometricStroke {
+  const point: EsigGraphometricStroke = {
+    x: Math.round((sample.clientX - rect.left) * scale * 100) / 100,
+    y: Math.round((sample.clientY - rect.top) * scale * 100) / 100,
+    pressure: clamp(sample.pressure > 0 ? sample.pressure : 0.5, 0, 1),
+    t: Math.max(0, Math.round(now - startedAt)),
+    stroke,
+  };
+  if (sample.pointerType === 'pen') {
+    point.tilt_x = sample.tiltX ?? 0;
+    point.tilt_y = sample.tiltY ?? 0;
+  }
+  return point;
+}
+
+/** Fewest points and shortest duration (ms) a handwritten signature must have to be accepted by the API. */
+export const MIN_GRAPHOMETRIC_POINTS = 8;
+export const MIN_GRAPHOMETRIC_DURATION_MS = 150;
+
+/** What the operator adds to the strokes: the consents, the visual signature and the identity of the signer. */
+export interface GraphometricExtras {
+  image?: string | null;
+  consentTerms: boolean;
+  consentLegal: boolean;
+  identity?: EsigGraphometricIdentity | null;
+}
+
+export function graphometricPayloadOf(
+  strokes: EsigGraphometricStroke[],
+  canvas: { width: number; height: number },
+  device: { name?: string; pressure_supported?: boolean },
+  extras: GraphometricExtras = { consentTerms: true, consentLegal: true },
+): EsigGraphometricPayload {
+  const payload: EsigGraphometricPayload = {
+    strokes,
+    canvas: { width: Math.round(canvas.width), height: Math.round(canvas.height) },
+    device,
+    consent_terms: extras.consentTerms,
+    consent_legal: extras.consentLegal,
+  };
+  if (extras.image) {
+    payload.image = extras.image;
+  }
+  const identity = cleanIdentity(extras.identity ?? null);
+  if (identity !== null) {
+    payload.identity = identity;
+  }
+  return payload;
+}
+
+function cleanIdentity(identity: EsigGraphometricIdentity | null): EsigGraphometricIdentity | null {
+  if (identity === null) {
+    return null;
+  }
+  const cleaned: EsigGraphometricIdentity = {};
+  if (identity.id_document_type) {
+    cleaned.id_document_type = identity.id_document_type;
+  }
+  if (identity.id_document_number?.trim()) {
+    cleaned.id_document_number = identity.id_document_number.trim();
+  }
+  if (identity.fiscal_code?.trim()) {
+    cleaned.fiscal_code = identity.fiscal_code.trim().toUpperCase();
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : null;
+}
+
+/** Enough points, and long enough, for the API to accept the signature. */
+export function isGraphometricComplete(strokes: readonly EsigGraphometricStroke[]): boolean {
+  return (
+    strokes.length >= MIN_GRAPHOMETRIC_POINTS &&
+    Math.max(...strokes.map((point) => point.t)) >= MIN_GRAPHOMETRIC_DURATION_MS
+  );
+}
+
+/** The built-in engine needs the identity document of the signer from the advanced tier on. */
+export function graphometricIdentityMissing(
+  level: EsigLevel,
+  identity: EsigGraphometricIdentity | null,
+): boolean {
+  return (
+    level !== 'FES' &&
+    (!identity?.id_document_type || (identity.id_document_number ?? '').trim() === '')
+  );
+}
+
+/** Whether the tablet capture can be sent: strokes, both consents and, if the tier needs it, the identity. */
+export function canSubmitGraphometric(
+  strokes: readonly EsigGraphometricStroke[],
+  extras: Pick<GraphometricExtras, 'consentTerms' | 'consentLegal' | 'identity'>,
+  level: EsigLevel,
+): boolean {
+  return (
+    isGraphometricComplete(strokes) &&
+    extras.consentTerms &&
+    extras.consentLegal &&
+    !graphometricIdentityMissing(level, extras.identity ?? null)
+  );
+}
+
+// --- Validator ---
+
+/** Translation key of what is wrong with a file for the validator, null when it can be sent. */
+export function validatorFileProblem(file: Pick<File, 'name' | 'size'>): string | null {
+  const name = file.name.toLowerCase();
+  if (!ESIG_VALIDATOR_EXTENSIONS.some((extension) => name.endsWith(extension))) {
+    return 'signatures.validator.problemFormat';
+  }
+  if (file.size > ESIG_VALIDATOR_MAX_BYTES) {
+    return 'signatures.validator.problemSize';
+  }
+  if (file.size === 0) {
+    return 'signatures.validator.problemEmpty';
+  }
+  return null;
+}
+
+export type ValidatorVerdict = 'valid' | 'warnings' | 'invalid';
+
+/** The headline of a report: invalid, valid with warnings, or valid. */
+export function validatorVerdict(
+  report: Pick<EsigValidationReport, 'is_valid' | 'warnings'>,
+): ValidatorVerdict {
+  if (!report.is_valid) {
+    return 'invalid';
+  }
+  return report.warnings.length > 0 ? 'warnings' : 'valid';
+}
+
+/** Whether the signer's certificate is inside its validity window at the given moment. */
+export function certificateCurrentlyValid(
+  signer: Pick<EsigValidatedSigner, 'valid_from' | 'valid_to'>,
+  now: Date = new Date(),
+): boolean {
+  const from = signer.valid_from ? new Date(signer.valid_from).getTime() : Number.NEGATIVE_INFINITY;
+  const to = signer.valid_to ? new Date(signer.valid_to).getTime() : Number.POSITIVE_INFINITY;
+  return from <= now.getTime() && now.getTime() <= to;
 }

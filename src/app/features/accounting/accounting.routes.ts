@@ -14,20 +14,28 @@ export const ACCOUNTING_ROUTES: Routes = [
   },
   {
     path: 'tax/stamp-duty',
-    data: { breadcrumb: 'Imposta di bollo', title: 'Imposta di bollo trimestrale' },
+    data: { breadcrumb: 'ACCOUNTING.TAX.STAMP.TITLE', title: 'ACCOUNTING.TAX.STAMP.TITLE' },
     loadComponent: () =>
       import('./tax/stamp-duty-report.component').then((m) => m.StampDutyReportComponent),
   },
   {
     path: 'tax/withholdings',
-    data: { breadcrumb: "Ritenute d'acconto (CU)", title: "Ritenute d'acconto (CU)" },
+    data: { breadcrumb: 'ACCOUNTING.TAX.WITHHOLDING.TITLE', title: 'ACCOUNTING.TAX.WITHHOLDING.TITLE' },
     loadComponent: () =>
       import('./tax/withholding-report.component').then((m) => m.WithholdingReportComponent),
   },
   {
     path: 'tax/enasarco',
-    data: { breadcrumb: 'ENASARCO', title: 'Situazione ENASARCO' },
+    data: { breadcrumb: 'ACCOUNTING.TAX.ENASARCO.TITLE', title: 'ACCOUNTING.TAX.ENASARCO.TITLE' },
     loadComponent: () =>
       import('./tax/enasarco-status.component').then((m) => m.EnasarcoStatusComponent),
+  },
+  {
+    path: 'tax/engine',
+    data: { breadcrumb: 'TAX_ENGINE.TITLE', title: 'TAX_ENGINE.TITLE' },
+    loadComponent: () =>
+      import('./tax-engine/tax-engine-dashboard.component').then(
+        (m) => m.TaxEngineDashboardComponent,
+      ),
   },
 ];

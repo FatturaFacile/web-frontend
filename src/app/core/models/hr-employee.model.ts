@@ -52,7 +52,21 @@ export interface EmploymentContractResource {
   terms: unknown[] | null;
   notes: string | null;
   salary_components: SalaryComponentResource[];
+  notice_period_value?: number | null;
+  notice_period_unit?: NoticePeriodUnit | null;
+  notice_period_employer_value?: number | null;
+  notice_period_employer_unit?: NoticePeriodUnit | null;
+  notice_period_employee_value?: number | null;
+  notice_period_employee_unit?: NoticePeriodUnit | null;
+  notice_period_basis?: NoticePeriodBasis | null;
+  /** 12, 13, 14 or 15. */
+  installments_per_year?: number | null;
+  /** Read-only: end of the notice once the employment was terminated. */
+  notice_end_date?: string | null;
 }
+
+export type NoticePeriodUnit = 'months' | 'weeks' | 'days';
+export type NoticePeriodBasis = 'co_335c' | 'ccnl' | 'contract' | 'other';
 
 export interface NewContractPayload {
   contract_number?: string;
@@ -76,9 +90,25 @@ export interface NewContractPayload {
   currency?: string;
   notes?: string | null;
   salary_components?: SalaryComponentPayload[];
+  notice_period_value?: number | null;
+  notice_period_unit?: NoticePeriodUnit | null;
+  notice_period_employer_value?: number | null;
+  notice_period_employer_unit?: NoticePeriodUnit | null;
+  notice_period_employee_value?: number | null;
+  notice_period_employee_unit?: NoticePeriodUnit | null;
+  notice_period_basis?: NoticePeriodBasis | null;
+  installments_per_year?: number;
 }
 
 export interface UpdateContractPayload {
+  notice_period_value?: number | null;
+  notice_period_unit?: NoticePeriodUnit | null;
+  notice_period_employer_value?: number | null;
+  notice_period_employer_unit?: NoticePeriodUnit | null;
+  notice_period_employee_value?: number | null;
+  notice_period_employee_unit?: NoticePeriodUnit | null;
+  notice_period_basis?: NoticePeriodBasis | null;
+  installments_per_year?: number;
   job_title?: string;
   end_date?: string | null;
   probation_end_date?: string | null;

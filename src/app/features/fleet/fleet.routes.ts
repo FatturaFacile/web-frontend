@@ -43,4 +43,29 @@ export const FLEET_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.FLEET_FINES', title: 'PAGE_TITLE.FLEET_FINES' },
     loadComponent: () => import('./fleet-fines.component').then((m) => m.FleetFinesComponent),
   },
+  {
+    path: 'registry',
+    data: { breadcrumb: 'NAV.FLEET_FISCAL_REGISTRY', title: 'PAGE_TITLE.FLEET_FISCAL_REGISTRY' },
+    loadComponent: () => import('./fleet-registry.component').then((m) => m.FleetRegistryComponent),
+  },
+  {
+    path: 'compliance',
+    data: { breadcrumb: 'NAV.FLEET_FISCAL_COMPLIANCE', title: 'PAGE_TITLE.FLEET_FISCAL_COMPLIANCE' },
+    loadComponent: () => import('./fleet-compliance.component').then((m) => m.FleetComplianceComponent),
+  },
+  {
+    path: 'expenses',
+    data: { breadcrumb: 'NAV.FLEET_FISCAL_EXPENSES', title: 'PAGE_TITLE.FLEET_FISCAL_EXPENSES' },
+    loadComponent: () => import('./fleet-expense-log.component').then((m) => m.FleetExpenseLogComponent),
+  },
+  {
+    path: 'fringe-benefit',
+    data: { breadcrumb: 'NAV.FLEET_FISCAL_FRINGE', title: 'PAGE_TITLE.FLEET_FISCAL_FRINGE' },
+    loadComponent: () => import('./fleet-fringe-benefit.component').then((m) => m.FleetFringeBenefitComponent),
+  },
+  {
+    path: 'pool',
+    data: { breadcrumb: 'NAV.FLEET_FISCAL_POOL', title: 'PAGE_TITLE.FLEET_FISCAL_POOL' },
+    loadComponent: () => import('./fleet-pool.component').then((m) => m.FleetPoolComponent),
+  },
 ];

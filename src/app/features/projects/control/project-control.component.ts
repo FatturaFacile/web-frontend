@@ -42,7 +42,6 @@ import { PcToolsComponent } from './pc-tools.component';
         <nz-tab [nzTitle]="'PRJ.TAB_BILLING' | translate"><app-pc-billing [projectId]="id" /></nz-tab>
         <nz-tab [nzTitle]="'PRJ.TAB_ANALYSIS' | translate"><app-pc-analysis [projectId]="id" /></nz-tab>
         <nz-tab [nzTitle]="'PRJ.TAB_TOOLS' | translate"><app-pc-tools [projectId]="id" /></nz-tab>
-        <nz-tab [nzTitle]="'PRJ.TAB_TOOLS' | translate"><app-pc-tools [projectId]="id" /></nz-tab>
       </nz-tabs>
     }
   `,

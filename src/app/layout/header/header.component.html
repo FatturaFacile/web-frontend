@@ -35,9 +35,15 @@
         }
       </nz-select>
     </div>
+
+    <!-- Active branch selector (Mod 185) -->
+    <app-branch-selector />
   </div>
 
   <div class="header-right">
+    <!-- Project timer (Mod 080) -->
+    <app-active-timer-widget />
+
     <button
       type="button"
       class="sidebar-toggle global-search-trigger"
@@ -134,6 +140,9 @@
 
     <!-- Pending approvals (Mod 006) -->
     <app-approval-pending-badge />
+
+    <!-- Background tasks: exports, imports and other long operations (Mod 264) -->
+    <app-task-center />
 
     <!-- In-app notification centre -->
     <app-notification-bell />

@@ -102,7 +102,7 @@ import { docTypeColor, statusColor, urgencyColor } from './esterometro.util';
                 <div>
                   <strong>{{ 'ESTEROMETRO.DRAWER.CEDENTE' | translate }}</strong>
                   <p style="margin:4px 0 0;">{{ si.supplier_name }}</p>
-                  <small>{{ si.supplier_country_code }} · {{ si.supplier_vat_number || si.supplier_fiscal_code || 'N/D' }}</small>
+                  <small>{{ si.supplier_country_code }} · {{ si.supplier_vat_number || si.supplier_fiscal_code || ('ESTEROMETRO.DRAWER.NOT_AVAILABLE' | translate) }}</small>
                 </div>
                 <div>
                   <strong>{{ 'ESTEROMETRO.DRAWER.CESSIONARIO' | translate }}</strong>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import {
   EmploymentContractResource,
   HrEmployeeApiService,
@@ -7,12 +7,33 @@ import {
 } from '@core';
 import { ModalActionsDirective, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
+import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzModalModule } from 'ng-zorro-antd/modal';
-import { map } from 'rxjs';
+import { map, tap } from 'rxjs';
 import { CrudTableComponent } from '../shared/crud/crud-table.component';
-import { CrudConfig, crudPage } from '../shared/crud/crud.types';
+import { CrudConfig, CrudField, crudPage } from '../shared/crud/crud.types';
+import { EmployeeContractSummaryComponent } from './employee-contract-summary.component';
 
 type Row = { id: string } & Record<string, unknown>;
+
+const NOTICE_UNITS = ['months', 'weeks', 'days'];
+const NOTICE_BASES = ['co_335c', 'ccnl', 'contract', 'other'];
+
+/** Notice period value and unit: the API wants both or neither (0-60 whole numbers). */
+function noticePair(prefix: string, labelKey: string, unitLabelKey: string): CrudField[] {
+  return [
+    { key: `${prefix}_value`, labelKey, type: 'integer', nullable: true, column: false, min: 0, max: 60, requiredIf: `${prefix}_unit` },
+    {
+      key: `${prefix}_unit`,
+      labelKey: unitLabelKey,
+      type: 'select',
+      nullable: true,
+      column: false,
+      requiredIf: `${prefix}_value`,
+      options: () => NOTICE_UNITS.map((value) => ({ value, labelKey: `HCM360.UNIT_${value.toUpperCase()}` })),
+    },
+  ];
+}
 
 /**
  * Contract history of an employee. A new contract supersedes the active one; only the active
@@ -21,8 +42,19 @@ type Row = { id: string } & Record<string, unknown>;
 @Component({
   selector: 'app-employee-contracts',
   styleUrl: './employee-contracts.component.scss',
-  imports: [ModalActionsDirective, NzAlertModule, NzModalModule, TranslatePipe, CrudTableComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ModalActionsDirective,
+    NzAlertModule,
+    NzDividerModule,
+    NzModalModule,
+    TranslatePipe,
+    CrudTableComponent,
+    EmployeeContractSummaryComponent,
+  ],
   template: `
+    <app-employee-contract-summary [contract]="activeContract()" />
+    <nz-divider />
     <nz-alert nzType="info" nzShowIcon class="mb-3" [nzMessage]="'hrmEmp.supersedeHint' | translate" />
     <app-crud-table [config]="contractsConfig()" />
     <nz-modal appModalActions
@@ -48,7 +80,27 @@ export class EmployeeContractsComponent {
   private readonly signatures = inject(SignatureRequestService);
 
   protected readonly componentsOf = signal<EmploymentContractResource | null>(null);
+  /** The active contract the summary shows (dates with expiry tags, notice periods, salary components). */
+  protected readonly activeContract = signal<EmploymentContractResource | null>(null);
   private readonly canWrite = computed(() => this.permissions.canWrite('hr'));
+
+  constructor() {
+    effect(() => {
+      this.employeeId();
+      untracked(() => this.loadSummary());
+    });
+  }
+
+  private loadSummary(): void {
+    this.api.getContracts(this.employeeId(), { per_page: 50 }).subscribe({
+      next: (res) => {
+        const contracts = Array.isArray(res.data) ? res.data : [];
+
+        this.activeContract.set(contracts.find((contract) => contract.is_active) ?? null);
+      },
+      error: () => this.activeContract.set(null),
+    });
+  }
 
   protected readonly contractsConfig = computed<CrudConfig<Row>>(() => {
     const employeeId = this.employeeId();
@@ -56,8 +108,8 @@ export class EmployeeContractsComponent {
       titleKey: 'hrmEmp.contracts',
       canWrite: this.canWrite(),
       gridList: (query) => crudPage(this.api.getContracts(employeeId, query)),
-      create: (payload) => this.api.createContract(employeeId, payload as never),
-      update: (id, payload) => this.api.updateContract(id, payload as never),
+      create: (payload) => this.api.createContract(employeeId, payload as never).pipe(tap(() => this.loadSummary())),
+      update: (id, payload) => this.api.updateContract(id, payload as never).pipe(tap(() => this.loadSummary())),
       isReadonly: (row) => row['is_active'] !== true,
       rowActions: [
         { labelKey: 'hrmEmp.salaryComponents', run: (row) => this.componentsOf.set(row as never) },
@@ -91,6 +143,30 @@ export class EmployeeContractsComponent {
           createOnly: true,
         },
         { key: 'currency', labelKey: 'hrmEmp.currency', type: 'text', createOnly: true, minLength: 3, maxLength: 3, defaultValue: 'CHF' },
+        ...noticePair('notice_period', 'HCM_MD.NOTICE_PERIOD', 'HCM360.NOTICE_UNIT'),
+        ...noticePair('notice_period_employer', 'HCM360.NOTICE_EMPLOYER', 'HCM360.NOTICE_EMPLOYER_UNIT'),
+        ...noticePair('notice_period_employee', 'HCM360.NOTICE_EMPLOYEE', 'HCM360.NOTICE_EMPLOYEE_UNIT'),
+        {
+          key: 'notice_period_basis',
+          labelKey: 'HCM360.NOTICE_BASIS',
+          type: 'select',
+          nullable: true,
+          column: false,
+          options: () =>
+            NOTICE_BASES.map((value) => ({
+              value,
+              labelKey: value === 'co_335c' ? 'HCM_MD.NOTICE_BASIS_CO_335C' : value === 'ccnl' ? 'HCM_MD.NOTICE_BASIS_CCNL' : `HCM360.BASIS_${value.toUpperCase()}`,
+            })),
+        },
+        {
+          key: 'installments_per_year',
+          labelKey: 'HCM_MD.INSTALLMENTS_PER_YEAR',
+          type: 'select',
+          defaultValue: '12',
+          column: false,
+          options: () => ['12', '13', '14', '15'].map((value) => ({ value, label: value })),
+        },
+        { key: 'notice_end_date', labelKey: 'HCM_MD.NOTICE_END', type: 'date', noForm: true, column: false },
         { key: 'notes', labelKey: 'hrmCommon.notes', type: 'textarea', nullable: true, column: false, maxLength: 5000 },
         { key: 'status', labelKey: 'hrmCommon.statusCol', type: 'text', noForm: true },
       ],

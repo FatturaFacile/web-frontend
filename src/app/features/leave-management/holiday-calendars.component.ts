@@ -65,7 +65,9 @@ import { SWISS_CANTONS } from './leave-management.util';
           </nz-select>
         </div>
         <div>
-          <label class="block text-xs font-medium mb-1" for="hc-year">Year</label>
+          <label class="block text-xs font-medium mb-1" for="hc-year">{{
+            'leaveMgmt.field.year' | translate
+          }}</label>
           <nz-input-number
             id="hc-year"
             class="w-full"
@@ -96,6 +98,7 @@ import { SWISS_CANTONS } from './leave-management.util';
               id="hc-canton"
               [ngModel]="previewCanton()"
               (ngModelChange)="previewCanton.set($event)"
+              [placeholder]="'leaveMgmt.placeholder.province' | translate"
             />
           }
         </div>
@@ -108,7 +111,7 @@ import { SWISS_CANTONS } from './leave-management.util';
             id="hc-muni"
             [ngModel]="previewMunicipality()"
             (ngModelChange)="previewMunicipality.set($event)"
-            placeholder="Milano / Roma"
+            [placeholder]="'leaveMgmt.placeholder.municipality' | translate"
           />
         </div>
         <div>
@@ -120,7 +123,7 @@ import { SWISS_CANTONS } from './leave-management.util';
             id="hc-patron"
             [ngModel]="previewPatronDate()"
             (ngModelChange)="previewPatronDate.set($event)"
-            placeholder="12-07"
+            [placeholder]="'leaveMgmt.placeholder.patronDate' | translate"
           />
         </div>
         <div class="flex flex-wrap gap-2">
@@ -152,9 +155,9 @@ import { SWISS_CANTONS } from './leave-management.util';
         >
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Holiday</th>
-              <th>Scope</th>
+              <th>{{ 'leaveMgmt.field.date' | translate }}</th>
+              <th>{{ 'leaveMgmt.field.holiday' | translate }}</th>
+              <th>{{ 'leaveMgmt.field.scope' | translate }}</th>
               <th>{{ 'leaveMgmt.gantt.sundayHoliday' | translate }}</th>
             </tr>
           </thead>
@@ -191,14 +194,14 @@ import { SWISS_CANTONS } from './leave-management.util';
       >
         <thead>
           <tr>
-            <th>Code</th>
-            <th>Name</th>
+            <th>{{ 'leaveMgmt.field.code' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.name' | translate }}</th>
             <th>{{ 'leaveMgmt.field.country' | translate }}</th>
             <th>{{ 'leaveMgmt.field.canton' | translate }}</th>
             <th>{{ 'leaveMgmt.field.municipality' | translate }}</th>
-            <th>Year</th>
-            <th>Holidays</th>
-            <th>Actions</th>
+            <th>{{ 'leaveMgmt.field.year' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.holidays' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -228,10 +231,10 @@ import { SWISS_CANTONS } from './leave-management.util';
                     nzDanger
                     type="button"
                     nz-popconfirm
-                    nzPopconfirmTitle="Delete?"
+                    [nzPopconfirmTitle]="'leaveMgmt.confirm.delete' | translate"
                     (nzOnConfirm)="removeCalendar(cal.id)"
                   >
-                    Delete
+                    {{ 'leaveMgmt.action.delete' | translate }}
                   </button>
                 }
               </td>
@@ -250,13 +253,17 @@ import { SWISS_CANTONS } from './leave-management.util';
       <ng-container *nzDrawerContent>
         <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="saveCalendar()">
           <nz-form-item>
-            <nz-form-label nzRequired nzFor="cal-code">Code</nz-form-label>
+            <nz-form-label nzRequired nzFor="cal-code">{{
+              'leaveMgmt.field.code' | translate
+            }}</nz-form-label>
             <nz-form-control
               ><input nz-input id="cal-code" formControlName="code"
             /></nz-form-control>
           </nz-form-item>
           <nz-form-item>
-            <nz-form-label nzRequired nzFor="cal-name">Name</nz-form-label>
+            <nz-form-label nzRequired nzFor="cal-name">{{
+              'leaveMgmt.field.name' | translate
+            }}</nz-form-label>
             <nz-form-control
               ><input nz-input id="cal-name" formControlName="name"
             /></nz-form-control>
@@ -274,7 +281,9 @@ import { SWISS_CANTONS } from './leave-management.util';
               </nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzRequired nzFor="cal-year">Year</nz-form-label>
+              <nz-form-label nzRequired nzFor="cal-year">{{
+                'leaveMgmt.field.year' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <nz-input-number
                   id="cal-year"
@@ -312,7 +321,7 @@ import { SWISS_CANTONS } from './leave-management.util';
                   nz-input
                   id="cal-patron"
                   formControlName="municipality_patron_saint_date"
-                  placeholder="12-07"
+                  [placeholder]="'leaveMgmt.placeholder.patronDate' | translate"
               /></nz-form-control>
             </nz-form-item>
           </div>
@@ -366,7 +375,9 @@ export class HolidayCalendarsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.store.loadHolidayCalendars();
+    this.store
+      .loadHolidayCalendars()
+      .catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
     void this.loadPreview();
   }
 
@@ -380,7 +391,7 @@ export class HolidayCalendarsComponent implements OnInit {
         municipality_patron_saint_date: this.previewPatronDate() || undefined,
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -399,7 +410,7 @@ export class HolidayCalendarsComponent implements OnInit {
       this.drawerOpen.set(false);
       this.message.success(this.i18n.translate('leaveMgmt.action.createCalendar'));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -407,7 +418,7 @@ export class HolidayCalendarsComponent implements OnInit {
     try {
       await this.store.deleteHolidayCalendar(id);
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 }

@@ -1,19 +1,22 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { EmployeeResource, HrTimeApiService, I18nService, TimeReport } from '@core';
+import { EmployeeResource, HrTimeApiService, I18nService, TimeReport, WorkLocationDays } from '@core';
 import { TranslatePipe } from '@shared';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
+import { NzTagModule } from 'ng-zorro-antd/tag';
+import { WORK_LOCATIONS } from '../employee-detail/employee-360.models';
+import { workLocationKey } from '../employee-detail/employee-360.utils';
 import { reportHttpError } from '../shared/hr-http.util';
 
 /** Time report of an employee for a period (minutes are server-computed; balance is a decimal string). */
 @Component({
   selector: 'app-time-report',
   styleUrl: './time-report.component.scss',
-  imports: [FormsModule, NzButtonModule, NzDescriptionsModule, NzInputModule, NzSelectModule, TranslatePipe],
+  imports: [FormsModule, NzButtonModule, NzDescriptionsModule, NzInputModule, NzSelectModule, NzTagModule, TranslatePipe],
   template: `
     <div class="filter-bar">
       <div>
@@ -58,6 +61,16 @@ import { reportHttpError } from '../shared/hr-http.util';
             </ul>
           }
         </nz-descriptions-item>
+        @if (r.work_location_days; as days) {
+          <nz-descriptions-item [nzTitle]="'HCM_MD.REMOTE_WORK_DAYS' | translate">
+            <strong data-testid="remote-days">{{ days.remote_work_days }}</strong> / {{ days.total_days }}
+          </nz-descriptions-item>
+          <nz-descriptions-item [nzTitle]="'HCM_MD.WORK_LOCATION' | translate">
+            @for (row of locationRows(days); track row.code) {
+              <nz-tag data-testid="location-days">{{ row.key | translate }}: {{ row.count }}</nz-tag>
+            }
+          </nz-descriptions-item>
+        }
       </nz-descriptions>
     }
   `,
@@ -75,6 +88,13 @@ export class TimeReportComponent {
   protected readonly report = signal<TimeReport | null>(null);
   protected readonly loading = signal(false);
   protected readonly canSearch = computed(() => this.from() !== '' && this.to() !== '' && this.from() <= this.to());
+
+  /** Days per location (only the ones with days), the days without a recorded location last. */
+  protected locationRows(days: WorkLocationDays): { code: string; key: string; count: number }[] {
+    return [...WORK_LOCATIONS, 'unspecified' as const]
+      .map((code) => ({ code, key: workLocationKey(code === 'unspecified' ? null : code), count: days[code] }))
+      .filter((row) => row.count > 0);
+  }
 
   protected search(): void {
     this.loading.set(true);

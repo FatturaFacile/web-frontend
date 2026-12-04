@@ -14,6 +14,13 @@
         <nz-option [nzValue]="s" [nzLabel]="statusKey(s) | translate"></nz-option>
       }
     </nz-select>
+    <span class="spacer"></span>
+    <app-cf-grid-tools
+      entity="delivery_note"
+      [hostColumns]="cfExportColumns"
+      (columnsChange)="cfColumns.set($event)"
+      (filtersChange)="facade.setFilter({ cf_filter: $event })"
+    />
   </div>
 
   <app-base-table
@@ -62,6 +69,7 @@
         <nz-descriptions-item [nzTitle]="'SC.DDT.TRACKING' | translate">{{ n.tracking_number || '-' }}</nz-descriptions-item>
         <nz-descriptions-item [nzTitle]="'SC.DDT.SHIPPING_ADDRESS' | translate">{{ n.shipping_address || '-' }}</nz-descriptions-item>
       </nz-descriptions>
+      <app-cf-record-panel entity="delivery_note" [recordId]="n.id" [canWrite]="canWrite()" />
       <app-document-lines-view [lines]="n.items ?? []" />
 
       @if (canWrite()) {

@@ -7,12 +7,22 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
+import { NzSelectModule } from 'ng-zorro-antd/select';
 import { reportHttpError } from '../shared/hr-http.util';
 
 /** Edits the contact data of an employee and archives the record (PUT / DELETE /hr/employees/{id}). */
 @Component({
   selector: 'app-employee-edit',
-  imports: [ModalActionsDirective, ReactiveFormsModule, NzButtonModule, NzFormModule, NzInputModule, NzModalModule, TranslatePipe],
+  imports: [
+    ModalActionsDirective,
+    ReactiveFormsModule,
+    NzButtonModule,
+    NzFormModule,
+    NzInputModule,
+    NzModalModule,
+    NzSelectModule,
+    TranslatePipe,
+  ],
   template: `
     <button nz-button type="button" (click)="open()">{{ 'hrmCommon.edit' | translate }}</button>
     @if (employee().employment_status === 'terminated') {
@@ -53,6 +63,16 @@ import { reportHttpError } from '../shared/hr-http.util';
               <input nz-input id="ee-mail" type="email" maxlength="180" formControlName="personal_email" />
             </nz-form-control>
           </nz-form-item>
+          <nz-form-item>
+            <nz-form-label nzFor="ee-eu">{{ 'HCM_MD.EU_CITIZEN' | translate }}</nz-form-label>
+            <nz-form-control [nzErrorTip]="error('is_eu_eea_ch_citizen')">
+              <nz-select nzId="ee-eu" formControlName="is_eu_eea_ch_citizen">
+                <nz-option nzValue="" [nzLabel]="'HCM360.CITIZEN_UNKNOWN' | translate" />
+                <nz-option nzValue="yes" [nzLabel]="'HCM360.YES' | translate" />
+                <nz-option nzValue="no" [nzLabel]="'hrmCommon.no' | translate" />
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
         </form>
       </ng-container>
     </nz-modal>
@@ -77,6 +97,8 @@ export class EmployeeEditComponent {
     last_name: ['', [Validators.required, Validators.maxLength(100)]],
     phone: ['', Validators.maxLength(50)],
     personal_email: ['', [Validators.email, Validators.maxLength(180)]],
+    /** `yes`, `no` or empty (not recorded): the API stores a nullable boolean. */
+    is_eu_eea_ch_citizen: [''],
   });
 
   protected open(): void {
@@ -86,6 +108,7 @@ export class EmployeeEditComponent {
       last_name: e.last_name,
       phone: e.phone ?? '',
       personal_email: e.personal_email ?? '',
+      is_eu_eea_ch_citizen: e.is_eu_eea_ch_citizen === true ? 'yes' : e.is_eu_eea_ch_citizen === false ? 'no' : '',
     });
     this.visible.set(true);
   }
@@ -117,6 +140,7 @@ export class EmployeeEditComponent {
         last_name: value.last_name.trim(),
         phone: value.phone.trim() || null,
         personal_email: value.personal_email.trim() || null,
+        is_eu_eea_ch_citizen: value.is_eu_eea_ch_citizen === 'yes' ? true : value.is_eu_eea_ch_citizen === 'no' ? false : null,
       })
       .subscribe({
         next: () => {

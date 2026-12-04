@@ -29,6 +29,7 @@ import {
   PaymentFlowCode,
   PaymentFlowInfo,
   PaymentFlowLine,
+  PaymentFlowPayable,
   PaymentFlowPayload,
 } from '@core/models/treasury-banking.model';
 import { TranslatePipe, downloadBlob } from '@shared';
@@ -160,7 +161,10 @@ const emptyLine = (): PaymentFlowLine => ({
               data-testid="category-purpose"
             >
               @for (code of purposes; track code) {
-                <nz-option [nzValue]="code" [nzLabel]="code + ' · ' + ('treasuryIso.purpose.' + code | translate)" />
+                <nz-option
+                  [nzValue]="code"
+                  [nzLabel]="code + ' · ' + ('treasuryIso.purpose.' + code | translate)"
+                />
               }
             </nz-select>
           </label>
@@ -176,7 +180,10 @@ const emptyLine = (): PaymentFlowLine => ({
               data-testid="charge-bearer"
             >
               @for (code of bearers; track code) {
-                <nz-option [nzValue]="code" [nzLabel]="code + ' · ' + ('treasuryIso.bearer.' + code | translate)" />
+                <nz-option
+                  [nzValue]="code"
+                  [nzLabel]="code + ' · ' + ('treasuryIso.bearer.' + code | translate)"
+                />
               }
             </nz-select>
           </label>
@@ -292,6 +299,63 @@ const emptyLine = (): PaymentFlowLine => ({
       <button nz-button type="button" class="add" (click)="addLine()" data-testid="add-line">
         {{ 'tbk.flows.addPayment' | translate }}
       </button>
+      <button
+        nz-button
+        type="button"
+        class="add"
+        [nzLoading]="payablesLoading()"
+        (click)="loadPayables()"
+        data-testid="load-payables"
+      >
+        {{ 'tsct.payables.load' | translate }}
+      </button>
+      @if (payables().length > 0) {
+        <nz-table #open [nzData]="payables()" nzSize="small" class="gap" [nzShowPagination]="false">
+          <thead>
+            <tr>
+              <th></th>
+              <th>{{ 'tsct.payables.invoice' | translate }}</th>
+              <th>{{ 'tsct.payables.supplier' | translate }}</th>
+              <th>{{ 'tsct.payables.dueDate' | translate }}</th>
+              <th>{{ 'tsct.payables.amount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payable of open.data; track payable.invoice_id) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    [disabled]="!payable.iban"
+                    [checked]="pickedPayables().has(payable.invoice_id)"
+                    (change)="togglePayable(payable.invoice_id)"
+                  />
+                </td>
+                <td>{{ payable.invoice_number }}</td>
+                <td>
+                  {{ payable.supplier_name }}
+                  @if (!payable.iban) {
+                    <nz-tag nzColor="orange">{{ 'tsct.payables.noIban' | translate }}</nz-tag>
+                  }
+                </td>
+                <td>{{ payable.due_date }}</td>
+                <td>{{ payable.open_amount }} {{ payable.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+        <button
+          nz-button
+          nzType="primary"
+          type="button"
+          class="add"
+          [disabled]="pickedPayables().size === 0"
+          (click)="addPayables()"
+          data-testid="add-payables"
+        >
+          {{ 'tsct.payables.addSelected' | translate }}
+        </button>
+      }
       <span class="total"
         >{{ 'tbk.flows.total' | translate }}: <strong data-testid="total">{{ total() }}</strong>
         {{ currency() }}</span
@@ -361,7 +425,11 @@ const emptyLine = (): PaymentFlowLine => ({
     }
 
     @if (batchFeedback().length > 0) {
-      <nz-card class="gap" [nzTitle]="'treasuryIso.flows.feedback' | translate" data-testid="batch-feedback">
+      <nz-card
+        class="gap"
+        [nzTitle]="'treasuryIso.flows.feedback' | translate"
+        data-testid="batch-feedback"
+      >
         <app-tr-payment-line-status [lines]="batchFeedback()" />
       </nz-card>
     }
@@ -465,6 +533,9 @@ export class TrPaymentFlowsComponent implements OnInit {
   protected readonly currency = signal<string>('CHF');
   protected readonly cuc = signal('');
   protected readonly lines = signal<PaymentFlowLine[]>([emptyLine()]);
+  protected readonly payables = signal<PaymentFlowPayable[]>([]);
+  protected readonly pickedPayables = signal<ReadonlySet<string>>(new Set());
+  protected readonly payablesLoading = signal(false);
   protected readonly generated = signal<GeneratedPaymentFlow | null>(null);
   protected readonly categoryPurpose = signal<CategoryPurpose | null>(null);
   protected readonly chargeBearer = signal<ChargeBearer | null>(null);
@@ -541,6 +612,64 @@ export class TrPaymentFlowsComponent implements OnInit {
     this.lines.update((lines) => [...lines, emptyLine()]);
   }
 
+  /** Open supplier invoices not held by another batch or proposal: the same installment can never be paid twice. */
+  protected loadPayables(): void {
+    this.payablesLoading.set(true);
+    this.api
+      .getPaymentFlowPayables(this.currency())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.payablesLoading.set(false);
+          this.payables.set(res.data);
+          this.pickedPayables.set(new Set());
+        },
+        error: () => this.payablesLoading.set(false),
+      });
+  }
+
+  protected togglePayable(id: string): void {
+    this.pickedPayables.update((current) => {
+      const next = new Set(current);
+
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+
+      return next;
+    });
+  }
+
+  protected addPayables(): void {
+    const picked = this.pickedPayables();
+    const added: PaymentFlowLine[] = this.payables()
+      .filter((payable) => picked.has(payable.invoice_id))
+      .map((payable) => ({
+        recipient_name: payable.supplier_name,
+        recipient_iban: payable.iban ?? '',
+        recipient_bic: '',
+        amount: payable.open_amount,
+        currency: payable.currency,
+        remittance_reference: payable.invoice_number,
+        structured_creditor_ref: '',
+        invoice_id: payable.invoice_id,
+      }));
+
+    this.lines.update((lines) => [
+      ...lines.filter(
+        (line) => line.recipient_iban.trim() !== '' || line.recipient_name.trim() !== '',
+      ),
+      ...added,
+    ]);
+    this.payables.update((payables) =>
+      payables.filter((payable) => !picked.has(payable.invoice_id)),
+    );
+    this.pickedPayables.set(new Set());
+    this.reset();
+  }
+
   protected removeLine(index: number): void {
     this.lines.update((lines) => lines.filter((_, i) => i !== index));
     this.reset();
@@ -587,7 +716,9 @@ export class TrPaymentFlowsComponent implements OnInit {
         next: (res) => {
           this.saving.set(false);
           this.createdBatch.set(res.data.batch_reference ?? res.data.id);
-          this.batchFeedback.set(feedbackFromBatchLines(res.data.lines ?? []).filter((line) => line.reasonCode !== null));
+          this.batchFeedback.set(
+            feedbackFromBatchLines(res.data.lines ?? []).filter((line) => line.reasonCode !== null),
+          );
         },
         error: (error: unknown) => {
           this.saving.set(false);

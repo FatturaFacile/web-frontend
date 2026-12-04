@@ -29,6 +29,8 @@ export interface EmployeeUpdatePayload {
   last_name?: string;
   phone?: string | null;
   personal_email?: string | null;
+  /** Citizen of an EU/EEA country or Switzerland (no residence permit needed); null = not recorded. */
+  is_eu_eea_ch_citizen?: boolean | null;
 }
 
 type Filters = Record<string, string | number | boolean | null | undefined | string[]>;

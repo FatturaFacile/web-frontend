@@ -8,8 +8,8 @@ import { E_SIGNATURE_ROUTES } from './e-signature.routes';
 import { ESIG_CONFIGURE_MODULE, ESIG_MODULE } from './e-signature.util';
 
 describe('E_SIGNATURE_ROUTES', () => {
-  it('opens the signature center first and the settings second', () => {
-    expect(E_SIGNATURE_ROUTES.map((route) => route.path)).toEqual(['', 'settings']);
+  it('opens the signature center first, then the validator and the settings', () => {
+    expect(E_SIGNATURE_ROUTES.map((route) => route.path)).toEqual(['', 'validator', 'settings']);
   });
 
   it('lazy loads a standalone component for every page', async () => {
@@ -59,20 +59,24 @@ describe('electronic signature navigation and access', () => {
     (item) => item.key === 'NAV.SIGNATURES',
   );
 
-  it('has a menu group with the center and the settings', () => {
+  it('has a menu group with the center, the validator and the settings', () => {
     expect(group?.module).toBe(ESIG_MODULE);
     expect(group?.children?.map((child) => child.route)).toEqual([
       '/signatures',
+      '/signatures/validator',
       '/signatures/settings',
     ]);
     expect(group?.children?.map((child) => child.key)).toEqual([
       'NAV.SIGNATURES_CENTER',
+      'NAV.SIGNATURES_VALIDATOR',
       'NAV.SIGNATURES_SETTINGS',
     ]);
   });
 
-  it('opens both pages from the menu and guards them with their module', () => {
+  it('opens the pages from the menu and guards them with their module', () => {
     expect(isUrlOfEnabledMenuRoute('/signatures')).toBe(true);
+    expect(isUrlOfEnabledMenuRoute('/signatures/validator')).toBe(true);
+    expect(moduleOfUrl('/signatures/validator')).toBe(ESIG_MODULE);
     expect(isUrlOfEnabledMenuRoute('/signatures/settings')).toBe(true);
     expect(moduleOfUrl('/signatures')).toBe(ESIG_MODULE);
     expect(moduleOfUrl('/signatures/settings')).toBe(ESIG_CONFIGURE_MODULE);

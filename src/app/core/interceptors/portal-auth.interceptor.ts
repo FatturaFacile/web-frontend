@@ -8,7 +8,8 @@ import { PortalSessionService } from '../../features/portal/area/portal-session.
 const PUBLIC_PATHS = ['/portal/branding', '/portal/auth/request-link', '/portal/auth/verify'];
 
 function portalPath(url: string): string | null {
-  const base = `${environment.apiBaseUrl}/portal`;
+  // The trailing slash keeps sibling prefixes such as `/portal-chatbot` (the back-office console) out of the customer session.
+  const base = `${environment.apiBaseUrl}/portal/`;
   if (!url.startsWith(base)) {
     return null;
   }

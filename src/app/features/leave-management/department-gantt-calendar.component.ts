@@ -137,7 +137,7 @@ import { isDateInAbsenceSpan, LEAVE_TYPE_TAG_COLORS, SWISS_CANTONS } from './lea
               id="gantt-canton"
               [ngModel]="canton()"
               (ngModelChange)="canton.set($event)"
-              placeholder="MI / RM"
+              [placeholder]="'leaveMgmt.placeholder.province' | translate"
             />
           }
         </div>
@@ -227,7 +227,9 @@ import { isDateInAbsenceSpan, LEAVE_TYPE_TAG_COLORS, SWISS_CANTONS } from './lea
                     <div class="text-xs font-semibold">{{ day.date.slice(8, 10) }}</div>
                     <div class="text-[10px]">
                       @if (day.holiday) {
-                        <nz-tag [nzColor]="day.holiday.is_sunday ? 'orange' : 'purple'">F</nz-tag>
+                        <nz-tag [nzColor]="day.holiday.is_sunday ? 'orange' : 'purple'">{{
+                          'leaveMgmt.gantt.holidayBadge' | translate
+                        }}</nz-tag>
                       } @else if (day.is_weekend) {
                         <span class="opacity-50">{{ day.weekday.slice(0, 2) }}</span>
                       } @else {
@@ -256,7 +258,7 @@ import { isDateInAbsenceSpan, LEAVE_TYPE_TAG_COLORS, SWISS_CANTONS } from './lea
                           [nzTooltipTitle]="
                             ('leaveMgmt.type.' + abs.leave_type | translate) +
                             ' (' +
-                            abs.status +
+                            ('leaveMgmt.status.' + abs.status | translate) +
                             ')'
                           "
                         >
@@ -393,7 +395,7 @@ export class DepartmentGanttCalendarComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.store.loadDirectory();
+    this.store.loadDirectory().catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
     void this.reload();
   }
 
@@ -407,7 +409,7 @@ export class DepartmentGanttCalendarComponent implements OnInit {
         canton_or_province_code: this.canton() || undefined,
       });
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -421,9 +423,16 @@ export class DepartmentGanttCalendarComponent implements OnInit {
 
   protected dayTooltip(day: GanttDayColumn): string {
     if (day.holiday) {
-      return `${day.date} — ${day.holiday.name}${day.holiday.is_sunday ? ' (Sunday)' : ''}`;
+      return this.i18n.translate(
+        day.holiday.is_sunday ? 'leaveMgmt.gantt.tooltipHolidaySunday' : 'leaveMgmt.gantt.tooltipHoliday',
+        { date: day.date, name: day.holiday.name },
+      );
     }
-    return `${day.date} (${day.present_count} present / min ${day.required_min})`;
+    return this.i18n.translate('leaveMgmt.gantt.tooltipPresence', {
+      date: day.date,
+      present: day.present_count,
+      min: day.required_min,
+    });
   }
 
   protected openThresholdDrawer(): void {
@@ -453,7 +462,7 @@ export class DepartmentGanttCalendarComponent implements OnInit {
       await this.reload();
       this.message.success(this.i18n.translate('leaveMgmt.action.configureThreshold'));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 

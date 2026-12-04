@@ -12,8 +12,19 @@ const ITEM_FIELDS = [
   rf.decimal('standard_cost'),
   rf.uuid('product_id'),
   rf.select('picking_strategy', ['fifo', 'fefo', 'lifo']),
-  rf.integer('shelf_life_days', { min: 0 }),
-  rf.integer('min_remaining_shelf_life_days', { min: 0 }),
+  rf.select('shelf_life_tracking_mode', ['none', 'fifo', 'fefo', 'fefo_strict'], {
+    labelKey: 'shelfLife.item.trackingMode',
+  }),
+  rf.integer('shelf_life_days', { min: 0, labelKey: 'shelfLife.item.totalShelfLife' }),
+  rf.integer('min_remaining_shelf_life_days', {
+    min: 0,
+    labelKey: 'shelfLife.item.minResidualDays',
+  }),
+  rf.decimal('default_min_residual_percent', { labelKey: 'shelfLife.item.minResidualPercent' }),
+  rf.integer('alert_lead_days', { min: 0, labelKey: 'shelfLife.item.alertLeadDays' }),
+  rf.select('expiry_basis', ['expiry_date', 'best_before_date'], {
+    labelKey: 'shelfLife.item.expiryBasis',
+  }),
   rf.decimal('net_weight_kg'),
   rf.decimal('volume_m3'),
   rf.integer('units_per_carton', { min: 1 }),

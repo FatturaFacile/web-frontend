@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 export const SUSTAINABILITY_ROUTES: Routes = [
   {
+    path: 'cockpit',
+    data: { breadcrumb: 'NAV.SUSTAINABILITY_COCKPIT', title: 'PAGE_TITLE.SUSTAINABILITY_COCKPIT' },
+    loadComponent: () => import('./cockpit/esg-cockpit.component').then((m) => m.EsgCockpitComponent),
+  },
+  {
     path: '',
     pathMatch: 'full',
     data: { breadcrumb: 'NAV.SUSTAINABILITY_INVENTORY', title: 'PAGE_TITLE.SUSTAINABILITY_INVENTORY' },

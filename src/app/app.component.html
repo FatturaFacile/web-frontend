@@ -19,6 +19,7 @@
     <nz-layout class="main-layout">
       <app-impersonation-banner />
       <app-connector-status-banner />
+      <app-demo-banner />
       <nz-header class="main-header">
         <app-header />
       </nz-header>
@@ -33,6 +34,8 @@
     </nz-layout>
   </nz-layout>
   <app-global-search />
+  <app-translation-inspector-overlay />
+  <app-translation-editor-drawer />
   @defer (when copilot.isOpen()) {
     <app-copilot-drawer />
   }

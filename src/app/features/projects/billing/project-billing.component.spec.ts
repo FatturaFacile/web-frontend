@@ -85,7 +85,7 @@ const RETAINER: RetainerState = {
 function answer(request: TestRequest, contract: BillingContract | null): void {
   const url = request.request.url;
 
-  if (url.includes('/i18n/dictionary')) {
+  if (url.includes('/i18n/bundles/')) {
     request.flush({ translations: {} });
   } else if (url.endsWith('/billing-contract')) {
     request.flush({ data: contract });

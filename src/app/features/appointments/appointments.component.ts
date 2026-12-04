@@ -45,6 +45,7 @@ import {
   TranslateService,
   UserResource,
 } from '@core';
+import { OmnichannelSendActionComponent } from '../omnichannel/components/omnichannel-send-action.component';
 import { BaseTableComponent, GridFilterFnPipe, GridFilterListPipe, GridSortPipe, IconActionDirective, ModalActionsDirective, PageHeaderComponent, TableColumnDef, TranslatePipe } from '@shared';
 
 /** Mirrors the API rule `ends_at: after:starts_at`. */
@@ -61,6 +62,7 @@ function endsAfterStarts(control: AbstractControl): ValidationErrors | null {
   selector: 'app-appointments',
   styleUrl: './appointments.component.scss',
   imports: [
+    OmnichannelSendActionComponent,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     ModalActionsDirective,
     IconActionDirective,

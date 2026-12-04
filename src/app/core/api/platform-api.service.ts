@@ -61,6 +61,58 @@ export class PlatformApiService {
     return this.http.delete<void>(`${this.base}/notifications/${id}`);
   }
 
+  archiveNotification(id: string): Observable<PlatformResponse<PlatformNotification>> {
+    return this.http.post<PlatformResponse<PlatformNotification>>(`${this.base}/notifications/${id}/archive`, {});
+  }
+
+  bulkMarkNotificationsRead(ids: string[]): Observable<PlatformResponse<{ marked: number }>> {
+    return this.http.post<PlatformResponse<{ marked: number }>>(`${this.base}/notifications/read-bulk`, { ids });
+  }
+
+  retryNotificationDelivery(id: string): Observable<PlatformResponse<NotificationDelivery>> {
+    return this.http.post<PlatformResponse<NotificationDelivery>>(`${this.base}/notifications/deliveries/${id}/retry`, {});
+  }
+
+  getEmailTemplates(params?: { event_key?: string; locale?: string }): Observable<PlatformResponse<Record<string, unknown>[]>> {
+    return this.http.get<PlatformResponse<Record<string, unknown>[]>>(`${this.base}/notifications/templates`, { params: params as Record<string, string> });
+  }
+
+  updateEmailTemplate(id: string, body: { subject: string; body_html: string; body_text?: string; is_active?: boolean }): Observable<PlatformResponse<Record<string, unknown>>> {
+    return this.http.put<PlatformResponse<Record<string, unknown>>>(`${this.base}/notifications/templates/${id}`, body);
+  }
+
+  previewEmailTemplate(id: string, variables: Record<string, unknown> = {}): Observable<PlatformResponse<{ subject: string; html: string; text: string }>> {
+    return this.http.post<PlatformResponse<{ subject: string; html: string; text: string }>>(`${this.base}/notifications/templates/${id}/preview`, { variables });
+  }
+
+  testSendEmailTemplate(id: string, email?: string): Observable<PlatformResponse<{ status: string; recipient: string }>> {
+    return this.http.post<PlatformResponse<{ status: string; recipient: string }>>(`${this.base}/notifications/templates/${id}/test-send`, { email });
+  }
+
+  getNotificationBranding(): Observable<PlatformResponse<Record<string, unknown> | null>> {
+    return this.http.get<PlatformResponse<Record<string, unknown> | null>>(`${this.base}/notifications/branding`);
+  }
+
+  updateNotificationBranding(body: Record<string, unknown>): Observable<PlatformResponse<Record<string, unknown>>> {
+    return this.http.put<PlatformResponse<Record<string, unknown>>>(`${this.base}/notifications/branding`, body);
+  }
+
+  getNotificationWebhooks(): Observable<PlatformResponse<Record<string, unknown>[]>> {
+    return this.http.get<PlatformResponse<Record<string, unknown>[]>>(`${this.base}/notifications/webhooks`);
+  }
+
+  createNotificationWebhook(body: Record<string, unknown>): Observable<PlatformResponse<Record<string, unknown>>> {
+    return this.http.post<PlatformResponse<Record<string, unknown>>>(`${this.base}/notifications/webhooks`, body);
+  }
+
+  deleteNotificationWebhook(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/notifications/webhooks/${id}`);
+  }
+
+  testNotificationWebhook(id: string): Observable<PlatformResponse<Record<string, unknown>>> {
+    return this.http.post<PlatformResponse<Record<string, unknown>>>(`${this.base}/notifications/webhooks/${id}/test`, {});
+  }
+
   getNotificationPreferences(): Observable<PlatformResponse<NotificationPreferences>> {
     return this.http.get<PlatformResponse<NotificationPreferences>>(`${this.base}/notifications/preferences`);
   }

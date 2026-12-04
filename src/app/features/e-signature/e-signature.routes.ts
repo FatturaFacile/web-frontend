@@ -12,6 +12,13 @@ export const E_SIGNATURE_ROUTES: Routes = [
       import('./signature-center.component').then((m) => m.SignatureCenterComponent),
   },
   {
+    // Validation of any signed file against the EU and Swiss trust lists.
+    path: 'validator',
+    data: { breadcrumb: 'NAV.SIGNATURES_VALIDATOR', title: 'PAGE_TITLE.SIGNATURES_VALIDATOR' },
+    loadComponent: () =>
+      import('./signature-validator.component').then((m) => m.SignatureValidatorComponent),
+  },
+  {
     // Provider credentials and compliance rules: owners and administrators.
     path: 'settings',
     canActivate: [moduleGuard(ESIG_CONFIGURE_MODULE)],

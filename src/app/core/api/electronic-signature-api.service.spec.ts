@@ -204,6 +204,47 @@ describe('ElectronicSignatureApiService', () => {
     expect(file.request.body).toBeInstanceOf(FormData);
     file.flush({ data: {} });
   });
+  it('validates a signed file as multipart under the field file', () => {
+    const file = new File(['%PDF'], 'contract.pdf', { type: 'application/pdf' });
+    service.validateFile(file).subscribe();
+    const request = httpTesting.expectOne(`${base}/validator`);
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect((request.request.body as FormData).get('file')).toBeInstanceOf(File);
+    request.flush({ data: { is_valid: true } });
+  });
+
+  it('reads and synchronises the trust lists', () => {
+    service.getTrustLists().subscribe();
+    const read = httpTesting.expectOne(`${base}/trust-lists`);
+    expect(read.request.method).toBe('GET');
+    read.flush({ data: [{ source: 'eu_lotl', anchors_count: 120, synced_at: null }] });
+
+    service.syncTrustLists().subscribe();
+    const sync = httpTesting.expectOne(`${base}/trust-lists/sync`);
+    expect(sync.request.method).toBe('POST');
+    expect(sync.request.body).toEqual({});
+    sync.flush({ data: [] });
+  });
+
+  it('posts the strokes of a graphometric signature for a recipient of an envelope', () => {
+    const payload = {
+      strokes: [{ x: 1, y: 2, pressure: 0.4, t: 0, stroke: 0 }],
+      canvas: { width: 640, height: 240 },
+      device: { name: 'pen', pressure_supported: true },
+      image: 'data:image/png;base64,AAAA',
+      consent_terms: true,
+      consent_legal: true,
+      identity: { id_document_type: 'passport' as const, id_document_number: 'X1' },
+    };
+    service.signGraphometric('env-1', 'rec-2', payload).subscribe();
+    const request = httpTesting.expectOne(`${base}/envelopes/env-1/recipients/rec-2/graphometric`);
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    request.flush({ data: {} });
+  });
 });
 
 describe('esigFormData', () => {

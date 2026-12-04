@@ -10,6 +10,7 @@ interface ScrubRule {
 
 /** Order matters: the more specific identifiers go first so a Swiss UID is not read as a plain number. */
 const SCRUB_RULES: readonly ScrubRule[] = [
+  { kind: 'secret', pattern: /\b(?:password|passwd|pwd|secret|api[_-]?key)\s*[=:]\s*\S+/gi },
   { kind: 'email', pattern: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi },
   { kind: 'iban', pattern: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){3,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g },
   { kind: 'avs', pattern: /\b756[.\s]?\d{4}[.\s]?\d{4}[.\s]?\d{2}\b/g },

@@ -10,7 +10,7 @@ import { OBSERVABILITY_ROUTES } from './observability.routes';
 
 describe('observability routes', () => {
   it('opens on the connector status and declares breadcrumb and title keys', () => {
-    expect(OBSERVABILITY_ROUTES.map((route) => route.path)).toEqual(['', 'profiler', 'connectors']);
+    expect(OBSERVABILITY_ROUTES.map((route) => route.path)).toEqual(['', 'signals', 'explorer', 'alerting', 'profiler', 'connectors']);
     expect(OBSERVABILITY_ROUTES[0].redirectTo).toBe('connectors');
     for (const route of OBSERVABILITY_ROUTES.slice(1)) {
       expect(route.loadComponent, route.path).toBeTypeOf('function');

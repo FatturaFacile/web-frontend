@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
@@ -9,6 +10,7 @@ import {
   BillingApiService,
   ClientApiService,
   CoreOrder,
+  FxPricingApiService,
   I18nService,
   InventoryApiService,
   PermissionsService,
@@ -51,6 +53,10 @@ describe('CycleOrdersComponent', () => {
     confirmOrder: vi.fn(),
   };
   const billingApi = { releaseCreditHold: vi.fn() };
+  const fxApi = {
+    getDictionary: vi.fn(),
+    evaluateDocument: vi.fn(),
+  };
   const message = { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() };
   const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('it') };
 
@@ -59,6 +65,8 @@ describe('CycleOrdersComponent', () => {
     salesApi.getOrders.mockReturnValue(of(page([heldOrder])));
     salesApi.getOrder.mockReturnValue(of({ success: true, message: 'ok', data: heldOrder }));
     billingApi.releaseCreditHold.mockReturnValue(of({ success: true, message: 'ok', data: null }));
+    fxApi.getDictionary.mockReturnValue(throwError(() => new Error('no fx pricing')));
+    fxApi.evaluateDocument.mockReturnValue(throwError(() => new Error('no fx pricing')));
 
     await TestBed.configureTestingModule({
       imports: [CycleOrdersComponent],
@@ -67,6 +75,7 @@ describe('CycleOrdersComponent', () => {
         { provide: SalesCycleApiService, useValue: salesApi },
         { provide: BillingApiService, useValue: billingApi },
         { provide: PricingApiService, useValue: { checkDocumentMargin: vi.fn().mockReturnValue(throwError(() => new Error('no pricing'))) } },
+        { provide: FxPricingApiService, useValue: fxApi },
         { provide: ClientApiService, useValue: { list: vi.fn().mockReturnValue(of(page([]))) } },
         {
           provide: InventoryApiService,
@@ -126,6 +135,24 @@ describe('CycleOrdersComponent', () => {
     component['confirm']({ ...heldOrder, status: 'draft' });
     expect(salesApi.confirmOrder).toHaveBeenCalledWith('o1');
     expect(message.warning).toHaveBeenCalledWith('SC.ORDERS.ON_HOLD_RESULT');
+  });
+
+  it('maps the refusal of the margin guard (422 margin_below_minimum) to the dictionary text and evaluates the order again', async () => {
+    await setup(['owner']);
+    fxApi.evaluateDocument.mockClear();
+    const refusal = new HttpErrorResponse({
+      status: 422,
+      error: { code: 'margin_below_minimum', detail: 'Margin below the minimum' },
+    });
+    salesApi.confirmOrder.mockReturnValue(throwError(() => refusal));
+    component['guard'].evaluate('SALES_ORDER', 'o1');
+    fxApi.evaluateDocument.mockClear();
+
+    component['confirm']({ ...heldOrder, status: 'draft' });
+
+    expect(message.error).toHaveBeenCalledWith('FXP.ERR.margin_below_minimum');
+    expect(message.error).not.toHaveBeenCalledWith('Margin below the minimum');
+    expect(fxApi.evaluateDocument).toHaveBeenCalledWith('SALES_ORDER', 'o1');
   });
 
   it('exposes the active hold id only for an active hold', async () => {

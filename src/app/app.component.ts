@@ -10,6 +10,7 @@ import { regionOfCountry } from '@core/i18n/i18n.types';
 import { AppStore } from '@core/state/app.store';
 import { DisplayPreferencesService } from '@core/theme/display-preferences.service';
 import { ImpersonationBannerComponent } from '@core/iam/impersonation-banner.component';
+import { DemoBannerComponent } from './features/sandbox-demo/components/demo-banner.component';
 import { ConnectorStatusBannerComponent } from './features/observability/connector-status-banner.component';
 import { HeaderComponent, SidebarComponent, BreadcrumbComponent } from './layout';
 import { TranslatePipe } from '@shared/pipes/translate.pipe';
@@ -23,6 +24,10 @@ import { CopilotDrawerComponent } from '@features/copilot/copilot-drawer.compone
 import { CopilotStore } from '@features/copilot/copilot.store';
 import { SignatureRequestHostComponent } from './features/e-signature/signature-request-host.component';
 import { SignatureRequestService } from '@core/services/signature-request.service';
+import { TranslationInspectorService } from '@core/i18n/customizer/translation-inspector.service';
+import { TranslationLiveSyncService } from '@core/i18n/customizer/translation-live-sync.service';
+import { TranslationEditorDrawerComponent } from './features/i18n-customizer/translation-editor-drawer.component';
+import { TranslationInspectorOverlayComponent } from './features/i18n-customizer/translation-inspector-overlay.component';
 
 /** True when the deepest active route is a customer-facing page (`data.publicPage`). */
 function isPublicPage(root: ActivatedRouteSnapshot): boolean {
@@ -45,6 +50,7 @@ function isPublicPage(root: ActivatedRouteSnapshot): boolean {
     HeaderComponent,
     ImpersonationBannerComponent,
     ConnectorStatusBannerComponent,
+    DemoBannerComponent,
     SidebarComponent,
     BreadcrumbComponent,
     GlobalSearchComponent,
@@ -53,6 +59,8 @@ function isPublicPage(root: ActivatedRouteSnapshot): boolean {
     SpotlightTourOverlayComponent,
     ContextualHelpDrawerComponent,
     SignatureRequestHostComponent,
+    TranslationInspectorOverlayComponent,
+    TranslationEditorDrawerComponent,
     TranslatePipe,
   ],
   templateUrl: './app.component.html',
@@ -69,6 +77,8 @@ export class AppComponent implements OnInit {
   private readonly displayPreferences = inject(DisplayPreferencesService, { optional: true });
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly translationInspector = inject(TranslationInspectorService);
+  private readonly translationLiveSync = inject(TranslationLiveSyncService);
 
   onGlobalKeydown(event: KeyboardEvent): void {
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'k') {
@@ -91,7 +101,17 @@ export class AppComponent implements OnInit {
     { initialValue: isPublicPage(this.router.routerState.snapshot.root) },
   );
 
+  /** Live translations: the tenant channel is joined once the user is signed in, and left on sign-out. */
+  private readonly liveTranslations = effect(() => {
+    if (this.authStore.isAuthenticated()) {
+      void this.translationLiveSync.start();
+    } else {
+      this.translationLiveSync.stop();
+    }
+  });
+
   ngOnInit(): void {
+    this.translationInspector.attach();
     this.syncProfileInBackground();
   }
 

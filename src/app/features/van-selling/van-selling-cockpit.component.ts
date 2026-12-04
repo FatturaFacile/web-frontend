@@ -25,6 +25,7 @@ import {
   VanWarehouse,
 } from '@core';
 import { VanSellingStore } from './van-selling.store';
+import { summariseVanStock } from './van-stock.util';
 
 /**
  * Mod 233 Operational Cockpit: Van Warehouses, Morning Load & Global DDT,
@@ -147,6 +148,60 @@ import { VanSellingStore } from './van-selling.store';
                 ></nz-alert>
               }
             </nz-card>
+
+            @if (store.selectedVan(); as stockVan) {
+              <nz-card [nzTitle]="store.label('van_stock_title') + ' — ' + stockVan.license_plate" style="margin-top: 12px;">
+                @if (stock().rows.length === 0) {
+                  <nz-empty [nzNotFoundContent]="store.label('van_stock_empty')"></nz-empty>
+                } @else {
+                  <div class="toolbar-row" style="margin-bottom: 8px;">
+                    <nz-tag nzColor="blue">{{ store.label('van_stock_total') }}: {{ stock().totalQuantity | number: '1.0-4' }}</nz-tag>
+                    <nz-tag nzColor="geekblue">{{ store.label('van_stock_value') }}: {{ stock().totalValue | number: '1.2-2' }}</nz-tag>
+                    @if (stock().expiringCount > 0) {
+                      <nz-tag nzColor="orange">{{ store.label('van_stock_expiring') }}: {{ stock().expiringCount }}</nz-tag>
+                    }
+                  </div>
+                  <nz-table #stockTable [nzData]="stock().rows" nzSize="small" [nzShowPagination]="false">
+                    <thead>
+                      <tr>
+                        <th>{{ store.label('van_stock_sku') }}</th>
+                        <th>{{ store.label('van_stock_description') }}</th>
+                        <th>{{ store.label('van_stock_lot') }}</th>
+                        <th>{{ store.label('van_stock_expiry') }}</th>
+                        <th>{{ store.label('van_stock_unit') }}</th>
+                        <th class="num">{{ store.label('van_stock_qty') }}</th>
+                        <th class="num">{{ store.label('van_stock_value') }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of stockTable.data; track row.product_id + (row.lot_number ?? '')) {
+                        <tr>
+                          <td><strong>{{ row.sku }}</strong></td>
+                          <td>{{ row.description }}</td>
+                          <td>{{ row.lot_number || '—' }}</td>
+                          <td>
+                            @if (row.expiry_date) {
+                              <nz-tag [nzColor]="row.expiring ? 'orange' : 'default'">{{ row.expiry_date }}</nz-tag>
+                            } @else {
+                              —
+                            }
+                          </td>
+                          <td>{{ row.unit_measure }}</td>
+                          <td class="num">{{ row.quantity_onboard | number: '1.0-4' }}</td>
+                          <td class="num">{{ row.value | number: '1.2-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </nz-table>
+                }
+                @if (stockVan.empties_onboard_snapshot.length > 0) {
+                  <h4 style="margin-top: 12px;">{{ store.label('van_stock_empties') }}</h4>
+                  @for (empty of stockVan.empties_onboard_snapshot; track empty.item_code) {
+                    <nz-tag>{{ empty.item_name }} × {{ empty.quantity_onboard }}</nz-tag>
+                  }
+                }
+              </nz-card>
+            }
           </nz-tab>
 
           <!-- TAB 2: MORNING LOAD MANIFEST & GLOBAL DDT -->
@@ -648,6 +703,7 @@ export class VanSellingCockpitComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly route = inject(ActivatedRoute);
 
+  readonly stock = computed(() => summariseVanStock(this.store.selectedVan()?.current_stock_snapshot));
   readonly activeTab = signal(0);
   readonly vanModalVisible = signal(false);
   readonly tempModalVisible = signal(false);

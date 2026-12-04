@@ -75,15 +75,15 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
       <nz-table #polTable [nzData]="store.policies()" [nzLoading]="store.loading()" nzSize="middle">
         <thead>
           <tr>
-            <th>Code</th>
-            <th>Name</th>
+            <th>{{ 'leaveMgmt.field.code' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.name' | translate }}</th>
             <th>{{ 'leaveMgmt.field.country' | translate }}</th>
             <th>{{ 'leaveMgmt.field.leaveType' | translate }}</th>
-            <th nzAlign="right">Entitlement</th>
-            <th>Unit</th>
-            <th>Accrual</th>
-            <th>Legal Flags</th>
-            <th>Actions</th>
+            <th nzAlign="right">{{ 'leaveMgmt.field.entitlement' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.unit' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.accrual' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.legalFlags' | translate }}</th>
+            <th>{{ 'leaveMgmt.field.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -96,14 +96,14 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
               </td>
               <td>{{ 'leaveMgmt.type.' + pol.leave_type | translate }}</td>
               <td nzAlign="right">{{ pol.annual_entitlement }}</td>
-              <td>{{ pol.unit_mode }}</td>
-              <td>{{ pol.accrual_frequency }}</td>
+              <td>{{ 'leaveMgmt.unit.' + pol.unit_mode | translate }}</td>
+              <td>{{ 'leaveMgmt.accrualFrequency.' + pol.accrual_frequency | translate }}</td>
               <td>
                 @if (pol.inps_18_month_alert_enabled) {
-                  <nz-tag nzColor="orange">INPS 18m</nz-tag>
+                  <nz-tag nzColor="orange">{{ 'leaveMgmt.flag.inps18m' | translate }}</nz-tag>
                 }
                 @if (pol.ch_curtailment_enabled) {
-                  <nz-tag nzColor="blue">Art. 329b CO</nz-tag>
+                  <nz-tag nzColor="blue">{{ 'leaveMgmt.flag.art329b' | translate }}</nz-tag>
                 }
                 @if (pol.requires_inps_puc) {
                   <nz-tag nzColor="volcano">PUC</nz-tag>
@@ -117,10 +117,10 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
                     nzDanger
                     type="button"
                     nz-popconfirm
-                    nzPopconfirmTitle="Delete?"
+                    [nzPopconfirmTitle]="'leaveMgmt.confirm.delete' | translate"
                     (nzOnConfirm)="removePolicy(pol.id)"
                   >
-                    Delete
+                    {{ 'leaveMgmt.action.delete' | translate }}
                   </button>
                 }
               </td>
@@ -140,7 +140,9 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
         <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="savePolicy()">
           <div class="grid grid-cols-2 gap-3">
             <nz-form-item>
-              <nz-form-label nzRequired nzFor="pol-code">Code</nz-form-label>
+              <nz-form-label nzRequired nzFor="pol-code">{{
+                'leaveMgmt.field.code' | translate
+              }}</nz-form-label>
               <nz-form-control
                 ><input nz-input id="pol-code" formControlName="code"
               /></nz-form-control>
@@ -158,7 +160,9 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
             </nz-form-item>
           </div>
           <nz-form-item>
-            <nz-form-label nzRequired nzFor="pol-name">Name</nz-form-label>
+            <nz-form-label nzRequired nzFor="pol-name">{{
+              'leaveMgmt.field.name' | translate
+            }}</nz-form-label>
             <nz-form-control
               ><input nz-input id="pol-name" formControlName="name"
             /></nz-form-control>
@@ -177,7 +181,9 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
           </nz-form-item>
           <div class="grid grid-cols-3 gap-3">
             <nz-form-item>
-              <nz-form-label nzRequired nzFor="pol-ent">Entitlement</nz-form-label>
+              <nz-form-label nzRequired nzFor="pol-ent">{{
+                'leaveMgmt.field.entitlement' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <nz-input-number
                   id="pol-ent"
@@ -189,34 +195,51 @@ import { LEAVE_TYPE_OPTIONS } from './leave-management.util';
               </nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzRequired nzFor="pol-unit">Unit</nz-form-label>
+              <nz-form-label nzRequired nzFor="pol-unit">{{
+                'leaveMgmt.field.unit' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <nz-select nzId="pol-unit" formControlName="unit_mode">
-                  <nz-option nzValue="days" nzLabel="Days" />
-                  <nz-option nzValue="hours" nzLabel="Hours" />
+                  <nz-option nzValue="days" [nzLabel]="'leaveMgmt.unit.days' | translate" />
+                  <nz-option nzValue="hours" [nzLabel]="'leaveMgmt.unit.hours' | translate" />
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzRequired nzFor="pol-freq">Accrual</nz-form-label>
+              <nz-form-label nzRequired nzFor="pol-freq">{{
+                'leaveMgmt.field.accrual' | translate
+              }}</nz-form-label>
               <nz-form-control>
                 <nz-select nzId="pol-freq" formControlName="accrual_frequency">
-                  <nz-option nzValue="monthly" nzLabel="Monthly" />
-                  <nz-option nzValue="yearly" nzLabel="Yearly" />
-                  <nz-option nzValue="none" nzLabel="None" />
+                  <nz-option
+                    nzValue="monthly"
+                    [nzLabel]="'leaveMgmt.accrualFrequency.monthly' | translate"
+                  />
+                  <nz-option
+                    nzValue="yearly"
+                    [nzLabel]="'leaveMgmt.accrualFrequency.yearly' | translate"
+                  />
+                  <nz-option
+                    nzValue="none"
+                    [nzLabel]="'leaveMgmt.accrualFrequency.none' | translate"
+                  />
                 </nz-select>
               </nz-form-control>
             </nz-form-item>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <nz-form-item>
-              <nz-form-label nzFor="pol-18m">INPS 18m Alert</nz-form-label>
+              <nz-form-label nzFor="pol-18m">{{
+                'leaveMgmt.field.inps18mAlert' | translate
+              }}</nz-form-label>
               <nz-form-control
                 ><nz-switch id="pol-18m" formControlName="inps_18_month_alert_enabled"
               /></nz-form-control>
             </nz-form-item>
             <nz-form-item>
-              <nz-form-label nzFor="pol-329b">Art. 329b CO Curtailment</nz-form-label>
+              <nz-form-label nzFor="pol-329b">{{
+                'leaveMgmt.field.curtailment329b' | translate
+              }}</nz-form-label>
               <nz-form-control
                 ><nz-switch id="pol-329b" formControlName="ch_curtailment_enabled"
               /></nz-form-control>
@@ -268,7 +291,7 @@ export class LeavePoliciesComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.store.loadPolicies();
+    this.store.loadPolicies().catch(() => this.message.error(this.i18n.translate('leaveMgmt.message.error')));
   }
 
   protected async savePolicy(): Promise<void> {
@@ -280,7 +303,7 @@ export class LeavePoliciesComponent implements OnInit {
       this.drawerOpen.set(false);
       this.message.success(this.i18n.translate('leaveMgmt.action.createPolicy'));
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 
@@ -288,7 +311,7 @@ export class LeavePoliciesComponent implements OnInit {
     try {
       await this.store.deletePolicy(id);
     } catch {
-      this.message.error(this.i18n.translate('COMMON.ERROR'));
+      this.message.error(this.i18n.translate('leaveMgmt.message.error'));
     }
   }
 }

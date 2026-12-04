@@ -83,6 +83,12 @@ export default tseslint.config(
             'nz-autocomplete',
             'nz-rate',
             'nz-slider',
+            'app-mb-bank-account-select',
+            'app-mb-base-price-list-select',
+            'app-mb-product-select',
+            'app-mb-warehouse-select',
+            'app-ip-entity-picker',
+            'app-ip-sku-picker',
           ],
           labelComponents: [
             {

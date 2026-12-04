@@ -175,5 +175,13 @@
 >
   <ng-container *nzModalContent>
     <app-resource-detail [value]="result()" />
+    @if (config().dossierType; as dossierType) {
+      @if (dossierId(); as dossierRowId) {
+        <h4 class="rp-dossier-title">{{ 'dmsDossier.title' | translate }}</h4>
+        <ng-container
+          *ngComponentOutlet="dossierComponent(); inputs: { entityType: dossierType, entityId: dossierRowId }"
+        />
+      }
+    }
   </ng-container>
 </nz-modal>

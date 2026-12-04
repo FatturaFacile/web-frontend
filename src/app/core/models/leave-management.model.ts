@@ -19,7 +19,25 @@ export type LeaveTypeEnum =
   | 'UnpaidLeave';
 
 export type LeaveRequestStatusCode =
-  'draft' | 'pending_approval' | 'approved' | 'rejected' | 'cancelled';
+  'draft' | 'pending_approval' | 'in_approval' | 'approved' | 'rejected' | 'cancelled';
+
+export type LeaveApprovalDecisionCode = 'pending' | 'approved' | 'rejected' | 'skipped';
+export type LeaveApproverKindCode = 'line_manager' | 'role' | 'user';
+
+/** One step of the approval chain of a leave request (`approval_steps` of the request). */
+export interface LeaveApprovalStepRecord {
+  id: string;
+  step_order: number;
+  label: string | null;
+  approver_kind: LeaveApproverKindCode;
+  approver_role: string | null;
+  approver_user_id: string | null;
+  decision: LeaveApprovalDecisionCode;
+  decided_by_user_id: string | null;
+  on_behalf_of_user_id: string | null;
+  comment: string | null;
+  decided_at: string | null;
+}
 
 export type LeaveUnitModeCode = 'days' | 'hours';
 
@@ -234,6 +252,8 @@ export interface Mod074LeaveRequestRecord {
   approved_at: string | null;
   rejection_reason: string | null;
   notes: string | null;
+  /** Steps of the approval chain (always present on list and show); empty without a configured chain. */
+  approval_steps?: LeaveApprovalStepRecord[];
 }
 
 export interface SubmitMod074LeaveRequestPayload {

@@ -33,7 +33,7 @@ import { reportHttpError } from '../shared/hr-http.util';
       <thead>
         <tr>
           <th [nzSortFn]="'name' | gridSort" [nzFilters]="'name' | gridFilterList: table.nzData" [nzFilterFn]="'name' | gridFilterFn">{{ 'hrmCommon.name' | translate }}</th>
-          <th [nzSortFn]="'email' | gridSort" [nzFilters]="'email' | gridFilterList: table.nzData" [nzFilterFn]="'email' | gridFilterFn">Email</th>
+          <th [nzSortFn]="'email' | gridSort" [nzFilters]="'email' | gridFilterList: table.nzData" [nzFilterFn]="'email' | gridFilterFn">{{ 'COMMON.EMAIL' | translate }}</th>
           <th [nzSortFn]="'job_title' | gridSort" [nzFilters]="'job_title' | gridFilterList: table.nzData" [nzFilterFn]="'job_title' | gridFilterFn">{{ 'hrmCompliance.frontier.jobTitle' | translate }}</th>
           <th [nzSortFn]="'hire_date' | gridSort" [nzFilters]="'hire_date' | gridFilterList: table.nzData" [nzFilterFn]="'hire_date' | gridFilterFn">{{ 'hrmCompliance.frontier.hireDate' | translate }}</th>
         </tr>

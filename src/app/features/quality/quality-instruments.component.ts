@@ -13,6 +13,7 @@ import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import {
   CALIBRATION_RESULTS,
+  CalibrationDecisionRule,
   CalibrationResult,
   InstrumentCalibrationStatus,
   QualityApiService,
@@ -220,6 +221,37 @@ const STATUS_COLORS: Record<InstrumentCalibrationStatus, string> = {
           </div>
           <div class="form-row">
             <nz-form-item>
+              <nz-form-label nzFor="cal-u">{{ 'QUALITY.EXPANDED_UNCERTAINTY' | translate }}</nz-form-label>
+              <nz-form-control><input nz-input id="cal-u" type="number" step="any" min="0" formControlName="expanded_uncertainty" /></nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="cal-k">{{ 'QUALITY.COVERAGE_FACTOR' | translate }}</nz-form-label>
+              <nz-form-control><input nz-input id="cal-k" type="number" step="any" min="1" max="10" formControlName="coverage_factor" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="form-row">
+            <nz-form-item>
+              <nz-form-label nzFor="cal-std">{{ 'QUALITY.REFERENCE_STANDARD' | translate }}</nz-form-label>
+              <nz-form-control><input nz-input id="cal-std" formControlName="reference_standard" maxlength="160" /></nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="cal-trace">{{ 'QUALITY.TRACEABILITY_REFERENCE' | translate }}</nz-form-label>
+              <nz-form-control><input nz-input id="cal-trace" formControlName="traceability_reference" maxlength="160" /></nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="form-row">
+            <nz-form-item>
+              <nz-form-label nzFor="cal-rule">{{ 'QUALITY.DECISION_RULE' | translate }}</nz-form-label>
+              <nz-form-control>
+                <nz-select id="cal-rule" formControlName="decision_rule" nzAllowClear>
+                  <nz-option nzValue="simple_acceptance" [nzLabel]="'QUALITY.RULE_SIMPLE_ACCEPTANCE' | translate"></nz-option>
+                  <nz-option nzValue="guard_band" [nzLabel]="'QUALITY.RULE_GUARD_BAND' | translate"></nz-option>
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div class="form-row">
+            <nz-form-item>
               <nz-form-label nzFor="cal-lab">{{ 'QUALITY.LABORATORY' | translate }}</nz-form-label>
               <nz-form-control><input nz-input id="cal-lab" formControlName="laboratory" maxlength="160" /></nz-form-control>
             </nz-form-item>
@@ -265,6 +297,11 @@ export class QualityInstrumentsComponent implements OnInit {
     result: ['pass' as CalibrationResult, [Validators.required]],
     as_found_error: this.fb.control<number | null>(null),
     as_left_error: this.fb.control<number | null>(null),
+    expanded_uncertainty: this.fb.control<number | null>(null),
+    coverage_factor: this.fb.control<number | null>(null),
+    reference_standard: [''],
+    traceability_reference: [''],
+    decision_rule: this.fb.control<CalibrationDecisionRule | null>(null),
     laboratory: [''],
     certificate_number: [''],
   });
@@ -339,7 +376,7 @@ export class QualityInstrumentsComponent implements OnInit {
 
   openCalibrationModal(instrument: QualityInstrument): void {
     this.calibrationTarget.set(instrument);
-    this.calibrationForm.reset({ calibrated_on: todayIso(), result: 'pass', as_found_error: null, as_left_error: null, laboratory: '', certificate_number: '' });
+    this.calibrationForm.reset({ calibrated_on: todayIso(), result: 'pass', as_found_error: null, as_left_error: null, expanded_uncertainty: null, coverage_factor: null, reference_standard: '', traceability_reference: '', decision_rule: null, laboratory: '', certificate_number: '' });
     this.calibrationVisible.set(true);
   }
 
@@ -355,6 +392,11 @@ export class QualityInstrumentsComponent implements OnInit {
       result: value.result,
       as_found_error: decimalOrNull(value.as_found_error),
       as_left_error: decimalOrNull(value.as_left_error),
+      expanded_uncertainty: decimalOrNull(value.expanded_uncertainty),
+      coverage_factor: decimalOrNull(value.coverage_factor),
+      reference_standard: blankToNull(value.reference_standard),
+      traceability_reference: blankToNull(value.traceability_reference),
+      decision_rule: value.decision_rule,
       laboratory: blankToNull(value.laboratory),
       certificate_number: blankToNull(value.certificate_number),
       notes: null,

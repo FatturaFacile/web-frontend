@@ -66,7 +66,7 @@ import { isValidSwissUidMwst } from './swiss-vat.util';
             (ngModelChange)="uidMwst.set($event)"
           />
           @if (uidMwst() && !uidValid()) {
-            <span class="text-xs text-red-500">CHE-XXX.XXX.XXX MWST (Mod-11)</span>
+            <span class="text-xs text-red-500">{{ 'swissVat.cfg.uidInvalid' | translate }}</span>
           }
         </label>
 
@@ -98,8 +98,8 @@ import { isValidSwissUidMwst } from './swiss-vat.util';
         <label for="swiss-vat-config-ctl-4" class="flex flex-col gap-1">
           <span>{{ 'swissVat.field.rounding' | translate }}</span>
           <nz-select nzId="swiss-vat-config-ctl-4" [ngModel]="roundingMode()" (ngModelChange)="roundingMode.set($event)">
-            <nz-option nzValue="chf_005" nzLabel="0.05 CHF (Commercial)" />
-            <nz-option nzValue="standard_001" nzLabel="0.01 CHF" />
+            <nz-option nzValue="chf_005" [nzLabel]="'swissVat.cfg.rounding.commercial' | translate" />
+            <nz-option nzValue="standard_001" [nzLabel]="'swissVat.cfg.rounding.standard' | translate" />
           </nz-select>
         </label>
 
@@ -146,23 +146,23 @@ import { isValidSwissUidMwst } from './swiss-vat.util';
       }
     </nz-card>
 
-    <nz-card [nzTitle]="'Swiss VAT Rates & Tax Codes (8.1% / 2.6% / 3.8% / 0%)'">
+    <nz-card [nzTitle]="'swissVat.cfg.ratesTitle' | translate">
       @if (canWrite()) {
         <div class="mb-3 flex justify-end">
-          <button nz-button type="button" (click)="codeModalOpen.set(true)">+ Tax Code</button>
+          <button nz-button type="button" (click)="codeModalOpen.set(true)">{{ 'swissVat.cfg.addTaxCode' | translate }}</button>
         </div>
       }
 
       <nz-table #codeTable [nzData]="store.taxCodes()" [nzLoading]="store.loading()" [nzPageSize]="12">
         <thead>
           <tr>
-            <th>Code</th>
-            <th>Name</th>
-            <th>Rate %</th>
+            <th>{{ 'swissVat.cfg.col.code' | translate }}</th>
+            <th>{{ 'COMMON.NAME' | translate }}</th>
+            <th>{{ 'swissVat.cfg.col.rate' | translate }}</th>
             <th>{{ 'swissVat.field.afcBox' | translate }}</th>
-            <th>Exemption</th>
-            <th>Effective</th>
-            <th>Scope</th>
+            <th>{{ 'swissVat.cfg.col.exemption' | translate }}</th>
+            <th>{{ 'swissVat.cfg.col.effective' | translate }}</th>
+            <th>{{ 'swissVat.cfg.col.scope' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -176,7 +176,7 @@ import { isValidSwissUidMwst } from './swiss-vat.util';
               <td>{{ c.effective_from }} → {{ c.effective_to ?? '∞' }}</td>
               <td>
                 <nz-tag [nzColor]="c.is_global ? 'blue' : 'purple'">
-                  {{ c.is_global ? 'ESTV Statutory' : 'Custom' }}
+                  {{ (c.is_global ? 'swissVat.cfg.scope.statutory' : 'swissVat.cfg.scope.custom') | translate }}
                 </nz-tag>
               </td>
             </tr>
@@ -187,29 +187,29 @@ import { isValidSwissUidMwst } from './swiss-vat.util';
 
     <nz-modal
       [nzVisible]="codeModalOpen()"
-      nzTitle="New Swiss VAT Tax Code"
+      [nzTitle]="'swissVat.cfg.newTaxCode' | translate"
       (nzOnCancel)="codeModalOpen.set(false)"
       (nzOnOk)="createTaxCode()"
     >
       <ng-container *nzModalContent>
         <div class="flex flex-col gap-3">
-          <input nz-input placeholder="Code (e.g. CH_CUSTOM_81)" [ngModel]="newCode()" (ngModelChange)="newCode.set($event)" />
-          <input nz-input placeholder="Name" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+          <input nz-input [placeholder]="'swissVat.cfg.ph.code' | translate" [ngModel]="newCode()" (ngModelChange)="newCode.set($event)" />
+          <input nz-input [placeholder]="'COMMON.NAME' | translate" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
           <nz-select [ngModel]="newRateType()" (ngModelChange)="newRateType.set($event)">
-            <nz-option nzValue="standard" nzLabel="Standard (8.1%)" />
-            <nz-option nzValue="reduced" nzLabel="Reduced (2.6%)" />
-            <nz-option nzValue="accommodation" nzLabel="Accommodation (3.8%)" />
-            <nz-option nzValue="zero_exempt" nzLabel="Zero / Exempt (0.0%)" />
-            <nz-option nzValue="bezugsteuer" nzLabel="Bezugsteuer" />
+            <nz-option nzValue="standard" [nzLabel]="'swissVat.cfg.rate.standard' | translate" />
+            <nz-option nzValue="reduced" [nzLabel]="'swissVat.cfg.rate.reduced' | translate" />
+            <nz-option nzValue="accommodation" [nzLabel]="'swissVat.cfg.rate.accommodation' | translate" />
+            <nz-option nzValue="zero_exempt" [nzLabel]="'swissVat.cfg.rate.zeroExempt' | translate" />
+            <nz-option nzValue="bezugsteuer" [nzLabel]="'swissVat.cfg.rate.bezugsteuer' | translate" />
           </nz-select>
           <nz-select [ngModel]="newExemption()" (ngModelChange)="newExemption.set($event)">
-            <nz-option nzValue="none" nzLabel="Taxable (none)" />
-            <nz-option nzValue="exempt_with_deduction" nzLabel="Exempt WITH input tax deduction (Art. 23)" />
-            <nz-option nzValue="exempt_without_deduction" nzLabel="Exempt WITHOUT input tax deduction (Art. 21)" />
-            <nz-option nzValue="out_of_scope" nzLabel="Out of scope (Art. 18(2))" />
+            <nz-option nzValue="none" [nzLabel]="'swissVat.cfg.exempt.none' | translate" />
+            <nz-option nzValue="exempt_with_deduction" [nzLabel]="'swissVat.cfg.exempt.withDeduction' | translate" />
+            <nz-option nzValue="exempt_without_deduction" [nzLabel]="'swissVat.cfg.exempt.withoutDeduction' | translate" />
+            <nz-option nzValue="out_of_scope" [nzLabel]="'swissVat.cfg.exempt.outOfScope' | translate" />
           </nz-select>
           <nz-input-number [nzMin]="0" [nzMax]="100" [nzStep]="0.1" [ngModel]="newRatePercent()" (ngModelChange)="newRatePercent.set($event ?? 0)" />
-          <input nz-input placeholder="AFC Box (e.g. 303, 220, 230)" [ngModel]="newAfcBox()" (ngModelChange)="newAfcBox.set($event)" />
+          <input nz-input [placeholder]="'swissVat.cfg.ph.afcBox' | translate" [ngModel]="newAfcBox()" (ngModelChange)="newAfcBox.set($event)" />
         </div>
       </ng-container>
     </nz-modal>
