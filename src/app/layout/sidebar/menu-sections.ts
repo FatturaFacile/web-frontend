@@ -476,6 +476,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'procurement',
           },
           {
+            key: 'NAV.SUPPLIER_MASTER',
+            route: '/procurement/supplier-master',
+            icon: 'fa-solid fa-address-book',
+            module: 'procurement',
+          },
+          {
             key: 'NAV.PROC_SOURCING',
             route: '/procurement/sourcing',
             icon: 'fa-solid fa-handshake',

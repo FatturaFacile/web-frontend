@@ -182,6 +182,46 @@ export const PROCUREMENT_ROUTES: Routes = [
     ],
   },
   {
+    path: 'supplier-master',
+    data: {
+      breadcrumb: 'NAV.SUPPLIER_MASTER',
+      title: 'PAGE_TITLE.SUPPLIER_MASTER',
+    },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { breadcrumb: 'NAV.SUPPLIER_MASTER', title: 'PAGE_TITLE.SUPPLIER_MASTER' },
+        loadComponent: () =>
+          import('./supplier-master/supplier-registry-page.component').then(
+            (m) => m.SupplierRegistryPageComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        data: {
+          breadcrumb: 'NAV.SUPPLIER_MASTER_SETTINGS',
+          title: 'PAGE_TITLE.SUPPLIER_MASTER_SETTINGS',
+        },
+        loadComponent: () =>
+          import('./supplier-master/supplier-master-settings-page.component').then(
+            (m) => m.SupplierMasterSettingsPageComponent,
+          ),
+      },
+      {
+        path: ':id',
+        data: {
+          breadcrumb: 'PAGE_TITLE.SUPPLIER_MASTER_DETAIL',
+          title: 'PAGE_TITLE.SUPPLIER_MASTER_DETAIL',
+        },
+        loadComponent: () =>
+          import('./supplier-master/supplier-detail-page.component').then(
+            (m) => m.SupplierDetailPageComponent,
+          ),
+      },
+    ],
+  },
+  {
     path: 'document-flow/:type/:id',
     data: { breadcrumb: 'srm.flow.title', title: 'srm.flow.title' },
     loadComponent: () =>

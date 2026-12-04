@@ -55,6 +55,7 @@ import {
   TranslateService,
 } from '@core';
 import { BaseTableComponent, CompetencePeriodPickerComponent, IconActionDirective, ModalActionsDirective, MoneyPipe, PageHeaderComponent, TableColumnDef, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { SupplierEligibilityBannerComponent } from '../procurement/supplier-master/supplier-eligibility-banner.component';
 import { isValidCompetencePair } from '../general-ledger/accruals/competence-calculator.util';
 import { apiErrorText } from '../sales/cycle/shared/sales-api-helpers';
 import { notInPast } from '@shared/utils/date-validators';
@@ -112,6 +113,7 @@ function inspectLineGroup(fb: NonNullableFormBuilder, lineId: string, quantity: 
   selector: 'app-purchases',
   styleUrl: './purchases.component.scss',
   imports: [
+    SupplierEligibilityBannerComponent,
     SupplierQrUploadComponent,
     PoConfirmationDrawerComponent,
     PoDispatchModalComponent,

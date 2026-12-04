@@ -5,7 +5,10 @@ import { Observable } from 'rxjs';
 import { ApiResponse } from '../models';
 import { ExtraRecord } from './extra-api.types';
 
-/** Record types an attachment can be linked to (`Attachment::TARGET_TYPES`). */
+/**
+ * Record types an attachment can be linked to (`Attachment::TARGET_TYPES`). `supplier_document` (a certification of the
+ * supplier master) and `supplier_onboarding` (the evidence of the ESG questionnaire) must be registered there too.
+ */
 export type AttachableType =
   | 'contact'
   | 'invoice'
@@ -20,7 +23,9 @@ export type AttachableType =
   | 'appointment'
   | 'expense'
   | 'cmms_asset'
-  | 'cmms_work_order';
+  | 'cmms_work_order'
+  | 'supplier_document'
+  | 'supplier_onboarding';
 
 /** Generic file attachments of business records (`/attachments`). */
 @Service()
