@@ -4,6 +4,7 @@ import { supplierAreaAuthInterceptor } from './core/supplier-area-auth.intercept
 import { supplierAreaAuthGuard, supplierAreaGuestGuard, supplierAreaRoleGuard } from './core/supplier-area.guards';
 import { SupplierAuthRepository } from './data-access/repositories/supplier-auth.repository';
 import { SupplierOrdersRepository } from './data-access/repositories/supplier-orders.repository';
+import { SupplierPortalExtrasRepository } from './data-access/repositories/supplier-portal-extras.repository';
 import { SupplierQualificationRepository } from './data-access/repositories/supplier-qualification.repository';
 import {
   SupplierBillingRepository,
@@ -28,6 +29,7 @@ export const SUPPLIER_AREA_ROUTES: Routes = [
       SupplierOrdersRepository,
       SupplierRatingRepository,
       SupplierBillingRepository,
+      SupplierPortalExtrasRepository,
     ],
     children: [
       {
@@ -35,6 +37,11 @@ export const SUPPLIER_AREA_ROUTES: Routes = [
         canActivate: [supplierAreaGuestGuard],
         loadComponent: () =>
           import('./pages/login/supplier-login.page').then((m) => m.SupplierLoginPageComponent),
+      },
+      {
+        path: 'magic',
+        loadComponent: () =>
+          import('./pages/portal/supplier-magic-link.page').then((m) => m.SupplierMagicLinkPageComponent),
       },
       {
         path: '',
@@ -84,6 +91,39 @@ export const SUPPLIER_AREA_ROUTES: Routes = [
             path: 'asns/:id',
             loadComponent: () =>
               import('./pages/asn/supplier-asn-detail.page').then((m) => m.SupplierAsnDetailPageComponent),
+          },
+          {
+            path: 'home',
+            loadComponent: () => import('./pages/portal/supplier-home.page').then((m) => m.SupplierHomePageComponent),
+          },
+          {
+            path: 'rfqs',
+            loadComponent: () => import('./pages/portal/supplier-rfqs.page').then((m) => m.SupplierRfqsPageComponent),
+          },
+          {
+            path: 'rfqs/:id',
+            loadComponent: () =>
+              import('./pages/portal/supplier-rfq-detail.page').then((m) => m.SupplierRfqDetailPageComponent),
+          },
+          {
+            path: 'compliance',
+            loadComponent: () =>
+              import('./pages/portal/supplier-compliance.page').then((m) => m.SupplierCompliancePageComponent),
+          },
+          {
+            path: 'invoices',
+            loadComponent: () =>
+              import('./pages/portal/supplier-invoices.page').then((m) => m.SupplierInvoicesPageComponent),
+          },
+          {
+            path: 'profile',
+            loadComponent: () =>
+              import('./pages/portal/supplier-profile.page').then((m) => m.SupplierProfilePageComponent),
+          },
+          {
+            path: 'activity',
+            loadComponent: () =>
+              import('./pages/portal/supplier-activity.page').then((m) => m.SupplierActivityPageComponent),
           },
           {
             path: 'rating',

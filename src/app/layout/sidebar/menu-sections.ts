@@ -1974,6 +1974,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-scale-balanced',
             module: 'supplier_portal',
           },
+          {
+            key: 'NAV.SUPPLIER_PORTAL_MANAGEMENT',
+            route: '/supplier-portal/management',
+            icon: 'fa-solid fa-envelope-circle-check',
+            module: 'supplier_portal',
+          },
         ],
       },
       {

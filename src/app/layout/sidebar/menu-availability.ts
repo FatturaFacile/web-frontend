@@ -613,6 +613,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/subscriptions/catalog',
   '/supplier-portal',
   '/supplier-portal/self-service',
+  '/supplier-portal/management',
   '/supplier-portal/bank-changes',
   '/supplier-portal/documents',
   '/supplier-portal/onboardings',

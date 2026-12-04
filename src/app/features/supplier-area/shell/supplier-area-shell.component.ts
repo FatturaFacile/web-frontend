@@ -15,10 +15,16 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { path: 'home', labelKey: 'SUPPLIER_SELF.NAV.HOME' },
   { path: 'dossier', labelKey: 'SUPPLIER_AREA.NAV.DOSSIER' },
+  { path: 'rfqs', labelKey: 'SUPPLIER_SELF.NAV.RFQS' },
   { path: 'orders', labelKey: 'SUPPLIER_ORDERS.NAV.ORDERS' },
   { path: 'proposals', labelKey: 'SUPPLIER_ORDERS.NAV.PROPOSALS' },
   { path: 'asns', labelKey: 'SUPPLIER_ORDERS.NAV.ASNS' },
+  { path: 'compliance', labelKey: 'SUPPLIER_SELF.NAV.COMPLIANCE' },
+  { path: 'invoices', labelKey: 'SUPPLIER_SELF.NAV.INVOICES' },
+  { path: 'profile', labelKey: 'SUPPLIER_SELF.NAV.PROFILE' },
+  { path: 'activity', labelKey: 'SUPPLIER_SELF.NAV.ACTIVITY' },
   { path: 'rating', labelKey: 'SUPPLIER_AREA.NAV.RATING' },
   { path: 'self-billing/agreements', labelKey: 'SUPPLIER_AREA.NAV.AGREEMENTS' },
   { path: 'self-billing/documents', labelKey: 'SUPPLIER_AREA.NAV.DOCUMENTS' },
