@@ -523,6 +523,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // Dock scheduling and yard management (Mod 237): operations managers plan and run the gate; sales and members read.
+  dock_scheduling: {
+    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager'],
+    grants: {
+      read: ['dock_scheduling.read', 'dock_scheduling.write', 'dock_scheduling.*'],
+      write: ['dock_scheduling.write', 'dock_scheduling.*'],
+    },
+  },
   // CMMS (issue 202): operations managers and technicians write; finance and members read.
   cmms: {
     read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],

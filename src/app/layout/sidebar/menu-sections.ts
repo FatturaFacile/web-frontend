@@ -2761,6 +2761,17 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.DOCK_SCHEDULING',
+        icon: 'fa-solid fa-truck-ramp-box',
+        module: 'dock_scheduling',
+        children: [
+          { key: 'NAV.DOCK_SCHEDULER', route: '/dock-scheduling/scheduler', icon: 'fa-solid fa-calendar-days', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_YARD', route: '/dock-scheduling/yard', icon: 'fa-solid fa-tower-observation', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_DWELL', route: '/dock-scheduling/dwell', icon: 'fa-solid fa-stopwatch', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_CONFIG', route: '/dock-scheduling/docks', icon: 'fa-solid fa-sliders', module: 'dock_scheduling' },
+        ],
+      },
+      {
         key: 'NAV.CMMS',
         icon: 'fa-solid fa-screwdriver-wrench',
         module: 'cmms',

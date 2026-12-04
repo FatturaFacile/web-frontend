@@ -188,6 +188,8 @@ export * from './api/surgery-clinic-api.service';
 export * from './api/pagopa-ebill-api.service';
 export * from './api/dangerous-goods-api.service';
 export * from './api/consignment-stock-api.service';
+export * from './api/dock-scheduling-api.service';
+export * from './api/dock-scheduling-public-api.service';
 export * from './api/cmms-api.service';
 export * from './api/multi-branch-api.service';
 export * from './state/active-branch.store';

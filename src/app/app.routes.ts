@@ -1248,6 +1248,32 @@ export const routes: Routes = [
       import('./features/consignment-stock/consignment-stock.routes').then((m) => m.CONSIGNMENT_STOCK_ROUTES),
   },
   {
+    path: 'dock-scheduling',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('dock_scheduling'), moduleGuard('dock_scheduling')],
+    data: {
+      breadcrumb: 'NAV.DOCK_SCHEDULING',
+      title: 'PAGE_TITLE.DOCK_SCHEDULER',
+    },
+    loadChildren: () =>
+      import('./features/dock-scheduling/dock-scheduling.routes').then((m) => m.DOCK_SCHEDULING_ROUTES),
+  },
+  // Carrier self-booking portal and gatehouse kiosk (Mod 237): no guard and no application shell (`data.publicPage`); the unguessable
+  // booking token, the QR code or the reference with the plate is the credential.
+  {
+    path: 'public/dock-booking/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.DOCK_BOOKING_PORTAL' },
+    loadComponent: () =>
+      import('./features/dock-scheduling/public/dock-booking-portal.component').then(
+        (m) => m.DockBookingPortalComponent,
+      ),
+  },
+  {
+    path: 'public/dock-kiosk',
+    data: { publicPage: true, title: 'PAGE_TITLE.DOCK_KIOSK' },
+    loadComponent: () =>
+      import('./features/dock-scheduling/public/dock-kiosk.component').then((m) => m.DockKioskComponent),
+  },
+  {
     path: 'cmms',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('cmms'), moduleGuard('cmms')],
     data: {
