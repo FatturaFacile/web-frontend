@@ -523,6 +523,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['consignment_stock.write', 'consignment_stock.*'],
     },
   },
+  // Returnable transport items (Mod 234): finance, operations, warehouse and sales write; members read.
+  rti: {
+    read: [...FINANCE_READERS, 'operations_manager', 'warehouse_manager', 'sales', 'member'],
+    write: [...FINANCE, 'operations_manager', 'warehouse_manager', 'sales'],
+    grants: {
+      read: ['rti.read', 'rti.write', 'rti.*'],
+      write: ['rti.write', 'rti.*'],
+    },
+  },
   // Dock scheduling and yard management (Mod 237): operations managers plan and run the gate; sales and members read.
   dock_scheduling: {
     read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],

@@ -1238,6 +1238,22 @@ export const routes: Routes = [
       import('./features/supplier-catalog/supplier-catalog.routes').then((m) => m.SUPPLIER_CATALOG_ROUTES),
   },
   {
+    // Public statement portal of customers and carriers for returnable transport items (Mod 234): no auth guard and no application shell, the token of the
+    // e-mailed link selects the counterparty. It must stay before the guarded `rti` module.
+    path: 'rti-portal/:token',
+    data: { publicPage: true, title: 'PAGE_TITLE.RTI_PORTAL' },
+    loadComponent: () => import('./features/rti/rti-portal.component').then((m) => m.RtiPortalComponent),
+  },
+  {
+    path: 'rti',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('rti'), moduleGuard('rti')],
+    data: {
+      breadcrumb: 'NAV.RTI',
+      title: 'PAGE_TITLE.RTI_DASHBOARD',
+    },
+    loadChildren: () => import('./features/rti/rti.routes').then((m) => m.RTI_ROUTES),
+  },
+  {
     path: 'consignment-stock',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('consignment_stock'), moduleGuard('consignment_stock')],
     data: {
