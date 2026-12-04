@@ -29,6 +29,13 @@ export const SETTINGS_ROUTES: Routes = [
     redirectTo: '/voice-assistant/settings',
   },
   {
+    // Texts of the page come from the sandbox API, so the route data carries no translation key.
+    path: 'sandbox',
+    canActivate: [moduleGuard('sandbox_admin', 'read')],
+    loadComponent: () =>
+      import('../sandbox-demo/pages/sandbox-admin-page.component').then((m) => m.SandboxAdminPageComponent),
+  },
+  {
     path: 'profile/delegations',
     data: { breadcrumb: 'workflows.delegations.title', titleKey: 'workflows.delegations.title' },
     loadComponent: () =>
