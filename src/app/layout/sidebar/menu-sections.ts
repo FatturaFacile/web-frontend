@@ -862,6 +862,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'invoicing',
       },
       {
+        key: 'NAV.ARUBA',
+        icon: 'fa-solid fa-cloud-arrow-up',
+        module: 'invoicing',
+        children: [
+          { key: 'NAV.ARUBA_SENT', route: '/aruba/sent', icon: 'fa-solid fa-paper-plane', module: 'invoicing' },
+          { key: 'NAV.ARUBA_RECEIVED', route: '/aruba/received', icon: 'fa-solid fa-inbox', module: 'invoicing' },
+          { key: 'NAV.ARUBA_FINANCIAL', route: '/aruba/financial', icon: 'fa-solid fa-landmark', module: 'invoicing' },
+          { key: 'NAV.ARUBA_SIMULATOR', route: '/aruba/simulator', icon: 'fa-solid fa-flask', module: 'system' },
+          { key: 'NAV.ARUBA_SETTINGS', route: '/aruba/settings', icon: 'fa-solid fa-gear', module: 'system' },
+        ],
+      },
+      {
         key: 'NAV.ACCOUNTING',
         icon: 'fa-solid fa-landmark',
         route: '/accounting',
