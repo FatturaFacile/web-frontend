@@ -25,7 +25,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { formatQuantity, packageKey, postNotice } from './goods-receiving.labels';
 import { GrProblem, problemOf } from './goods-receiving.problem';
@@ -79,7 +79,7 @@ const DETAIL_URL = '/procurement/goods-receiving';
     NzSwitchModule,
     NzTableModule,
     NzTagModule,
-    NzToolTipModule,
+    NzTooltipModule,
     PageHeaderComponent,
     ReactiveFormsModule,
     RouterLink,
