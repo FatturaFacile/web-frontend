@@ -247,6 +247,8 @@ export * from './api/general-ledger-consolidation-api.service';
 export * from './api/privacy-api.service';
 export * from './api/privacy-governance-api.service';
 export * from './api/supplier-portal-api.service';
+export * from './api/supplier-portal-area-api.service';
+export * from './api/supplier-portal-management-api.service';
 export * from './api/supplier-self-service-api.service';
 export * from './api/public-careers-api.service';
 export * from './api/edocument-networks-api.service';

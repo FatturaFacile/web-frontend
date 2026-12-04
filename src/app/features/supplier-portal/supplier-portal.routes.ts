@@ -116,6 +116,11 @@ export const SUPPLIER_PORTAL_ROUTES: Routes = [
     loadComponent: () => import('./supplier-rfq-responses.component').then((m) => m.SupplierRfqResponsesComponent),
   },
   {
+    path: 'management',
+    data: { breadcrumb: 'SUPPLIER_PORTAL_MGMT.TITLE', title: 'SUPPLIER_PORTAL_MGMT.TITLE' },
+    loadComponent: () => import('./supplier-portal-management.component').then((m) => m.SupplierPortalManagementComponent),
+  },
+  {
     path: 'back-office',
     data: { breadcrumb: 'RES.PAGE.SUPPLIER_BACK_OFFICE', title: 'RES.PAGE.SUPPLIER_BACK_OFFICE', page: SUPPLIER_BACK_OFFICE_PAGE },
     loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
