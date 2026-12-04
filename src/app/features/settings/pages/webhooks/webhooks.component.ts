@@ -384,6 +384,8 @@ const emptyForm = (): EndpointForm => ({ id: null, name: '', url: '', descriptio
           @for (group of eventGroups(); track group.module) {
             <div class="event-group">
               <label
+                [attr.for]="'wh-group-' + group.module"
+                [nzId]="'wh-group-' + group.module"
                 nz-checkbox
                 [ngModel]="groupChecked(group.module)"
                 [nzIndeterminate]="groupIndeterminate(group.module)"
@@ -393,7 +395,7 @@ const emptyForm = (): EndpointForm => ({ id: null, name: '', url: '', descriptio
               </label>
               @for (event of group.events; track event.name) {
                 <div class="event-row">
-                  <label nz-checkbox [ngModel]="form().events.includes(event.name)" (ngModelChange)="toggleEvent(event.name, $event)">
+                  <label [attr.for]="'wh-event-' + event.name" [nzId]="'wh-event-' + event.name" nz-checkbox [ngModel]="form().events.includes(event.name)" (ngModelChange)="toggleEvent(event.name, $event)">
                     {{ event.label }} <code>{{ event.name }}</code>
                   </label>
                 </div>

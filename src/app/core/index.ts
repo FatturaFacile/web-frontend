@@ -219,6 +219,7 @@ export * from './api/quality-extra-api.service';
 export * from './api/collaboration-api.service';
 export * from './api/webhooks-api.service';
 export * from './api/mcp-api.service';
+export * from './api/developer-api.service';
 export type {
   ExtraListResponse,
   ExtraObject,

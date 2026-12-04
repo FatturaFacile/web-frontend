@@ -288,7 +288,7 @@ const STATUS_COLORS: Record<KeyStatus, string> = { active: 'green', revoked: 're
           <span class="label">{{ 'DEV.FIELD_SCOPES' | translate }}</span>
           @for (scope of store.scopesInfo()?.scopes ?? []; track scope) {
             <div>
-              <label nz-checkbox [ngModel]="selectedScopes().includes(scope)" (ngModelChange)="toggleScope(scope, $event)">{{ scope }}</label>
+              <label [attr.for]="'dev-scope-' + scope" [nzId]="'dev-scope-' + scope" nz-checkbox [ngModel]="selectedScopes().includes(scope)" (ngModelChange)="toggleScope(scope, $event)">{{ scope }}</label>
             </div>
           }
         </div>

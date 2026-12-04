@@ -359,10 +359,10 @@ const emptyForm = (tools: string[]): ConnectionForm => ({
         <div class="field">
           <span class="label">{{ 'MCP.FIELD_SCOPES' | translate }}</span>
           <div>
-            <label nz-checkbox [ngModel]="true" [nzDisabled]="true">{{ 'MCP.SCOPE_READ' | translate }}</label>
+            <label for="mcp-scope-read" nzId="mcp-scope-read" nz-checkbox [ngModel]="true" [nzDisabled]="true">{{ 'MCP.SCOPE_READ' | translate }}</label>
           </div>
           <div>
-            <label nz-checkbox [ngModel]="form().write" (ngModelChange)="setWrite($event)">{{
+            <label for="mcp-scope-write" nzId="mcp-scope-write" nz-checkbox [ngModel]="form().write" (ngModelChange)="setWrite($event)">{{
               'MCP.SCOPE_WRITE' | translate
             }}</label>
           </div>

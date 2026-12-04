@@ -15,7 +15,7 @@ const translateSpy = {
   currentLanguage: signal('en'),
 };
 
-type Internals = {
+interface Internals {
   openCreate(): void;
   openEdit(endpoint: unknown): void;
   patchForm(patch: Record<string, unknown>): void;
@@ -27,7 +27,7 @@ type Internals = {
   save(): Promise<void>;
   form(): { events: string[] };
   toggleExpanded(id: string, open: boolean): void;
-};
+}
 
 describe('WebhooksComponent', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
