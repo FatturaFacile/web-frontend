@@ -24,7 +24,7 @@ function answer(request: TestRequest, calls: Call[], fail: boolean): void {
   const { method, url, body } = request.request;
   calls.push({ method, url, body });
 
-  if (url.includes('/i18n/dictionary')) {
+  if (url.includes('/i18n/bundles/')) {
     request.flush({ translations: {} });
   } else if (method === 'GET' && url.endsWith('/projects/p1/kanban')) {
     request.flush({ data: server });

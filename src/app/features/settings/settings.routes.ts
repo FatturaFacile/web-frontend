@@ -238,6 +238,13 @@ export const SETTINGS_ROUTES: Routes = [
       import('./pages/translations/translations-editor.component').then((m) => m.TranslationsEditorComponent),
   },
   {
+    path: 'terminology',
+    canActivate: [moduleGuard('system', 'read')],
+    data: { breadcrumb: 'BREADCRUMB.I18N_CUSTOMIZER', title: 'I18N_CUSTOMIZER.TITLE' },
+    loadComponent: () =>
+      import('../i18n-customizer/i18n-customizer-admin.page').then((m) => m.I18nCustomizerAdminPageComponent),
+  },
+  {
     path: 'privacy/compliance',
     canActivate: [moduleGuard('system', 'read')],
     data: { breadcrumb: 'RES.PAGE.PRIVACY_COMPLIANCE', title: 'RES.PAGE.PRIVACY_COMPLIANCE', page: PRIVACY_COMPLIANCE_PAGE },

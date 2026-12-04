@@ -4154,6 +4154,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.I18N_CUSTOMIZER',
+            route: '/settings/terminology',
+            icon: 'fa-solid fa-language',
+            module: 'system',
+          },
+          {
             key: 'NAV.PRIVACY_COMPLIANCE',
             route: '/settings/privacy/compliance',
             icon: 'fa-solid fa-user-shield',

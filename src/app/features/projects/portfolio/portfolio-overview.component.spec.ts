@@ -24,7 +24,7 @@ function answer(request: TestRequest, calls: Call[]): void {
   const { method, url, body, params } = request.request;
   calls.push({ method, url, body, params: Object.fromEntries(params.keys().map((key) => [key, params.get(key) ?? ''])) });
 
-  if (url.includes('/i18n/dictionary')) {
+  if (url.includes('/i18n/bundles/')) {
     request.flush({ translations: {} });
   } else if (method === 'GET' && url.endsWith('/projects/portfolio')) {
     request.flush({ data: PROJECTS });
