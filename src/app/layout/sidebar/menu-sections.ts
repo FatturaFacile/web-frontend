@@ -5176,6 +5176,24 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-plug-circle-check',
           },
           {
+            key: 'NAV.OBSERVABILITY_SIGNALS',
+            route: '/observability/signals',
+            icon: 'fa-solid fa-chart-line',
+            platformAdmin: true,
+          },
+          {
+            key: 'NAV.OBSERVABILITY_EXPLORER',
+            route: '/observability/explorer',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            platformAdmin: true,
+          },
+          {
+            key: 'NAV.OBSERVABILITY_ALERTING',
+            route: '/observability/alerting',
+            icon: 'fa-solid fa-bell',
+            platformAdmin: true,
+          },
+          {
             key: 'NAV.OBSERVABILITY_PROFILER',
             route: '/observability/profiler',
             icon: 'fa-solid fa-gauge-high',

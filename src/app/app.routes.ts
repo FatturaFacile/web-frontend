@@ -1680,6 +1680,15 @@ export const routes: Routes = [
     loadChildren: () => import('./features/security/siem/siem.routes').then((m) => m.MY_SESSIONS_ROUTES),
   },
   {
+    // Public platform status page (issue #261): no auth guard, no application shell.
+    path: 'status',
+    data: { publicPage: true, title: 'OBSERVABILITY.OPS.STATUS_PAGE.TITLE' },
+    loadComponent: () =>
+      import('./features/observability/public-status-page.component').then(
+        (m) => m.PublicStatusPageComponent,
+      ),
+  },
+  {
     path: 'observability',
     canActivate: [authGuard, menuEnabledGuard],
     data: { breadcrumb: 'NAV.OBSERVABILITY', title: 'PAGE_TITLE.CONNECTOR_STATUS' },
