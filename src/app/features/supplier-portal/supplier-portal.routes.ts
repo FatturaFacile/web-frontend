@@ -111,6 +111,11 @@ export const SUPPLIER_PORTAL_ROUTES: Routes = [
     loadComponent: () => import('./supplier-bank-changes.component').then((m) => m.SupplierBankChangesComponent),
   },
   {
+    path: 'management',
+    data: { breadcrumb: 'SUPPLIER_PORTAL_MGMT.TITLE', title: 'SUPPLIER_PORTAL_MGMT.TITLE' },
+    loadComponent: () => import('./supplier-portal-management.component').then((m) => m.SupplierPortalManagementComponent),
+  },
+  {
     path: 'rfq-responses',
     data: { breadcrumb: 'SUPPLIER_PORTAL.PAGE_RFQ_RESPONSES', title: 'SUPPLIER_PORTAL.PAGE_RFQ_RESPONSES' },
     loadComponent: () => import('./supplier-rfq-responses.component').then((m) => m.SupplierRfqResponsesComponent),

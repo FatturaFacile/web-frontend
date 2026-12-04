@@ -13,6 +13,7 @@ export const SUPPLIER_PUBLIC_API_PATHS: readonly string[] = [
   '/auth/login-request',
   '/auth/verify',
   '/auth/second-factor',
+  '/auth/exchange',
 ];
 
 /** Documents of the compliance dossier: PDF, JPG or PNG up to 10 MB (`supplier_portal.upload_max_kilobytes`). */
