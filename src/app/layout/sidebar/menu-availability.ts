@@ -496,6 +496,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/settings/document-templates',
   '/settings/localization',
   '/settings/lookups',
+  '/communication/templates',
   '/settings/mcp',
   '/settings/numbering-series',
   '/settings/notifications',

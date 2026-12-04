@@ -3259,6 +3259,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'communication',
           },
           {
+            key: 'NAV.COMMUNICATION_TEMPLATES',
+            route: '/communication/templates',
+            icon: 'fa-solid fa-envelope-open-text',
+            module: 'communication',
+          },
+          {
             key: 'NAV.COMMUNICATION_PREFERENCES',
             route: '/communication/preferences',
             icon: 'fa-solid fa-user-shield',
