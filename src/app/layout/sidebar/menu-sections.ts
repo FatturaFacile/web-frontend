@@ -2464,6 +2464,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-truck-fast',
             module: 'wms',
           },
+          {
+            key: 'NAV.WMS_INVENTORY_OPTIMIZATION',
+            route: '/wms/inventory-optimization',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'inventory',
+          },
         ],
       },
       {

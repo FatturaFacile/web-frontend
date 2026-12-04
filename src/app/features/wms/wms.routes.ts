@@ -30,6 +30,13 @@ export const WMS_ROUTES: Routes = [
       import('../wms-enterprise/wms-enterprise.routes').then((m) => m.WMS_ENTERPRISE_ROUTES),
   },
   {
+    path: 'inventory-optimization',
+    loadChildren: () =>
+      import('../inventory-optimization/inventory-optimization.routes').then(
+        (m) => m.INVENTORY_OPTIMIZATION_ROUTES,
+      ),
+  },
+  {
     path: 'packing',
     data: { breadcrumb: 'NAV.WMS_PACKING' },
     loadChildren: () => import('../wms-picking/wms-picking.routes').then((m) => m.WMS_PACKING_ROUTES),
