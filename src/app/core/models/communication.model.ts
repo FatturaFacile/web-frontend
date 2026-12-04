@@ -83,6 +83,34 @@ export interface CommunicationPreviewTemplateRequest {
   variables?: Record<string, string>;
 }
 
+/** A dynamic placeholder a template can use (`{{ client_name }}`), with a sample value. */
+export interface CommunicationPlaceholder {
+  name: string;
+  group: 'client' | 'document' | 'company' | 'message' | 'legacy';
+  sample: string;
+  description: string;
+}
+
+/** Input of the live preview and of the letter PDF: a saved template or a text being typed. */
+export interface CommunicationLivePreviewRequest {
+  template_id?: string | null;
+  subject?: string | null;
+  body?: string | null;
+  document_type?: 'invoice' | 'quote' | null;
+  document_id?: string | null;
+  variables?: Record<string, string>;
+}
+
+export interface CommunicationLivePreview {
+  subject: string | null;
+  body: string;
+  placeholders: string[];
+  /** Placeholders without a value: they stay as written in the preview. */
+  unresolved: string[];
+  uses_sample_data: boolean;
+  variables: Record<string, string>;
+}
+
 export interface CommunicationPreviewResponse {
   subject?: string;
   body: string;

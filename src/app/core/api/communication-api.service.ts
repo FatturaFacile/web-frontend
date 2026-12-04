@@ -23,6 +23,9 @@ import {
   CommunicationConversationStatus,
   CommunicationInboundMessageRequest,
   CommunicationDeliveryLog,
+  CommunicationLivePreview,
+  CommunicationLivePreviewRequest,
+  CommunicationPlaceholder,
   CommunicationPreviewResponse,
   CommunicationPreviewTemplateRequest,
   CommunicationSaveTemplateRequest,
@@ -185,6 +188,20 @@ export class CommunicationApiService {
 
   setContactPreference(contactId: string, payload: CommunicationContactPreferenceRequest): Observable<{ data: CommunicationContactPreference[] }> {
     return this.http.put<{ data: CommunicationContactPreference[] }>(`${this.base}/contacts/${contactId}/preferences`, payload);
+  }
+
+  getPlaceholders(): Observable<ApiResponse<CommunicationPlaceholder[]>> {
+    return this.http.get<ApiResponse<CommunicationPlaceholder[]>>(`${this.base}/templates/placeholders`);
+  }
+
+  /** Renders a saved template or a text being typed with sample data or the values of an invoice or quote. */
+  livePreview(payload: CommunicationLivePreviewRequest): Observable<ApiResponse<CommunicationLivePreview>> {
+    return this.http.post<ApiResponse<CommunicationLivePreview>>(`${this.base}/templates/live-preview`, payload);
+  }
+
+  /** The filled-in template as a letter on the company letterhead. */
+  downloadLetterPdf(payload: CommunicationLivePreviewRequest): Observable<Blob> {
+    return this.http.post(`${this.base}/templates/letter-pdf`, payload, { responseType: 'blob' });
   }
 
   previewTemplate(

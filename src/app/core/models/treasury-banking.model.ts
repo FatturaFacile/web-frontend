@@ -157,6 +157,46 @@ export interface F24Payload {
   lines: F24DelegationLine[];
 }
 
+/** A recurring statutory F24 deadline with the delegations of the company paid on its date. */
+export interface F24Deadline {
+  key: string;
+  kind: string;
+  period: string;
+  nominal_date: string;
+  due_date: string;
+  tax_codes: string[];
+  label: string;
+  overdue: boolean;
+  delegations: { id: string; status: F24DelegationStatus; total_payable: string }[];
+}
+
+export type ScadenzarioSource = 'receivables' | 'payables' | 'f24';
+
+/** One due date of the unified scadenzario. A statutory F24 deadline without a delegation has no amount. */
+export interface ScadenzarioEntry {
+  source: 'receivable' | 'payable' | 'f24_delegation' | 'f24_deadline';
+  id: string;
+  direction: 'in' | 'out';
+  due_date: string;
+  amount: string | null;
+  currency: string;
+  label: string;
+  counterparty: string | null;
+  status: string;
+  overdue: boolean;
+}
+
+export interface ScadenzarioTotals {
+  in: string;
+  out: string;
+  net: string;
+}
+
+export interface ScadenzarioResult {
+  data: ScadenzarioEntry[];
+  meta: { from: string; to: string; summary: Record<string, ScadenzarioTotals>; truncated: boolean };
+}
+
 export interface F24ValidationIssue {
   path: string;
   code: string;

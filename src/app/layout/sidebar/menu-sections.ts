@@ -235,6 +235,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'invoicing',
           },
           {
+            key: 'NAV.SALES_DOCUMENTS',
+            route: '/sales/documents',
+            icon: 'fa-solid fa-file-lines',
+            module: 'invoicing',
+          },
+          {
             key: 'NAV.ORDERS',
             route: '/sales/orders',
             icon: 'fa-solid fa-cart-shopping',
@@ -1006,6 +1012,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'NAV.TREASURY_OPERATIONS',
         icon: 'fa-solid fa-money-bill-transfer',
         route: '/treasury/operations',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.SCADENZARIO',
+        icon: 'fa-solid fa-calendar-days',
+        route: '/treasury/scadenzario',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.TREASURY_F24',
+        icon: 'fa-solid fa-file-invoice-dollar',
+        route: '/treasury/f24',
         module: 'treasury',
       },
       {
@@ -4344,6 +4362,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'communication',
           },
           {
+            key: 'NAV.COMMUNICATION_TEMPLATES',
+            route: '/communication/templates',
+            icon: 'fa-solid fa-envelope-open-text',
+            module: 'communication',
+          },
+          {
             key: 'NAV.COMMUNICATION_PREFERENCES',
             route: '/communication/preferences',
             icon: 'fa-solid fa-user-shield',
@@ -5298,6 +5322,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'NAV.DOCS',
         icon: 'fa-solid fa-book',
         children: [
+          { key: 'NAV.DEVELOPER_PORTAL', route: '/docs/developer', icon: 'fa-solid fa-code', module: 'integrations' },
           { key: 'NAV.DOC_INTRO', route: '/docs/intro', icon: 'fa-solid fa-circle-info' },
           { key: 'NAV.DOC_LABELS', route: '/docs/labels', icon: 'fa-solid fa-tag' },
           { key: 'NAV.DOC_USE_CASES', route: '/docs/use-cases', icon: 'fa-solid fa-lightbulb' },
@@ -5543,6 +5568,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'Webhook',
             route: '/settings/webhooks',
             icon: 'fa-solid fa-satellite-dish',
+            module: 'system',
+          },
+          {
+            key: 'NAV.MCP_CONNECTIONS',
+            route: '/settings/mcp',
+            icon: 'fa-solid fa-plug',
+            module: 'system',
+          },
+          {
+            key: 'NAV.NUMBERING_SERIES',
+            route: '/settings/numbering-series',
+            icon: 'fa-solid fa-list-ol',
             module: 'system',
           },
           {

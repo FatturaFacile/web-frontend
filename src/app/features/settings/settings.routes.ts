@@ -224,6 +224,19 @@ export const SETTINGS_ROUTES: Routes = [
     loadComponent: () => import('./pages/webhooks/webhooks.component').then((m) => m.WebhooksComponent),
   },
   {
+    path: 'mcp',
+    canActivate: [moduleGuard('mcp_server', 'read')],
+    data: { breadcrumb: 'BREADCRUMB.MCP_CONNECTIONS', title: 'PAGE_TITLE.MCP_CONNECTIONS' },
+    loadComponent: () => import('../mcp/mcp-connections.component').then((m) => m.McpConnectionsComponent),
+  },
+  {
+    path: 'numbering-series',
+    canActivate: [moduleGuard('invoicing_settings', 'read')],
+    data: { breadcrumb: 'BREADCRUMB.NUMBERING_SERIES', title: 'PAGE_TITLE.NUMBERING_SERIES' },
+    loadComponent: () =>
+      import('../numbering-series/numbering-series.component').then((m) => m.NumberingSeriesComponent),
+  },
+  {
     path: 'ai',
     canActivate: [moduleGuard('ai_admin', 'read')],
     data: { breadcrumb: 'AI_COG.SETTINGS_TITLE', title: 'AI_COG.SETTINGS_TITLE' },

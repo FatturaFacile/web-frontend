@@ -111,6 +111,7 @@ export * from './api/hospitality-api.service';
 export * from './api/practice-api.service';
 export * from './api/appointment-api.service';
 export * from './api/communication-api.service';
+export * from './api/invoicing-extra-api.service';
 export * from './api/visitors-api.service';
 export * from './api/configurator-api.service';
 export * from './api/cpq-api.service';
@@ -263,6 +264,9 @@ export * from './api/quality-ncr-api.service';
 export * from './api/quality-inspection-api.service';
 export * from './api/collaboration-api.service';
 export * from './api/webhooks-api.service';
+export * from './api/mcp-api.service';
+export * from './api/numbering-series-api.service';
+export * from './api/developer-api.service';
 export type {
   ExtraListResponse,
   ExtraObject,
