@@ -3301,6 +3301,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'wms',
           },
           {
+            key: 'NAV.WMS_INVENTORY_OPTIMIZATION',
+            route: '/wms/inventory-optimization',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'inventory',
+          },
+          {
             key: 'NAV.WMS_SCAN_TERMINAL',
             route: '/wms/mobile-scanner',
             icon: 'fa-solid fa-barcode',

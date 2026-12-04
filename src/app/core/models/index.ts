@@ -239,6 +239,7 @@ export * from './esterometro.model';
 export * from './localization.model';
 export * from './wave-picking.models';
 export * from './wms-enterprise.models';
+export * from './inventory-optimization.models';
 export * from './certified-mail.model';
 export * from './portal-chatbot.model';
 export * from './shelf-life.models';

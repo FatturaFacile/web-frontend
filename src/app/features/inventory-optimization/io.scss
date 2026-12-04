@@ -1,0 +1,181 @@
+/* Colours come from the design tokens (light and dark themes); a quadrant or status is never shown by colour alone. */
+$io-danger: var(--ff-color-danger, var(--ant-color-error));
+$io-warning: var(--ff-color-warning, var(--ant-color-warning));
+$io-success: var(--ff-color-success, var(--ant-color-success));
+$io-primary: var(--ff-color-primary, var(--ant-color-primary));
+$io-border: var(--ff-color-border, var(--ant-color-border));
+$io-muted: var(--ff-color-text-secondary, var(--ant-color-text-secondary));
+$io-surface: var(--ff-color-surface, var(--ant-color-bg-container));
+$io-text: var(--ff-color-text, var(--ant-color-text));
+
+.hint {
+  color: $io-muted;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.section-title {
+  margin: 24px 0 12px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 170px;
+  }
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.field-error {
+  color: $io-danger;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.below-rop {
+  color: $io-danger;
+  font-weight: 600;
+}
+
+/* ABC x XYZ matrix: a header row (XYZ), a header column (ABC) and nine buttons. */
+.io-matrix {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.6fr) repeat(3, minmax(190px, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.io-matrix__head {
+  font-weight: 600;
+  padding: 8px;
+  color: $io-muted;
+  display: flex;
+  align-items: center;
+}
+
+.io-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  color: $io-text;
+  background: $io-surface;
+  border: 1px solid $io-border;
+  border-left-width: 6px;
+  border-radius: 8px;
+
+  &:hover,
+  &:focus-visible {
+    outline: 2px solid $io-primary;
+    outline-offset: 1px;
+  }
+
+  &--a {
+    border-left-color: $io-success;
+  }
+
+  &--b {
+    border-left-color: $io-warning;
+  }
+
+  &--c {
+    border-left-color: $io-muted;
+  }
+
+  &--active {
+    outline: 2px solid $io-primary;
+  }
+}
+
+.io-cell__name {
+  font-weight: 600;
+}
+
+.io-cell__count {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.io-cell__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: $io-muted;
+}
+
+.io-cell__desc {
+  color: $io-muted;
+  font-size: 12px;
+}
+
+.io-season {
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+.io-season__bar {
+  fill: $io-primary;
+}
+
+.io-season__line {
+  stroke: $io-muted;
+  stroke-dasharray: 4 3;
+}
+
+.io-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px 32px;
+}
+
+.io-delta {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+
+  &--up {
+    color: $io-danger;
+  }
+
+  &--down {
+    color: $io-success;
+  }
+}
+
+.io-feedback {
+  margin-bottom: 16px;
+  display: block;
+}

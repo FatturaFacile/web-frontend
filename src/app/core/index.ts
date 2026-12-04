@@ -295,6 +295,7 @@ export * from './api/esterometro-api.service';
 export * from './models/esterometro.model';
 export * from './api/wave-picking-api.service';
 export * from './api/wms-enterprise-api.service';
+export * from './api/inventory-optimization-api.service';
 export * from './api/certified-mail-api.service';
 export * from './api/portal-chatbot-api.service';
 export * from './api/shelf-life-api.service';
