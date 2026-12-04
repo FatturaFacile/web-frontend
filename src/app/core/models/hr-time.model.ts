@@ -71,12 +71,17 @@ export interface LeaveCalendarParams {
 export type TimeEventType = 'In' | 'Out' | 'BreakStart' | 'BreakEnd';
 export type TimeEventSource = 'badge' | 'terminal' | 'web' | 'mobile' | 'spreadsheet' | 'paper' | 'manual';
 
+/** Where the work was done; `null` on a record means not recorded. */
+export type WorkLocation = 'office' | 'remote' | 'smart_working' | 'client_site' | 'field';
+
 export interface TimeEventResource {
   id: string;
   employee_id: string;
   occurred_at: string;
   event_type: TimeEventType;
   source: TimeEventSource;
+  work_location?: WorkLocation | null;
+  work_location_note?: string | null;
   note: string | null;
   created_by: string | null;
   deleted_at?: string | null;
@@ -94,6 +99,8 @@ export interface CreateTimeEventPayload {
   occurred_at?: string | null;
   note?: string | null;
   reason?: string | null;
+  work_location?: WorkLocation | null;
+  work_location_note?: string | null;
 }
 
 /** A closed month rejects edits with 409. The reason is mandatory. */
@@ -102,6 +109,9 @@ export interface UpdateTimeEventPayload {
   event_type?: TimeEventType;
   source?: TimeEventSource;
   note?: string | null;
+  /** When sent, the note is replaced; when omitted the previous location is kept. */
+  work_location?: WorkLocation | null;
+  work_location_note?: string | null;
   reason: string;
 }
 
@@ -122,6 +132,9 @@ export interface DailyTimeRecordPayload {
   end_time?: string | null;
   note?: string | null;
   reason?: string | null;
+  /** Omitted = unchanged. */
+  work_location?: WorkLocation | null;
+  work_location_note?: string | null;
 }
 
 export interface TimeReportParams {
@@ -149,6 +162,20 @@ export interface TimeReport {
   statutory_overtime_cap_minutes: number;
   days_with_issues: number;
   issues: string[];
+  /** Days per work location; a day counts once. */
+  work_location_days?: WorkLocationDays;
+}
+
+export interface WorkLocationDays {
+  office: number;
+  remote: number;
+  smart_working: number;
+  client_site: number;
+  field: number;
+  unspecified: number;
+  /** `remote` plus `smart_working`. */
+  remote_work_days: number;
+  total_days: number;
 }
 
 export interface TimeAuditEntry {

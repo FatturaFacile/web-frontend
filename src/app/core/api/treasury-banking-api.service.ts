@@ -11,9 +11,16 @@ import {
   ScadenzarioResult,
   ScadenzarioSource,
   F24Delegation,
+  F24ExportFormat,
   F24Payload,
+  F24Prefill,
+  TreasuryF24QuietanzaPayload,
+  F24Ravvedimento,
+  F24RavvedimentoPayload,
   F24Section,
   F24TaxCode,
+  F24TaxCredit,
+  F24TaxCreditPayload,
   F24ValidationResult,
   GeneratedPaymentFlow,
   OpenBankingConnection,
@@ -21,6 +28,7 @@ import {
   OpenBankingSyncRun,
   PaymentFlowBatch,
   PaymentFlowInfo,
+  PaymentFlowPayable,
   PaymentFlowPayload,
   ReconciliationProposal,
   SmartReconciliationFilters,
@@ -53,13 +61,18 @@ export class TreasuryBankingApiService {
     );
   }
 
-  createPaymentFlowBatch(
-    payload: PaymentFlowPayload,
-  ): Observable<ApiResponse<PaymentFlowBatch>> {
+  createPaymentFlowBatch(payload: PaymentFlowPayload): Observable<ApiResponse<PaymentFlowBatch>> {
     return this.http.post<ApiResponse<PaymentFlowBatch>>(
       `${this.base}/payment-flows/batches`,
       payload,
     );
+  }
+
+  /** Open supplier invoices that can enter a SEPA or CBI credit transfer batch. */
+  getPaymentFlowPayables(currency = 'EUR'): Observable<ApiResponse<PaymentFlowPayable[]>> {
+    return this.http.get<ApiResponse<PaymentFlowPayable[]>>(`${this.base}/payment-flows/payables`, {
+      params: toHttpParams({ currency }),
+    });
   }
 
   // Modello F24
@@ -109,10 +122,15 @@ export class TreasuryBankingApiService {
     return this.http.get(`${this.base}/f24/delegations/${id}/pdf`, { responseType: 'blob' });
   }
 
-  validateF24Delegation(id: string): Observable<ApiResponse<F24ValidationResult>> {
+  /** `entratel` also runs the formal checks of the telematic channel (credit register, ceiling, visto, payer IBAN). */
+  validateF24Delegation(
+    id: string,
+    format?: F24ExportFormat,
+  ): Observable<ApiResponse<F24ValidationResult>> {
     return this.http.post<ApiResponse<F24ValidationResult>>(
       `${this.base}/f24/delegations/${id}/validate`,
       {},
+      { params: format ? toHttpParams({ format }) : undefined },
     );
   }
 
@@ -125,6 +143,80 @@ export class TreasuryBankingApiService {
 
   downloadF24File(id: string): Observable<Blob> {
     return this.http.get(`${this.base}/f24/delegations/${id}/download`, { responseType: 'blob' });
+  }
+
+  getF24Prefill(year: number, month: number): Observable<ApiResponse<F24Prefill>> {
+    return this.http.get<ApiResponse<F24Prefill>>(`${this.base}/f24/prefill`, {
+      params: toHttpParams({ year, month }),
+    });
+  }
+
+  previewF24Ravvedimento(
+    payload: F24RavvedimentoPayload,
+  ): Observable<ApiResponse<F24Ravvedimento>> {
+    return this.http.post<ApiResponse<F24Ravvedimento>>(`${this.base}/f24/ravvedimento`, payload);
+  }
+
+  exportF24Entratel(id: string): Observable<ApiResponse<F24Delegation>> {
+    return this.http.post<ApiResponse<F24Delegation>>(
+      `${this.base}/f24/delegations/${id}/export-entratel`,
+      {},
+    );
+  }
+
+  submitF24(id: string, reference?: string | null): Observable<ApiResponse<F24Delegation>> {
+    return this.http.post<ApiResponse<F24Delegation>>(`${this.base}/f24/delegations/${id}/submit`, {
+      reference: reference || null,
+    });
+  }
+
+  registerF24Quietanza(
+    id: string,
+    payload: TreasuryF24QuietanzaPayload,
+  ): Observable<ApiResponse<F24Delegation>> {
+    const body = new FormData();
+    body.append('quietanza_date', payload.quietanza_date);
+    body.append('quietanza_protocol', payload.quietanza_protocol);
+
+    if (payload.quietanza_bank_reference) {
+      body.append('quietanza_bank_reference', payload.quietanza_bank_reference);
+    }
+
+    if (payload.receipt) {
+      body.append('receipt', payload.receipt, payload.receipt.name);
+    }
+
+    return this.http.post<ApiResponse<F24Delegation>>(
+      `${this.base}/f24/delegations/${id}/quietanza`,
+      body,
+    );
+  }
+
+  downloadF24Quietanza(id: string): Observable<Blob> {
+    return this.http.get(`${this.base}/f24/delegations/${id}/quietanza/download`, {
+      responseType: 'blob',
+    });
+  }
+
+  rejectF24(id: string, reason: string): Observable<ApiResponse<F24Delegation>> {
+    return this.http.post<ApiResponse<F24Delegation>>(`${this.base}/f24/delegations/${id}/reject`, {
+      reason,
+    });
+  }
+
+  reopenF24(id: string): Observable<ApiResponse<F24Delegation>> {
+    return this.http.post<ApiResponse<F24Delegation>>(
+      `${this.base}/f24/delegations/${id}/reopen`,
+      {},
+    );
+  }
+
+  getF24TaxCredits(): Observable<ApiResponse<F24TaxCredit[]>> {
+    return this.http.get<ApiResponse<F24TaxCredit[]>>(`${this.base}/f24/tax-credits`);
+  }
+
+  saveF24TaxCredit(payload: F24TaxCreditPayload): Observable<ApiResponse<F24TaxCredit>> {
+    return this.http.put<ApiResponse<F24TaxCredit>>(`${this.base}/f24/tax-credits`, payload);
   }
 
   markF24Paid(id: string): Observable<ApiResponse<F24Delegation>> {
@@ -174,10 +266,7 @@ export class TreasuryBankingApiService {
     return this.http.get<ApiResponse<CsvProfile[]>>(`${this.base}/csv-profiles`);
   }
 
-  saveCsvProfile(
-    name: string,
-    mapping: CsvMapping,
-  ): Observable<ApiResponse<CsvProfile>> {
+  saveCsvProfile(name: string, mapping: CsvMapping): Observable<ApiResponse<CsvProfile>> {
     return this.http.post<ApiResponse<CsvProfile>>(`${this.base}/csv-profiles`, {
       ...mapping,
       name,

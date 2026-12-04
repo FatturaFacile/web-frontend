@@ -37,6 +37,11 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-gauge-high',
         route: '/dashboard',
       },
+      {
+        key: 'NAV.PLATFORM_DATA_EXPLORER',
+        icon: 'fa-solid fa-table-list',
+        route: '/platform/data',
+      },
     ],
   },
   {
@@ -477,6 +482,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'procurement',
           },
           {
+            key: 'NAV.SUPPLIER_MASTER',
+            route: '/procurement/supplier-master',
+            icon: 'fa-solid fa-address-book',
+            module: 'procurement',
+          },
+          {
             key: 'NAV.PROC_SOURCING',
             route: '/procurement/sourcing',
             icon: 'fa-solid fa-handshake',
@@ -498,6 +509,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.PROC_ORDERS',
             route: '/procurement/orders',
             icon: 'fa-solid fa-boxes-packing',
+            module: 'procurement',
+          },
+          {
+            key: 'NAV.GOODS_RECEIVING',
+            route: '/procurement/goods-receiving',
+            icon: 'fa-solid fa-dolly',
             module: 'procurement',
           },
           {
@@ -597,6 +614,93 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/withholding-recipients/settlements',
             icon: 'fa-solid fa-file-export',
             module: 'withholding_recipients',
+          },
+        ],
+      },
+      {
+        key: 'NAV.INTELLECTUAL_PROPERTY',
+        icon: 'fa-solid fa-lightbulb',
+        module: 'intellectual_property',
+        children: [
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_DASHBOARD',
+            route: '/intellectual-property',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_FAMILIES',
+            route: '/intellectual-property/families',
+            icon: 'fa-solid fa-folder-tree',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_LICENSING',
+            route: '/intellectual-property/licensing',
+            icon: 'fa-solid fa-file-signature',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_ROYALTIES',
+            route: '/intellectual-property/royalties',
+            icon: 'fa-solid fa-calculator',
+            module: 'intellectual_property',
+          },
+          {
+            key: 'NAV.INTELLECTUAL_PROPERTY_PATENT_BOX',
+            route: '/intellectual-property/patent-box',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'intellectual_property',
+          },
+        ],
+      },
+      {
+        key: 'NAV.CERTIFIED_MAIL',
+        icon: 'fa-solid fa-envelope-circle-check',
+        module: 'certified_mail',
+        children: [
+          {
+            key: 'NAV.CERTIFIED_MAIL_INBOX',
+            route: '/certified-mail',
+            icon: 'fa-solid fa-inbox',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_DEADLINES',
+            route: '/certified-mail/deadlines',
+            icon: 'fa-solid fa-hourglass-half',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_ACCOUNTS',
+            route: '/certified-mail/accounts',
+            icon: 'fa-solid fa-at',
+            module: 'certified_mail',
+          },
+          {
+            key: 'NAV.CERTIFIED_MAIL_TEMPLATES',
+            route: '/certified-mail/templates',
+            icon: 'fa-solid fa-file-signature',
+            module: 'certified_mail',
+          },
+        ],
+      },
+      {
+        key: 'NAV.PORTAL_CHATBOT',
+        icon: 'fa-solid fa-robot',
+        module: 'portal_chatbot',
+        children: [
+          {
+            key: 'NAV.PORTAL_CHATBOT_CONSOLE',
+            route: '/portal-chatbot',
+            icon: 'fa-solid fa-headset',
+            module: 'portal_chatbot',
+          },
+          {
+            key: 'NAV.PORTAL_CHATBOT_CONFIG',
+            route: '/portal-chatbot/config',
+            icon: 'fa-solid fa-sliders',
+            module: 'portal_chatbot',
           },
         ],
       },
@@ -760,16 +864,113 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'treasury',
       },
       {
+        key: 'NAV.FX_TREASURY_RISK',
+        icon: 'fa-solid fa-scale-balanced',
+        route: '/fx-treasury/risk',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_CONTRACTS',
+        icon: 'fa-solid fa-file-contract',
+        route: '/fx-treasury/contracts',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_SECURITIES',
+        icon: 'fa-solid fa-landmark',
+        route: '/fx-treasury/securities',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_CASH_POOLS',
+        icon: 'fa-solid fa-sitemap',
+        route: '/fx-treasury/cash-pools',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_COMPLIANCE',
+        icon: 'fa-solid fa-gavel',
+        route: '/fx-treasury/compliance',
+        module: 'treasury',
+      },
+      {
         key: 'NAV.LIQUIDITY_PLANNING',
         icon: 'fa-solid fa-droplet',
         route: '/liquidity-planning',
         module: 'liquidity_planning',
       },
       {
+        key: 'NAV.DEBT_LEASING',
+        icon: 'fa-solid fa-landmark',
+        module: 'debt_and_leasing',
+        children: [
+          {
+            key: 'NAV.DEBT_LEASING_PFN',
+            route: '/debt-leasing/pfn',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_LOANS',
+            route: '/debt-leasing/loans',
+            icon: 'fa-solid fa-house-chimney',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_LEASING',
+            route: '/debt-leasing/leasing',
+            icon: 'fa-solid fa-file-signature',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_GUARANTEES',
+            route: '/debt-leasing/guarantees',
+            icon: 'fa-solid fa-shield-halved',
+            module: 'debt_and_leasing',
+          },
+          {
+            key: 'NAV.DEBT_LEASING_RATES',
+            route: '/debt-leasing/reference-rates',
+            icon: 'fa-solid fa-percent',
+            module: 'debt_and_leasing',
+          },
+        ],
+      },
+      {
         key: 'NAV.CRISIS_MONITORING',
         icon: 'fa-solid fa-triangle-exclamation',
         route: '/crisis-monitoring',
         module: 'crisis_monitoring',
+      },
+      {
+        key: 'NAV.INDUSTRIAL_ACCOUNTING',
+        icon: 'fa-solid fa-industry',
+        module: 'industrial_costing',
+        children: [
+          { key: 'ica.nav.costCenters', route: '/industrial-accounting/cost-centers', icon: 'fa-solid fa-sitemap', module: 'industrial_costing' },
+          { key: 'ica.nav.bab', route: '/industrial-accounting/bab-matrix', icon: 'fa-solid fa-table-cells', module: 'industrial_costing' },
+          { key: 'ica.nav.flows', route: '/industrial-accounting/cost-flows', icon: 'fa-solid fa-diagram-project', module: 'industrial_costing' },
+          { key: 'ica.nav.variances', route: '/industrial-accounting/variances', icon: 'fa-solid fa-scale-unbalanced', module: 'industrial_costing' },
+          { key: 'ica.nav.abc', route: '/industrial-accounting/abc-costing', icon: 'fa-solid fa-layer-group', module: 'industrial_costing' },
+          { key: 'ica.nav.wip', route: '/industrial-accounting/wip-valuation', icon: 'fa-solid fa-boxes-stacked', module: 'industrial_costing' },
+        ],
+      },
+      {
+        key: 'NAV.MANUFACTURING_COSTING',
+        icon: 'fa-solid fa-coins',
+        module: 'manufacturing_costing',
+        children: [
+          { key: 'manufacturing.costing.nav.rollup', route: '/manufacturing-costing/rollup', icon: 'fa-solid fa-sitemap', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.orders', route: '/manufacturing-costing/orders', icon: 'fa-solid fa-file-invoice-dollar', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.wip', route: '/manufacturing-costing/wip-valuation', icon: 'fa-solid fa-boxes-stacked', module: 'manufacturing_costing' },
+          { key: 'manufacturing.costing.nav.variance', route: '/manufacturing-costing/variance-analysis', icon: 'fa-solid fa-chart-column', module: 'manufacturing_costing' },
+        ],
+      },
+      {
+        key: 'NAV.STRATEGIC_FINANCIAL_PLANNING',
+        icon: 'fa-solid fa-chart-column',
+        route: '/financial-planning',
+        module: 'strategic_financial_planning',
       },
       {
         key: 'AI_FORECAST.NAV',
@@ -826,6 +1027,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'treasury',
       },
       {
+        key: 'NAV.BANK_IMPORT',
+        icon: 'fa-solid fa-file-import',
+        route: '/treasury/bank-import',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.BANK_IMPORT_PROFILES',
+        icon: 'fa-solid fa-sliders',
+        route: '/treasury/bank-import/profiles',
+        module: 'treasury',
+      },
+      {
         key: 'NAV.ASSET_OPERATIONS',
         icon: 'fa-solid fa-screwdriver-wrench',
         route: '/assets/operations',
@@ -862,6 +1075,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'data_migration',
       },
       {
+        key: 'NAV.BULK_OPERATIONS',
+        icon: 'fa-solid fa-database',
+        module: 'bulk_operations',
+        children: [
+          {
+            key: 'NAV.BULK_HISTORY',
+            route: '/bulk-operations',
+            icon: 'fa-solid fa-clock-rotate-left',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_IMPORT',
+            route: '/bulk-operations/import',
+            icon: 'fa-solid fa-file-import',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_UPDATE',
+            route: '/bulk-operations/bulk-update',
+            icon: 'fa-solid fa-pen-to-square',
+            module: 'bulk_operations',
+          },
+          {
+            key: 'NAV.BULK_QUALITY',
+            route: '/bulk-operations/data-quality',
+            icon: 'fa-solid fa-broom',
+            module: 'bulk_operations',
+          },
+        ],
+      },
+      {
         key: 'NAV.FIDUCIARY_PORTAL',
         icon: 'fa-solid fa-user-tie',
         route: '/fiduciary-portal',
@@ -880,10 +1124,41 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'invoicing',
       },
       {
+        key: 'NAV.PA_NSO_ORDERS',
+        icon: 'fa-solid fa-hospital',
+        route: '/nso-orders',
+        module: 'invoicing',
+      },
+      {
         key: 'NAV.ACCOUNTING',
         icon: 'fa-solid fa-landmark',
-        route: '/accounting',
         module: 'ledger',
+        children: [
+          {
+            key: 'ACCOUNTING.TAX.NAV_LEDGER',
+            route: '/accounting',
+            icon: 'fa-solid fa-landmark',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.STAMP.TITLE',
+            route: '/accounting/tax/stamp-duty',
+            icon: 'fa-solid fa-stamp',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.WITHHOLDING.TITLE',
+            route: '/accounting/tax/withholdings',
+            icon: 'fa-solid fa-hand-holding-dollar',
+            module: 'ledger',
+          },
+          {
+            key: 'ACCOUNTING.TAX.ENASARCO.TITLE',
+            route: '/accounting/tax/enasarco',
+            icon: 'fa-solid fa-user-shield',
+            module: 'ledger',
+          },
+        ],
       },
       {
         key: 'NAV.FINANCE_CURRENCIES',
@@ -919,6 +1194,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-file-invoice',
         route: '/statutory-financials',
         module: 'statutory_financials',
+      },
+      {
+        key: 'NAV.MDM',
+        icon: 'fa-solid fa-object-group',
+        module: 'mdm',
+        children: [
+          {
+            key: 'NAV.MDM_DEDUP',
+            route: '/master-data/deduplication',
+            icon: 'fa-solid fa-clone',
+            module: 'mdm',
+          },
+        ],
       },
       {
         key: 'NAV.STATSURVEYS',
@@ -1020,6 +1308,16 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.FISCAL_PAGOPA_EBILL',
+        icon: 'fa-solid fa-money-check-dollar',
+        module: 'pagopa_ebill',
+        children: [
+          { key: 'NAV.PAGOPA_COCKPIT', route: '/fiscal/pagopa-ebill', icon: 'fa-solid fa-table-columns', module: 'pagopa_ebill' },
+          { key: 'NAV.PAGOPA_CONFIG', route: '/fiscal/pagopa-ebill/pagopa-config', icon: 'fa-solid fa-gear', module: 'pagopa_ebill' },
+          { key: 'NAV.EBILL_HUB', route: '/fiscal/pagopa-ebill/ebill', icon: 'fa-solid fa-paper-plane', module: 'pagopa_ebill' },
+        ],
+      },
+      {
         key: 'NAV.SWISS_VAT',
         icon: 'fa-solid fa-landmark-flag',
         module: 'swiss_vat',
@@ -1055,6 +1353,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-people-group',
         children: [
           { key: 'NAV.HR', route: '/hr', icon: 'fa-solid fa-user-tie', module: 'hr' },
+          {
+            key: 'NAV.HR_DASHBOARD',
+            route: '/hr/dashboard',
+            icon: 'fa-solid fa-chart-pie',
+            module: 'hr',
+          },
           {
             key: 'HSE.NAV_MATRIX',
             route: '/hse/compliance-matrix',
@@ -1099,6 +1403,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
           { key: 'NAV.HR_TIME', route: '/hr/time', icon: 'fa-solid fa-stopwatch', module: 'hr' },
           {
+            key: 'NAV.HR_PAYROLL_RECONCILIATION',
+            route: '/hr/payroll-reconciliation',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'hr',
+          },
+          {
             key: 'NAV.HR_PAYROLL',
             route: '/hr/payroll',
             icon: 'fa-solid fa-money-check-dollar',
@@ -1114,6 +1424,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.HR_PAYROLL_COMPLIANCE',
             route: '/hr/payroll-compliance',
             icon: 'fa-solid fa-scale-balanced',
+            module: 'payroll',
+          },
+          {
+            key: 'NAV.HR_FRONTIER_COMPLIANCE',
+            route: '/hr/frontier-compliance',
+            icon: 'fa-solid fa-person-walking-luggage',
             module: 'payroll',
           },
           {
@@ -1175,6 +1491,48 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/hr/shifts',
             icon: 'fa-solid fa-calendar-days',
             module: 'hr',
+          },
+          {
+            key: 'NAV.ATTENDANCE_CLOCK',
+            route: '/attendance/clock',
+            icon: 'fa-solid fa-user-clock',
+            module: 'attendance_self',
+          },
+          {
+            key: 'NAV.ATTENDANCE_TIMESHEET',
+            route: '/attendance/timesheet',
+            icon: 'fa-solid fa-table-list',
+            module: 'attendance_self',
+          },
+          {
+            key: 'TIMBRATURE.HOURS_BANK.TITLE',
+            route: '/attendance/hours-bank',
+            icon: 'fa-solid fa-piggy-bank',
+            module: 'attendance_self',
+          },
+          {
+            key: 'TIMBRATURE.PRESENCE.TITLE',
+            route: '/attendance/presence',
+            icon: 'fa-solid fa-users-viewfinder',
+            module: 'attendance',
+          },
+          {
+            key: 'NAV.ATTENDANCE_APPROVALS',
+            route: '/attendance/approvals',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'attendance',
+          },
+          {
+            key: 'NAV.ATTENDANCE_SETTINGS',
+            route: '/attendance/settings',
+            icon: 'fa-solid fa-location-crosshairs',
+            module: 'attendance',
+          },
+          {
+            key: 'NAV.ATTENDANCE_AUDIT',
+            route: '/attendance/audit-export',
+            icon: 'fa-solid fa-file-shield',
+            module: 'attendance',
           },
           {
             key: 'NAV.SHIFT_PLANNING',
@@ -1426,6 +1784,37 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SHELF_LIFE',
+        icon: 'fa-solid fa-hourglass-half',
+        module: 'inventory',
+        children: [
+          {
+            key: 'NAV.SHELF_LIFE_DASHBOARD',
+            route: '/inventory/shelf-life',
+            icon: 'fa-solid fa-traffic-light',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_RULES',
+            route: '/sales/shelf-life-rules',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_ALLOCATION',
+            route: '/inventory/shelf-life/allocation',
+            icon: 'fa-solid fa-dolly',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.SHELF_LIFE_OVERRIDE_LOGS',
+            route: '/inventory/shelf-life/override-logs',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'inventory',
+          },
+        ],
+      },
+      {
         key: 'NAV.PORTAL',
         icon: 'fa-solid fa-users-viewfinder',
         route: '/portal',
@@ -1445,6 +1834,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.SIGNATURES_CENTER',
             route: '/signatures',
             icon: 'fa-solid fa-signature',
+            module: 'electronic_signature',
+          },
+          {
+            key: 'NAV.SIGNATURES_VALIDATOR',
+            route: '/signatures/validator',
+            icon: 'fa-solid fa-certificate',
             module: 'electronic_signature',
           },
           {
@@ -1563,6 +1958,48 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
+            key: 'SUPPLIER_QUALIFICATION.DOSSIER.SUPPLIERS_TITLE',
+            route: '/supplier-portal/qualification/dossier',
+            icon: 'fa-solid fa-folder-open',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'VENDOR_RATING.PAGE.TITLE',
+            route: '/supplier-portal/vendor-rating',
+            icon: 'fa-solid fa-star-half-stroke',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SUPPLIER_ORDERS.NAV.PROPOSALS',
+            route: '/supplier-portal/order-collaboration/proposals',
+            icon: 'fa-solid fa-file-pen',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SUPPLIER_ORDERS.NAV.ASNS',
+            route: '/supplier-portal/order-collaboration/asns',
+            icon: 'fa-solid fa-truck-ramp-box',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.AGREEMENTS',
+            route: '/supplier-portal/self-billing/agreements',
+            icon: 'fa-solid fa-handshake',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.RUNS',
+            route: '/supplier-portal/self-billing/runs',
+            icon: 'fa-solid fa-file-invoice',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'SELF_BILLING.NAV.SOURCES',
+            route: '/supplier-portal/self-billing/sources',
+            icon: 'fa-solid fa-list-check',
+            module: 'supplier_portal',
+          },
+          {
             key: 'NAV.SUPPLIER_PORTAL_BANK_CHANGES',
             route: '/supplier-portal/bank-changes',
             icon: 'fa-solid fa-building-columns',
@@ -1584,6 +2021,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.SUPPLIER_PORTAL_RFQ_RESPONSES',
             route: '/supplier-portal/rfq-responses',
             icon: 'fa-solid fa-scale-balanced',
+            module: 'supplier_portal',
+          },
+          {
+            key: 'NAV.SUPPLIER_PORTAL_MANAGEMENT',
+            route: '/supplier-portal/management',
+            icon: 'fa-solid fa-envelope-circle-check',
             module: 'supplier_portal',
           },
         ],
@@ -1958,6 +2401,174 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.BILLS_PORTFOLIO',
+        icon: 'fa-solid fa-money-check-dollar',
+        module: 'bills_portfolio',
+        children: [
+          {
+            key: 'NAV.BILLS_PORTFOLIO_VAULT',
+            route: '/bills-portfolio',
+            icon: 'fa-solid fa-vault',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_LISTS',
+            route: '/bills-portfolio/lists',
+            icon: 'fa-solid fa-file-invoice-dollar',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_PROTESTS',
+            route: '/bills-portfolio/protests',
+            icon: 'fa-solid fa-gavel',
+            module: 'bills_portfolio',
+          },
+          {
+            key: 'NAV.BILLS_PORTFOLIO_SETTINGS',
+            route: '/bills-portfolio/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'bills_portfolio',
+          },
+        ],
+      },
+      {
+        key: 'NAV.COLLECTION_REMITTANCES',
+        icon: 'fa-solid fa-building-columns',
+        module: 'collection_remittances',
+        children: [
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_WORKBENCH',
+            route: '/collection-remittances',
+            icon: 'fa-solid fa-table-list',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_BATCHES',
+            route: '/collection-remittances/batches',
+            icon: 'fa-solid fa-layer-group',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_MANDATES',
+            route: '/collection-remittances/mandates',
+            icon: 'fa-solid fa-file-signature',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_CREDIT_LINES',
+            route: '/collection-remittances/credit-lines',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'collection_remittances',
+          },
+          {
+            key: 'NAV.COLLECTION_REMITTANCES_UNPAIDS',
+            route: '/collection-remittances/unpaids',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'collection_remittances',
+          },
+        ],
+      },
+      {
+        key: 'NAV.RC',
+        icon: 'fa-solid fa-sitemap',
+        module: 'responsibility_centers',
+        children: [
+          {
+            key: 'NAV.RC_CENTERS',
+            route: '/responsibility-centers',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'responsibility_centers',
+          },
+          {
+            key: 'NAV.RC_TRANSFERS',
+            route: '/responsibility-centers/transfers',
+            icon: 'fa-solid fa-right-left',
+            module: 'responsibility_centers',
+          },
+        ],
+      },
+      {
+        key: 'NAV.TP',
+        icon: 'fa-solid fa-scale-balanced',
+        module: 'transfer_pricing',
+        children: [
+          {
+            key: 'NAV.TP_AGREEMENTS',
+            route: '/transfer-pricing/agreements',
+            icon: 'fa-solid fa-file-contract',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_RUNS',
+            route: '/transfer-pricing/runs',
+            icon: 'fa-solid fa-calculator',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_MONITOR',
+            route: '/transfer-pricing/corridor-monitor',
+            icon: 'fa-solid fa-chart-simple',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_BENCHMARKS',
+            route: '/transfer-pricing/benchmarks',
+            icon: 'fa-solid fa-ranking-star',
+            module: 'transfer_pricing',
+          },
+          {
+            key: 'NAV.TP_DOSSIERS',
+            route: '/transfer-pricing/dossiers',
+            icon: 'fa-solid fa-folder-open',
+            module: 'transfer_pricing',
+          },
+        ],
+      },
+      {
+        key: 'NAV.CONS',
+        icon: 'fa-solid fa-diagram-project',
+        module: 'group_consolidation',
+        children: [
+          {
+            key: 'NAV.CONS_PERIMETERS',
+            route: '/group-consolidation/perimeters',
+            icon: 'fa-solid fa-sitemap',
+            module: 'group_consolidation',
+          },
+        ],
+      },
+      {
+        key: 'NAV.CORPORATE_INSURANCE',
+        icon: 'fa-solid fa-umbrella',
+        module: 'corporate_insurance',
+        children: [
+          {
+            key: 'NAV.CORPORATE_INSURANCE_DASHBOARD',
+            route: '/corporate-insurance',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_POLICIES',
+            route: '/corporate-insurance/policies',
+            icon: 'fa-solid fa-file-shield',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_PREMIUM_ADJUSTMENTS',
+            route: '/corporate-insurance/premium-adjustments',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'corporate_insurance',
+          },
+          {
+            key: 'NAV.CORPORATE_INSURANCE_CLAIMS',
+            route: '/corporate-insurance/claims',
+            icon: 'fa-solid fa-car-burst',
+            module: 'corporate_insurance',
+          },
+        ],
+      },
+      {
         key: 'NAV.SWISS_EBILL',
         icon: 'fa-solid fa-file-invoice',
         module: 'swiss_ebill',
@@ -2068,6 +2679,33 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.SUPCAT',
+        icon: 'fa-solid fa-boxes-stacked',
+        module: 'supplier_catalog',
+        children: [
+          { key: 'NAV.SUPCAT_CATALOG', route: '/supplier-catalog', icon: 'fa-solid fa-magnifying-glass', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_IMPORTS', route: '/supplier-catalog/imports', icon: 'fa-solid fa-file-import', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_DISCOUNTS', route: '/supplier-catalog/discounts', icon: 'fa-solid fa-percent', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_COMPARISON', route: '/supplier-catalog/comparison', icon: 'fa-solid fa-scale-balanced', module: 'supplier_catalog' },
+          { key: 'NAV.SUPCAT_PRICE_DIFFS', route: '/supplier-catalog/price-diffs', icon: 'fa-solid fa-triangle-exclamation', module: 'supplier_catalog' },
+        ],
+      },
+      {
+        key: 'NAV.UNIVERSITY',
+        icon: 'fa-solid fa-graduation-cap',
+        children: [
+          { key: 'NAV.UNIVERSITY_HOME', route: '/university', icon: 'fa-solid fa-gauge-high', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_PROGRAMS', route: '/university/programs', icon: 'fa-solid fa-book-open', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_CAREERS', route: '/university/careers', icon: 'fa-solid fa-user-graduate', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_TUITION', route: '/university/tuition', icon: 'fa-solid fa-file-invoice-dollar', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_STUDY_PLANS', route: '/university/study-plans', icon: 'fa-solid fa-list-check', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_EXAMS', route: '/university/exams', icon: 'fa-solid fa-pen-to-square', module: 'university_sis' },
+          { key: 'NAV.UNIVERSITY_BOOKLET', route: '/university/booklet', icon: 'fa-solid fa-address-book', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_MOBILITY', route: '/university/mobility', icon: 'fa-solid fa-earth-europe', module: 'university_sis_student' },
+          { key: 'NAV.UNIVERSITY_GRADUATION', route: '/university/graduation', icon: 'fa-solid fa-scroll', module: 'university_sis_student' },
+        ],
+      },
+      {
         key: 'NAV.EQUINE',
         icon: 'fa-solid fa-horse',
         module: 'equine',
@@ -2078,6 +2716,34 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           { key: 'NAV.EQUINE_REPRODUCTION', route: '/equine/reproduction', icon: 'fa-solid fa-snowflake', module: 'equine' },
           { key: 'NAV.EQUINE_STABLE', route: '/equine/stable', icon: 'fa-solid fa-warehouse', module: 'equine' },
           { key: 'NAV.EQUINE_BILLING', route: '/equine/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'equine' },
+        ],
+      },
+      {
+        key: 'NAV.PRIVATE_SECURITY',
+        icon: 'fa-solid fa-user-shield',
+        module: 'private_security_vigilance',
+        children: [
+          { key: 'NAV.PRIVATE_SECURITY_OPERATIONS', route: '/private-security', icon: 'fa-solid fa-tower-broadcast', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_GUARDS', route: '/private-security/guards', icon: 'fa-solid fa-id-card-clip', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_SHIFTS', route: '/private-security/shifts', icon: 'fa-solid fa-calendar-days', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_PATROLS', route: '/private-security/patrols', icon: 'fa-solid fa-route', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_ALARMS', route: '/private-security/alarms', icon: 'fa-solid fa-bell', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_CONTRACTS', route: '/private-security/contracts', icon: 'fa-solid fa-file-contract', module: 'private_security_vigilance' },
+          { key: 'NAV.PRIVATE_SECURITY_BILLING', route: '/private-security/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'private_security_billing' },
+        ],
+      },
+      {
+        key: 'NAV.MSP',
+        icon: 'fa-solid fa-network-wired',
+        module: 'msp',
+        children: [
+          { key: 'NAV.MSP_DASHBOARD', route: '/msp', icon: 'fa-solid fa-gauge-high', module: 'msp' },
+          { key: 'NAV.MSP_CONTRACTS', route: '/msp/contracts', icon: 'fa-solid fa-hourglass-half', module: 'msp' },
+          { key: 'NAV.MSP_SLA', route: '/msp/sla', icon: 'fa-solid fa-stopwatch', module: 'msp' },
+          { key: 'NAV.MSP_CLOUD', route: '/msp/cloud', icon: 'fa-solid fa-cloud', module: 'msp' },
+          { key: 'NAV.MSP_RECONCILIATION', route: '/msp/reconciliation', icon: 'fa-solid fa-scale-balanced', module: 'msp' },
+          { key: 'NAV.MSP_ASSETS', route: '/msp/assets', icon: 'fa-solid fa-server', module: 'msp' },
+          { key: 'NAV.MSP_RELEASE_NOTES', route: '/msp/release-notes', icon: 'fa-solid fa-bullhorn', module: 'msp' },
         ],
       },
       {
@@ -2106,6 +2772,147 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.RTI',
+        icon: 'fa-solid fa-boxes-stacked',
+        module: 'rti',
+        children: [
+          { key: 'NAV.RTI_DASHBOARD', route: '/rti/dashboard', icon: 'fa-solid fa-gauge', module: 'rti' },
+          { key: 'NAV.RTI_TYPES', route: '/rti/types', icon: 'fa-solid fa-list-check', module: 'rti' },
+          { key: 'NAV.RTI_UNITS', route: '/rti/units', icon: 'fa-solid fa-barcode', module: 'rti' },
+          { key: 'NAV.RTI_CUSTODY', route: '/rti/custody', icon: 'fa-solid fa-right-left', module: 'rti' },
+          { key: 'NAV.RTI_BALANCES', route: '/rti/balances', icon: 'fa-solid fa-scale-balanced', module: 'rti' },
+          { key: 'NAV.RTI_SANITATION', route: '/rti/sanitation', icon: 'fa-solid fa-shower', module: 'rti' },
+          { key: 'NAV.RTI_BILLING', route: '/rti/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'rti' },
+        ],
+      },
+      {
+        key: 'NAV.CONSIGNMENT',
+        icon: 'fa-solid fa-boxes-packing',
+        module: 'consignment_stock',
+        children: [
+          { key: 'NAV.CONSIGNMENT_DASHBOARD', route: '/consignment-stock/dashboard', icon: 'fa-solid fa-gauge', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_MONITOR', route: '/consignment-stock/monitor', icon: 'fa-solid fa-traffic-light', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_AGREEMENTS', route: '/consignment-stock/agreements', icon: 'fa-solid fa-handshake', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_PARTNER', route: '/consignment-stock/partner', icon: 'fa-solid fa-user-clock', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_REGISTER', route: '/consignment-stock/register', icon: 'fa-solid fa-book-open', module: 'consignment_stock' },
+          { key: 'NAV.CONSIGNMENT_VALUATION', route: '/consignment-stock/valuation', icon: 'fa-solid fa-scale-balanced', module: 'consignment_stock' },
+        ],
+      },
+      {
+        key: 'NAV.DOCK_SCHEDULING',
+        icon: 'fa-solid fa-truck-ramp-box',
+        module: 'dock_scheduling',
+        children: [
+          { key: 'NAV.DOCK_SCHEDULER', route: '/dock-scheduling/scheduler', icon: 'fa-solid fa-calendar-days', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_YARD', route: '/dock-scheduling/yard', icon: 'fa-solid fa-tower-observation', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_DWELL', route: '/dock-scheduling/dwell', icon: 'fa-solid fa-stopwatch', module: 'dock_scheduling' },
+          { key: 'NAV.DOCK_CONFIG', route: '/dock-scheduling/docks', icon: 'fa-solid fa-sliders', module: 'dock_scheduling' },
+        ],
+      },
+      {
+        key: 'NAV.CMMS',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'cmms',
+        children: [
+          { key: 'NAV.CMMS_DASHBOARD', route: '/cmms/dashboard', icon: 'fa-solid fa-chart-line', module: 'cmms' },
+          { key: 'NAV.CMMS_ASSETS', route: '/cmms/assets', icon: 'fa-solid fa-sitemap', module: 'cmms' },
+          { key: 'NAV.CMMS_PLANS', route: '/cmms/plans', icon: 'fa-solid fa-calendar-check', module: 'cmms' },
+          { key: 'NAV.CMMS_WORK_ORDERS', route: '/cmms/work-orders', icon: 'fa-solid fa-clipboard-list', module: 'cmms' },
+          { key: 'NAV.CMMS_SPARE_PARTS', route: '/cmms/spare-parts', icon: 'fa-solid fa-boxes-stacked', module: 'cmms' },
+        ],
+      },
+      {
+        key: 'NAV.EAM',
+        icon: 'fa-solid fa-industry',
+        module: 'industrial_eam',
+        children: [
+          { key: 'NAV.EAM_DASHBOARD', route: '/eam/dashboard', icon: 'fa-solid fa-gauge-high', module: 'industrial_eam' },
+          { key: 'NAV.EAM_ASSETS', route: '/eam/assets', icon: 'fa-solid fa-sitemap', module: 'industrial_eam' },
+          { key: 'NAV.EAM_PLANS', route: '/eam/plans', icon: 'fa-solid fa-calendar-check', module: 'industrial_eam' },
+          { key: 'NAV.EAM_WORK_ORDERS', route: '/eam/work-orders', icon: 'fa-solid fa-clipboard-list', module: 'industrial_eam' },
+          { key: 'NAV.EAM_CALENDAR', route: '/eam/calendar', icon: 'fa-solid fa-calendar-days', module: 'industrial_eam' },
+          { key: 'NAV.EAM_SPARES', route: '/eam/spares', icon: 'fa-solid fa-boxes-stacked', module: 'industrial_eam' },
+          { key: 'NAV.EAM_SAFETY_REGISTER', route: '/eam/safety-register', icon: 'fa-solid fa-shield-halved', module: 'industrial_eam' },
+        ],
+      },
+      {
+        key: 'NAV.MULTI_BRANCH',
+        icon: 'fa-solid fa-building-circle-check',
+        module: 'multi_branch',
+        children: [
+          { key: 'NAV.MULTI_BRANCH_BRANCHES', route: '/multi-branch/branches', icon: 'fa-solid fa-store', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_SEQUENCES', route: '/multi-branch/sequences', icon: 'fa-solid fa-list-ol', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_PRICE_LISTS', route: '/multi-branch/price-lists', icon: 'fa-solid fa-earth-europe', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_ART36', route: '/multi-branch/art36', icon: 'fa-solid fa-code-branch', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_ART36_SETTLEMENT', route: '/multi-branch/art36-settlement', icon: 'fa-solid fa-scale-unbalanced', module: 'multi_branch' },
+          { key: 'NAV.MULTI_BRANCH_PNL', route: '/multi-branch/pnl', icon: 'fa-solid fa-chart-column', module: 'multi_branch' },
+        ],
+      },
+      {
+        key: 'NAV.TAXPAY',
+        icon: 'fa-solid fa-file-invoice-dollar',
+        module: 'tax_payments',
+        children: [
+          { key: 'NAV.TAXPAY_F24', route: '/tax-payments/f24', icon: 'fa-solid fa-file-lines', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_RAVVEDIMENTO', route: '/tax-payments/ravvedimento', icon: 'fa-solid fa-calculator', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_CREDITS', route: '/tax-payments/credits', icon: 'fa-solid fa-piggy-bank', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_SWISS', route: '/tax-payments/swiss', icon: 'fa-solid fa-cross', module: 'tax_payments' },
+          { key: 'NAV.TAXPAY_PROFILE', route: '/tax-payments/profile', icon: 'fa-solid fa-id-card', module: 'tax_payments' },
+        ],
+      },
+      {
+        key: 'NAV.ADR',
+        icon: 'fa-solid fa-triangle-exclamation',
+        module: 'dangerous_goods',
+        children: [
+          { key: 'NAV.ADR_CATALOG', route: '/dangerous-goods/catalog', icon: 'fa-solid fa-book', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_SIMULATOR', route: '/dangerous-goods/simulator', icon: 'fa-solid fa-calculator', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_LEDGER', route: '/dangerous-goods/ledger', icon: 'fa-solid fa-envelope-circle-check', module: 'dangerous_goods' },
+          { key: 'NAV.ADR_EQUIPMENT', route: '/dangerous-goods/equipment', icon: 'fa-solid fa-truck', module: 'dangerous_goods' },
+        ],
+      },
+      {
+        key: 'NAV.PACKAGING',
+        icon: 'fa-solid fa-box-open',
+        module: 'packaging_compliance',
+        children: [
+          { key: 'NAV.PACKAGING_RETURNABLES', route: '/packaging/returnables', icon: 'fa-solid fa-pallet', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_DECLARATIONS', route: '/packaging/declarations', icon: 'fa-solid fa-file-signature', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_TARIFFS', route: '/packaging/tariffs', icon: 'fa-solid fa-table-list', module: 'packaging_compliance' },
+          { key: 'NAV.PACKAGING_CONTAINERS', route: '/packaging/containers', icon: 'fa-solid fa-boxes-stacked', module: 'packaging_compliance' },
+        ],
+      },
+      {
+        key: 'NAV.GRANTS',
+        icon: 'fa-solid fa-hand-holding-dollar',
+        module: 'grants',
+        children: [
+          { key: 'NAV.GRANTS_DASHBOARD', route: '/grants', icon: 'fa-solid fa-gauge-high', module: 'grants' },
+          { key: 'NAV.GRANTS_PROJECTS', route: '/grants/projects', icon: 'fa-solid fa-diagram-project', module: 'grants' },
+          { key: 'NAV.GRANTS_SIMULATOR', route: '/grants/simulator', icon: 'fa-solid fa-calculator', module: 'grants' },
+          { key: 'NAV.GRANTS_INSPECTOR', route: '/grants/inspector', icon: 'fa-solid fa-file-invoice', module: 'grants' },
+          { key: 'NAV.GRANTS_TIMESHEETS', route: '/grants/timesheets', icon: 'fa-solid fa-user-clock', module: 'grants' },
+        ],
+      },
+      {
+        key: 'NAV.PLUGINS',
+        icon: 'fa-solid fa-puzzle-piece',
+        module: 'plugins',
+        children: [
+          { key: 'NAV.PLUGINS_CATALOG', route: '/plugins', icon: 'fa-solid fa-store', module: 'plugins' },
+          { key: 'NAV.PLUGINS_INSTALLED', route: '/plugins/installed', icon: 'fa-solid fa-plug', module: 'plugins' },
+        ],
+      },
+      {
+        key: 'NAV.CUSTOM_FIELDS',
+        icon: 'fa-solid fa-sliders',
+        module: 'custom_fields',
+        children: [
+          { key: 'NAV.CUSTOM_FIELDS_BUILDER', route: '/custom-fields/builder', icon: 'fa-solid fa-table-list', module: 'custom_fields' },
+          { key: 'NAV.CUSTOM_FIELDS_TEMPLATES', route: '/custom-fields/print-templates', icon: 'fa-solid fa-file-pdf', module: 'custom_fields' },
+        ],
+      },
+      {
         key: 'NAV.NUTRITION',
         icon: 'fa-solid fa-apple-whole',
         module: 'nutrition',
@@ -2114,6 +2921,29 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           { key: 'NAV.NUTRITION_PATIENTS', route: '/nutrition/patients', icon: 'fa-solid fa-users', module: 'nutrition' },
           { key: 'NAV.NUTRITION_BILLING_PROFILE', route: '/nutrition/billing-profile', icon: 'fa-solid fa-file-invoice-dollar', module: 'nutrition' },
           { key: 'NAV.NUTRITION_PORTAL', route: '/nutrition/my', icon: 'fa-solid fa-mobile-screen', module: 'nutrition_patient' },
+        ],
+      },
+      {
+        key: 'NAV.TAX_ENGINE',
+        icon: 'fa-solid fa-scale-balanced',
+        module: 'tax_engine',
+        children: [
+          { key: 'NAV.TAX_ENGINE_CROSS_BORDER', route: '/tax-engine', icon: 'fa-solid fa-earth-europe', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_SIMULATOR', route: '/tax-engine/simulator', icon: 'fa-solid fa-magnifying-glass-chart', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_PRO_RATA', route: '/tax-engine/pro-rata', icon: 'fa-solid fa-scissors', module: 'tax_engine' },
+          { key: 'NAV.TAX_ENGINE_RATES', route: '/tax-engine/rates', icon: 'fa-solid fa-percent', module: 'tax_engine' },
+        ],
+      },
+      {
+        key: 'NAV.SURGERY_CLINIC',
+        icon: 'fa-solid fa-user-doctor',
+        module: 'surgery_clinic',
+        children: [
+          { key: 'NAV.SURGERY_DASHBOARD', route: '/surgery-clinic', icon: 'fa-solid fa-gauge-high', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_BOARD', route: '/surgery-clinic/board', icon: 'fa-solid fa-table-cells', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_FEES', route: '/surgery-clinic/fees', icon: 'fa-solid fa-scale-balanced', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_MASTER_DATA', route: '/surgery-clinic/master-data', icon: 'fa-solid fa-sliders', module: 'surgery_clinic' },
+          { key: 'NAV.SURGERY_DOCTOR_PORTAL', route: '/surgery-clinic/doctor-portal', icon: 'fa-solid fa-stethoscope', module: 'surgery_clinic_doctor' },
         ],
       },
       {
@@ -2349,6 +3179,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'sustainability',
         children: [
           {
+            key: 'NAV.SUSTAINABILITY_COCKPIT',
+            route: '/sustainability/cockpit',
+            icon: 'fa-solid fa-leaf',
+            module: 'sustainability',
+          },
+          {
             key: 'NAV.SUSTAINABILITY_INVENTORY',
             route: '/sustainability',
             icon: 'fa-solid fa-chart-pie',
@@ -2482,6 +3318,24 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-truck-fast',
             module: 'wms',
           },
+          {
+            key: 'NAV.WMS_INVENTORY_OPTIMIZATION',
+            route: '/wms/inventory-optimization',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.WMS_SCAN_TERMINAL',
+            route: '/wms/mobile-scanner',
+            icon: 'fa-solid fa-barcode',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_SCAN_CONSOLE',
+            route: '/wms/scanning-console',
+            icon: 'fa-solid fa-tower-broadcast',
+            module: 'wms',
+          },
         ],
       },
       {
@@ -2591,6 +3445,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/returns/credit-notes',
             icon: 'fa-solid fa-file-invoice-dollar',
             module: 'returns',
+          },
+          {
+            key: 'NAV.RMA_WORKBENCH',
+            route: '/returns/workbench',
+            icon: 'fa-solid fa-clipboard-check',
+            module: 'rma_engine',
+          },
+          {
+            key: 'NAV.RMA_ANALYTICS',
+            route: '/returns/analytics',
+            icon: 'fa-solid fa-chart-column',
+            module: 'rma_engine',
           },
         ],
       },
@@ -2889,6 +3755,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'plm',
           },
           {
+            key: 'NAV.PLM_DOCUMENTS',
+            route: '/plm/documents',
+            icon: 'fa-solid fa-folder-open',
+            module: 'plm',
+          },
+          {
             key: 'NAV.PLM_CAD_IMPORT',
             route: '/plm/cad-import',
             icon: 'fa-solid fa-cubes',
@@ -2924,6 +3796,25 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/pricing/commercial',
             icon: 'fa-solid fa-tags',
             module: 'pricing',
+          },
+        ],
+      },
+      {
+        key: 'NAV.FX_PRICING',
+        icon: 'fa-solid fa-money-bill-transfer',
+        module: 'fx_pricing',
+        children: [
+          {
+            key: 'NAV.FX_PRICING_LISTS',
+            route: '/fx-pricing/price-lists',
+            icon: 'fa-solid fa-list-ol',
+            module: 'fx_pricing',
+          },
+          {
+            key: 'NAV.FX_PRICING_PROFILES',
+            route: '/fx-pricing/rounding-profiles',
+            icon: 'fa-solid fa-ruler',
+            module: 'fx_pricing',
           },
         ],
       },
@@ -3005,6 +3896,36 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-triangle-exclamation',
             module: 'fleet',
           },
+          {
+            key: 'NAV.FLEET_FISCAL_REGISTRY',
+            route: '/fleet/registry',
+            icon: 'fa-solid fa-car-on',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_COMPLIANCE',
+            route: '/fleet/compliance',
+            icon: 'fa-solid fa-shield-halved',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_EXPENSES',
+            route: '/fleet/expenses',
+            icon: 'fa-solid fa-receipt',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_FRINGE',
+            route: '/fleet/fringe-benefit',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'fleet',
+          },
+          {
+            key: 'NAV.FLEET_FISCAL_POOL',
+            route: '/fleet/pool',
+            icon: 'fa-solid fa-calendar-days',
+            module: 'fleet',
+          },
         ],
       },
       {
@@ -3012,6 +3933,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-clipboard-check',
         module: 'quality',
         children: [
+          {
+            key: 'NAV.QUALITY_AREA10',
+            route: '/quality/area10',
+            icon: 'fa-solid fa-chart-pie',
+            module: 'quality',
+          },
           {
             key: 'NAV.QUALITY_KPIS',
             route: '/quality/kpis',
@@ -3053,6 +3980,103 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/quality/audits',
             icon: 'fa-solid fa-clipboard-check',
             module: 'quality',
+          },
+          {
+            key: 'NAV.QI_CONTROL_PLANS',
+            route: '/quality/control-plans',
+            icon: 'fa-solid fa-list-check',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_INSPECTIONS',
+            route: '/quality/inspections',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_SPC_CHARTS',
+            route: '/quality/spc-charts',
+            icon: 'fa-solid fa-chart-area',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_NCR_BOARD',
+            route: '/quality/ncrs',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_EIGHT_D',
+            route: '/quality/eight-d',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'quality',
+          },
+          {
+            key: 'NAV.QI_COPQ',
+            route: '/quality/copq',
+            icon: 'fa-solid fa-coins',
+            module: 'quality',
+          },
+        ],
+      },
+      {
+        key: 'NAV.QMC',
+        icon: 'fa-solid fa-screwdriver-wrench',
+        module: 'quality_maintenance',
+        children: [
+          {
+            key: 'NAV.QMC_OVERVIEW',
+            route: '/qmc',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSPECTION_PLANS',
+            route: '/qmc/inspection-plans',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSPECTIONS',
+            route: '/qmc/inspections',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_NCRS',
+            route: '/qmc/ncrs',
+            icon: 'fa-solid fa-triangle-exclamation',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_EIGHT_D',
+            route: '/qmc/eight-d',
+            icon: 'fa-solid fa-list-check',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_INSTRUMENTS',
+            route: '/qmc/instruments',
+            icon: 'fa-solid fa-ruler',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_ASSETS',
+            route: '/qmc/assets',
+            icon: 'fa-solid fa-industry',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_PLANS',
+            route: '/qmc/plans',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'quality_maintenance',
+          },
+          {
+            key: 'NAV.QMC_WORK_ORDERS',
+            route: '/qmc/work-orders',
+            icon: 'fa-solid fa-wrench',
+            module: 'quality_maintenance',
           },
         ],
       },
@@ -3193,6 +4217,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.JOBCOST',
+        icon: 'fa-solid fa-layer-group',
+        module: 'job_cost_allocation',
+        children: [
+          {
+            key: 'NAV.JOBCOST_POOLS',
+            route: '/job-cost-allocation/pools',
+            icon: 'fa-solid fa-sliders',
+            module: 'job_cost_allocation',
+          },
+          {
+            key: 'NAV.JOBCOST_SIMULATION',
+            route: '/job-cost-allocation/simulation',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'job_cost_allocation',
+          },
+          {
+            key: 'NAV.JOBCOST_STATEMENT',
+            route: '/job-cost-allocation/statement',
+            icon: 'fa-solid fa-table-list',
+            module: 'job_cost_allocation',
+          },
+        ],
+      },
+      {
         key: 'NAV.TALENT_LEARNING',
         icon: 'fa-solid fa-graduation-cap',
         module: 'talent_learning',
@@ -3291,6 +4340,62 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.OMNICHANNEL',
+        icon: 'fa-brands fa-whatsapp',
+        module: 'omnichannel',
+        children: [
+          {
+            key: 'NAV.OMNICHANNEL_INBOX',
+            route: '/omnichannel/inbox',
+            icon: 'fa-solid fa-inbox',
+            module: 'omnichannel',
+          },
+          {
+            key: 'NAV.OMNICHANNEL_SETTINGS',
+            route: '/settings/omnichannel',
+            icon: 'fa-solid fa-sliders',
+            module: 'omnichannel',
+          },
+        ],
+      },
+      {
+        key: 'NAV.COLLABORATION_WORKSPACE',
+        icon: 'fa-solid fa-people-arrows',
+        route: '/integrations/collaboration',
+        module: 'collaboration_personal',
+      },
+      {
+        key: 'NAV.VOICE_ASSISTANT',
+        icon: 'fa-solid fa-microphone-lines',
+        module: 'voice_assistant',
+        children: [
+          {
+            key: 'NAV.VOICE_ASSISTANT_CONSOLE',
+            route: '/voice-assistant/console',
+            icon: 'fa-solid fa-comment-dots',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_PICK',
+            route: '/voice-assistant/pick',
+            icon: 'fa-solid fa-boxes-packing',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_LOGS',
+            route: '/voice-assistant/logs',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'voice_assistant',
+          },
+          {
+            key: 'NAV.VOICE_ASSISTANT_SETTINGS',
+            route: '/voice-assistant/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'voice_assistant',
+          },
+        ],
+      },
+      {
         key: 'NAV.APPOINTMENTS',
         icon: 'fa-solid fa-calendar-check',
         route: '/appointments',
@@ -3377,6 +4482,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'PROJECT_TIMESHEETS.NAV_GROUP',
+        icon: 'fa-solid fa-business-time',
+        module: 'projects',
+        children: [
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_TIMESHEETS',
+            route: '/projects/timesheets',
+            icon: 'fa-solid fa-table-cells',
+            module: 'projects',
+          },
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_EXPENSES',
+            route: '/projects/expenses',
+            icon: 'fa-solid fa-receipt',
+            module: 'projects',
+          },
+          {
+            key: 'PROJECT_TIMESHEETS.NAV_APPROVALS',
+            route: '/projects/timesheets/approvals',
+            icon: 'fa-solid fa-user-check',
+            module: 'projects',
+          },
+        ],
+      },
+      {
         key: 'NAV.HELPDESK',
         icon: 'fa-solid fa-headset',
         module: 'service',
@@ -3450,6 +4580,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         children: [
           { key: 'NAV.DMS', route: '/dms', icon: 'fa-solid fa-folder-tree', module: 'documents' },
           {
+            key: 'NAV.DMS_EXPLORER',
+            route: '/dms/explorer',
+            icon: 'fa-solid fa-magnifying-glass',
+            module: 'documents',
+          },
+          {
             key: 'NAV.DMS_WORKFLOWS',
             route: '/dms/workflows',
             icon: 'fa-solid fa-stamp',
@@ -3462,6 +4598,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-file-signature',
         module: 'contracts',
         children: [
+          {
+            key: 'NAV.CLM_REPOSITORY',
+            route: '/clm',
+            icon: 'fa-solid fa-file-contract',
+            module: 'contracts',
+          },
+          {
+            key: 'NAV.CLM_CLAUSE_LIBRARY',
+            route: '/clm/clause-library',
+            icon: 'fa-solid fa-scale-balanced',
+            module: 'contracts',
+          },
           {
             key: 'NAV.CONTRACT_REGISTER',
             route: '/contract-register',
@@ -3612,6 +4760,55 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.ASSOC_FUNDRAISING_CATALOGS',
             route: '/associations/governance/fundraising-catalogs',
             icon: 'fa-solid fa-hand-holding-dollar',
+            module: 'associations',
+          },
+        ],
+      },
+      {
+        key: 'NAV.NONPROFIT',
+        icon: 'fa-solid fa-people-group',
+        module: 'associations',
+        children: [
+          {
+            key: 'NAV.NONPROFIT_DASHBOARD',
+            route: '/associations/nonprofit',
+            icon: 'fa-solid fa-gauge-high',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_MEMBERS',
+            route: '/associations/nonprofit/members',
+            icon: 'fa-solid fa-address-book',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_FEE_CAMPAIGN',
+            route: '/associations/nonprofit/fee-campaign',
+            icon: 'fa-solid fa-envelope-open-text',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_DONATIONS',
+            route: '/associations/nonprofit/donations',
+            icon: 'fa-solid fa-hand-holding-heart',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_FUNDS',
+            route: '/associations/nonprofit/funds',
+            icon: 'fa-solid fa-piggy-bank',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_CERTIFICATES',
+            route: '/associations/nonprofit/certificates',
+            icon: 'fa-solid fa-certificate',
+            module: 'associations',
+          },
+          {
+            key: 'NAV.NONPROFIT_STATEMENTS',
+            route: '/associations/nonprofit/statements',
+            icon: 'fa-solid fa-file-invoice-dollar',
             module: 'associations',
           },
         ],
@@ -3848,6 +5045,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'manufacturing',
           },
           {
+            key: 'NAV.IOT_ANDON',
+            route: '/manufacturing/iot-andon',
+            icon: 'fa-solid fa-tower-broadcast',
+            module: 'industrial_iot',
+          },
+          {
             key: 'NAV.MFG_PRODUCTION',
             route: '/manufacturing/production',
             icon: 'fa-solid fa-gears',
@@ -3893,6 +5096,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'MRP.NAV',
             route: '/manufacturing/mrp',
             icon: 'fa-solid fa-diagram-next',
+            module: 'manufacturing',
+          },
+          {
+            key: 'MPS.NAV',
+            route: '/manufacturing/mps',
+            icon: 'fa-solid fa-table-cells',
             module: 'manufacturing',
           },
         ],
@@ -3943,6 +5152,30 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.RETAIL_CASHIER',
             route: '/retail/cashier',
             icon: 'fa-solid fa-cash-register',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_REGISTER',
+            route: '/retail/register',
+            icon: 'fa-solid fa-cash-register',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_SESSIONS',
+            route: '/retail/sessions',
+            icon: 'fa-solid fa-clock-rotate-left',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_TERMINALS',
+            route: '/retail/terminals',
+            icon: 'fa-solid fa-display',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_OMNICHANNEL',
+            route: '/retail/omnichannel',
+            icon: 'fa-solid fa-diagram-project',
             module: 'fiscal_retail',
           },
           {
@@ -4065,6 +5298,22 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
     key: 'NAV.SECTION_SYSTEM',
     items: [
       {
+        key: 'NAV.PRINT_DESIGNER',
+        icon: 'fa-solid fa-print',
+        children: [
+          {
+            key: 'NAV.PRINT_DESIGNER_TEMPLATES',
+            route: '/print-designer/templates',
+            icon: 'fa-solid fa-file-lines',
+          },
+          {
+            key: 'NAV.PRINT_DESIGNER_LETTERHEADS',
+            route: '/print-designer/letterheads',
+            icon: 'fa-solid fa-stamp',
+          },
+        ],
+      },
+      {
         key: 'NAV.OBSERVABILITY',
         icon: 'fa-solid fa-heart-pulse',
         children: [
@@ -4072,6 +5321,24 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.CONNECTOR_STATUS',
             route: '/observability/connectors',
             icon: 'fa-solid fa-plug-circle-check',
+          },
+          {
+            key: 'NAV.OBSERVABILITY_SIGNALS',
+            route: '/observability/signals',
+            icon: 'fa-solid fa-chart-line',
+            platformAdmin: true,
+          },
+          {
+            key: 'NAV.OBSERVABILITY_EXPLORER',
+            route: '/observability/explorer',
+            icon: 'fa-solid fa-magnifying-glass-chart',
+            platformAdmin: true,
+          },
+          {
+            key: 'NAV.OBSERVABILITY_ALERTING',
+            route: '/observability/alerting',
+            icon: 'fa-solid fa-bell',
+            platformAdmin: true,
           },
           {
             key: 'NAV.OBSERVABILITY_PROFILER',
@@ -4179,6 +5446,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.I18N_CUSTOMIZER',
+            route: '/settings/terminology',
+            icon: 'fa-solid fa-language',
+            module: 'system',
+          },
+          {
             key: 'NAV.PRIVACY_COMPLIANCE',
             route: '/settings/privacy/compliance',
             icon: 'fa-solid fa-user-shield',
@@ -4191,16 +5464,39 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.SANDBOX_ADMIN',
+            route: '/settings/sandbox',
+            icon: 'fa-solid fa-flask-vial',
+            module: 'sandbox_admin',
+          },
+          {
             key: 'NAV.AUDIT_TRAIL',
             route: '/security/audit-trail',
             icon: 'fa-solid fa-fingerprint',
             module: 'audit_trail',
           },
           {
+            key: 'SIEM.NAV.MY_SESSIONS',
+            route: '/security/sessions',
+            icon: 'fa-solid fa-laptop-code',
+          },
+          {
+            key: 'SIEM.NAV.CONSOLE',
+            route: '/security/siem',
+            icon: 'fa-solid fa-user-shield',
+            module: 'siem',
+          },
+          {
             key: 'settings.audit.nav',
             route: '/settings/audit',
             icon: 'fa-solid fa-link',
             module: 'audit_trail',
+          },
+          {
+            key: 'NAV.AI_GOVERNANCE',
+            route: '/ai-governance',
+            icon: 'fa-solid fa-user-shield',
+            module: 'ai_governance',
           },
           {
             key: 'DATA_SOVEREIGNTY.NAV',
@@ -4213,6 +5509,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/settings/ai',
             icon: 'fa-solid fa-robot',
             module: 'system',
+          },
+          {
+            key: 'AI_ORCH.NAV',
+            route: '/settings/ai-orchestrator',
+            icon: 'fa-solid fa-route',
+            module: 'ai_orchestrator',
           },
           {
             key: 'settings.localization.nav',

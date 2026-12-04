@@ -21,6 +21,7 @@ import {
 import { ForeignVatSplitBadgeComponent } from '../../foreign-vat-refund/foreign-vat-split-badge.component';
 import { SelfInvoiceClassificationBadgeComponent } from '../../esterometro/self-invoice-classification-badge.component';
 import { SupplierInvoiceDetailStore } from './supplier-invoice-detail.store';
+import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
 
 /**
  * Standalone page of a supplier invoice (`/purchases/invoices/:id`): fiscal header (VAT, withholding tax, stamp duty),
@@ -31,6 +32,7 @@ import { SupplierInvoiceDetailStore } from './supplier-invoice-detail.store';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [SupplierInvoiceDetailStore],
   imports: [
+    EntityDossierComponent,
     DateFormatPipe,
     DecimalPipe,
     DocumentFlowDrawerComponent,
@@ -294,6 +296,11 @@ import { SupplierInvoiceDetailStore } from './supplier-invoice-detail.store';
             } @else {
               <nz-empty [nzNotFoundContent]="'srm.invoice.noApprovalSteps' | translate" />
             }
+          </nz-tab>
+          <nz-tab [nzTitle]="'dmsDossier.tab' | translate">
+            <ng-template nzTabContent>
+              <app-entity-dossier entityType="supplier_invoice" [entityId]="invoice.id" />
+            </ng-template>
           </nz-tab>
         </nz-tabs>
       }

@@ -1,0 +1,430 @@
+import { vi } from 'vitest';
+import {
+  QmcAlert,
+  QmcEightD,
+  QmcInspection,
+  QmcInspectionPlan,
+  QmcInspectionResult,
+  QmcInstrumentStatus,
+  QmcMaintenancePlan,
+  QmcNcr,
+  QmcOverview,
+  QmcPage,
+  QmcPlantAsset,
+  QmcWorkOrder,
+} from '@core';
+
+/** Fixtures and helpers shared by the specs of the quality-maintenance feature (no dictionary keys of their own). */
+
+export const pageMeta = { current_page: 1, per_page: 25, total: 2, last_page: 1 };
+
+export function pageOf<T>(items: T[]): QmcPage<T> {
+  return { items, meta: { ...pageMeta, total: items.length } };
+}
+
+export function translateSpy() {
+  return {
+    instant: vi.fn().mockImplementation((key: string) => key),
+    translate: vi.fn().mockImplementation((key: string) => key),
+  };
+}
+
+export function overview(patch: Partial<QmcOverview> = {}): QmcOverview {
+  return {
+    qms: {
+      period: { from: '2027-01-01', to: '2027-01-31' },
+      inspections_completed: 10,
+      fpy_pct: 92.5,
+      pass_rate_pct: 95,
+      fail_rate_pct: 5,
+      open_ncr_by_severity: { minor: 1, major: 2, critical: 1 },
+      overdue_capa_8d: 3,
+      overdue_capa_8d_breakdown: { capa_actions: 1, eight_d_reports: 1, eight_d_actions: 1 },
+      copq: { actual_cost: 100, estimated_open_cost: 50, total: 150 },
+      instruments_due_soon: 1,
+      instruments_overdue: 2,
+      instruments_out_of_service: 0,
+    },
+    cmms: {
+      period: { from: '2027-01-01', to: '2027-01-31' },
+      asset_count: 12,
+      failures: 4,
+      mtbf_hours: 120.5,
+      mttr_hours: 3.2,
+      availability_pct: 97.1,
+      pm_compliance_pct: 88,
+      open_breakdown_wo: 1,
+      total_downtime_hours: 12,
+      total_maintenance_cost: 5000,
+    },
+    alerts: [alert()],
+    ...patch,
+  };
+}
+
+export function alert(patch: Partial<QmcAlert> = {}): QmcAlert {
+  return {
+    type: 'calibration_overdue',
+    severity: 'high',
+    label_key: 'QMC.ALERT.calibration_overdue',
+    reference_id: 'i-1',
+    reference_label: 'CAL-1',
+    due_date: '2027-01-10',
+    ...patch,
+  };
+}
+
+export function inspectionPlan(
+  id = 'p-1',
+  patch: Partial<QmcInspectionPlan> = {},
+): QmcInspectionPlan {
+  return {
+    id,
+    code: 'IP-1',
+    name: 'Incoming shafts',
+    revision: 1,
+    status: 'draft',
+    scope: 'incoming',
+    item_id: null,
+    item_category: null,
+    production_order_id: null,
+    production_order_reference: null,
+    standards: { iso_9001: true, iatf_16949: false, gmp: false },
+    sampling_method: 'full',
+    aql_level: null,
+    sample_size: null,
+    description: null,
+    is_active: true,
+    previous_revision_id: null,
+    items_count: 1,
+    items: [
+      {
+        id: 'pi-1',
+        characteristic_code: 'DIA',
+        name: 'Diameter',
+        inspection_type: 'quantitative',
+        unit: 'mm',
+        nominal: 10,
+        lsl: 9.5,
+        usl: 10.5,
+        warning_margin_pct: 10,
+        severity: 'major',
+        instrument_type: 'caliper',
+        is_mandatory: true,
+        sort_order: 0,
+        max_defects: null,
+        notes: null,
+      },
+    ],
+    created_at: '2027-01-01T00:00:00+00:00',
+    ...patch,
+  };
+}
+
+export function inspectionResult(
+  code: string,
+  patch: Partial<QmcInspectionResult> = {},
+): QmcInspectionResult {
+  return {
+    id: `r-${code}`,
+    plan_item_id: null,
+    characteristic_code: code,
+    name: code,
+    inspection_type: 'quantitative',
+    unit: 'mm',
+    nominal: 10,
+    lsl: 9.5,
+    usl: 10.5,
+    warning_margin_pct: 10,
+    severity: 'major',
+    is_mandatory: true,
+    max_defects: null,
+    sort_order: 0,
+    measured_value: null,
+    defect_count: null,
+    qualitative_result: null,
+    outcome: null,
+    instrument_id: null,
+    measured_at: null,
+    notes: null,
+    ...patch,
+  };
+}
+
+export function inspection(id = 'ins-1', patch: Partial<QmcInspection> = {}): QmcInspection {
+  return {
+    id,
+    number: 'INS-0001',
+    plan_id: 'p-1',
+    plan_code: 'IP-1',
+    plan_name: 'Incoming shafts',
+    plan_revision: 1,
+    type: 'incoming',
+    status: 'in_progress',
+    computed_status: null,
+    lot_number: 'L1',
+    serial_number: null,
+    reference_type: null,
+    reference_id: null,
+    reference_label: null,
+    inspector_id: null,
+    instrument_id: null,
+    inspected_at: null,
+    quantity_inspected: 10,
+    quantity_rejected: null,
+    disposition_notes: null,
+    overridden_by: null,
+    auto_ncr: true,
+    ncr_id: null,
+    completed_at: null,
+    completed_by: null,
+    created_at: '2027-01-01T00:00:00+00:00',
+    results: [
+      inspectionResult('DIA'),
+      inspectionResult('VIS', {
+        inspection_type: 'qualitative',
+        lsl: null,
+        usl: null,
+        nominal: null,
+        unit: null,
+        severity: 'minor',
+      }),
+      inspectionResult('BUR', {
+        inspection_type: 'attribute',
+        lsl: null,
+        usl: null,
+        nominal: null,
+        unit: null,
+        max_defects: 1,
+        severity: 'minor',
+      }),
+    ],
+    ...patch,
+  };
+}
+
+export function ncr(id = 'n-1', patch: Partial<QmcNcr> = {}): QmcNcr {
+  return {
+    id,
+    number: 'NCR-0001',
+    title: 'Burrs on shafts',
+    description: null,
+    source: 'internal',
+    severity: 'major',
+    status: 'open',
+    effective_status: 'open',
+    extended_status: 'open',
+    detected_at: '2027-01-05',
+    detected_by: null,
+    owner_id: null,
+    containment_action: null,
+    root_cause: null,
+    closed_at: null,
+    closure_notes: null,
+    product_id: null,
+    lot_number: 'L1',
+    quantity_affected: 10,
+    quantity_defective: 2,
+    defect_code: null,
+    containment_disposition: null,
+    containment_applied_at: null,
+    estimated_cost: 100,
+    actual_cost: 0,
+    due_date: '2027-02-01',
+    is_overdue: false,
+    inspection_id: null,
+    inspection_number: null,
+    capa_actions: [],
+    eight_d_reports: [],
+    ...patch,
+  };
+}
+
+export function eightD(id = 'd-1', patch: Partial<QmcEightD> = {}): QmcEightD {
+  return {
+    id,
+    number: '8D-0001',
+    title: 'Burrs recurring',
+    origin: 'ncr',
+    kind: 'corrective',
+    current_discipline: 4,
+    status: 'in_progress',
+    leader_id: null,
+    target_date: '2027-03-01',
+    is_overdue: false,
+    d1_team: { leader_id: null, members: [] },
+    d2_problem: null,
+    d3_containment: null,
+    d4_root_cause: null,
+    d5_notes: null,
+    d6_notes: null,
+    d7_prevention: null,
+    d8_closure: null,
+    effectiveness_verified_at: null,
+    effectiveness_result: null,
+    effectiveness_notes: null,
+    opened_by: null,
+    closed_at: null,
+    cancelled_at: null,
+    cancel_reason: null,
+    created_at: '2027-01-06T00:00:00+00:00',
+    actions_count: 0,
+    actions: [],
+    ncrs: [],
+    ...patch,
+  };
+}
+
+export function instrumentStatus(
+  id = 'i-1',
+  patch: Partial<QmcInstrumentStatus> = {},
+): QmcInstrumentStatus {
+  return {
+    id,
+    code: 'CAL-1',
+    name: 'Micrometer',
+    serial_number: null,
+    location: 'Lab',
+    instrument_status: 'active',
+    calibration_status: 'overdue',
+    days_to_due: -4,
+    calibration_interval_days: 180,
+    last_calibrated_on: '2026-06-01',
+    next_due_on: '2026-12-01',
+    ...patch,
+  };
+}
+
+export function asset(id = 'a-1', patch: Partial<QmcPlantAsset> = {}): QmcPlantAsset {
+  return {
+    asset_id: id,
+    code: 'PRESS-1',
+    name: 'Press line',
+    serial_number: null,
+    parent_asset_id: null,
+    asset_status: 'active',
+    has_profile: true,
+    criticality: 'high',
+    operational_status: 'operational',
+    node_type: 'line',
+    manufacturer: null,
+    model: null,
+    operating_hours: 120,
+    cycle_count: 4000,
+    hours_meter_code: 'hours',
+    cycles_meter_code: 'cycles',
+    spare_parts: [],
+    technical_specs: {},
+    open_work_orders: 1,
+    ...patch,
+  };
+}
+
+export function maintenancePlan(
+  id = 'mp-1',
+  patch: Partial<QmcMaintenancePlan> = {},
+): QmcMaintenancePlan {
+  return {
+    id,
+    plan_code: 'PM-1',
+    name: 'Monthly lubrication',
+    asset_id: 'a-1',
+    asset_code: 'PRESS-1',
+    asset_name: 'Press line',
+    maintenance_type: 'preventive',
+    strategy: 'preventive',
+    trigger_type: 'time',
+    recurrence_unit: 'monthly',
+    recurrence_interval: 1,
+    frequency_days: 30,
+    lead_time_days: 3,
+    meter_code: null,
+    meter_interval_units: null,
+    last_meter_reading: null,
+    next_due_meter: null,
+    current_meter: null,
+    last_executed_date: null,
+    next_due_date: '2027-02-01',
+    days_to_due: 5,
+    is_due: false,
+    due_reason: null,
+    has_open_work_order: false,
+    estimated_duration_hours: 2,
+    estimated_cost: 50,
+    is_active: true,
+    checklist: [{ title: 'Lubricate bearings', required: true, sort: 0 }],
+    safety_instructions: null,
+    loto_required: true,
+    required_skills: ['mechanic'],
+    ...patch,
+  };
+}
+
+export function workOrder(id = 'wo-1', patch: Partial<QmcWorkOrder> = {}): QmcWorkOrder {
+  return {
+    id,
+    work_order_number: 'WO-0001',
+    kind: 'breakdown',
+    status: 'in_progress',
+    base_status: 'in_progress',
+    maintenance_type: 'emergency',
+    priority: 'high',
+    title: 'Press jammed',
+    asset_id: 'a-1',
+    asset: { id: 'a-1', code: 'PRESS-1', name: 'Press line' },
+    plan_id: null,
+    scheduled_date: '2027-01-20',
+    is_overdue: false,
+    started_at: null,
+    completed_at: null,
+    assigned_technician_id: null,
+    technicians: [],
+    problem_description: 'Jam',
+    resolution_notes: null,
+    failure_code: null,
+    symptom: null,
+    cause: null,
+    remedy: null,
+    ncr_id: null,
+    condition_rule_id: null,
+    stops_asset: true,
+    waiting_parts_since: null,
+    verified_by: null,
+    verified_at: null,
+    is_locked: false,
+    downtime_hours: 0,
+    manual_downtime_minutes: 0,
+    estimated_cost: 0,
+    labor_cost: 0,
+    parts_cost: 0,
+    external_service_cost: 0,
+    total_cost: 0,
+    tasks_total: 2,
+    tasks_done: 1,
+    required_tasks_pending: 1,
+    tasks: [
+      {
+        id: 't-1',
+        title: 'Isolate',
+        is_required: true,
+        is_done: true,
+        done_by: null,
+        done_at: null,
+        notes: null,
+        sort_order: 0,
+      },
+      {
+        id: 't-2',
+        title: 'Clear the jam',
+        is_required: true,
+        is_done: false,
+        done_by: null,
+        done_at: null,
+        notes: null,
+        sort_order: 1,
+      },
+    ],
+    parts: [],
+    ...patch,
+  };
+}

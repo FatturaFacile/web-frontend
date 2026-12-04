@@ -79,6 +79,12 @@ export const PROCUREMENT_ROUTES: Routes = [
       import('./blanket-balance.component').then((m) => m.BlanketBalanceComponent),
   },
   {
+    path: 'goods-receiving',
+    data: { breadcrumb: 'NAV.GOODS_RECEIVING', title: 'GR.LIST.TITLE' },
+    loadChildren: () =>
+      import('../goods-receiving/goods-receiving.routes').then((m) => m.GOODS_RECEIVING_ROUTES),
+  },
+  {
     path: 'overdue-orders',
     data: { breadcrumb: 'purchases.overdue.title', title: 'purchases.overdue.title' },
     loadComponent: () =>
@@ -171,6 +177,46 @@ export const PROCUREMENT_ROUTES: Routes = [
         loadComponent: () =>
           import('./srm/supplier-scorecards-page.component').then(
             (m) => m.SupplierScorecardsPageComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'supplier-master',
+    data: {
+      breadcrumb: 'NAV.SUPPLIER_MASTER',
+      title: 'PAGE_TITLE.SUPPLIER_MASTER',
+    },
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        data: { breadcrumb: 'NAV.SUPPLIER_MASTER', title: 'PAGE_TITLE.SUPPLIER_MASTER' },
+        loadComponent: () =>
+          import('./supplier-master/supplier-registry-page.component').then(
+            (m) => m.SupplierRegistryPageComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        data: {
+          breadcrumb: 'NAV.SUPPLIER_MASTER_SETTINGS',
+          title: 'PAGE_TITLE.SUPPLIER_MASTER_SETTINGS',
+        },
+        loadComponent: () =>
+          import('./supplier-master/supplier-master-settings-page.component').then(
+            (m) => m.SupplierMasterSettingsPageComponent,
+          ),
+      },
+      {
+        path: ':id',
+        data: {
+          breadcrumb: 'PAGE_TITLE.SUPPLIER_MASTER_DETAIL',
+          title: 'PAGE_TITLE.SUPPLIER_MASTER_DETAIL',
+        },
+        loadComponent: () =>
+          import('./supplier-master/supplier-detail-page.component').then(
+            (m) => m.SupplierDetailPageComponent,
           ),
       },
     ],

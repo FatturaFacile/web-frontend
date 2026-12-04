@@ -39,6 +39,7 @@ import {
 } from '@core';
 import { BaseTableComponent, IconActionDirective, ModalActionsDirective, MoneyPipe, PageHeaderComponent, TableColumnDef, TranslatePipe } from '@shared';
 import { endsNotBefore, revalidateOnStartChange } from '@shared/utils/date-validators';
+import { OmnichannelSendActionComponent } from '../../../omnichannel/components/omnichannel-send-action.component';
 
 /** Filters of the legacy invoicing lists (on top of the grid ones). */
 type StatusFilterParams = QueryFilterParams & { status?: string };
@@ -71,6 +72,7 @@ const DDT_STATUS_KEYS: Readonly<Record<string, string>> = {
   selector: 'app-sales-orders',
   styleUrl: './sales-orders.component.scss',
   imports: [
+    OmnichannelSendActionComponent,
     BaseTableComponent,
     ModalActionsDirective,
     IconActionDirective,

@@ -1,0 +1,176 @@
+<div class="p-6 space-y-4">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ 'TAX_ENGINE.TITLE' | translate }}</h1>
+      <p class="text-sm text-gray-500">{{ 'TAX_ENGINE.SUBTITLE' | translate }}</p>
+    </div>
+  </div>
+
+  <nz-tabs>
+    <nz-tab [nzTitle]="'TAX_ENGINE.TAB.JURISDICTIONS' | translate">
+      <nz-table #jurisdictionTable [nzData]="jurisdictions()" [nzLoading]="loading()" nzSize="small">
+        <thead>
+          <tr>
+            <th>{{ 'TAX_ENGINE.FIELD.COUNTRY_CODE' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.CURRENCY' | translate }}</th>
+            <th>OSS / IOSS</th>
+            <th>Peppol Scheme</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (j of jurisdictionTable.data; track j.id) {
+            <tr>
+              <td>
+                <strong>{{ j.country_code }}</strong>
+              </td>
+              <td>{{ j.currency_code }}</td>
+              <td>
+                @if (j.oss_supported) {
+                  <nz-tag nzColor="blue">OSS</nz-tag>
+                }
+                @if (j.ioss_supported) {
+                  <nz-tag nzColor="cyan">IOSS</nz-tag>
+                }
+              </td>
+              <td>{{ j.peppol_scheme_id ?? '-' }}</td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'TAX_ENGINE.TAB.RULES_MATRIX' | translate">
+      <nz-table #rulesTable [nzData]="rulesMatrix()" [nzLoading]="loading()" nzSize="small">
+        <thead>
+          <tr>
+            <th>{{ 'TAX_ENGINE.FIELD.SELLER_COUNTRY' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.BUYER_COUNTRY' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.BUYER_TYPE' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.REGIME' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.UNCL5305' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.NATURA_IVA' | translate }}</th>
+            <th>{{ 'TAX_ENGINE.FIELD.VATEX_CODE' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (rule of rulesTable.data; track rule.id) {
+            <tr>
+              <td>{{ rule.seller_country }}</td>
+              <td>{{ rule.buyer_country ?? rule.buyer_country_group ?? '*' }}</td>
+              <td>{{ rule.buyer_type }}</td>
+              <td>
+                <nz-tag nzColor="geekblue">{{ 'TAX_ENGINE.REGIME.' + rule.regime | translate }}</nz-tag>
+              </td>
+              <td>{{ rule.uncl5305_category_code }}</td>
+              <td>{{ rule.natura_iva_code ?? '-' }}</td>
+              <td>{{ rule.vatex_code ?? '-' }}</td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'TAX_ENGINE.TAB.PREVIEW' | translate">
+      <nz-card>
+        <form nz-form [formGroup]="simulatorForm" (ngSubmit)="resolvePreview()" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <nz-form-item>
+            <nz-form-label nzFor="seller-country">{{ 'TAX_ENGINE.FIELD.SELLER_COUNTRY' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input id="seller-country" formControlName="seller_country" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzFor="buyer-country">{{ 'TAX_ENGINE.FIELD.BUYER_COUNTRY' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input id="buyer-country" formControlName="buyer_country" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzFor="buyer-type">{{ 'TAX_ENGINE.FIELD.BUYER_TYPE' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-select nzId="buyer-type" formControlName="buyer_type">
+                <nz-option nzValue="B2B" nzLabel="B2B" />
+                <nz-option nzValue="B2C" nzLabel="B2C" />
+                <nz-option nzValue="PA" nzLabel="PA" />
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzFor="supply-date">{{ 'TAX_ENGINE.FIELD.SUPPLY_DATE' | translate }}</nz-form-label>
+            <nz-form-control>
+              <nz-date-picker nzId="supply-date" formControlName="supply_date" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <nz-form-item>
+            <nz-form-label nzFor="vat-number">{{ 'TAX_ENGINE.FIELD.VAT_NUMBER' | translate }}</nz-form-label>
+            <nz-form-control>
+              <input nz-input id="vat-number" formControlName="buyer_vat_number" />
+            </nz-form-control>
+          </nz-form-item>
+
+          <div class="flex items-end">
+            <button nz-button nzType="primary" type="submit">
+              {{ 'TAX_ENGINE.BTN.RESOLVE_TAX' | translate }}
+            </button>
+          </div>
+        </form>
+
+        @if (resolutionResult(); as res) {
+          <div class="mt-6 p-4 border rounded bg-gray-50 space-y-2">
+            <div>
+              <strong>{{ 'TAX_ENGINE.FIELD.REGIME' | translate }}:</strong>
+              <nz-tag nzColor="green">{{ res.regime_label_key | translate }}</nz-tag>
+              @if (res.en16931_compliant) {
+                <nz-tag nzColor="blue">{{ 'TAX_ENGINE.STATUS.PEPPOL_COMPLIANT' | translate }}</nz-tag>
+              }
+            </div>
+            <div>
+              <strong>{{ 'TAX_ENGINE.FIELD.RATE_PERCENTAGE' | translate }}:</strong>
+              {{ res.rate_percentage | number: '1.2-2' }}%
+            </div>
+            <div>
+              <strong>{{ 'TAX_ENGINE.FIELD.UNCL5305' | translate }}:</strong>
+              {{ res.uncl5305_category_code }}
+              @if (res.vatex_code) {
+                ({{ res.vatex_code }})
+              }
+            </div>
+          </div>
+        }
+      </nz-card>
+    </nz-tab>
+
+    <nz-tab [nzTitle]="'TAX_ENGINE.TAB.REPORTS' | translate">
+      @if (periodicSummary(); as summary) {
+        <nz-table #vidaTable [nzData]="summary.vida_drr_submissions" nzSize="small">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>{{ 'TAX_ENGINE.FIELD.SUPPLY_DATE' | translate }}</th>
+              <th>{{ 'TAX_ENGINE.FIELD.BUYER_COUNTRY' | translate }}</th>
+              <th>{{ 'TAX_ENGINE.FIELD.REGIME' | translate }}</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sub of vidaTable.data; track sub.id) {
+              <tr>
+                <td>{{ sub.invoice_number }}</td>
+                <td>{{ sub.supply_date | date: 'yyyy-MM-dd' }}</td>
+                <td>{{ sub.buyer_country }}</td>
+                <td>{{ sub.regime }}</td>
+                <td>
+                  <nz-tag nzColor="green">{{ sub.status }}</nz-tag>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      }
+    </nz-tab>
+  </nz-tabs>
+</div>

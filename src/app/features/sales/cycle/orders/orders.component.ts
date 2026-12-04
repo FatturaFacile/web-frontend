@@ -33,6 +33,9 @@ import {
   PageHeaderComponent,
   TableColumnDef,
   TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { FxMarginGuardPanelComponent } from '../../../fx-pricing/fx-pricing-margin-guard-panel.component';
+import { FxPricingGuardStore } from '../../../fx-pricing/fx-pricing.stores';
+import { documentRefreshKey } from '../../../fx-pricing/fx-pricing.util';
 import { DocumentMarginGuardComponent } from '../../../pricing/document-margin-guard.component';
 import { CycleOrdersFacade } from '../cycle.facades';
 import { DeliveryNoteFormModalComponent, DeliveryNoteSource } from '../shared/delivery-note-form-modal.component';
@@ -53,6 +56,7 @@ const FULFILLABLE = ['confirmed', 'approved', 'in_production', 'shipped'];
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     DocumentMarginGuardComponent,
+    FxMarginGuardPanelComponent,
     ModalActionsDirective,
     IconActionDirective,
     DatePipe,
@@ -77,7 +81,7 @@ const FULFILLABLE = ['confirmed', 'approved', 'in_production', 'shipped'];
     DocumentLinesViewComponent,
     OrderBillingModalComponent,
   ],
-  providers: [CycleOrdersFacade],
+  providers: [CycleOrdersFacade, FxPricingGuardStore],
   templateUrl: './orders.component.html',
 })
 export class CycleOrdersComponent {
@@ -108,6 +112,9 @@ export class CycleOrdersComponent {
   protected readonly cancelOpen = signal(false);
   protected readonly working = signal(false);
   protected readonly marginBlocked = signal(false);
+  /** FX margin protection of the order on screen: its confirmation stays disabled while a line below the minimum margin waits for a manager. */
+  protected readonly guard = inject(FxPricingGuardStore);
+  protected readonly refreshKey = documentRefreshKey;
   protected readonly availability = signal<OrderAvailability | null>(null);
   protected cancelReason = '';
   protected warehouseId: string | null = null;
@@ -145,6 +152,9 @@ export class CycleOrdersComponent {
   }
 
   protected view(order: CoreOrder): void {
+    if (this.selected()?.id !== order.id) {
+      this.guard.clear();
+    }
     this.selected.set(order);
     this.availability.set(null);
     this.drawerOpen.set(true);
@@ -264,6 +274,10 @@ export class CycleOrdersComponent {
       },
       error: (err: unknown) => {
         this.working.set(false);
+        if (this.guard.handleRefusal(err)) {
+          this.message.error(this.i18n.translate('FXP.ERR.margin_below_minimum'));
+          return;
+        }
         const text = apiErrorText(err);
         if (text) {
           this.message.error(text);

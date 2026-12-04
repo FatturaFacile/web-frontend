@@ -239,7 +239,7 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           }
           // The shared remote API may predate the i18n dictionary endpoint: the shell refuses an empty dictionary and never boots,
           // so serve a minimal one instead of the 404 (the audit checks the layout, not the translation catalogue).
-          if (status === 404 && url.includes('/api/v1/i18n/dictionary')) {
+          if (status === 404 && url.includes('/api/v1/i18n/bundles/')) {
             await route.fulfill({
               status: 200,
               contentType: 'application/json',

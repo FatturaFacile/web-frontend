@@ -18,7 +18,7 @@ function answer(request: TestRequest, calls: Call[]): void {
   const { method, url, body } = request.request;
   calls.push({ method, url, body });
 
-  if (url.includes('/i18n/dictionary')) {
+  if (url.includes('/i18n/bundles/')) {
     request.flush({ translations: {} });
   } else if (method === 'GET' && url.includes('/gantt')) {
     request.flush({ data: ganttPayload() });
@@ -213,5 +213,22 @@ describe('ProjectWorkspaceComponent', () => {
 
     expect(element.querySelector('[data-testid="ws-preview"]')).toBeNull();
     expect(calls.length).toBe(before);
+  });
+
+  it('organises the workspace in WBS, dependencies, financial and baselines tabs', async () => {
+    const { element } = await render();
+
+    expect(element.querySelector('[data-testid="ws-tabs"]')).not.toBeNull();
+    expect(element.querySelectorAll('[role="tab"]')).toHaveLength(4);
+    expect(element.querySelector('[data-testid="ws-open-evm"]')?.getAttribute('href')).toContain('/projects/p1/evm');
+    expect(element.querySelector('[data-testid="ws-baselines"]')).not.toBeNull();
+  });
+
+  it('offers day, week, month and quarter scales and lists the critical path with its floats', async () => {
+    const { element } = await render();
+    const critical = NODES.filter((node) => node.isCritical);
+
+    expect(element.querySelector('[data-testid="ws-zoom"]')).not.toBeNull();
+    expect(element.querySelectorAll('[data-testid^="ws-critical-n"]')).toHaveLength(critical.length);
   });
 });

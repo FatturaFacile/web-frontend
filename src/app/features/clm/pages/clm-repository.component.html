@@ -1,0 +1,207 @@
+<app-page-header
+  [title]="'PAGE_TITLE.CLM_REPOSITORY' | translate"
+  [subtitle]="'CLM.RADAR.TITLE' | translate"
+>
+  <button nz-button type="button" (click)="openClauseLibrary()">
+    <span nz-icon nzType="book"></span>
+    {{ 'CLM.ACTION.CLAUSE_LIBRARY' | translate }}
+  </button>
+  <button nz-button nzType="primary" type="button" (click)="drawerVisible.set(true)">
+    <span nz-icon nzType="plus"></span>
+    {{ 'CLM.ACTION.NEW_CONTRACT' | translate }}
+  </button>
+</app-page-header>
+
+<section class="clm-radar-strip" aria-label="Cancellation Radar">
+  <button
+    type="button"
+    class="clm-radar-card clm-radar-card--critical"
+    [class.clm-radar-card--active]="store.activeRadarBucket() === 'critical_30'"
+    (click)="store.toggleRadarBucket('critical_30')"
+  >
+    <nz-statistic [nzTitle]="'CLM.RADAR.CRITICAL_30' | translate" [nzValue]="store.criticalCount()"></nz-statistic>
+  </button>
+
+  <button
+    type="button"
+    class="clm-radar-card clm-radar-card--warning"
+    [class.clm-radar-card--active]="store.activeRadarBucket() === 'warning_60'"
+    (click)="store.toggleRadarBucket('warning_60')"
+  >
+    <nz-statistic [nzTitle]="'CLM.RADAR.WARNING_60' | translate" [nzValue]="store.warningCount()"></nz-statistic>
+  </button>
+
+  <button
+    type="button"
+    class="clm-radar-card clm-radar-card--watch"
+    [class.clm-radar-card--active]="store.activeRadarBucket() === 'watch_90'"
+    (click)="store.toggleRadarBucket('watch_90')"
+  >
+    <nz-statistic [nzTitle]="'CLM.RADAR.WATCH_90' | translate" [nzValue]="store.watchCount()"></nz-statistic>
+  </button>
+
+  <div class="clm-radar-card clm-radar-card--obligations">
+    <nz-statistic
+      [nzTitle]="'CLM.RADAR.OVERDUE_OBLIGATIONS' | translate"
+      [nzValue]="store.overdueObligationsCount()"
+    ></nz-statistic>
+  </div>
+</section>
+
+<nz-card class="clm-filter-card">
+  <div class="clm-filters-row">
+    <input
+      id="clm-search-input"
+      nz-input
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+      (keyup.enter)="applyFilters()"
+      [placeholder]="'CLM.FILTER.SEARCH_PLACEHOLDER' | translate"
+    />
+
+    <nz-select
+      nzId="clm-filter-status"
+      [ngModel]="statusFilter()"
+      (ngModelChange)="statusFilter.set($event); applyFilters()"
+      [nzPlaceHolder]="'CLM.FILTER.STATUS' | translate"
+      nzAllowClear
+    >
+      @for (s of statuses; track s) {
+        <nz-option [nzValue]="s" [nzLabel]="'CLM.STATUS.' + s | translate"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      nzId="clm-filter-category"
+      [ngModel]="categoryFilter()"
+      (ngModelChange)="categoryFilter.set($event); applyFilters()"
+      [nzPlaceHolder]="'CLM.FILTER.CATEGORY' | translate"
+      nzAllowClear
+    >
+      @for (c of categories; track c) {
+        <nz-option [nzValue]="c" [nzLabel]="'CLM.CATEGORY.' + c | translate"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      nzId="clm-filter-counterparty"
+      [ngModel]="counterpartyFilter()"
+      (ngModelChange)="counterpartyFilter.set($event); applyFilters()"
+      [nzPlaceHolder]="'CLM.FILTER.COUNTERPARTY_TYPE' | translate"
+      nzAllowClear
+    >
+      @for (cp of counterpartyTypes; track cp) {
+        <nz-option [nzValue]="cp" [nzLabel]="'CLM.COUNTERPARTY_TYPE.' + cp | translate"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      nzId="clm-filter-indexation"
+      [ngModel]="indexationFilter()"
+      (ngModelChange)="indexationFilter.set($event); applyFilters()"
+      [nzPlaceHolder]="'CLM.FILTER.INDEXATION' | translate"
+      nzAllowClear
+    >
+      @for (idx of indexationRules; track idx) {
+        <nz-option [nzValue]="idx" [nzLabel]="'CLM.INDEXATION_RULE.' + idx | translate"></nz-option>
+      }
+    </nz-select>
+
+    <button nz-button type="button" (click)="resetAll()">
+      {{ 'CLM.ACTION.RESET_FILTERS' | translate }}
+    </button>
+  </div>
+</nz-card>
+
+<nz-card>
+  <nz-table
+    #clmTable
+    [nzData]="store.contracts()"
+    [nzLoading]="store.loading()"
+    [nzFrontPagination]="false"
+    [nzTotal]="store.total()"
+    [nzPageSize]="store.filters().per_page ?? 25"
+    [nzPageIndex]="store.filters().page ?? 1"
+    (nzPageIndexChange)="store.loadContracts({ page: $event })"
+  >
+    <thead>
+      <tr>
+        <th>{{ 'CLM.TABLE.NUMBER' | translate }}</th>
+        <th>{{ 'CLM.TABLE.TITLE' | translate }}</th>
+        <th>{{ 'CLM.TABLE.COUNTERPARTY' | translate }}</th>
+        <th>{{ 'CLM.TABLE.CATEGORY' | translate }}</th>
+        <th>{{ 'CLM.TABLE.CANCELLATION_DEADLINE' | translate }}</th>
+        <th>{{ 'CLM.TABLE.VALUE' | translate }}</th>
+        <th>{{ 'CLM.TABLE.INDEXATION' | translate }}</th>
+        <th>{{ 'CLM.TABLE.DOUBLE_SIGN' | translate }}</th>
+        <th>{{ 'CLM.TABLE.STATUS' | translate }}</th>
+        <th>{{ 'CLM.TABLE.ACTIONS' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of clmTable.data; track item.id) {
+        <tr>
+          <td>
+            <button nz-button nzType="link" type="button" (click)="openDetail(item)">
+              {{ item.contract_number }}
+            </button>
+          </td>
+          <td>{{ item.title }}</td>
+          <td>
+            <nz-tag>{{ 'CLM.COUNTERPARTY_TYPE.' + item.counterparty_type | translate }}</nz-tag>
+            <span>{{ item.counterparty_name ?? '—' }}</span>
+          </td>
+          <td>{{ 'CLM.CATEGORY.' + item.category | translate }}</td>
+          <td>
+            @if (item.last_valid_cancellation_date) {
+              <span>{{ item.last_valid_cancellation_date }}</span>
+              <nz-tag [nzColor]="urgencyColor(item.days_until_cancellation_deadline)">
+                @if (item.days_until_cancellation_deadline !== null && item.days_until_cancellation_deadline < 0) {
+                  {{ 'CLM.RADAR.OVERDUE_BADGE' | translate }}
+                } @else {
+                  {{ 'CLM.RADAR.DAYS_LEFT' | translate: { days: item.days_until_cancellation_deadline ?? 0 } }}
+                }
+              </nz-tag>
+            } @else {
+              <span>—</span>
+            }
+          </td>
+          <td>{{ item.total_contract_value | number: '1.2-2' }} {{ item.currency }}</td>
+          <td>
+            <nz-tag>{{ 'CLM.INDEXATION_RULE.' + item.indexation_rule | translate }}</nz-tag>
+          </td>
+          <td>
+            @if (item.requires_double_signature_art_1341) {
+              <nz-tag nzColor="purple">{{ 'CLM.ART1341.BADGE' | translate }}</nz-tag>
+            } @else {
+              <span>—</span>
+            }
+          </td>
+          <td>
+            <nz-tag [nzColor]="statusColor(item.status)">
+              {{ 'CLM.STATUS.' + item.status | translate }}
+            </nz-tag>
+          </td>
+          <td>
+            <button nz-button nzSize="small" type="button" (click)="openDetail(item)">
+              {{ 'CLM.ACTION.VIEW_DETAIL' | translate }}
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="10">
+            <nz-empty [nzNotFoundContent]="'CLM.EMPTY.CONTRACTS' | translate"></nz-empty>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<app-clm-contract-drawer
+  [visible]="drawerVisible()"
+  [saving]="store.saving()"
+  (closed)="drawerVisible.set(false)"
+  (submitted)="handleDraftSubmit($event)"
+></app-clm-contract-drawer>

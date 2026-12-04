@@ -1,0 +1,189 @@
+/** Wire shapes of the Mod 050 self-service endpoints that complete the supplier area (the API owns the field names). */
+
+export interface PortalDashboard {
+  open_rfqs: number;
+  orders_to_confirm: number;
+  change_proposals_pending: number;
+  asns_in_transit: number;
+  compliance: { expiring: number; expired: number; missing: number; pending_verification: number };
+  invoices: {
+    total: number;
+    by_processing_status: Record<string, number>;
+    by_payment_status: Record<string, number>;
+  };
+}
+
+export type ComplianceState = 'missing' | 'pending_verification' | 'valid' | 'expiring' | 'expired' | 'rejected';
+
+export interface ComplianceRow {
+  requirement_id: string;
+  code: string;
+  name: string;
+  is_mandatory: boolean;
+  requires_expiry: boolean;
+  state: ComplianceState;
+  submission_id: string | null;
+  document_number: string | null;
+  issued_at: string | null;
+  expires_at: string | null;
+  days_to_expiry: number | null;
+  rejection_reason: string | null;
+}
+
+export interface ComplianceUpload {
+  requirement_id: string;
+  reference: string | null;
+  issued_at: string | null;
+  expires_at: string | null;
+  file: File;
+}
+
+export interface PortalProfile {
+  company_name: string;
+  vat_number: string | null;
+  fiscal_code: string | null;
+  email: string | null;
+  phone: string | null;
+  pec: string | null;
+  sdi_code: string | null;
+  country: string | null;
+  iban_masked: string | null;
+}
+
+export type ProfileChangeField = 'company_name' | 'email' | 'phone' | 'pec' | 'sdi_code';
+
+export const PROFILE_CHANGE_FIELDS: readonly ProfileChangeField[] = ['company_name', 'email', 'phone', 'pec', 'sdi_code'];
+
+export interface ProfileChange {
+  id: string;
+  supplier_id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  current_values: Partial<Record<ProfileChangeField, string | null>>;
+  requested_values: Partial<Record<ProfileChangeField, string | null>>;
+  reason: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  created_at: string | null;
+}
+
+export interface ActivityEntry {
+  id: string;
+  supplier_id: string | null;
+  actor_type: 'supplier' | 'buyer';
+  actor_id: string | null;
+  action: string;
+  subject_type: string | null;
+  subject_id: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  diff: Record<string, { from: unknown; to: unknown }> | null;
+  created_at: string;
+}
+
+export interface PortalInvoiceRow {
+  id: string;
+  invoice_number: string;
+  document_type: string;
+  date: string;
+  due_date: string | null;
+  total_amount: string;
+  total_paid: string;
+  currency: string;
+  processing_status: string;
+  payment_status: string;
+}
+
+export interface InvoiceTimelineStep {
+  step: string;
+  reached: boolean;
+  at: string | null;
+}
+
+export interface PortalInvoiceDetail extends Omit<PortalInvoiceRow, 'document_type'> {
+  purchase_order_id: string | null;
+  asn_id: string | null;
+  timeline: InvoiceTimelineStep[];
+  payments: { value_date: string; amount: string; currency: string; payment_reference: string | null }[];
+}
+
+export interface InvoiceSubmission {
+  file: File;
+  invoice_number: string;
+  date: string;
+  due_date: string | null;
+  total_net: string | null;
+  total_tax: string | null;
+  total_amount: string;
+  currency: string | null;
+  purchase_order_id: string | null;
+  notes: string | null;
+}
+
+export interface PortalRfqRow {
+  id: string;
+  rfq_number: string;
+  title: string;
+  status: string;
+  currency: string;
+  response_deadline: string;
+  invitation_status: string | null;
+  can_quote: boolean;
+}
+
+export interface PortalRfqDetail extends PortalRfqRow {
+  notes: string | null;
+  lines: { id: string; line_number: number; description: string; quantity: string; uom: string; required_by_date: string | null }[];
+}
+
+export interface RfqAttachment {
+  id: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+}
+
+export interface BidLineInput {
+  rfq_line_id: string;
+  unit_price: string;
+  quoted_quantity: string | null;
+  lead_time_days: number | null;
+  minimum_order_quantity: string | null;
+  is_no_bid: boolean;
+  supplier_notes: string | null;
+}
+
+export interface BidInput {
+  action: 'draft' | 'submit';
+  supplier_quote_reference: string | null;
+  valid_until: string | null;
+  payment_terms_days: number | null;
+  incoterms: string | null;
+  general_notes: string | null;
+  lines: BidLineInput[];
+  attachment: File | null;
+}
+
+export interface MagicExchange {
+  token: string;
+  expires_at: string;
+  purpose: 'login' | 'rfq' | 'purchase_order';
+  subject_type: string | null;
+  subject_id: string | null;
+  supplier: { id: string; company_name: string };
+}
+
+/** Where a magic link lands inside the supplier area. */
+export function magicLandingPath(exchange: Pick<MagicExchange, 'purpose' | 'subject_id'>): string {
+  if (exchange.purpose === 'rfq' && exchange.subject_id) {
+    return `rfqs/${exchange.subject_id}`;
+  }
+  if (exchange.purpose === 'purchase_order' && exchange.subject_id) {
+    return `orders/${exchange.subject_id}`;
+  }
+  return 'home';
+}
+
+/** Whether a state of the compliance matrix asks the supplier to act (send, renew or correct a document). */
+export function complianceNeedsAction(state: ComplianceState): boolean {
+  return state === 'missing' || state === 'expired' || state === 'rejected' || state === 'expiring';
+}

@@ -1,0 +1,245 @@
+.feedback {
+  margin-bottom: 12px;
+}
+
+.admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kpi {
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--ant-color-bg-container, #fff);
+}
+
+.kpi-alert {
+  border-color: var(--ant-color-error, #ff4d4f);
+}
+
+.kpi-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.filters input,
+.filters nz-select {
+  min-width: 180px;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  display: block;
+  font-weight: normal;
+  opacity: 0.65;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ellipsis {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.section-title {
+  margin: 16px 0 8px;
+  font-weight: 600;
+}
+
+.code-block {
+  margin: 0 0 12px;
+  padding: 12px;
+  overflow: auto;
+  max-height: 260px;
+  border-radius: 6px;
+  background: var(--ant-color-fill-quaternary, #fafafa);
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.hash-ok {
+  color: var(--ant-color-success, #52c41a);
+}
+
+.hash-bad {
+  color: var(--ant-color-error, #ff4d4f);
+  font-weight: 600;
+}
+
+/* Origins of the sign-ins */
+.origin-map {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  border-radius: 8px;
+}
+
+.map-sea {
+  fill: var(--ant-color-fill-quaternary, #f5f7fa);
+}
+
+.map-grid {
+  stroke: var(--ant-color-border-secondary, #e5e8ec);
+  stroke-width: 1;
+}
+
+.map-dot {
+  fill: var(--ant-color-primary, #1677ff);
+  fill-opacity: 0.6;
+  stroke: var(--ant-color-primary, #1677ff);
+}
+
+.map-dot-anomalous {
+  fill: var(--ant-color-error, #ff4d4f);
+  stroke: var(--ant-color-error, #ff4d4f);
+}
+
+.origin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px 16px;
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.origin-list li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.origin-name {
+  flex: 1;
+}
+
+.origin-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Trend of the technical errors */
+.trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 160px;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.trend-slot {
+  display: flex;
+  flex: 1 0 22px;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+.trend-bar {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.trend-4xx {
+  background: var(--ant-color-warning, #faad14);
+}
+
+.trend-5xx {
+  background: var(--ant-color-error, #ff4d4f);
+}
+
+.trend-slow {
+  background: var(--ant-color-primary, #1677ff);
+}
+
+.trend-jobs {
+  background: var(--ant-color-text-secondary, #8c8c8c);
+}
+
+.trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.span-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.switch-label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.siem-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}

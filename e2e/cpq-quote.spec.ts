@@ -19,7 +19,7 @@ const json = (data: unknown, status = 200) => ({ status, contentType: 'applicati
 
 /** The app waits for its translations before it starts: serve a minimal dictionary for every language. */
 async function mockTranslations(page: Page): Promise<void> {
-  await page.route('**/api/v1/i18n/dictionary*', (route) =>
+  await page.route('**/api/v1/i18n/bundles/*', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',

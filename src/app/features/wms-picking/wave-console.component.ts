@@ -497,7 +497,7 @@ export class WaveConsoleComponent implements OnInit {
   }
 
   protected async preview(): Promise<void> {
-    await this.store.preview(buildWaveRequest(this.planner()));
+    await this.store.requestPreview(buildWaveRequest(this.planner()));
   }
 
   protected async generate(): Promise<void> {

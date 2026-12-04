@@ -109,9 +109,9 @@ describe('Customer360Component', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('WO-9');
-    // The addresses, persons, hierarchy, consents, interaction and audit history sections load their own data.
+    // The addresses, persons, hierarchy, consents, interaction and audit history sections and the AI opt-out switch load their own data.
     http
-      .match((r) => /\/(crm\/(contacts\/c1\/(addresses|persons|hierarchy|interactions)|consents|accounts)|audit\/history\/Contact\/c1)/.test(r.url))
+      .match((r) => /\/(crm\/(contacts\/c1\/(addresses|persons|hierarchy|interactions)|consents|accounts)|audit\/history\/Contact\/c1|ai-governance\/opt-outs\/status)/.test(r.url))
       .forEach((r) => r.error(new ProgressEvent('error')));
     http.verify();
   });

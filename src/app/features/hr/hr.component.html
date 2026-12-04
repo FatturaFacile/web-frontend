@@ -1,6 +1,6 @@
 <app-page-header
-  [title]="'Risorse Umane & Payroll'"
-  [subtitle]="'Gestione anagrafiche dipendenti, contratti, ferie e permessi, presenze e retribuzioni (IT/CH)'"
+  [title]="'hcmQuality.hr.title' | translate"
+  [subtitle]="'hcmQuality.hr.subtitle' | translate"
 />
 
 <!-- KPI Statistics Cards -->
@@ -9,7 +9,7 @@
     <nz-card>
       <nz-statistic
         [nzValue]="kpiTotalEmployees()"
-        [nzTitle]="'Totale Dipendenti'"
+        [nzTitle]="'hcmQuality.hr.kpiTotalEmployees' | translate"
         [nzPrefix]="iconStaff"
       ></nz-statistic>
       <ng-template #iconStaff><span nz-icon nzType="team"></span></ng-template>
@@ -19,7 +19,7 @@
     <nz-card>
       <nz-statistic
         [nzValue]="kpiActiveEmployees()"
-        [nzTitle]="'Dipendenti Attivi'"
+        [nzTitle]="'hcmQuality.hr.kpiActiveEmployees' | translate"
         [nzValueStyle]="{ color: 'var(--status-success)' }"
         [nzPrefix]="iconActive"
       ></nz-statistic>
@@ -30,7 +30,7 @@
     <nz-card>
       <nz-statistic
         [nzValue]="kpiProbationEmployees()"
-        [nzTitle]="'In Prova'"
+        [nzTitle]="'hcmQuality.hr.kpiProbationEmployees' | translate"
         [nzValueStyle]="{ color: 'var(--status-info)' }"
         [nzPrefix]="iconProbation"
       ></nz-statistic>
@@ -41,7 +41,7 @@
     <nz-card>
       <nz-statistic
         [nzValue]="kpiPendingLeaves()"
-        [nzTitle]="'Ferie da Approvare'"
+        [nzTitle]="'hcmQuality.hr.kpiPendingLeaves' | translate"
         [nzValueStyle]="{ color: 'var(--status-warning)' }"
         [nzPrefix]="iconLeaves"
       ></nz-statistic>
@@ -101,7 +101,7 @@
       <ng-template #employeeNumberTpl let-e><strong>{{ e.employee_number }}</strong></ng-template>
       <ng-template #employeeNameTpl let-e>
         <div class="font-semibold">{{ e.full_name }}</div>
-        <div class="text-xs text-muted">{{ e.position_name || e.department_name || 'Generale' }}</div>
+        <div class="text-xs text-muted">{{ e.position_name || e.department_name || ('hcmQuality.hr.positionFallback' | translate) }}</div>
       </ng-template>
       <ng-template #employmentTypeTpl let-e><nz-tag>{{ e.employment_type }}</nz-tag></ng-template>
       <ng-template #employmentStatusTpl let-e>
@@ -157,7 +157,7 @@
       <ng-template #leaveStartTpl let-l>{{ l.start_date | date: 'dd/MM/yyyy' }}</ng-template>
       <ng-template #leaveEndTpl let-l>{{ l.end_date | date: 'dd/MM/yyyy' }}</ng-template>
       <ng-template #leaveHoursTpl let-l>
-        <span class="font-medium">{{ l.total_hours }}h ({{ l.total_days }} gg)</span>
+        <span class="font-medium">{{ l.total_hours }}h ({{ l.total_days }} {{ 'hcmQuality.hr.daysShort' | translate }})</span>
       </ng-template>
       <ng-template #leaveReasonTpl let-l>{{ l.reason || '-' }}</ng-template>
       <ng-template #leaveStatusTpl let-l>
@@ -254,7 +254,7 @@
       </ng-template>
       <ng-template #payrollDateTpl let-pr>{{ pr.created_at ? (pr.created_at | date: 'dd/MM/yyyy') : '-' }}</ng-template>
 
-      <nz-divider nzText="Lavoratori Frontalieri (Accordo Fiscale IT/CH)"></nz-divider>
+      <nz-divider [nzText]="'hcmQuality.hr.frontierWorkers' | translate"></nz-divider>
 
       <nz-table #frTable [nzData]="frontierWorkers()" [nzLoading]="loadingFrontier()" nzSize="middle">
         <thead>

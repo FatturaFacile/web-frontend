@@ -10,7 +10,7 @@ export type LeaveMgmtTab = 'gantt' | 'ledgers' | 'requests' | 'comporto' | 'holi
   selector: 'app-leave-management-nav',
   imports: [RouterLink, NzButtonModule, TranslatePipe],
   template: `
-    <nav class="mb-4 flex flex-wrap gap-2" aria-label="Mod 074 Navigation">
+    <nav class="mb-4 flex flex-wrap gap-2" [attr.aria-label]="'leaveMgmt.nav.ariaLabel' | translate">
       <a
         nz-button
         routerLink="/leave-management/gantt"

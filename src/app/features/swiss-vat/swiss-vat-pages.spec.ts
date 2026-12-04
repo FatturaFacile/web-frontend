@@ -77,7 +77,12 @@ describe('Swiss VAT pages', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const calcBtn = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('[data-testid="ch-vat-calculate-btn"]');
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('nz-steps')).not.toBeNull();
+    host.querySelector<HTMLButtonElement>('[data-testid="ch-vat-wizard-next"]')?.click();
+    fixture.detectChanges();
+
+    const calcBtn = host.querySelector<HTMLButtonElement>('[data-testid="ch-vat-calculate-btn"]');
     expect(calcBtn).not.toBeNull();
   });
 

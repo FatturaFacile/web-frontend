@@ -119,7 +119,18 @@ const sampleVan: VanWarehouse = {
   printer_brand: 'Bixolon',
   printer_mac_address: null,
   status: 'active',
-  current_stock_snapshot: [],
+  current_stock_snapshot: [
+    {
+      product_id: 'prd-1',
+      sku: 'LATTE-1L',
+      description: 'Latte intero 1L',
+      lot_number: 'L26-11',
+      expiry_date: '2099-01-01',
+      unit_measure: 'pz',
+      unit_price: 1.5,
+      quantity_onboard: 12,
+    },
+  ],
   empties_onboard_snapshot: [],
   temperature_log: [],
   sync_version: 1,
@@ -368,6 +379,11 @@ describe('VanSellingCockpitComponent (Mod 233)', () => {
 
     const cmp = fixture.componentInstance;
     expect(api.getConfig).toHaveBeenCalled();
+
+    // The vans tab lists what is on board the selected van, valued at the list price.
+    expect(cmp.stock().totalQuantity).toBe(12);
+    expect(cmp.stock().totalValue).toBe(18);
+    expect(fixture.nativeElement.textContent).toContain('Latte intero 1L');
 
     await cmp.loadSuggestions();
     await cmp.createManifestFromSuggestions();

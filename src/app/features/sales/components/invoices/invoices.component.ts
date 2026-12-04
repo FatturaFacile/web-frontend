@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild, TemplateRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { finalize, Observable, switchMap } from 'rxjs';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -19,6 +20,8 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzQRCodeComponent } from 'ng-zorro-antd/qr-code';
 import { QrBillPreviewComponent } from '../qr-bill-preview/qr-bill-preview.component';
 import {
+  CfDefinition,
+  ContactResource,
   CreateCreditNotePayload,
   I18nService,
   InvoiceApiService,
@@ -41,10 +44,18 @@ import {
   TableColumnDef,
   TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { EbillBadgeComponent } from '../../../swiss-ebill/ebill-badge.component';
+import { customFieldColumns, CustomFieldsGridToolsComponent } from '../../../custom-fields/custom-fields-grid-tools.component';
 import { InvoiceFacade } from '../../services/invoice.facade';
 import { InvoiceDetailModalComponent } from './invoice-detail-modal.component';
 import { InvoiceFormDrawerComponent } from './invoice-form-drawer.component';
 import { SdiPreflightDrawerComponent } from '../../../sdi-cockpit/sdi-preflight-drawer.component';
+import { ClientFormDrawerComponent } from '../../../crm/clients/client-form-drawer.component';
+import { paFieldElementId } from '../../../public-administration/pa-invoice.form';
+import {
+  PaFieldSelection,
+  PaInvoiceValidationDrawerComponent,
+} from '../../../public-administration/pa-invoice-validation-drawer.component';
+import { isPaSendError } from '../../../public-administration/pa-validation.util';
 
 const STATUS: Record<InvoiceStatus, { key: string; color: string }> = {
   draft: { key: 'SALES.INVOICES.STATUS.DRAFT', color: 'default' },
@@ -71,6 +82,7 @@ const JURISDICTION_KEYS: { key: string; value: Jurisdiction }[] = [
   selector: 'app-invoices',
   styleUrl: './invoices.component.scss',
   imports: [
+    CustomFieldsGridToolsComponent,
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
     ModalActionsDirective,
@@ -83,6 +95,8 @@ const JURISDICTION_KEYS: { key: string; value: Jurisdiction }[] = [
     MoneyPipe,
     NzTagModule,
     SdiPreflightDrawerComponent,
+    PaInvoiceValidationDrawerComponent,
+    ClientFormDrawerComponent,
     NzCardModule,
     NzButtonModule,
     NzInputModule,
@@ -114,6 +128,7 @@ export class InvoicesComponent {
   private readonly modal = inject(NzModalService);
   private readonly i18n = inject(I18nService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly route = inject(ActivatedRoute, { optional: true });
 
   protected readonly drawerOpen = signal(false);
   protected readonly template = signal<InvoiceDetailResource | null>(null);
@@ -130,6 +145,13 @@ export class InvoicesComponent {
   readonly sdiLogsModalVisible = signal(false);
   /** The invoice open in the SDI pre-flight drawer, null while it is closed. */
   readonly preflightInvoiceId = signal<string | null>(null);
+  /** The invoice open in the PA pre-send check (CIG / CUP, split payment, recipient code, FatturaPA schema), null while it is closed. */
+  protected readonly paCheckInvoiceId = signal<string | null>(null);
+  /** Field of the invoice form to focus when a PA issue sends the user to a corrected copy of the invoice. */
+  protected readonly paFocusField = signal<string | null>(null);
+  /** The customer being corrected from a PA issue (`contact.sdi_code`). */
+  protected readonly contactDrawerOpen = signal(false);
+  protected readonly contactToFix = signal<ContactResource | null>(null);
   readonly currentSdiLogs = signal<SdiLogsData | null>(null);
 
   // Installments Modal
@@ -173,6 +195,9 @@ export class InvoicesComponent {
     viewChild<TemplateRef<{ $implicit: InvoiceResource; value: unknown }>>('jurisdictionTpl');
   private readonly ebillTpl =
     viewChild<TemplateRef<{ $implicit: InvoiceResource; value: unknown }>>('ebillTpl');
+
+  protected readonly cfColumns = signal<CfDefinition[]>([]);
+  protected readonly cfExportColumns = ['invoice_number', 'invoice_type', 'date', 'due_date', 'currency', 'total_net', 'total_tax', 'total_gross', 'payment_status'];
 
   readonly columns = computed<TableColumnDef<InvoiceResource>[]>(() => [
     {
@@ -240,6 +265,7 @@ export class InvoicesComponent {
       valueGetter: (inv) => inv.ebill_status ?? '',
       customCellTemplate: this.ebillTpl(),
     },
+    ...customFieldColumns<InvoiceResource>(this.cfColumns()),
   ]);
 
   protected readonly paymentOptions = computed(() => {
@@ -274,6 +300,20 @@ export class InvoicesComponent {
       return 'SALES.INVOICES.STATUS.OVERDUE';
     }
     return STATUS[value as InvoiceStatus]?.key ?? value;
+  }
+
+  constructor() {
+    // A link to an invoice (for instance the PA invoice generated from an NSO order) opens its detail.
+    const invoiceId = this.route?.snapshot.queryParamMap.get('invoice');
+    if (invoiceId) {
+      this.api.get(invoiceId).subscribe({
+        next: (res) => {
+          this.detailInvoice.set(res.data);
+          this.detailOpen.set(true);
+        },
+        error: () => undefined,
+      });
+    }
   }
 
   protected create(): void {
@@ -329,11 +369,40 @@ export class InvoicesComponent {
 
   // SDI Electronic Invoice (FatturaPA)
   protected confirmSdi(inv: InvoiceResource): void {
-    this.confirm('SALES.INVOICES.ACTIONS.CONFIRM_SDI', () =>
-      this.run(inv, this.api.sendToSdi(inv.id), 'SALES.INVOICES.MESSAGES.SDI_SENT', () =>
-        this.facade.reload(),
-      ),
-    );
+    this.confirm('SALES.INVOICES.ACTIONS.CONFIRM_SDI', () => {
+      this.busyId.set(inv.id);
+      this.api
+        .sendToSdi(inv.id)
+        .pipe(finalize(() => this.busyId.set(null)))
+        .subscribe({
+          next: () => {
+            this.message.success(this.i18n.translate('SALES.INVOICES.MESSAGES.SDI_SENT'));
+            this.facade.reload();
+          },
+          // A refusal of the PA rules opens the pre-send check, which lists what to fix.
+          error: (err: unknown) => {
+            if (isPaSendError(err)) {
+              this.paCheckInvoiceId.set(inv.id);
+            }
+          },
+        });
+    });
+  }
+
+  /** The user chose a field of a PA issue: the customer form for the recipient code, a corrected copy of the invoice for the rest. */
+  protected fixPaField(selection: PaFieldSelection): void {
+    const inv = this.facade.items().find((item) => item.id === this.paCheckInvoiceId());
+    this.paCheckInvoiceId.set(null);
+    if (!inv) {
+      return;
+    }
+    if (selection.target.kind === 'contact') {
+      this.contactToFix.set(inv.contact ?? inv.client ?? null);
+      this.contactDrawerOpen.set(true);
+      return;
+    }
+    this.paFocusField.set(paFieldElementId(selection.target));
+    this.duplicate(inv);
   }
 
   generateSdiXml(inv: InvoiceResource): void {

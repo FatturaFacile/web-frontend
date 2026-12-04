@@ -459,3 +459,79 @@ export interface PlmResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };
 }
+
+// Technical document vault
+export const PLM_DOCUMENT_CATEGORIES = ['drawing', 'cad_model', 'datasheet', 'certificate', 'work_instruction', 'specification', 'test_report', 'other'] as const;
+export type PlmDocumentCategory = (typeof PLM_DOCUMENT_CATEGORIES)[number];
+
+export const PLM_DOCUMENT_STATUSES = ['draft', 'in_review', 'approved', 'obsolete'] as const;
+export type PlmDocumentStatus = (typeof PLM_DOCUMENT_STATUSES)[number];
+
+export interface PlmDocumentVersion {
+  version: number;
+  file_name: string;
+  extension: string;
+  mime_type: string | null;
+  size_bytes: number;
+  checksum_sha256: string;
+  change_note: string | null;
+  uploaded_by: string | null;
+  previewable: boolean;
+  created_at: string | null;
+}
+
+export interface PlmDocumentAuditEvent {
+  event: string;
+  user_id: string | null;
+  at: string;
+  comment: string | null;
+}
+
+export interface PlmDocument {
+  id: string;
+  mfg_item_id: string;
+  item?: { id: string; item_code: string; name: string } | null;
+  revision_id: string | null;
+  revision?: { id: string; revision: string; status: string } | null;
+  code: string;
+  title: string;
+  category: PlmDocumentCategory;
+  status: PlmDocumentStatus;
+  description: string | null;
+  current_version: number;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_comment: string | null;
+  audit_trail: PlmDocumentAuditEvent[];
+  versions?: PlmDocumentVersion[];
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface PlmDocumentFilters {
+  mfg_item_id?: string;
+  revision_id?: string;
+  category?: PlmDocumentCategory;
+  status?: PlmDocumentStatus;
+  search?: string;
+  per_page?: number;
+}
+
+export interface PlmDocumentCompareEntry {
+  code: string;
+  title: string;
+  category: string;
+  status: string;
+  version: number;
+  file_name: string;
+  checksum_sha256: string;
+}
+
+export interface PlmDocumentComparison {
+  from: string;
+  to: string;
+  added: PlmDocumentCompareEntry[];
+  removed: PlmDocumentCompareEntry[];
+  changed: { code: string; title: string; from: PlmDocumentCompareEntry; to: PlmDocumentCompareEntry }[];
+  unchanged: PlmDocumentCompareEntry[];
+}

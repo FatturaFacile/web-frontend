@@ -13,6 +13,7 @@ import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import {
+  CfDefinition,
   ClientApiService,
   ContactResource,
   ContactType,
@@ -28,15 +29,18 @@ import {
   TranslatePipe,
   IconActionDirective,
 } from '@shared';
+import { MASTER_DATA_MODULE } from '../../master-data/master-data.util';
 import { EbillBadgeComponent } from '../../swiss-ebill/ebill-badge.component';
 import { failureOf, SWISS_EBILL_MODULE } from '../../swiss-ebill/swiss-ebill.util';
 import { ClientFacade } from '../services/client.facade';
+import { customFieldColumns, CustomFieldsGridToolsComponent } from '../../custom-fields/custom-fields-grid-tools.component';
 import { ClientFormDrawerComponent } from './client-form-drawer.component';
 
 @Component({
   selector: 'app-crm-clients',
   styleUrl: './clients.component.scss',
   imports: [
+    CustomFieldsGridToolsComponent,
     RouterLink,
     IconActionDirective,
     FormsModule,
@@ -79,6 +83,10 @@ export class ClientsComponent {
   private readonly ebillTpl =
     viewChild<TemplateRef<{ $implicit: ContactResource; value: unknown }>>('ebillTpl');
   private readonly ebillApi = inject(SwissEbillApiService);
+
+  /** Custom fields switched on as columns (Mod 010). */
+  protected readonly cfColumns = signal<CfDefinition[]>([]);
+  protected readonly cfExportColumns = ['company_name', 'first_name', 'last_name', 'email', 'country'];
 
   readonly columns = computed<TableColumnDef<ContactResource>[]>(() => [
     {
@@ -127,11 +135,14 @@ export class ClientsComponent {
       valueGetter: (c) => c.ebill_status ?? 'unknown',
       customCellTemplate: this.ebillTpl(),
     },
+    ...customFieldColumns<ContactResource>(this.cfColumns()),
   ]);
 
   /** Customers ticked for the bulk eBill verification. */
   protected readonly ebillSelection = signal<ContactResource[]>([]);
   protected readonly canWriteEbill = inject(PermissionsService).canWrite(SWISS_EBILL_MODULE);
+  /** The Deduplication Center (Mod 145) is offered to everyone who may read the master data module. */
+  protected readonly canReadMasterData = inject(PermissionsService).canRead(MASTER_DATA_MODULE);
 
   /** Queues the directory check of the ticked customers (all customers when none is ticked). */
   protected bulkVerifyEbill(): void {

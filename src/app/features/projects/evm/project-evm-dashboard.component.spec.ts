@@ -63,7 +63,7 @@ const BREAKDOWN: WbsBreakdown = {
 function answer(request: TestRequest): void {
   const url = request.request.url;
 
-  if (url.includes('/i18n/dictionary')) {
+  if (url.includes('/i18n/bundles/')) {
     request.flush({ translations: {} });
   } else if (url.endsWith('/evm/wbs-breakdown')) {
     request.flush({ data: BREAKDOWN });

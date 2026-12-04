@@ -1,0 +1,150 @@
+<app-page-header [title]="'PAGE_TITLE.CLM_CLAUSE_LIBRARY' | translate">
+  <button nz-button nzType="primary" type="button" (click)="openCreate()">
+    {{ 'CLM.CLAUSE_LIB.CREATE_BTN' | translate }}
+  </button>
+</app-page-header>
+
+<nz-card>
+  <nz-table [nzData]="store.templates()" [nzLoading]="store.loading()" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <th>{{ 'CLM.CLAUSE_LIB.CODE' | translate }}</th>
+        <th>{{ 'CLM.FIELD.TITLE' | translate }}</th>
+        <th>{{ 'CLM.FIELD.CATEGORY' | translate }}</th>
+        <th>{{ 'CLM.FIELD.GOVERNING_LAW' | translate }}</th>
+        <th>{{ 'CLM.TABLE.DOUBLE_SIGN' | translate }}</th>
+        <th>{{ 'CLM.TABLE.STATUS' | translate }}</th>
+        <th>{{ 'CLM.TABLE.ACTIONS' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (tpl of store.templates(); track tpl.id) {
+        <tr>
+          <td><code>{{ tpl.code }}</code></td>
+          <td>{{ tpl.title }}</td>
+          <td>{{ 'CLM.CLAUSE_CATEGORY.' + tpl.category | translate }}</td>
+          <td>{{ 'CLM.GOVERNING_LAW.' + tpl.governing_law | translate }}</td>
+          <td>
+            @if (tpl.is_onerous_art_1341) {
+              <nz-tag nzColor="purple">{{ 'CLM.ART1341.ONEROUS_TAG' | translate }}</nz-tag>
+            } @else {
+              <span>—</span>
+            }
+          </td>
+          <td>
+            @if (tpl.is_global) {
+              <nz-tag nzColor="blue">{{ 'CLM.CLAUSE_LIB.GLOBAL_BADGE' | translate }}</nz-tag>
+            } @else {
+              <nz-tag nzColor="green">{{ 'CLM.CLAUSE_LIB.TENANT_BADGE' | translate }}</nz-tag>
+            }
+          </td>
+          <td>
+            @if (!tpl.is_global) {
+              <button nz-button nzSize="small" type="button" (click)="openEdit(tpl)">
+                {{ 'CLM.ACTION.EDIT' | translate }}
+              </button>
+              <button nz-button nzSize="small" nzDanger type="button" (click)="deleteTemplate(tpl.id)">
+                {{ 'CLM.ACTION.DELETE' | translate }}
+              </button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>
+
+<nz-drawer
+  [nzVisible]="drawerVisible()"
+  [nzWidth]="640"
+  [nzTitle]="'CLM.CLAUSE_LIB.CREATE_BTN' | translate"
+  (nzOnClose)="drawerVisible.set(false)"
+>
+  <ng-container *nzDrawerContent>
+    <form nz-form [formGroup]="form" nzLayout="vertical" (ngSubmit)="submitForm()">
+      <nz-form-item>
+        <label for="clm-tpl-code">{{ 'CLM.CLAUSE_LIB.CODE' | translate }}</label>
+        <nz-form-control>
+          <input id="clm-tpl-code" nz-input formControlName="code" />
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <label for="clm-tpl-category">{{ 'CLM.FIELD.CATEGORY' | translate }}</label>
+        <nz-form-control>
+          <nz-select nzId="clm-tpl-category" formControlName="category">
+            @for (cat of categories; track cat) {
+              <nz-option [nzValue]="cat" [nzLabel]="'CLM.CLAUSE_CATEGORY.' + cat | translate"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <label for="clm-tpl-law">{{ 'CLM.FIELD.GOVERNING_LAW' | translate }}</label>
+        <nz-form-control>
+          <nz-select nzId="clm-tpl-law" formControlName="governing_law">
+            @for (law of governingLaws; track law) {
+              <nz-option [nzValue]="law" [nzLabel]="'CLM.GOVERNING_LAW.' + law | translate"></nz-option>
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-form-item>
+        <label for="clm-tpl-onerous">{{ 'CLM.ART1341.ONEROUS_TAG' | translate }}</label>
+        <nz-form-control>
+          <nz-switch nzId="clm-tpl-onerous" formControlName="is_onerous_art_1341"></nz-switch>
+        </nz-form-control>
+      </nz-form-item>
+
+      <nz-tabs>
+        <nz-tab nzTitle="IT">
+          <nz-form-item>
+            <label for="clm-tpl-title-it">{{ 'CLM.FIELD.TITLE' | translate }} (IT)</label>
+            <nz-form-control><input id="clm-tpl-title-it" nz-input formControlName="title_it" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <label for="clm-tpl-body-it">{{ 'CLM.CLAUSE_LIB.BODY' | translate }} (IT)</label>
+            <nz-form-control><textarea id="clm-tpl-body-it" nz-input rows="4" formControlName="body_it"></textarea></nz-form-control>
+          </nz-form-item>
+        </nz-tab>
+        <nz-tab nzTitle="EN">
+          <nz-form-item>
+            <label for="clm-tpl-title-en">{{ 'CLM.FIELD.TITLE' | translate }} (EN)</label>
+            <nz-form-control><input id="clm-tpl-title-en" nz-input formControlName="title_en" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <label for="clm-tpl-body-en">{{ 'CLM.CLAUSE_LIB.BODY' | translate }} (EN)</label>
+            <nz-form-control><textarea id="clm-tpl-body-en" nz-input rows="4" formControlName="body_en"></textarea></nz-form-control>
+          </nz-form-item>
+        </nz-tab>
+        <nz-tab nzTitle="DE">
+          <nz-form-item>
+            <label for="clm-tpl-title-de">{{ 'CLM.FIELD.TITLE' | translate }} (DE)</label>
+            <nz-form-control><input id="clm-tpl-title-de" nz-input formControlName="title_de" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <label for="clm-tpl-body-de">{{ 'CLM.CLAUSE_LIB.BODY' | translate }} (DE)</label>
+            <nz-form-control><textarea id="clm-tpl-body-de" nz-input rows="4" formControlName="body_de"></textarea></nz-form-control>
+          </nz-form-item>
+        </nz-tab>
+        <nz-tab nzTitle="FR">
+          <nz-form-item>
+            <label for="clm-tpl-title-fr">{{ 'CLM.FIELD.TITLE' | translate }} (FR)</label>
+            <nz-form-control><input id="clm-tpl-title-fr" nz-input formControlName="title_fr" /></nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <label for="clm-tpl-body-fr">{{ 'CLM.CLAUSE_LIB.BODY' | translate }} (FR)</label>
+            <nz-form-control><textarea id="clm-tpl-body-fr" nz-input rows="4" formControlName="body_fr"></textarea></nz-form-control>
+          </nz-form-item>
+        </nz-tab>
+      </nz-tabs>
+
+      <div class="clm-drawer-footer">
+        <button nz-button type="button" (click)="drawerVisible.set(false)">{{ 'CLM.ACTION.CANCEL' | translate }}</button>
+        <button nz-button nzType="primary" type="submit" [nzLoading]="store.saving()">{{ 'CLM.ACTION.SAVE' | translate }}</button>
+      </div>
+    </form>
+  </ng-container>
+</nz-drawer>

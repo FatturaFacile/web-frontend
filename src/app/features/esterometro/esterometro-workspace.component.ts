@@ -216,13 +216,13 @@ import { SelfInvoiceFormModalComponent } from './self-invoice-form-modal.compone
             <nz-table [nzData]="store.rules()" [nzFrontPagination]="false" nzSize="small">
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Name</th>
-                  <th>Type</th>
-                  <th>Region</th>
-                  <th>Nature</th>
-                  <th>VAT %</th>
-                  <th>Legal Reference</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.CODE' | translate }}</th>
+                  <th>{{ 'COMMON.NAME' | translate }}</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.TYPE' | translate }}</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.REGION' | translate }}</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.NATURE' | translate }}</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.VAT_RATE' | translate }}</th>
+                  <th>{{ 'ESTEROMETRO.CATALOG.LEGAL_REFERENCE' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,9 +249,9 @@ import { SelfInvoiceFormModalComponent } from './self-invoice-form-modal.compone
                 <div>
                   <label for="est-auto-mode">{{ 'ESTEROMETRO.SETTINGS.AUTO_MODE' | translate }}</label>
                   <nz-select nzId="est-auto-mode" style="width:100%;" [(ngModel)]="s.auto_generate_mode">
-                    <nz-option nzValue="auto_draft" nzLabel="Auto Draft" />
-                    <nz-option nzValue="auto_validate" nzLabel="Auto Validate & Reconcile" />
-                    <nz-option nzValue="manual" nzLabel="Manual Only" />
+                    <nz-option nzValue="auto_draft" [nzLabel]="'ESTEROMETRO.SETTINGS.MODE_AUTO_DRAFT' | translate" />
+                    <nz-option nzValue="auto_validate" [nzLabel]="'ESTEROMETRO.SETTINGS.MODE_AUTO_VALIDATE' | translate" />
+                    <nz-option nzValue="manual" [nzLabel]="'ESTEROMETRO.SETTINGS.MODE_MANUAL' | translate" />
                   </nz-select>
                 </div>
                 <div>
@@ -273,7 +273,7 @@ import { SelfInvoiceFormModalComponent } from './self-invoice-form-modal.compone
                 <div>
                   <label for="est-sig">{{ 'ESTEROMETRO.SETTINGS.SIGNATURE' | translate }}</label>
                   <nz-select nzId="est-sig" style="width:100%;" [(ngModel)]="s.signature_format">
-                    <nz-option nzValue="none" nzLabel="None (XML)" />
+                    <nz-option nzValue="none" [nzLabel]="'ESTEROMETRO.SETTINGS.SIGNATURE_NONE' | translate" />
                     <nz-option nzValue="cades" nzLabel="CAdES (.p7m)" />
                     <nz-option nzValue="xades" nzLabel="XAdES" />
                   </nz-select>

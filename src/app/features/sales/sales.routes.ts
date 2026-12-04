@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { moduleGuard } from '@core/auth/auth.guard';
 import { QR_BILL_REPOSITORY } from '@domain/repositories/qr-bill.repository';
 import { QrBillHttpRepository } from '@data-access/repositories/qr-bill-http.repository';
 import { QrBillStore } from './state/qr-bill.store';
@@ -14,6 +15,13 @@ export const SALES_ROUTES: Routes = [
     data: { breadcrumb: 'BREADCRUMB.PREVENTIVI_AND_ORDINI', title: 'PAGE_TITLE.PREVENTIVI_ORDINI' },
     loadComponent: () =>
       import('./components/sales-orders/sales-orders.component').then((m) => m.SalesOrdersComponent),
+  },
+  {
+    path: 'shelf-life-rules',
+    canActivate: [moduleGuard('inventory')],
+    data: { breadcrumb: 'NAV.SHELF_LIFE_RULES', title: 'PAGE_TITLE.SHELF_LIFE_RULES' },
+    loadComponent: () =>
+      import('../shelf-life/shelf-life-rules.component').then((m) => m.ShelfLifeRulesComponent),
   },
   {
     path: 'quotes',

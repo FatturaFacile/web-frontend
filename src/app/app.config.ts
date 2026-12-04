@@ -18,6 +18,8 @@ import fr from '@angular/common/locales/fr';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { en_US, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
+import { activeBranchInterceptor } from '@core/interceptors/active-branch.interceptor';
+import { correlationIdInterceptor } from '@core/interceptors/correlation-id.interceptor';
 import { credentialsInterceptor } from '@core/interceptors/credentials.interceptor';
 import { portalAuthInterceptor } from '@core/interceptors/portal-auth.interceptor';
 import { csrfRefreshInterceptor } from '@core/interceptors/csrf-refresh.interceptor';
@@ -59,10 +61,12 @@ export const appConfig: ApplicationConfig = {
         headerName: 'X-XSRF-TOKEN',
       }),
       withInterceptors([
+        correlationIdInterceptor,
         portalAuthInterceptor,
         credentialsInterceptor,
         csrfRefreshInterceptor,
         tenantAuthInterceptor,
+        activeBranchInterceptor,
         idempotencyInterceptor,
         optimisticLockInterceptor,
         paginatedResponseInterceptor,

@@ -118,6 +118,12 @@ export const INVENTORY_ROUTES: Routes = [
     ],
   },
   {
+    path: 'shelf-life',
+    data: { breadcrumb: 'NAV.SHELF_LIFE', title: 'PAGE_TITLE.SHELF_LIFE_DASHBOARD' },
+    loadChildren: () =>
+      import('../shelf-life/shelf-life.routes').then((m) => m.SHELF_LIFE_ROUTES),
+  },
+  {
     path: 'book',
     data: { breadcrumb: 'Libro inventari', title: 'Libro inventari' },
     loadComponent: () =>

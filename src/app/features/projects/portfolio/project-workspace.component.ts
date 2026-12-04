@@ -12,13 +12,15 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
+import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
+import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { I18nService, PermissionsService } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { endsNotBefore, revalidateOnStartChange } from '@shared/utils/date-validators';
-import { DEPENDENCY_TYPES, DependencyType, WBS_NODE_TYPES, WbsNode, WbsNodeType } from './portfolio.models';
-import { DEPENDENCY_KEYS, descendantIds, leafNodes, MoveAction, NODE_TYPE_KEYS } from './portfolio.utils';
+import { DEFAULT_WORKING_DAYS_MASK, DEPENDENCY_TYPES, DependencyType, WBS_NODE_TYPES, WbsNode, WbsNodeType } from './portfolio.models';
+import { DEPENDENCY_KEYS, descendantIds, GANTT_ZOOM_LEVELS, leafNodes, MoveAction, NODE_TYPE_KEYS } from './portfolio.utils';
 import { GanttDragEvent, WbsGanttComponent } from './wbs-gantt.component';
 import { ProjectWorkspaceStore } from './project-workspace.store';
 
@@ -48,7 +50,9 @@ const MAX_TREE_WIDTH = 900;
     NzPopconfirmModule,
     NzSelectModule,
     NzSpinModule,
+    NzSwitchModule,
     NzTableModule,
+    NzTabsModule,
     NzTagModule,
     MoneyPipe,
     PageHeaderComponent,
@@ -69,6 +73,8 @@ const MAX_TREE_WIDTH = 900;
       <nz-alert class="mb-4" nzType="warning" nzShowIcon data-testid="ws-cycle" [nzMessage]="'PORTFOLIO.DEP_CYCLE' | translate" />
     }
 
+    <nz-tabs data-testid="ws-tabs">
+      <nz-tab nzForceRender [nzTitle]="'PORTFOLIO.TAB_WBS' | translate">
     <div class="ws-toolbar">
       <button nz-button type="button" data-testid="ws-toggle-all" (click)="store.toggleAll()">
         {{ (store.allExpanded() ? 'PORTFOLIO.COLLAPSE_ALL' : 'PORTFOLIO.EXPAND_ALL') | translate }}
@@ -92,9 +98,9 @@ const MAX_TREE_WIDTH = 900;
         }
       </nz-select>
       <nz-select class="ws-select-small" data-testid="ws-zoom" [ngModel]="dayWidth()" (ngModelChange)="dayWidth.set($event)">
-        <nz-option [nzValue]="10" [nzLabel]="'PORTFOLIO.ZOOM_OUT' | translate" />
-        <nz-option [nzValue]="24" [nzLabel]="'PORTFOLIO.ZOOM_NORMAL' | translate" />
-        <nz-option [nzValue]="44" [nzLabel]="'PORTFOLIO.ZOOM_IN' | translate" />
+        @for (level of zoomLevels; track level.dayWidth) {
+          <nz-option [nzValue]="level.dayWidth" [nzLabel]="level.key | translate" />
+        }
       </nz-select>
       <nz-tag nzColor="red" data-testid="ws-critical-count">{{ 'PORTFOLIO.CRITICAL_NODES' | translate: { count: store.criticalCount() } }}</nz-tag>
       @if (store.previewing()) {
@@ -203,6 +209,8 @@ const MAX_TREE_WIDTH = 900;
               [dependencies]="store.dependencies()"
               [baseline]="store.baselineByNode()"
               [dayWidth]="dayWidth()"
+              [workingDaysMask]="workingDaysMask()"
+              [holidays]="holidays()"
               [editable]="canWrite"
               (dragPreview)="preview($event)"
               (dragCommit)="commit($event)"
@@ -213,7 +221,9 @@ const MAX_TREE_WIDTH = 900;
         </div>
       }
     </nz-spin>
+      </nz-tab>
 
+      <nz-tab nzForceRender [nzTitle]="'PORTFOLIO.TAB_DEPENDENCIES' | translate">
     <section class="ws-deps" data-testid="ws-deps">
       <h3>{{ 'PORTFOLIO.DEPENDENCIES' | translate }}</h3>
       @if (canWrite) {
@@ -287,6 +297,85 @@ const MAX_TREE_WIDTH = 900;
         </nz-table>
       }
     </section>
+      <section class="ws-critical" data-testid="ws-critical-path">
+        <h3>{{ 'PORTFOLIO.CRITICAL_PATH' | translate }}</h3>
+        @if (criticalNodes().length === 0) {
+          <nz-empty [nzNotFoundContent]="'PORTFOLIO.NO_CRITICAL_PATH' | translate" />
+        } @else {
+          <nz-table nzSize="small" [nzData]="criticalNodes()" [nzShowPagination]="false">
+            <thead>
+              <tr>
+                <th>WBS</th>
+                <th>{{ 'PORTFOLIO.COL_NAME' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_EARLY_START' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_EARLY_FINISH' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_LATE_START' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_LATE_FINISH' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_TOTAL_FLOAT' | translate }}</th>
+                <th>{{ 'PORTFOLIO.COL_FREE_FLOAT' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (node of criticalNodes(); track node.id) {
+                <tr [attr.data-testid]="'ws-critical-' + node.id">
+                  <td>{{ node.wbsCode }}</td>
+                  <td>{{ node.title }}</td>
+                  <td>{{ node.earlyStart }}</td>
+                  <td>{{ node.earlyFinish }}</td>
+                  <td>{{ node.lateStart }}</td>
+                  <td>{{ node.lateFinish }}</td>
+                  <td>{{ node.totalFloatDays }}</td>
+                  <td>{{ node.freeFloatDays }}</td>
+                </tr>
+              }
+            </tbody>
+          </nz-table>
+        }
+      </section>
+      </nz-tab>
+      <nz-tab nzForceRender [nzTitle]="'PORTFOLIO.TAB_FINANCIAL' | translate">
+        <section class="ws-financial" data-testid="ws-financial">
+          <p class="ws-hint">{{ 'PORTFOLIO.FINANCIAL_HINT' | translate }}</p>
+          <a nz-button nzType="primary" [routerLink]="['/projects', projectId, 'evm']" data-testid="ws-open-evm">{{ 'PORTFOLIO.OPEN_FINANCIAL' | translate }}</a>
+        </section>
+      </nz-tab>
+      <nz-tab nzForceRender [nzTitle]="'PORTFOLIO.TAB_BASELINES' | translate">
+        <section class="ws-baselines" data-testid="ws-baselines">
+          @if (store.baselines().length === 0) {
+            <nz-empty [nzNotFoundContent]="'PORTFOLIO.NO_BASELINES' | translate" />
+          } @else {
+            <nz-table nzSize="small" [nzData]="store.baselines()" [nzShowPagination]="false">
+              <thead>
+                <tr>
+                  <th>{{ 'PORTFOLIO.COL_BASELINE_NUMBER' | translate }}</th>
+                  <th>{{ 'PORTFOLIO.COL_NAME' | translate }}</th>
+                  <th>{{ 'PORTFOLIO.COL_CAPTURED_AT' | translate }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (baseline of store.baselines(); track baseline.id) {
+                  <tr [attr.data-testid]="'ws-baseline-row-' + baseline.id">
+                    <td>#{{ baseline.baselineNumber }}</td>
+                    <td>{{ baseline.name }}</td>
+                    <td>{{ baseline.capturedAt }}</td>
+                    <td>
+                      @if (store.baselineId() === baseline.id) {
+                        <nz-tag nzColor="blue">{{ 'PORTFOLIO.ACTIVE_BASELINE' | translate }}</nz-tag>
+                      } @else {
+                        <button nz-button nzSize="small" type="button" [attr.data-testid]="'ws-baseline-activate-' + baseline.id" (click)="selectBaseline(baseline.id)">
+                          {{ 'PORTFOLIO.ACTIVATE_BASELINE' | translate }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </nz-table>
+          }
+        </section>
+      </nz-tab>
+    </nz-tabs>
 
     <nz-modal
       [nzVisible]="snapshotMode() !== null"
@@ -376,6 +465,30 @@ const MAX_TREE_WIDTH = 900;
               <nz-form-label>{{ 'PORTFOLIO.F_PERCENT' | translate }}</nz-form-label>
               <nz-form-control><nz-input-number formControlName="percentComplete" [nzMin]="0" [nzMax]="100" /></nz-form-control>
             </nz-form-item>
+            <nz-form-item>
+              <nz-form-label>{{ 'PORTFOLIO.F_COST_CENTER_CODE' | translate }}</nz-form-label>
+              <nz-form-control><input nz-input formControlName="costCenterCode" maxlength="50" data-testid="ws-f-cost-center" /></nz-form-control>
+            </nz-form-item>
+            <nz-form-item class="ws-span">
+              <nz-form-label>{{ 'PORTFOLIO.F_DELIVERABLE_NOTES' | translate }}</nz-form-label>
+              <nz-form-control><textarea nz-input rows="2" formControlName="deliverableNotes" maxlength="5000" data-testid="ws-f-notes"></textarea></nz-form-control>
+            </nz-form-item>
+            @if (nodeForm.controls.nodeType.value === 'Milestone') {
+              <nz-form-item>
+                <nz-form-label>{{ 'PORTFOLIO.F_BILLABLE_MILESTONE' | translate }}</nz-form-label>
+                <nz-form-control><nz-switch formControlName="isBillableMilestone" data-testid="ws-f-billable" /></nz-form-control>
+              </nz-form-item>
+              @if (nodeForm.controls.isBillableMilestone.value) {
+                <nz-form-item>
+                  <nz-form-label>{{ 'PORTFOLIO.F_BILLING_AMOUNT' | translate }}</nz-form-label>
+                  <nz-form-control><nz-input-number formControlName="billingAmount" [nzMin]="0" data-testid="ws-f-billing-amount" /></nz-form-control>
+                </nz-form-item>
+                <nz-form-item>
+                  <nz-form-label>{{ 'PORTFOLIO.F_BILLING_PERCENT' | translate }}</nz-form-label>
+                  <nz-form-control><nz-input-number formControlName="billingPercent" [nzMin]="0" [nzMax]="100" data-testid="ws-f-billing-percent" /></nz-form-control>
+                </nz-form-item>
+              }
+            }
           </div>
         </form>
       </ng-container>
@@ -408,7 +521,17 @@ export class ProjectWorkspaceComponent implements OnInit {
   protected readonly minTreeWidth = MIN_TREE_WIDTH;
   protected readonly maxTreeWidth = MAX_TREE_WIDTH;
 
+  protected readonly zoomLevels = GANTT_ZOOM_LEVELS;
   protected readonly dayWidth = signal(24);
+  protected readonly workingDaysMask = computed(() => this.store.project()?.workingDaysMask ?? DEFAULT_WORKING_DAYS_MASK);
+  protected readonly holidays = computed(() => this.store.project()?.nonWorkingDates ?? []);
+  /** Leaf nodes on the critical path, ordered by early start, for the inspector tab. */
+  protected readonly criticalNodes = computed(() =>
+    this.store
+      .nodes()
+      .filter((node) => node.isCritical)
+      .sort((a, b) => (a.earlyStart ?? a.startDate).localeCompare(b.earlyStart ?? b.startDate)),
+  );
   protected readonly treeWidth = signal(560);
 
   protected readonly snapshotMode = signal<'baseline' | 'template' | null>(null);
@@ -444,6 +567,11 @@ export class ProjectWorkspaceComponent implements OnInit {
     plannedCost: this.fb.control(0),
     plannedRevenue: this.fb.control(0),
     percentComplete: this.fb.control(0),
+    costCenterCode: this.fb.control(''),
+    deliverableNotes: this.fb.control(''),
+    isBillableMilestone: this.fb.control(false),
+    billingAmount: this.fb.control(0),
+    billingPercent: this.fb.control(0),
   });
 
   private resizing: { originX: number; originWidth: number } | null = null;
@@ -541,6 +669,11 @@ export class ProjectWorkspaceComponent implements OnInit {
         plannedCost: node.plannedCost,
         plannedRevenue: node.plannedRevenue,
         percentComplete: node.percentComplete,
+        costCenterCode: node.costCenterCode ?? '',
+        deliverableNotes: node.deliverableNotes ?? '',
+        isBillableMilestone: node.isBillableMilestone ?? false,
+        billingAmount: node.billingAmount ?? 0,
+        billingPercent: node.billingPercent ?? 0,
       });
     }
 
@@ -568,6 +701,11 @@ export class ProjectWorkspaceComponent implements OnInit {
         plannedCost: value.plannedCost,
         plannedRevenue: value.plannedRevenue,
         percentComplete: value.percentComplete,
+        costCenterCode: value.costCenterCode.trim() || null,
+        deliverableNotes: value.deliverableNotes.trim() || null,
+        isBillableMilestone: value.nodeType === 'Milestone' && value.isBillableMilestone,
+        billingAmount: value.billingAmount,
+        billingPercent: value.billingPercent,
       },
       editing?.id,
     );

@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.ap-links {
+  display: flex;
+  gap: 16px;
+}
+
+.ap-block {
+  display: block;
+  margin: 12px 0;
+}
+
+.ap-heading {
+  margin: 16px 0 8px;
+}
+
+.ap-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.ap-spacer {
+  flex: 1;
+}
+
+.ap-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-negative {
+  color: var(--ant-color-error-text, #cf1322);
+}
+
+.ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

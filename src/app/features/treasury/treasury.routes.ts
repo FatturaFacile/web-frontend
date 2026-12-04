@@ -18,6 +18,12 @@ export const TREASURY_ROUTES: Routes = [
     loadComponent: () => import('./f24/f24.component').then((m) => m.F24Component),
   },
   {
+    path: 'bank-import',
+    data: { breadcrumb: 'NAV.BANK_IMPORT', title: 'NAV.BANK_IMPORT' },
+    loadChildren: () =>
+      import('./bank-import/bank-import.routes').then((m) => m.BANK_IMPORT_ROUTES),
+  },
+  {
     path: '',
     data: { breadcrumb: 'NAV.TREASURY', title: 'NAV.TREASURY' },
     loadComponent: () =>

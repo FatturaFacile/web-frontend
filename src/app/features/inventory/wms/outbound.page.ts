@@ -102,6 +102,7 @@ export const OUTBOUND_PAGE: ResourcePageConfig = {
       titleKey: 'RES.P.pick_lists',
       module: 'inventory',
       detailPath: '/inventory/pick-lists/{id}',
+      rowLink: { labelKey: 'shelfLife.pick.confirm', route: '/inventory/shelf-life/allocation/{id}' },
       list: {
         path: '/inventory/pick-lists',
         filters: [rf.lookup('warehouse_id', 'warehouses'), rf.text('status')],

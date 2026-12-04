@@ -38,7 +38,10 @@ export interface PaymentFlowPayload {
 }
 
 /** The draft batch stored from a payment flow, with its lines and their bank feedback once known. */
-export interface PaymentFlowBatch extends Pick<PaymentBatchResource, 'id' | 'batch_reference' | 'status'> {
+export interface PaymentFlowBatch extends Pick<
+  PaymentBatchResource,
+  'id' | 'batch_reference' | 'status'
+> {
   category_purpose?: PaymentBatchResource['category_purpose'];
   charge_bearer?: PaymentBatchResource['charge_bearer'];
   lines?: PaymentBatchLine[];
@@ -57,7 +60,22 @@ export interface GeneratedPaymentFlow {
 }
 
 export type F24Section = 'erario' | 'inps' | 'regioni' | 'imu' | 'inail';
-export type F24DelegationStatus = 'draft' | 'validated' | 'generated' | 'paid';
+/** `generated` is the exported state; `paid` is the legacy manual state, `settled` the one reached by the quietanza. */
+export type F24DelegationStatus =
+  'draft' | 'validated' | 'generated' | 'submitted' | 'settled' | 'rejected' | 'paid';
+
+export type F24LineKind = 'tax' | 'compensation' | 'ravvedimento_interest' | 'ravvedimento_penalty';
+export type F24SourceType = 'vat_settlement' | 'withholding_settlement' | 'payroll_period';
+export type F24ExportFormat = 'cbi' | 'entratel';
+
+export interface F24ImuFlags {
+  ravvedimento?: boolean;
+  changed_properties?: boolean;
+  advance?: boolean;
+  balance?: boolean;
+  properties_count?: number | null;
+  deduction?: string | null;
+}
 
 export interface F24TaxCode {
   section: F24Section;
@@ -78,6 +96,12 @@ export interface F24DelegationLine {
   reference_year?: string | null;
   debit_amount: string;
   credit_amount: string;
+  reference_period_to?: string | null;
+  line_kind?: F24LineKind;
+  source_type?: F24SourceType | null;
+  source_id?: string | null;
+  imu_flags?: F24ImuFlags | null;
+  description?: string | null;
 }
 
 export interface F24Delegation {
@@ -99,6 +123,22 @@ export interface F24Delegation {
   file_hash: string | null;
   validated_at: string | null;
   generated_at: string | null;
+  has_compliance_visto?: boolean;
+  export_format?: F24ExportFormat | null;
+  entratel_file_name?: string | null;
+  entratel_hash?: string | null;
+  exported_at?: string | null;
+  submitted_at?: string | null;
+  submission_reference?: string | null;
+  settled_at?: string | null;
+  rejected_at?: string | null;
+  rejection_reason?: string | null;
+  quietanza_date?: string | null;
+  quietanza_protocol?: string | null;
+  quietanza_bank_reference?: string | null;
+  quietanza_file_name?: string | null;
+  settlement_journal_id?: string | null;
+  compensation_journal_id?: string | null;
   lines?: F24DelegationLine[];
   created_at?: string;
 }
@@ -113,6 +153,7 @@ export interface F24Payload {
   taxpayer_birth_province?: string | null;
   taxpayer_gender?: string | null;
   payment_date: string;
+  has_compliance_visto?: boolean;
   lines: F24DelegationLine[];
 }
 
@@ -167,6 +208,71 @@ export interface F24ValidationResult {
   valid: boolean;
   issues: F24ValidationIssue[];
   delegation: F24Delegation;
+}
+
+/** One line proposed from the accounting modules, with the reference of its source. */
+export interface F24PrefillLine extends F24DelegationLine {
+  description: string | null;
+}
+
+export interface F24Prefill {
+  year: number;
+  month: number;
+  due_date: string;
+  lines: F24PrefillLine[];
+  total: string;
+}
+
+export interface F24RavvedimentoPayload {
+  section: F24Section;
+  tax_code: string;
+  installment?: string | null;
+  reference_year?: string | null;
+  amount: string;
+  due_date: string;
+  payment_date: string;
+  legal_interest_percent?: string | null;
+}
+
+export interface F24Ravvedimento {
+  legal_interest_percent: string;
+  lines: F24DelegationLine[];
+}
+
+export interface TreasuryF24QuietanzaPayload {
+  quietanza_date: string;
+  quietanza_protocol: string;
+  quietanza_bank_reference?: string | null;
+  receipt?: File | null;
+}
+
+export interface F24TaxCredit {
+  id: string;
+  tax_code: string;
+  reference_year: string;
+  available_amount: string;
+  used_amount: string;
+  remaining_amount: string;
+  origin: string | null;
+}
+
+export interface F24TaxCreditPayload {
+  tax_code: string;
+  reference_year: string;
+  available_amount: string;
+  origin?: string | null;
+}
+
+/** An open supplier invoice that can enter a credit transfer batch. */
+export interface PaymentFlowPayable {
+  invoice_id: string;
+  invoice_number: string;
+  supplier_id: string;
+  supplier_name: string;
+  due_date: string | null;
+  open_amount: string;
+  currency: string;
+  iban: string | null;
 }
 
 export type StatementFormat = 'auto' | 'camt053' | 'camt054' | 'cbi' | 'csv';

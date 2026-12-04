@@ -10,7 +10,19 @@
 
 <app-base-table [grid]="grid" [columns]="columns()" [actionsTemplate]="actionsTpl" [scroll]="{}" exportFileName="employee-documents" />
 
-<ng-template #typeTpl let-doc>{{ 'hrmEmp.docType.' + doc.document_type | translate }}</ng-template>
+<app-document-versions-drawer
+  [document]="versionsOf()"
+  [canWrite]="canWrite()"
+  (closed)="versionsOf.set(null)"
+  (uploaded)="versionsOf.set(null); reload()"
+/>
+
+<ng-template #typeTpl let-doc>
+  {{ 'hrmEmp.docType.' + doc.document_type | translate }}
+  @if (doc.version > 1) {
+    <nz-tag data-testid="version-tag">{{ 'HCM_MD.VERSION_N' | translate: { n: doc.version } }}</nz-tag>
+  }
+</ng-template>
 <ng-template #expiryTpl let-doc>{{ doc.expiry_date | date: 'mediumDate' }}</ng-template>
 <ng-template #retentionTpl let-doc>{{ doc.retention_until | date: 'mediumDate' }}</ng-template>
 <ng-template #flagsTpl let-doc>
@@ -29,6 +41,12 @@
     <nz-icon nzType="download" />
     {{ 'hrmCommon.download' | translate }}
   </button>
+  @if (isVersioned(doc)) {
+    <button nz-button nzSize="small" type="button" data-testid="open-versions" (click)="versionsOf.set(doc)">
+      <nz-icon nzType="history" />
+      {{ 'HCM_MD.DOCUMENT_VERSIONS' | translate }}
+    </button>
+  }
   @if (canWrite()) {
     <button
       nz-button

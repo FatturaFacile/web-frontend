@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -25,9 +25,11 @@ import {
 import { ModalActionsDirective, PageHeaderComponent, TranslatePipe, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
 import { EmailOtpCardComponent } from './email-otp-card.component';
 import { PasskeysCardComponent } from './passkeys-card.component';
+import { PushApprovalCardComponent } from './push-approval-card.component';
 import { SmsOtpCardComponent } from './sms-otp-card.component';
 import { TrustedDevicesCardComponent } from './trusted-devices-card.component';
 import { userAgentLabel } from './user-agent.util';
+import { MfaEnrollmentWizardComponent } from '../../../auth/components/mfa-enrollment-wizard/mfa-enrollment-wizard.component';
 import { TwoFactorSetupModalComponent } from '../../../auth/components/two-factor-setup-modal/two-factor-setup-modal.component';
 
 /** Mirrors `required_without_all:<others>`: the control is required while every sibling is blank. */
@@ -62,6 +64,8 @@ type SecondFactorField = 'code' | 'recoveryCode' | 'emailCode' | 'smsCode';
     PageHeaderComponent,
     EmailOtpCardComponent,
     PasskeysCardComponent,
+    PushApprovalCardComponent,
+    MfaEnrollmentWizardComponent,
     SmsOtpCardComponent,
     TrustedDevicesCardComponent,
     TranslatePipe,
@@ -85,6 +89,16 @@ export class SecuritySettingsComponent implements OnInit {
 
   // Modals & Dialogs
   protected readonly showSetupModal = signal(false);
+  protected readonly showWizardModal = signal(false);
+
+  /**
+   * The tenant requires a second factor of this member and none is enrolled, yet the member is not blocked: they are
+   * inside the grace period, so the reminder is shown and the wizard may be postponed.
+   */
+  protected readonly graceReminder = computed(() => {
+    const status = this.twoFactorStatus();
+    return status !== null && status.required_by_tenant && !status.enabled;
+  });
   protected readonly showDisableModal = signal(false);
   protected readonly showRegenerateModal = signal(false);
   protected readonly showRevokeOthersModal = signal(false);
@@ -332,5 +346,11 @@ export class SecuritySettingsComponent implements OnInit {
         });
       },
     });
+  }
+
+  /** The wizard finished: close it and reload the factors. */
+  protected onWizardCompleted(): void {
+    this.showWizardModal.set(false);
+    this.loadTwoFactorStatus();
   }
 }
