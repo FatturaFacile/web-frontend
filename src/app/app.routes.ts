@@ -1236,6 +1236,24 @@ export const routes: Routes = [
       ),
   },
   {
+    // Workshop and tire shop vertical (Mod 124): vehicle registry, tire hotel, bay planner, work orders, campaigns and booking.
+    path: 'workshop-tire-shop',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('workshop_tire_shop'),
+      moduleGuard('workshop_tire_shop'),
+    ],
+    data: {
+      breadcrumb: 'NAV.WORKSHOP_TIRE_SHOP',
+      title: 'PAGE_TITLE.WORKSHOP_TIRE_SHOP',
+    },
+    loadChildren: () =>
+      import('./features/workshop-tire-shop/workshop-tire-shop.routes').then(
+        (m) => m.WORKSHOP_TIRE_SHOP_ROUTES,
+      ),
+  },
+  {
     path: 'cutting',
     canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('cutting'), moduleGuard('cutting')],
     data: {

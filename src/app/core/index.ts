@@ -176,6 +176,7 @@ export * from './api/olive-mill-api.service';
 export * from './api/ski-school-api.service';
 export * from './api/eyewear-api.service';
 export * from './api/electronics-repair-api.service';
+export * from './api/workshop-tire-shop-api.service';
 export * from './api/equine-api.service';
 export * from './api/private-security-api.service';
 export * from './api/master-data-api.service';
