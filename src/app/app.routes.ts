@@ -1534,6 +1534,15 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/pagopa-ebill-hub/pagopa-ebill-hub.routes').then(
         (m) => m.PAGOPA_EBILL_ROUTES,
+    path: 'fiscal-printers',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('fiscal_printers')],
+    data: {
+      breadcrumb: 'NAV.FISCAL_PRINTERS',
+      title: 'PAGE_TITLE.FISCAL_PRINTERS_DEVICES',
+    },
+    loadChildren: () =>
+      import('./features/fiscal-printers/fiscal-printers.routes').then(
+        (m) => m.FISCAL_PRINTERS_ROUTES,
       ),
   },
   {

@@ -21,6 +21,7 @@ import {
   TranslateService,
 } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { FiscalCheckoutLauncherComponent } from '../../fiscal-printers/fp-checkout-launcher.component';
 
 /** A line of the ticket being built: a catalogue product (priced by the server) or a free line. */
 export interface CashierLine {
@@ -45,7 +46,7 @@ const toCents = (value: number | string): number => Math.round(Number(value) * 1
  */
 @Component({
   selector: 'app-retail-cashier',
-  imports: [FormsModule, MoneyPipe, NzButtonModule, NzCardModule, NzInputModule, NzInputNumberModule, NzSelectModule, NzTableModule, NzTagModule, PageHeaderComponent, TranslatePipe],
+  imports: [FiscalCheckoutLauncherComponent, FormsModule, MoneyPipe, NzButtonModule, NzCardModule, NzInputModule, NzInputNumberModule, NzSelectModule, NzTableModule, NzTagModule, PageHeaderComponent, TranslatePipe],
   template: `
     <app-page-header [title]="'RES.PAGE.RETAIL_CASHIER' | translate" />
 
@@ -131,6 +132,7 @@ const toCents = (value: number | string): number => Math.round(Number(value) * 1
         <button nz-button type="button" (click)="clearTicket()">{{ 'RETAIL_CASHIER.CLEAR' | translate }}</button>
         @if (lastTicket(); as ticket) {
           <p>{{ 'RETAIL_CASHIER.TICKET_DONE' | translate }}: {{ ticket.receipt_number }}</p>
+          <app-fiscal-checkout-launcher [posOrderId]="ticket.id" [total]="ticket.total_gross" [cashPaid]="cashPaidOf(ticket)" />
         }
       </nz-card>
 
@@ -287,6 +289,13 @@ export class CashierComponent implements OnInit {
 
   removePayment(index: number): void {
     this.payments.update((payments) => payments.filter((_, position) => position !== index));
+  }
+
+  /** Cash taken for the ticket, the starting split of the fiscal checkout. */
+  cashPaidOf(ticket: RetailTicket): string {
+    return String(
+      (ticket.payments ?? []).filter((payment) => payment.method === 'cash').reduce((sum, payment) => sum + toCents(payment.amount), 0) / 100,
+    );
   }
 
   methodLabel(method: string): string {

@@ -5222,6 +5222,31 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
           },
         ],
       },
+      {
+        key: 'NAV.FISCAL_PRINTERS',
+        icon: 'fa-solid fa-print',
+        module: 'fiscal_printers',
+        children: [
+          {
+            key: 'NAV.FISCAL_PRINTERS_DEVICES',
+            route: '/fiscal-printers/devices',
+            icon: 'fa-solid fa-print',
+            module: 'fiscal_printers',
+          },
+          {
+            key: 'NAV.FISCAL_PRINTERS_RECEIPTS',
+            route: '/fiscal-printers/receipts',
+            icon: 'fa-solid fa-receipt',
+            module: 'fiscal_printers',
+          },
+          {
+            key: 'NAV.FISCAL_PRINTERS_CLOSURES',
+            route: '/fiscal-printers/closures',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'fiscal_printers',
+          },
+        ],
+      },
     ],
   },
   {
