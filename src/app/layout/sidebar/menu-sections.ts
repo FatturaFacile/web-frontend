@@ -5131,6 +5131,30 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'fiscal_retail',
           },
           {
+            key: 'NAV.RETAIL_REGISTER',
+            route: '/retail/register',
+            icon: 'fa-solid fa-cash-register',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_SESSIONS',
+            route: '/retail/sessions',
+            icon: 'fa-solid fa-clock-rotate-left',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_TERMINALS',
+            route: '/retail/terminals',
+            icon: 'fa-solid fa-display',
+            module: 'fiscal_retail',
+          },
+          {
+            key: 'NAV.RETAIL_OMNICHANNEL',
+            route: '/retail/omnichannel',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'fiscal_retail',
+          },
+          {
             key: 'NAV.RETAIL_POS_ADMIN',
             route: '/retail/pos-admin',
             icon: 'fa-solid fa-receipt',

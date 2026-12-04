@@ -39,6 +39,7 @@ export * from './asset.model';
 export * from './subscription.model';
 export * from './hr.model';
 export * from './retail.model';
+export * from './retail-omnichannel.model';
 export * from './sales.model';
 export * from './customs.model';
 export * from './workflow.model';
