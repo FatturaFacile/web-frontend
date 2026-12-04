@@ -12,8 +12,13 @@ describe('wave picking routes', () => {
     ]);
   });
 
-  it('lazy loads the packing workbench', () => {
-    expect(WMS_PACKING_ROUTES.map((route) => route.path)).toEqual(['workbench', '']);
+  it('lazy loads the packing workbench, the carton types and the pallet consolidation', () => {
+    expect(WMS_PACKING_ROUTES.map((route) => route.path)).toEqual([
+      'workbench',
+      'carton-types',
+      'pallets',
+      '',
+    ]);
   });
 
   it('gives every page a breadcrumb and a title key', () => {

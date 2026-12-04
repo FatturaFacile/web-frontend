@@ -125,6 +125,7 @@ export const WORKFLOW_ICON: Record<WsWorkflow, string> = {
   picking: 'fa-solid fa-hand-holding-box',
   packing: 'fa-solid fa-box-open',
   inventory_count: 'fa-solid fa-clipboard-list',
+  transfer: 'fa-solid fa-right-left',
 };
 
 export const DRIVER_ICON: Record<WsDriver, string> = {

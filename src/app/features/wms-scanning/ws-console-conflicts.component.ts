@@ -4,8 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzModalModule } from 'ng-zorro-antd/modal';
+import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { WS_CONFLICT_ACTIONS, WsConflictAction, WsSyncLog } from '@core';
+import {
+  WS_CONFLICT_ACTIONS,
+  WS_CONFLICT_POLICIES,
+  WsConflictAction,
+  WsConflictPolicy,
+  WsSyncLog,
+} from '@core';
 import { TranslatePipe } from '@shared';
 import {
   WsErrorPipe,
@@ -36,6 +43,7 @@ const ACTION_ICON: Record<WsConflictAction, string> = {
     NzButtonModule,
     NzInputModule,
     NzModalModule,
+    NzSelectModule,
     NzTableModule,
     TranslatePipe,
     WsErrorPipe,
@@ -46,6 +54,31 @@ const ACTION_ICON: Record<WsConflictAction, string> = {
   styleUrl: './ws.scss',
   template: `
     <app-ws-notice [notice]="store.feedback()" (closed)="store.clearFeedback()"></app-ws-notice>
+
+    <div class="ws-panel">
+      <h3 style="margin-top: 0">{{ 'WMSSCAN.UI.conf.policyTitle' | translate }}</h3>
+      <p class="hint">{{ 'WMSSCAN.UI.conf.policyHelp' | translate }}</p>
+      <div class="field" style="max-width: 420px">
+        <label for="ws-conf-policy">{{ 'WMSSCAN.UI.conf.policy' | translate }}</label>
+        <nz-select nzId="ws-conf-policy" [ngModel]="policy()" (ngModelChange)="policy.set($event)">
+          @for (option of policies; track option) {
+            <nz-option [nzValue]="option" [nzLabel]="option | wsLabel: 'policy'"></nz-option>
+          }
+        </nz-select>
+      </div>
+      <p class="hint">{{ policy() | wsLabel: 'policy_hint' }}</p>
+      <div class="ws-actions">
+        <button
+          type="button"
+          nz-button
+          nzType="primary"
+          [disabled]="store.busy() || policy() === store.syncSettings()?.conflict_policy"
+          (click)="savePolicy()"
+        >
+          {{ 'WMSSCAN.UI.common.save' | translate }}
+        </button>
+      </div>
+    </div>
 
     <div class="toolbar">
       <h3 style="margin: 0">{{ 'WMSSCAN.UI.conf.open' | translate }}</h3>
@@ -162,6 +195,9 @@ const ACTION_ICON: Record<WsConflictAction, string> = {
             <td>
               @if (log.resolution) {
                 {{ log.resolution | wsLabel: 'action' }}
+                @if (log.auto_resolution_policy) {
+                  <div class="hint">{{ log.auto_resolution_policy | wsLabel: 'policy' }}</div>
+                }
                 <div class="hint">{{ log.resolution_note ?? '' }}</div>
               }
             </td>
@@ -224,8 +260,10 @@ export class WsConsoleConflictsComponent implements OnInit {
   protected readonly store = inject(WsConsoleStore);
 
   protected readonly actions = WS_CONFLICT_ACTIONS;
+  protected readonly policies = WS_CONFLICT_POLICIES;
   protected readonly pretty = prettyJson;
 
+  protected readonly policy = signal<WsConflictPolicy>('manual');
   protected readonly viewing = signal<WsSyncLog | null>(null);
   protected readonly decision = signal<Decision | null>(null);
   protected readonly note = signal('');
@@ -237,10 +275,22 @@ export class WsConsoleConflictsComponent implements OnInit {
 
   ngOnInit(): void {
     void this.reload();
+    void this.store.loadSyncSettings().then(() => this.syncPolicy());
   }
 
   protected reload(): Promise<unknown> {
     return Promise.all([this.store.loadConflicts(), this.store.loadSyncLogs()]);
+  }
+
+  protected async savePolicy(): Promise<void> {
+    if (await this.store.saveSyncPolicy(this.policy())) {
+      this.syncPolicy();
+    }
+  }
+
+  /** The choice shows the policy the server holds. */
+  private syncPolicy(): void {
+    this.policy.set(this.store.syncSettings()?.conflict_policy ?? 'manual');
   }
 
   protected icon(action: WsConflictAction): string {

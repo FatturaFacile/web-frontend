@@ -10,6 +10,7 @@ import {
   WsSnapshot,
 } from '@core';
 import {
+  countAutoResolved,
   isSnapshot,
   nextSequence,
   orderQueue,
@@ -36,6 +37,8 @@ export interface WsSyncSummary {
   conflicts: number;
   /** Events the server refused as invalid: they are kept apart for the operator. */
   rejected: number;
+  /** Events the conflict policy of the device closed without a supervisor (counted in `processed` as well). */
+  autoResolved?: number;
   /** The link failed before the whole queue was sent; the rest stays queued. */
   failed: boolean;
 }
@@ -100,6 +103,9 @@ export class OfflineQueueService {
   readonly gs1Rules = computed(() => this.snapshot()?.gs1_rules ?? null);
   readonly pickLines = computed(() => sortPickLines(this.snapshot()?.tasks.pick_lines ?? []));
   readonly countSessions = computed(() => this.snapshot()?.tasks.count_sessions ?? []);
+  readonly transferOrders = computed(() => this.snapshot()?.tasks.transfer_orders ?? []);
+  /** The conflict policy the server applies to this terminal's refused events (null until a snapshot was pulled). */
+  readonly conflictPolicy = computed(() => this.snapshot()?.sync?.conflict_policy ?? null);
 
   /** A new event with its uuid, the next sequence number and the UTC time of the scan. */
   createEvent(input: NewQueuedEvent, now: Date = new Date()): WsQueuedEvent {
@@ -133,6 +139,7 @@ export class OfflineQueueService {
       duplicates: 0,
       conflicts: 0,
       rejected: 0,
+      autoResolved: 0,
       failed: false,
     };
 
@@ -188,6 +195,25 @@ export class OfflineQueueService {
       tasks: {
         ...current.tasks,
         pick_lines: current.tasks.pick_lines.filter((line) => line.pick_line_id !== pickLineId),
+      },
+    };
+    this.snapshot.set(next);
+    writeJson(this.storage, SNAPSHOT_KEY, next);
+  }
+
+  /** Drops a transfer order of the snapshot that was shipped or received here, so it is not offered again while offline. */
+  completeTransferOrder(orderId: string): void {
+    const current = this.snapshot();
+    if (current === null) {
+      return;
+    }
+    const next: WsSnapshot = {
+      ...current,
+      tasks: {
+        ...current.tasks,
+        transfer_orders: (current.tasks.transfer_orders ?? []).filter(
+          (order) => order.id !== orderId,
+        ),
       },
     };
     this.snapshot.set(next);
@@ -250,6 +276,7 @@ export class OfflineQueueService {
       summary.processed += tally.processed;
       summary.duplicates += tally.duplicates;
       summary.conflicts += tally.conflicts;
+      summary.autoResolved = (summary.autoResolved ?? 0) + countAutoResolved(results);
       this.queue.update((queue) => settleQueue(queue, results));
       this.persistQueue();
       return true;
@@ -286,6 +313,8 @@ export class OfflineQueueService {
       summary.processed += tally.processed;
       summary.duplicates += tally.duplicates;
       summary.conflicts += tally.conflicts;
+      summary.autoResolved =
+        (summary.autoResolved ?? 0) + countAutoResolved(response.data.results);
       this.queue.update((queue) => settleQueue(queue, response.data.results));
       this.persistQueue();
       return true;

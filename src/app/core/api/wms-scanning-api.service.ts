@@ -7,6 +7,7 @@ import { toHttpParams } from '../http/laravel-http.utils';
 import {
   WsBurstRequest,
   WsCommitRequest,
+  WsConflictPolicy,
   WsConflictResolution,
   WsCountSummary,
   WsDecodedScan,
@@ -33,6 +34,7 @@ import {
   WsSnapshot,
   WsSubmitResult,
   WsSyncLog,
+  WsSyncSettings,
   WsVerifyRequest,
   WsVerifyResult,
 } from '../models';
@@ -162,6 +164,17 @@ export class WmsScanningApiService {
     return this.http.post<WsEnvelope<WsSyncLog>>(`${this.base}/sync/conflicts/${id}/resolve`, {
       action: resolution.action,
       note: resolution.note || null,
+    });
+  }
+
+  /** The company-wide conflict policy of the offline sync. */
+  getSyncSettings(): Envelope<WsSyncSettings> {
+    return this.http.get<WsEnvelope<WsSyncSettings>>(`${this.base}/sync/settings`);
+  }
+
+  updateSyncSettings(conflictPolicy: WsConflictPolicy): Envelope<WsSyncSettings> {
+    return this.http.put<WsEnvelope<WsSyncSettings>>(`${this.base}/sync/settings`, {
+      conflict_policy: conflictPolicy,
     });
   }
 

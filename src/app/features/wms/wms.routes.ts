@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { WMS_SCANNING_ROUTES } from '../wms-scanning/wms-scanning.routes';
 import { WMS_CROSS_DOCK_PAGE, WMS_DOCKS_PAGE, WMS_SLOTTING_PAGE, WMS_TASKS_PAGE } from './wms.pages';
+import { WMS_VLM_PAGE } from './wms-vlm.pages';
 
 const pageRoute = (path: string, breadcrumb: string, title: string, page: object) => ({
   path,
@@ -19,6 +20,7 @@ export const WMS_ROUTES: Routes = [
   pageRoute('slotting', 'NAV.WMS_SLOTTING', 'PAGE_TITLE.WMS_SLOTTING', WMS_SLOTTING_PAGE),
   pageRoute('cross-dock', 'NAV.WMS_CROSS_DOCK', 'PAGE_TITLE.WMS_CROSS_DOCK', WMS_CROSS_DOCK_PAGE),
   pageRoute('docks', 'NAV.WMS_DOCKS', 'PAGE_TITLE.WMS_DOCKS', WMS_DOCKS_PAGE),
+  pageRoute('vlm', 'NAV.WMS_VLM', 'PAGE_TITLE.WMS_VLM', WMS_VLM_PAGE),
   {
     path: 'picking',
     data: { breadcrumb: 'NAV.WMS_PICKING' },

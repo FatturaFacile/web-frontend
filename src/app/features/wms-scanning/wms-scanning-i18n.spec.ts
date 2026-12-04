@@ -29,12 +29,17 @@ const FAMILY_PREFIXES = [
   'WMSSCAN.UI.put.prompt',
   'WMSSCAN.UI.recv.step',
   'WMSSCAN.UI.res.weight',
+  'WMSSCAN.UI.xfer.prompt',
 ];
 
 /** The groups of enumeration labels the code builds from a value (`WMSSCAN.V.<group>_<value>`). */
 const VALUE_GROUPS: Record<string, readonly string[]> = {
   signal: ['idle', 'success', 'warning', 'error'],
-  workflow: ['lookup', 'receiving', 'putaway', 'picking', 'packing', 'inventory_count'],
+  workflow: ['lookup', 'receiving', 'putaway', 'picking', 'packing', 'inventory_count', 'transfer'],
+  leg: ['move', 'ship', 'receive'],
+  transfer: ['approved', 'in_transit', 'partially_received'],
+  policy: ['manual', 'server_wins', 'last_write_wins', 'merge_quantities'],
+  policy_hint: ['manual', 'server_wins', 'last_write_wins', 'merge_quantities'],
   driver: [
     'zebra_datawedge',
     'honeywell_mobility',
@@ -56,12 +61,12 @@ const VALUE_GROUPS: Record<string, readonly string[]> = {
     'drum',
     'custom',
   ],
-  action: ['retry', 'accept', 'discard'],
+  action: ['retry', 'accept', 'discard', 'auto'],
   operation: ['commit', 'burst'],
   entity: ['load_unit', 'bin', 'serial', 'lot', 'item', 'unknown'],
   expiry: ['none', 'valid', 'near_expiry', 'expired'],
   lot: ['none', 'existing', 'creatable', 'new', 'quarantined'],
-  match: ['gtin', 'sku', 'bin', 'sscc', 'lpn', 'lot', 'serial'],
+  match: ['gtin', 'aic', 'sku', 'bin', 'sscc', 'lpn', 'lot', 'serial'],
   bin: ['locked'],
   tracking: ['none', 'lot', 'serial'],
   valid: ['yes', 'no'],
@@ -69,6 +74,7 @@ const VALUE_GROUPS: Record<string, readonly string[]> = {
     'document',
     'location',
     'item',
+    'source',
     'destination',
     'bin',
     'container',
@@ -136,6 +142,20 @@ const ERROR_CODES = [
   'wrong_lot',
   'wrong_warehouse',
   'offline_unverified',
+  'stale_count',
+  'transfer_discrepancy',
+  'transfer_incomplete',
+  'transfer_leg_invalid',
+  'transfer_lines_required',
+  'transfer_not_receivable',
+  'transfer_not_shippable',
+  'transfer_not_transit_bin',
+  'transfer_order_not_found',
+  'transfer_order_required',
+  'transfer_over_quantity',
+  'transfer_wrong_destination',
+  'transfer_wrong_item',
+  'transfer_wrong_source_warehouse',
 ];
 
 /** Keys the code builds from a value. */
@@ -147,6 +167,7 @@ function derivedKeys(): string[] {
     ...ERROR_CODES.map((code) => `WMSSCAN.ERR.${code}`),
     ...['document', 'location', 'item'].map((step) => `WMSSCAN.UI.recv.step_${step}`),
     ...['bin', 'source', 'destination'].map((step) => `WMSSCAN.UI.put.prompt_${step}`),
+    ...['order', 'source', 'item', 'destination'].map((step) => `WMSSCAN.UI.xfer.prompt_${step}`),
     ...['net_weight_kg', 'gross_weight_kg'].map((key) => `WMSSCAN.UI.res.weight_${key}`),
     ...['seconds', 'minutes', 'hours', 'days'].map((unit) => `WMSSCAN.UI.dev.age_${unit}`),
     ...['retry', 'accept', 'discard'].flatMap((action) => [

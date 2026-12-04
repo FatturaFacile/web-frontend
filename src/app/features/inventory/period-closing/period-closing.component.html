@@ -1,0 +1,205 @@
+<app-page-header
+  [title]="'INVENTORY.PERIOD_CLOSING.TITLE' | translate"
+  [subtitle]="'INVENTORY.PERIOD_CLOSING.SUBTITLE' | translate"
+/>
+
+@if (!facade.forbidden()) {
+  <nz-card class="iv-card" [nzTitle]="'INVENTORY.PERIOD_CLOSING.CLOSE_TITLE' | translate">
+    <div class="iv-toolbar">
+      <nz-date-picker
+        nzMode="month"
+        class="iv-filter"
+        nzId="pc-close-month"
+        [nzPlaceHolder]="'INVENTORY.PERIOD_CLOSING.MONTH' | translate"
+        [attr.aria-label]="'INVENTORY.PERIOD_CLOSING.MONTH' | translate"
+        [ngModel]="closeMonth()"
+        (ngModelChange)="closeMonth.set($event)"
+      />
+      <nz-select
+        class="iv-filter"
+        nzAllowClear
+        [nzPlaceHolder]="'INVENTORY.PERIOD_CLOSING.ALL_WAREHOUSES' | translate"
+        [attr.aria-label]="'INVENTORY.FILTERS.WAREHOUSE' | translate"
+        [ngModel]="closeWarehouseId()"
+        (ngModelChange)="closeWarehouseId.set($event)"
+      >
+        @for (w of warehouses(); track w.id) {
+          <nz-option [nzValue]="w.id" [nzLabel]="w.name" />
+        }
+      </nz-select>
+      <button nz-button nzType="primary" [nzLoading]="closing()" [disabled]="!closePeriod()" (click)="closePeriodNow()">
+        <nz-icon nzType="lock" /> {{ 'INVENTORY.PERIOD_CLOSING.CLOSE_ACTION' | translate }}
+      </button>
+    </div>
+    <p class="iv-muted">{{ 'INVENTORY.PERIOD_CLOSING.CLOSE_HINT' | translate }}</p>
+    @if (closeError(); as err) {
+      <nz-alert class="iv-alert" nzType="error" nzShowIcon [nzMessage]="err" />
+    }
+  </nz-card>
+}
+
+<nz-card class="iv-card">
+  <div class="iv-toolbar" role="search">
+    <nz-select
+      class="iv-filter"
+      nzAllowClear
+      [nzPlaceHolder]="'INVENTORY.FILTERS.WAREHOUSE' | translate"
+      [attr.aria-label]="'INVENTORY.FILTERS.WAREHOUSE' | translate"
+      [ngModel]="facade.filterParams().warehouse_id ?? null"
+      (ngModelChange)="setWarehouseFilter($event)"
+    >
+      @for (w of warehouses(); track w.id) {
+        <nz-option [nzValue]="w.id" [nzLabel]="w.name" />
+      }
+    </nz-select>
+    <nz-select
+      class="iv-filter"
+      nzAllowClear
+      [nzPlaceHolder]="'INVENTORY.PERIOD_CLOSING.COL_STATUS' | translate"
+      [attr.aria-label]="'INVENTORY.PERIOD_CLOSING.COL_STATUS' | translate"
+      [ngModel]="facade.filterParams().status ?? null"
+      (ngModelChange)="setStatusFilter($event)"
+    >
+      <nz-option nzValue="closed" [nzLabel]="'INVENTORY.PERIOD_CLOSING.STATUS_CLOSED' | translate" />
+      <nz-option nzValue="reopened" [nzLabel]="'INVENTORY.PERIOD_CLOSING.STATUS_REOPENED' | translate" />
+    </nz-select>
+    <button nz-button (click)="facade.reload()" [attr.aria-label]="'INVENTORY.ACTIONS.RELOAD' | translate">
+      <nz-icon nzType="reload" />
+    </button>
+  </div>
+
+  <nz-table
+    #closingsTable
+    [nzData]="facade.items()"
+    [nzFrontPagination]="false"
+    [nzShowPagination]="facade.totalCount() > facade.items().length"
+    [nzLoading]="facade.loading()"
+    [nzTotal]="facade.totalCount()"
+    [nzPageIndex]="facade.pageIndex()"
+    [nzPageSize]="facade.pageSize()"
+    (nzQueryParams)="facade.onQueryParamsChange($event)"
+    nzSize="middle"
+  >
+    <thead>
+      <tr>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_PERIOD' | translate }}</th>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_WAREHOUSE' | translate }}</th>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_STATUS' | translate }}</th>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_STANDARD' | translate }}</th>
+        <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_ITEMS' | translate }}</th>
+        <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_VALUATION' | translate }}</th>
+        <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_LEDGER_ADJUSTMENT' | translate }}</th>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_CLOSED_AT' | translate }}</th>
+        <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_ACTIONS' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of closingsTable.data; track row.id) {
+        <tr>
+          <td>
+            <strong>{{ row.period }}</strong> <span class="iv-muted">v{{ row.version }}</span>
+          </td>
+          <td>{{ row.warehouse?.name || row.warehouse_id }}</td>
+          <td>
+            @if (row.status === 'closed') {
+              <nz-tag nzColor="green">{{ 'INVENTORY.PERIOD_CLOSING.STATUS_CLOSED' | translate }}</nz-tag>
+            } @else {
+              <nz-tag nzColor="orange">{{ 'INVENTORY.PERIOD_CLOSING.STATUS_REOPENED' | translate }}</nz-tag>
+            }
+          </td>
+          <td>{{ 'INVENTORY.PERIOD_CLOSING.STANDARD_' + row.accounting_standard.toUpperCase() | translate }}</td>
+          <td class="iv-num">{{ row.items_count }}</td>
+          <td class="iv-num">{{ row.total_valuation | number: '1.2-2' }}</td>
+          <td class="iv-num">
+            @if (isZero(row.ledger.adjustment)) {
+              <span class="iv-muted">-</span>
+            } @else {
+              {{ row.ledger.adjustment | number: '1.2-2' }}
+            }
+          </td>
+          <td>{{ row.closed_at | date: 'medium' }}</td>
+          <td class="iv-actions">
+            <button nz-button nzSize="small" (click)="showLines(row)">
+              {{ 'INVENTORY.PERIOD_CLOSING.VIEW_LINES' | translate }}
+            </button>
+            @if (row.status === 'closed' && !facade.forbidden()) {
+              <button nz-button nzSize="small" nzDanger (click)="startReopen(row)">
+                {{ 'INVENTORY.PERIOD_CLOSING.REOPEN_ACTION' | translate }}
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        @if (facade.loaded() && !facade.loading()) {
+          <tr>
+            <td colspan="9" class="iv-muted">{{ 'INVENTORY.PERIOD_CLOSING.EMPTY' | translate }}</td>
+          </tr>
+        }
+      }
+    </tbody>
+  </nz-table>
+</nz-card>
+
+@if (reopenTarget(); as target) {
+  <nz-card class="iv-card" [nzTitle]="'INVENTORY.PERIOD_CLOSING.REOPEN_TITLE' | translate: { period: target.period }">
+    <p class="iv-muted">{{ 'INVENTORY.PERIOD_CLOSING.REOPEN_HINT' | translate }}</p>
+    <label for="pc-reopen-reason">{{ 'INVENTORY.PERIOD_CLOSING.REOPEN_REASON' | translate }}</label>
+    <textarea
+      nz-input
+      id="pc-reopen-reason"
+      rows="3"
+      [ngModel]="reopenReason()"
+      (ngModelChange)="reopenReason.set($event)"
+    ></textarea>
+    @if (reopenError(); as err) {
+      <nz-alert class="iv-alert" nzType="error" nzShowIcon [nzMessage]="err" />
+    }
+    <div class="iv-actions">
+      <button
+        nz-button
+        nzType="primary"
+        nzDanger
+        [nzLoading]="reopening()"
+        [disabled]="reopenReason().trim().length < 5"
+        (click)="confirmReopen()"
+      >
+        {{ 'INVENTORY.PERIOD_CLOSING.REOPEN_CONFIRM' | translate }}
+      </button>
+      <button nz-button (click)="cancelReopen()">{{ 'INVENTORY.PERIOD_CLOSING.CANCEL' | translate }}</button>
+    </div>
+  </nz-card>
+}
+
+@if (detail(); as d) {
+  <nz-card
+    class="iv-card"
+    [nzTitle]="'INVENTORY.PERIOD_CLOSING.LINES_TITLE' | translate: { period: d.period }"
+    [nzExtra]="extra"
+  >
+    <ng-template #extra>
+      <button nz-button nzSize="small" (click)="closeLines()">{{ 'INVENTORY.PERIOD_CLOSING.CLOSE_DETAIL' | translate }}</button>
+    </ng-template>
+    <nz-table #linesTable [nzData]="d.lines ?? []" [nzFrontPagination]="false" nzSize="small">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_ITEM' | translate }}</th>
+          <th scope="col">{{ 'INVENTORY.PERIOD_CLOSING.COL_METHOD' | translate }}</th>
+          <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_QUANTITY' | translate }}</th>
+          <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_UNIT_COST' | translate }}</th>
+          <th scope="col" class="iv-num">{{ 'INVENTORY.PERIOD_CLOSING.COL_VALUATION' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of linesTable.data; track line.stock_item_id) {
+          <tr>
+            <td>{{ line.sku || line.stock_item_id }}{{ line.name ? ' - ' + line.name : '' }}</td>
+            <td>{{ line.valuation_method }}</td>
+            <td class="iv-num">{{ line.quantity_on_hand | number: '1.0-4' }}</td>
+            <td class="iv-num">{{ line.unit_cost | number: '1.4-4' }}</td>
+            <td class="iv-num"><strong>{{ line.total_valuation | number: '1.2-2' }}</strong></td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </nz-card>
+}

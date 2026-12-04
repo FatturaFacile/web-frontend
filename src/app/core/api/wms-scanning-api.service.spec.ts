@@ -255,4 +255,38 @@ describe('WmsScanningApiService', () => {
     expect(remove.request.method).toBe('DELETE');
     remove.flush(null);
   });
+
+  it('reads and changes the conflict policy of the offline sync', () => {
+    service.getSyncSettings().subscribe();
+    const read = httpTesting.expectOne(`${base}/sync/settings`);
+    expect(read.request.method).toBe('GET');
+    read.flush({ data: { conflict_policy: 'manual', policies: [], updated_at: null } });
+
+    service.updateSyncSettings('last_write_wins').subscribe();
+    const write = httpTesting.expectOne(`${base}/sync/settings`);
+    expect(write.request.method).toBe('PUT');
+    expect(write.request.body).toEqual({ conflict_policy: 'last_write_wins' });
+    write.flush({ data: { conflict_policy: 'last_write_wins', policies: [], updated_at: null } });
+  });
+
+  it('commits a transfer shipment on the transfer flow endpoint with its lines', () => {
+    service
+      .commit('transfer', {
+        scan: '',
+        device_uid: 'web-1',
+        client_event_uuid: 'uuid-1',
+        context: {
+          leg: 'ship',
+          transfer_order_id: 'o-1',
+          lines: [{ stock_item_id: 'i-1', quantity: 2 }],
+        },
+      })
+      .subscribe();
+    const commit = httpTesting.expectOne(`${base}/scanning/workflows/transfer/commit`);
+    expect(commit.request.method).toBe('POST');
+    expect(commit.request.body).toMatchObject({
+      context: { leg: 'ship', lines: [{ stock_item_id: 'i-1', quantity: 2 }] },
+    });
+    commit.flush({ data: {} });
+  });
 });

@@ -604,6 +604,10 @@ export const PackingWorkbenchStore = signalStore(
         }),
       selectParcel: (parcelId: string | null): void =>
         patchState(store, { selectedParcelId: parcelId }),
+      /** Loads the session again, after parcels were created outside the store (automatic cartonization). */
+      refreshSession: async (): Promise<void> => {
+        await guard(() => reload());
+      },
       scan: async (barcode: string): Promise<boolean> => {
         const stationId = store.stationId();
         if (stationId === null || barcode.trim() === '') {

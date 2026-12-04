@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -8,11 +8,15 @@ import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { TranslateService, WmsApiService, WmsDashboard, WMS_TASK_TYPES } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
+import { WmsLiveOperationsComponent } from '../wms-logistics/wms-live-operations.component';
+
+/** Milliseconds between two refreshes of the live boards. */
+const REFRESH_MS = 30_000;
 
 /** Task throughput per day, open work, short picks and dock utilization of the warehouse. */
 @Component({
   selector: 'app-wms-dashboard',
-  imports: [DecimalPipe, FormsModule, PageHeaderComponent, TranslatePipe, NzCardModule, NzSelectModule, NzStatisticModule, NzTableModule],
+  imports: [DecimalPipe, FormsModule, PageHeaderComponent, TranslatePipe, WmsLiveOperationsComponent, NzCardModule, NzSelectModule, NzStatisticModule, NzTableModule],
   template: `
     <app-page-header [title]="'WMS.DASHBOARD_TITLE' | translate" [subtitle]="'WMS.DASHBOARD_SUBTITLE' | translate"></app-page-header>
 
@@ -80,6 +84,8 @@ import { PageHeaderComponent, TranslatePipe } from '@shared';
           </tbody>
         </nz-table>
       </nz-card>
+
+      <app-wms-live-operations style="display: block; margin-top: 16px" [dashboard]="data"></app-wms-live-operations>
     }
   `,
 })
@@ -87,6 +93,7 @@ export class WmsDashboardComponent implements OnInit {
   private readonly api = inject(WmsApiService);
   private readonly message = inject(NzMessageService);
   private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly windows = [7, 14, 30, 90];
   readonly types = WMS_TASK_TYPES;
@@ -95,6 +102,9 @@ export class WmsDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    // The dock bays, queues and alerts are live: the board refreshes itself while it is open.
+    const timer = setInterval(() => this.load(), REFRESH_MS);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
   }
 
   load(): void {
