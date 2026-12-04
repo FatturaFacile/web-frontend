@@ -1337,6 +1337,16 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'master-data',
+    canActivate: [authGuard, menuEnabledGuard, featureFlagGuard('mdm'), moduleGuard('mdm')],
+    data: {
+      breadcrumb: 'NAV.MDM',
+      title: 'PAGE_TITLE.MDM_DEDUP',
+    },
+    loadChildren: () =>
+      import('./features/master-data/master-data.routes').then((m) => m.MASTER_DATA_ROUTES),
+  },
+  {
     path: 'statistical-surveys',
     canActivate: [
       authGuard,

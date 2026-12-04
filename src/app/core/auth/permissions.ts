@@ -668,6 +668,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['quality_maintenance.write', 'quality_maintenance.*'],
     },
   },
+  // Master Data Management (Mod 145): finance, sales and procurement roles check duplicates and merge partners; the readers of the books read.
+  mdm: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager', 'procurement_manager', 'operations_manager', 'member'],
+    write: [...FINANCE, 'sales', 'sales_manager', 'procurement_manager'],
+    grants: {
+      read: ['mdm.read', 'mdm.write', 'mdm.*'],
+      write: ['mdm.write', 'mdm.*'],
+    },
+  },
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
     read: FINANCE_READERS,

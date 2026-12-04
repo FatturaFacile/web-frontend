@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { icons } from '../../../icons-provider';
-import { ClientApiService, ContactResource, I18nService, TranslateService } from '@core';
+import { ClientApiService, ContactResource, I18nService, MasterDataApiService, TranslateService } from '@core';
 import { ClientsComponent } from './clients.component';
 import { ClientFacade } from '../services/client.facade';
 
@@ -55,6 +55,7 @@ describe('ClientsComponent', () => {
         provideNzIcons(icons),
         ClientFacade,
         { provide: ClientApiService, useValue: mockClientApi },
+        { provide: MasterDataApiService, useValue: { detectDuplicates: () => of([]) } },
         { provide: TranslateService, useValue: mockTranslate },
         { provide: I18nService, useValue: mockTranslate },
         { provide: NzMessageService, useValue: mockMessage },

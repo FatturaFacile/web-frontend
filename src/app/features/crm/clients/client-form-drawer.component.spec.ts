@@ -8,6 +8,7 @@ import {
   ClientApiService,
   ContactResource,
   I18nService,
+  MasterDataApiService,
   PublicAdministrationApiService,
   ViesApiService,
 } from '@core';
@@ -17,6 +18,13 @@ describe('ClientFormDrawerComponent validation', () => {
   const api = {
     create: vi.fn().mockReturnValue(of({ success: true, data: {} })),
     update: vi.fn().mockReturnValue(of({ success: true, data: {} })),
+  };
+  const mdmApi = {
+    detectDuplicates: vi.fn().mockReturnValue(of([])),
+    lookupRegistry: vi.fn().mockReturnValue(of({ results: [], meta: { warnings: [] } })),
+    resolveCandidate: vi.fn().mockReturnValue(of({})),
+    mergePreview: vi.fn().mockReturnValue(of([])),
+    merge: vi.fn().mockReturnValue(of([])),
   };
   const viesApi = {
     validate: vi.fn().mockReturnValue(of({ success: true, data: { status: 'valid' } })),
@@ -46,6 +54,7 @@ describe('ClientFormDrawerComponent validation', () => {
         { provide: ClientApiService, useValue: api },
         { provide: ViesApiService, useValue: viesApi },
         { provide: PublicAdministrationApiService, useValue: paApi },
+        { provide: MasterDataApiService, useValue: mdmApi },
         { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: I18nService, useValue: { translate: (key: string) => key, instant: (key: string) => key } },
       ],

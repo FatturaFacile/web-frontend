@@ -1172,6 +1172,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'statutory_financials',
       },
       {
+        key: 'NAV.MDM',
+        icon: 'fa-solid fa-object-group',
+        module: 'mdm',
+        children: [
+          {
+            key: 'NAV.MDM_DEDUP',
+            route: '/master-data/deduplication',
+            icon: 'fa-solid fa-clone',
+            module: 'mdm',
+          },
+        ],
+      },
+      {
         key: 'NAV.STATSURVEYS',
         icon: 'fa-solid fa-chart-pie',
         module: 'statistical_surveys',
@@ -1797,6 +1810,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.SIGNATURES_CENTER',
             route: '/signatures',
             icon: 'fa-solid fa-signature',
+            module: 'electronic_signature',
+          },
+          {
+            key: 'NAV.SIGNATURES_VALIDATOR',
+            route: '/signatures/validator',
+            icon: 'fa-solid fa-certificate',
             module: 'electronic_signature',
           },
           {

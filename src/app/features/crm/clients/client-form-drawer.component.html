@@ -6,6 +6,13 @@
   (nzOnCancel)="open.set(false)"
 >
   <ng-container *nzModalContent>
+    <app-mdm-registry-search (resultSelected)="applyRegistryResult($event)" />
+    <app-mdm-duplicate-alert
+      [matches]="duplicates()"
+      [failed]="duplicateCheckFailed()"
+      (openMerge)="openMergeWizard($event)"
+      (viewPartner)="viewExistingPartner($event)"
+    />
     <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
       <nz-form-item>
         <nz-form-label nzRequired nzFor="type">{{
@@ -34,7 +41,7 @@
       </nz-form-item>
 
       @for (f of visibleTextFields(); track f.key) {
-        <nz-form-item>
+        <nz-form-item [class.mdm-autofilled]="isAutofilled(f.key)">
           <nz-form-label [nzFor]="f.key" [nzRequired]="isRequiredField(f.key)">{{ f.label | translate }}</nz-form-label>
           <nz-form-control
             nzHasFeedback
@@ -84,7 +91,7 @@
       <div formGroupName="address">
         <h4>{{ "CRM.CLIENTS.FORM.ADDRESS" | translate }}</h4>
         @for (a of addressFields; track a.key) {
-          <nz-form-item>
+          <nz-form-item [class.mdm-autofilled]="isAutofilled('address.' + a.key)">
             <nz-form-label [nzFor]="'address_' + a.key" [nzRequired]="a.required && addressStarted()">{{
               a.label | translate
             }}</nz-form-label>
@@ -99,7 +106,7 @@
         }
       </div>
 
-      <nz-form-item>
+      <nz-form-item [class.mdm-autofilled]="isAutofilled('country')">
         <nz-form-label nzRequired nzFor="country">{{
           "CRM.CLIENTS.FORM.COUNTRY" | translate
         }}</nz-form-label>
@@ -121,3 +128,14 @@
     </form>
   </ng-container>
 </nz-modal>
+
+<app-mdm-duplicate-warning-modal
+  [open]="warningOpen()"
+  [matches]="warningMatches()"
+  [busy]="warningBusy()"
+  (openMerge)="openMergeWizard($event)"
+  (viewPartner)="viewExistingPartner($event)"
+  (ignored)="ignoreDuplicatesAndSave()"
+  (cancelled)="closeDuplicateWarning()"
+/>
+<app-mdm-merge-wizard [(open)]="wizardOpen" [partnerIds]="wizardIds()" (merged)="saved.emit()" />

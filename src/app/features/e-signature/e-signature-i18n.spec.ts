@@ -15,6 +15,8 @@ import {
   ESIG_ROLES,
   ESIG_ROUTING_MODES,
   ESIG_SIGNABLE_TYPES,
+  ESIG_SIGNATURE_FORMATS,
+  ESIG_TRUST_SOURCES,
 } from '@core';
 import { ESIG_CREDENTIAL_FIELDS } from './e-signature.util';
 import {
@@ -35,6 +37,7 @@ const DYNAMIC_PREFIXES = [
   'signatures.error',
   'signatures.idDocument',
   'signatures.jurisdictionBadge',
+  'signatures.jurisdictionHint',
   'signatures.levelHint',
   'signatures.levelLong',
   'signatures.portal.identity',
@@ -46,6 +49,11 @@ const DYNAMIC_PREFIXES = [
   'signatures.signableType',
   'signatures.status',
   'signatures.test',
+  'signatures.validator.format',
+  'signatures.validator.source',
+  'signatures.validator.verdict',
+  'signatures.validator.verdictHint',
+  'signatures.validator.warning',
 ];
 
 /** Not translation keys: array lengths and similar property reads that look like one. */
@@ -72,6 +80,23 @@ const TEST_CODES = [
   'provider_rejected',
   'unreachable',
 ];
+
+/** Codes of the warnings the validator reports (`warnings[]`). */
+const VALIDATOR_WARNINGS = [
+  'integrity_broken',
+  'certificate_expired',
+  'certificate_not_yet_valid',
+  'no_trust_anchor',
+  'trust_list_empty',
+  'no_timestamp',
+  'not_qualified',
+  'partial_coverage',
+  'unreadable_signature',
+  'unsupported_format',
+  'no_signature_found',
+];
+
+const VALIDATOR_VERDICTS = ['valid', 'warnings', 'invalid'];
 
 const KPIS = ['pending', 'completedThisMonth', 'expiringSoon', 'declinedOrFailed'];
 
@@ -116,6 +141,7 @@ function derivedKeys(): string[] {
     ...values('error', ERROR_CODES),
     ...values('idDocument', ESIG_ID_DOCUMENT_TYPES),
     ...values('jurisdictionBadge', ESIG_JURISDICTIONS),
+    ...values('jurisdictionHint', ESIG_JURISDICTIONS),
     ...values('levelHint', ESIG_LEVELS),
     ...values('levelLong', ESIG_LEVELS),
     ...values('provider', ESIG_PROVIDERS),
@@ -126,9 +152,16 @@ function derivedKeys(): string[] {
     ...values('signableType', ESIG_SIGNABLE_TYPES),
     ...values('status', ESIG_ENVELOPE_STATUSES),
     ...values('test', TEST_CODES),
+    ...values('validator.format', ESIG_SIGNATURE_FORMATS),
+    ...values('validator.source', ESIG_TRUST_SOURCES),
+    ...values('validator.verdict', VALIDATOR_VERDICTS),
+    ...values('validator.verdictHint', VALIDATOR_VERDICTS),
+    ...values('validator.warning', VALIDATOR_WARNINGS),
     'NAV.SIGNATURES',
     'NAV.SIGNATURES_CENTER',
     'NAV.SIGNATURES_SETTINGS',
+    'NAV.SIGNATURES_VALIDATOR',
+    'PAGE_TITLE.SIGNATURES_VALIDATOR',
     'PAGE_TITLE.SIGNATURES_CENTER',
     'PAGE_TITLE.SIGNATURES_SETTINGS',
     'PAGE_TITLE.SIGNATURES_PORTAL',

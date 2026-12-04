@@ -32,6 +32,11 @@
       (columnsChange)="cfColumns.set($event)"
       (filtersChange)="facade.setFilter({ cf_filter: $event })"
     />
+    @if (canReadMasterData) {
+      <a nz-button routerLink="/master-data/deduplication" data-test="dedup-center">
+        {{ 'NAV.MDM_DEDUP' | translate }}
+      </a>
+    }
     @if (canWriteEbill) {
       <button
         nz-button
