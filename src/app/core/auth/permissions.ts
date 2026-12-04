@@ -478,6 +478,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['corporate_insurance.write', 'corporate_insurance.*'],
     },
   },
+  // OpenAPI.com Invoice: finance configures and transmits (SDI, EU, receipts); sales roles follow the delivery state of their invoices.
+  openapi_invoice: {
+    read: [...FINANCE_READERS, 'sales', 'sales_manager'],
+    write: [...FINANCE, 'sales_manager'],
+    grants: {
+      read: ['openapi_invoice.read', 'openapi_invoice.write', 'openapi_invoice.*'],
+      write: ['openapi_invoice.write', 'openapi_invoice.*'],
+    },
+  },
   // Olive oil mills and grain mills (Mod 297): finance, warehouse and operations managers write; purchasing and sales read.
   olive_mill: {
     read: [...FINANCE_READERS, 'warehouse', 'operations_manager', 'purchasing', 'sales'],

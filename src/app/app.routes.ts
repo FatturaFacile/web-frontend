@@ -1141,6 +1141,23 @@ export const routes: Routes = [
       import('./features/swiss-ebill/swiss-ebill.routes').then((m) => m.SWISS_EBILL_ROUTES),
   },
   {
+    path: 'openapi-invoice',
+    canActivate: [
+      authGuard,
+      menuEnabledGuard,
+      featureFlagGuard('openapi_invoice'),
+      moduleGuard('openapi_invoice'),
+    ],
+    data: {
+      breadcrumb: 'NAV.OPENAPI_INVOICE',
+      title: 'PAGE_TITLE.OPENAPI_INVOICE_DASHBOARD',
+    },
+    loadChildren: () =>
+      import('./features/openapi-invoice/openapi-invoice.routes').then(
+        (m) => m.OPENAPI_INVOICE_ROUTES,
+      ),
+  },
+  {
     path: 'foreign-vat-refund',
     canActivate: [
       authGuard,

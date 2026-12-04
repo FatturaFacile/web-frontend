@@ -2606,6 +2606,61 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.OPENAPI_INVOICE',
+        icon: 'fa-solid fa-plug-circle-bolt',
+        module: 'openapi_invoice',
+        children: [
+          {
+            key: 'NAV.OPENAPI_INVOICE_DASHBOARD',
+            route: '/openapi-invoice/dashboard',
+            icon: 'fa-solid fa-chart-line',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_SETTINGS',
+            route: '/openapi-invoice/settings',
+            icon: 'fa-solid fa-sliders',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_CONFIGURATIONS',
+            route: '/openapi-invoice/configurations',
+            icon: 'fa-solid fa-building',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_INVOICES',
+            route: '/openapi-invoice/invoices',
+            icon: 'fa-solid fa-file-invoice',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_RECEIPTS',
+            route: '/openapi-invoice/receipts',
+            icon: 'fa-solid fa-receipt',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_STORES',
+            route: '/openapi-invoice/stores',
+            icon: 'fa-solid fa-store',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_REPORTING',
+            route: '/openapi-invoice/reporting',
+            icon: 'fa-solid fa-flag',
+            module: 'openapi_invoice',
+          },
+          {
+            key: 'NAV.OPENAPI_INVOICE_LOGS',
+            route: '/openapi-invoice/logs',
+            icon: 'fa-solid fa-list-check',
+            module: 'openapi_invoice',
+          },
+        ],
+      },
+      {
         key: 'NAV.FOREIGN_VAT_REFUND',
         icon: 'fa-solid fa-earth-europe',
         module: 'foreign_vat_refund',

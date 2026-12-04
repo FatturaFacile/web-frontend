@@ -169,6 +169,7 @@ export * from './api/siem-api.service';
 export * from './api/time-travel-api.service';
 export * from './telemetry';
 export * from './api/swiss-ebill-api.service';
+export * from './api/openapi-invoice-api.service';
 export * from './api/foreign-vat-refund-api.service';
 export * from './api/bonded-warehouses-api.service';
 export * from './api/olive-mill-api.service';
