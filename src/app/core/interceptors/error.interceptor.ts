@@ -71,6 +71,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           // The supplier self-service & public RFQ portal endpoints use token auth: a 401 must not end the staff session.
           req.url.includes('/supplier-self-service/') ||
           req.url.includes('/public/rfq-portal/') ||
+          req.url.includes('/public/dock-booking/') ||
+          req.url.includes('/public/dock-kiosk/') ||
+          req.url.includes('/public/dock-scheduling/') ||
           req.url.includes('/procurement/purchase-requisitions/one-click-action');
 
         const body: ProblemDetails | null =
