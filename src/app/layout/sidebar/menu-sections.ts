@@ -2754,6 +2754,20 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         ],
       },
       {
+        key: 'NAV.RTI',
+        icon: 'fa-solid fa-boxes-stacked',
+        module: 'rti',
+        children: [
+          { key: 'NAV.RTI_DASHBOARD', route: '/rti/dashboard', icon: 'fa-solid fa-gauge', module: 'rti' },
+          { key: 'NAV.RTI_TYPES', route: '/rti/types', icon: 'fa-solid fa-list-check', module: 'rti' },
+          { key: 'NAV.RTI_UNITS', route: '/rti/units', icon: 'fa-solid fa-barcode', module: 'rti' },
+          { key: 'NAV.RTI_CUSTODY', route: '/rti/custody', icon: 'fa-solid fa-right-left', module: 'rti' },
+          { key: 'NAV.RTI_BALANCES', route: '/rti/balances', icon: 'fa-solid fa-scale-balanced', module: 'rti' },
+          { key: 'NAV.RTI_SANITATION', route: '/rti/sanitation', icon: 'fa-solid fa-shower', module: 'rti' },
+          { key: 'NAV.RTI_BILLING', route: '/rti/billing', icon: 'fa-solid fa-file-invoice-dollar', module: 'rti' },
+        ],
+      },
+      {
         key: 'NAV.CONSIGNMENT',
         icon: 'fa-solid fa-boxes-packing',
         module: 'consignment_stock',
