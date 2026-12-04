@@ -500,6 +500,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'procurement',
           },
           {
+            key: 'NAV.GOODS_RECEIVING',
+            route: '/procurement/goods-receiving',
+            icon: 'fa-solid fa-dolly',
+            module: 'procurement',
+          },
+          {
             key: 'NAV.PROCUREMENT_INVOICE_MATCHING',
             route: '/procurement/invoice-matching',
             icon: 'fa-solid fa-file-circle-check',

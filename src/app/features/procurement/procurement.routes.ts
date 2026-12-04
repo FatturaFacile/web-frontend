@@ -79,6 +79,12 @@ export const PROCUREMENT_ROUTES: Routes = [
       import('./blanket-balance.component').then((m) => m.BlanketBalanceComponent),
   },
   {
+    path: 'goods-receiving',
+    data: { breadcrumb: 'NAV.GOODS_RECEIVING', title: 'GR.LIST.TITLE' },
+    loadChildren: () =>
+      import('../goods-receiving/goods-receiving.routes').then((m) => m.GOODS_RECEIVING_ROUTES),
+  },
+  {
     path: 'overdue-orders',
     data: { breadcrumb: 'purchases.overdue.title', title: 'purchases.overdue.title' },
     loadComponent: () =>
