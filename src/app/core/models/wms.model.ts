@@ -1,3 +1,5 @@
+import { WlDockBays, WlInboundQueue, WlOutboundQueue, WlStockAlerts } from './wms-logistics.models';
+
 /** Warehouse management (WMS). Mirrors the API of the Wms module: the dashboard payload and the enums of the screens. */
 
 export type WmsTaskType = 'putaway' | 'pick' | 'replenish' | 'count' | 'move';
@@ -41,6 +43,10 @@ export interface WmsDashboard {
   pending_recommendations: number;
   open_waves: number;
   open_cross_docks: number;
+  stock_alerts: WlStockAlerts;
+  inbound_queue: WlInboundQueue;
+  outbound_queue: WlOutboundQueue;
+  dock_bays: WlDockBays;
 }
 
 export interface WmsDashboardFilters {

@@ -1644,6 +1644,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'inventory',
           },
           {
+            key: 'NAV.INVENTORY_PERIOD_CLOSING',
+            route: '/inventory/period-closing',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'inventory',
+          },
+          {
             key: 'NAV.INVENTORY_ABC',
             route: '/inventory/abc',
             icon: 'fa-solid fa-arrow-down-a-z',
@@ -1671,6 +1677,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.CUSTOMS_TRADE_COMPLIANCE',
             route: '/customs/trade-compliance',
             icon: 'fa-solid fa-earth-europe',
+            module: 'customs',
+          },
+          {
+            key: 'NAV.CUSTOMS_ORIGIN_CERTIFICATES',
+            route: '/customs/origin-certificates',
+            icon: 'fa-solid fa-stamp',
             module: 'customs',
           },
           {
@@ -1713,6 +1725,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.WMS_OUTBOUND',
             route: '/inventory/outbound',
             icon: 'fa-solid fa-dolly',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.CARRIER_CONNECTIONS',
+            route: '/inventory/carriers',
+            icon: 'fa-solid fa-truck-fast',
             module: 'inventory',
           },
           {
@@ -3247,6 +3265,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'wms',
           },
           {
+            key: 'NAV.WMS_VLM',
+            route: '/wms/vlm',
+            icon: 'fa-solid fa-table-cells-large',
+            module: 'wms',
+          },
+          {
             key: 'NAV.WMS_PICKING_WAVES',
             route: '/wms/picking/waves',
             icon: 'fa-solid fa-route',
@@ -3256,6 +3280,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.WMS_PACKING_WORKBENCH',
             route: '/wms/packing/workbench',
             icon: 'fa-solid fa-box-open',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_CARTON_TYPES',
+            route: '/wms/packing/carton-types',
+            icon: 'fa-solid fa-boxes-stacked',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PALLET_BUILDS',
+            route: '/wms/packing/pallets',
+            icon: 'fa-solid fa-pallet',
             module: 'wms',
           },
           {

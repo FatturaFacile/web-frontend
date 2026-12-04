@@ -71,6 +71,8 @@ describe('scanning stores', () => {
       'updateProfile',
       'deleteProfile',
       'resolveConflict',
+      'getSyncSettings',
+      'updateSyncSettings',
       'resolve',
       'getProvisioning',
       'downloadProvisioning',
@@ -311,6 +313,44 @@ describe('scanning stores', () => {
         type: 'success',
         key: 'WMSSCAN.UI.conf.done_retry',
       });
+    });
+
+    it('loads the conflict policy of the offline sync and saves a new one', async () => {
+      const manual = { conflict_policy: 'manual', policies: ['manual'], updated_at: null };
+      const lastWrite = { ...manual, conflict_policy: 'last_write_wins' };
+      api['getSyncSettings'].mockReturnValue(of({ data: manual }));
+      api['updateSyncSettings'].mockReturnValue(of({ data: lastWrite }));
+      const store = TestBed.inject(WsConsoleStore);
+
+      await store.loadSyncSettings();
+      expect(store.syncSettings()?.conflict_policy).toBe('manual');
+
+      expect(await store.saveSyncPolicy('last_write_wins')).toBe(true);
+
+      expect(api['updateSyncSettings']).toHaveBeenCalledWith('last_write_wins');
+      expect(store.syncSettings()?.conflict_policy).toBe('last_write_wins');
+      expect(store.feedback()).toMatchObject({
+        type: 'success',
+        key: 'WMSSCAN.UI.conf.policySaved',
+      });
+    });
+
+    it('keeps the policy it had and shows the reason when the API refuses the new one', async () => {
+      const manual = { conflict_policy: 'manual', policies: ['manual'], updated_at: null };
+      api['getSyncSettings'].mockReturnValue(of({ data: manual }));
+      api['updateSyncSettings'].mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({ status: 422, error: { message: 'The policy is not valid.' } }),
+        ),
+      );
+      const store = TestBed.inject(WsConsoleStore);
+      await store.loadSyncSettings();
+
+      expect(await store.saveSyncPolicy('server_wins')).toBe(false);
+
+      expect(store.syncSettings()?.conflict_policy).toBe('manual');
+      expect(store.feedback()).toMatchObject({ type: 'error' });
     });
 
     it('decodes and resolves a code for the playground and clears it again', async () => {

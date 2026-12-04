@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { CUSTOMS_ASSESSMENTS_PAGE } from './back-office/assessments.page';
 import { CUSTOMS_OPERATIONS_PAGE } from './back-office/operations.page';
+import { CUSTOMS_ORIGIN_CERTIFICATES_PAGE } from './back-office/origin-certificates.page';
 import { CUSTOMS_SETUP_PAGE } from './back-office/setup.page';
 
 export const CUSTOMS_ROUTES: Routes = [
@@ -41,6 +42,15 @@ export const CUSTOMS_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.CUSTOMS_TRADE_COMPLIANCE', title: 'NAV.CUSTOMS_TRADE_COMPLIANCE' },
     loadComponent: () =>
       import('./trade-compliance/trade-compliance.component').then((m) => m.TradeComplianceComponent),
+  },
+  {
+    path: 'origin-certificates',
+    data: {
+      breadcrumb: 'NAV.CUSTOMS_ORIGIN_CERTIFICATES',
+      title: 'NAV.CUSTOMS_ORIGIN_CERTIFICATES',
+      page: CUSTOMS_ORIGIN_CERTIFICATES_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'setup',

@@ -18,6 +18,7 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { WpLabelFormat, WpParcel } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
+import { CartonizePanelComponent } from '../wms-logistics/cartonize-panel.component';
 import { PackingWorkbenchStore, WavePickingLookupStore } from './wms-picking.stores';
 import {
   openBlob,
@@ -52,6 +53,7 @@ const SCALE_POLL_MS = 1500;
     PageHeaderComponent,
     TranslatePipe,
     WpTagComponent,
+    CartonizePanelComponent,
   ],
   providers: [PackingWorkbenchStore],
   styleUrl: './wms-picking.scss',
@@ -215,6 +217,13 @@ const SCALE_POLL_MS = 1500;
                 </ul>
               }
             </div>
+          }
+
+          @if (session.status === 'open' || session.status === 'weighing') {
+            <app-cartonize-panel
+              [sessionId]="session.id"
+              (applied)="store.refreshSession()"
+            ></app-cartonize-panel>
           }
 
           <h3 class="section-title">{{ 'WMSPICK.UI.pack.parcels' | translate }}</h3>

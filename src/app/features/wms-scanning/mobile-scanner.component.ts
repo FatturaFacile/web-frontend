@@ -30,6 +30,7 @@ import { WsPickingComponent } from './ws-picking.component';
 import { WsPutawayComponent } from './ws-putaway.component';
 import { WsReceivingComponent } from './ws-receiving.component';
 import { WsBannerComponent, WsLabelPipe, WsTagComponent } from './ws-shared.components';
+import { WsTransferComponent } from './ws-transfer.component';
 import { WsTerminalStore } from './ws.stores';
 import { CLIENT_CUES } from './ws.util';
 
@@ -69,6 +70,7 @@ interface BatteryManager {
     WsPutawayComponent,
     WsReceivingComponent,
     WsTagComponent,
+    WsTransferComponent,
   ],
   styleUrl: './ws.scss',
   host: { '(pointerdown)': 'unlockAudio()' },
@@ -215,6 +217,9 @@ interface BatteryManager {
         }
         @case ('inventory_count') {
           <app-ws-count></app-ws-count>
+        }
+        @case ('transfer') {
+          <app-ws-transfer></app-ws-transfer>
         }
       }
     </div>
@@ -406,6 +411,18 @@ interface BatteryManager {
                         }
                 }}
               </dd>
+            </div>
+          }
+          @if (queue.lastSync()?.autoResolved; as autoResolved) {
+            <div>
+              <dt>{{ 'WMSSCAN.UI.set.lastSyncAuto' | translate }}</dt>
+              <dd>{{ autoResolved }}</dd>
+            </div>
+          }
+          @if (queue.conflictPolicy(); as policy) {
+            <div>
+              <dt>{{ 'WMSSCAN.UI.set.policy' | translate }}</dt>
+              <dd>{{ policy | wsLabel: 'policy' }}</dd>
             </div>
           }
           @if (queue.snapshot(); as snapshot) {

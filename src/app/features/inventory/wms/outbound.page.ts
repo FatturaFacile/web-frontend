@@ -1,6 +1,29 @@
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
-const SHIPMENT_STATUSES = ['booked', 'picked_up', 'in_transit', 'out_for_delivery', 'delivered', 'failed', 'returned'] as const;
+const SHIPMENT_STATUSES = [
+  'booked',
+  'picked_up',
+  'in_transit',
+  'out_for_delivery',
+  'delivered',
+  'failed',
+  'returned',
+  'cancelled',
+] as const;
+
+const CARRIER_DRIVERS = [
+  'local',
+  'dpd_ch',
+  'swiss_post',
+  'dhl',
+  'ups',
+  'fedex',
+  'brt',
+  'gls',
+  'sda',
+] as const;
+
+const LABEL_FORMATS = ['pdf', 'zpl', 'png'] as const;
 
 const RESERVATION_FIELDS = [
   req(rf.lookup('stock_item_id', 'stockItems')),
@@ -31,6 +54,16 @@ const RECIPIENT_FIELDS = [
   req(rf.uuid('shipping_carrier_id')),
   rf.uuid('stock_packing_list_id'),
   rf.uuid('delivery_note_id'),
+  rf.integer('packages_count', { min: 1 }),
+  rf.decimal('gross_weight_kg'),
+  rf.select('label_format', LABEL_FORMATS),
+  rf.text('service_code', { maxLength: 50 }),
+  req(rf.json('recipient', { defaultValue: '{"name":"","address":"","city":"","postal_code":"","country":""}' })),
+];
+
+const RATE_FIELDS = [
+  req(rf.uuid('id', { labelKey: 'RES.F.shipping_carrier_id' })),
+  rf.uuid('stock_packing_list_id'),
   rf.integer('packages_count', { min: 1 }),
   rf.decimal('gross_weight_kg'),
   req(rf.json('recipient', { defaultValue: '{"name":"","address":"","city":"","postal_code":"","country":""}' })),
@@ -145,14 +178,33 @@ export const OUTBOUND_PAGE: ResourcePageConfig = {
         fields: [
           req(rf.text('code')),
           req(rf.text('name')),
-          req(rf.select('driver', ['local', 'dpd_ch'])),
+          req(rf.select('driver', CARRIER_DRIVERS)),
           rf.text('contract_number'),
           rf.json('credentials'),
           rf.text('tracking_url_template'),
         ],
       }),
+      rowActions: [
+        act('POST', 'CARRIER_CONN.UI.test_connection', '/inventory/carriers/{id}/test-connection', {
+          showResult: true,
+        }),
+        act('POST', 'CARRIER_CONN.UI.quote_rates', '/inventory/carriers/{id}/rates', {
+          fields: RATE_FIELDS.filter((field) => field.key !== 'id'),
+          showResult: true,
+        }),
+      ],
       toolbar: [
         act('POST', 'RES.A.new_shipment', '/inventory/shipments', { fields: RECIPIENT_FIELDS, showResult: true }),
+        act('POST', 'RES.A.quote_rates', '/inventory/carriers/{id}/rates', {
+          fields: RATE_FIELDS,
+          showResult: true,
+        }),
+        act('POST', 'RES.A.cancel_shipment', '/inventory/shipments/{id}/cancel', {
+          fields: [req(rf.uuid('id', { labelKey: 'RES.F.shipment_id' }))],
+          confirm: true,
+          danger: true,
+          showResult: true,
+        }),
         act('GET', 'RES.A.view_shipment', '/inventory/shipments/{id}', {
           fields: [req(rf.uuid('id', { labelKey: 'RES.F.shipment_id' }))],
           showResult: true,

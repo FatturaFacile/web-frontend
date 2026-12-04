@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   InventoryApiService,
   WmsScanningApiService,
+  WsConflictPolicy,
   WsConflictResolution,
   WsDevice,
   WsDeviceFilters,
@@ -23,6 +24,7 @@ import {
   WsScanEvent,
   WsSignal,
   WsSyncLog,
+  WsSyncSettings,
   WsWorkflow,
 } from '@core';
 import { WS_STORAGE } from './ws.storage';
@@ -197,6 +199,7 @@ export interface WsConsoleState {
   conflictsMeta: WsPageMeta;
   syncLogs: WsSyncLog[];
   syncLogsMeta: WsPageMeta;
+  syncSettings: WsSyncSettings | null;
   playground: WsResolveResult | null;
   warehouses: WsOption[];
   loading: boolean;
@@ -219,6 +222,7 @@ export const WsConsoleStore = signalStore(
     conflictsMeta: EMPTY_META,
     syncLogs: [],
     syncLogsMeta: EMPTY_META,
+    syncSettings: null,
     playground: null,
     warehouses: [],
     loading: false,
@@ -454,6 +458,26 @@ export const WsConsoleStore = signalStore(
             await Promise.all([loadConflicts(), loadSyncLogs()]);
           }
           return done !== null;
+        },
+
+        // Conflict policy of the offline sync
+        loadSyncSettings: async (): Promise<void> => {
+          try {
+            const response = await firstValueFrom(api.getSyncSettings());
+            patchState(store, { syncSettings: response.data });
+          } catch (error) {
+            patchState(store, { feedback: failure(error, 'WMSSCAN.UI.error.load') });
+          }
+        },
+        saveSyncPolicy: async (policy: WsConflictPolicy): Promise<boolean> => {
+          const saved = await guarded(
+            async () => (await firstValueFrom(api.updateSyncSettings(policy))).data,
+            success('WMSSCAN.UI.conf.policySaved'),
+          );
+          if (saved !== null) {
+            patchState(store, { syncSettings: saved });
+          }
+          return saved !== null;
         },
 
         // Playground

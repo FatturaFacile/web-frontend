@@ -11,10 +11,12 @@ import { NzSwitchModule } from 'ng-zorro-antd/switch';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import {
   WS_AUDIO_CUES,
+  WS_CONFLICT_POLICIES,
   WS_DEVICE_STATUSES,
   WS_DRIVERS,
   WS_LED_COLORS,
   WS_SIGNALS,
+  WsConflictPolicy,
   WsDevice,
   WsDeviceStatus,
   WsDriver,
@@ -76,6 +78,8 @@ interface ProfileForm {
     inter_char_ms: number | null;
     min_length: number | null;
   };
+  /** Null follows the company-wide policy. */
+  conflict_policy: WsConflictPolicy | null;
   is_default: boolean;
   is_active: boolean;
 }
@@ -124,6 +128,7 @@ function profileForm(profile: WsProfile | null): ProfileForm {
       inter_char_ms: profile?.wedge.inter_char_ms ?? null,
       min_length: profile?.wedge.min_length ?? null,
     },
+    conflict_policy: profile?.conflict_policy ?? null,
     is_default: profile?.is_default ?? false,
     is_active: profile?.is_active ?? true,
   };
@@ -478,6 +483,19 @@ function profileForm(profile: WsProfile | null): ProfileForm {
               <label for="ws-prof-active">{{ 'WMSSCAN.UI.prof.isActive' | translate }}</label>
               <nz-switch nzId="ws-prof-active" [(ngModel)]="form.is_active"></nz-switch>
             </div>
+            <div class="field">
+              <label for="ws-prof-policy">{{ 'WMSSCAN.UI.prof.conflictPolicy' | translate }}</label>
+              <nz-select
+                nzId="ws-prof-policy"
+                nzAllowClear
+                [nzPlaceHolder]="'WMSSCAN.UI.prof.policyInherit' | translate"
+                [(ngModel)]="form.conflict_policy"
+              >
+                @for (policy of policies; track policy) {
+                  <nz-option [nzValue]="policy" [nzLabel]="policy | wsLabel: 'policy'"></nz-option>
+                }
+              </nz-select>
+            </div>
           </div>
 
           <div class="toolbar" style="margin-top: 16px">
@@ -693,6 +711,7 @@ export class WsConsoleDevicesComponent implements OnInit {
   protected readonly store = inject(WsConsoleStore);
 
   protected readonly drivers = WS_DRIVERS;
+  protected readonly policies = WS_CONFLICT_POLICIES;
   protected readonly statuses = WS_DEVICE_STATUSES;
   protected readonly signals = WS_SIGNALS;
   protected readonly cues = WS_AUDIO_CUES;
@@ -884,6 +903,7 @@ export class WsConsoleDevicesComponent implements OnInit {
         inter_char_ms: form.wedge.inter_char_ms === null ? null : Number(form.wedge.inter_char_ms),
         min_length: form.wedge.min_length === null ? null : Number(form.wedge.min_length),
       },
+      conflict_policy: form.conflict_policy ?? null,
       is_default: form.is_default,
       is_active: form.is_active,
     });

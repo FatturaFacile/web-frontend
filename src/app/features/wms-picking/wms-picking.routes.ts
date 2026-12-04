@@ -34,5 +34,19 @@ export const WMS_PACKING_ROUTES: Routes = [
     loadComponent: () =>
       import('./packing-workbench.component').then((m) => m.PackingWorkbenchComponent),
   },
+  {
+    path: 'carton-types',
+    data: { breadcrumb: 'NAV.WMS_CARTON_TYPES', title: 'PAGE_TITLE.WMS_CARTON_TYPES' },
+    loadComponent: () =>
+      import('../wms-logistics/carton-types.component').then((m) => m.CartonTypesComponent),
+  },
+  {
+    path: 'pallets',
+    data: { breadcrumb: 'NAV.WMS_PALLET_BUILDS', title: 'PAGE_TITLE.WMS_PALLET_BUILDS' },
+    loadComponent: () =>
+      import('../wms-logistics/pallet-consolidation.component').then(
+        (m) => m.PalletConsolidationComponent,
+      ),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'workbench' },
 ];

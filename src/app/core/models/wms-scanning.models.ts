@@ -9,6 +9,7 @@ export const WS_WORKFLOWS = [
   'picking',
   'packing',
   'inventory_count',
+  'transfer',
 ] as const;
 export type WsWorkflow = (typeof WS_WORKFLOWS)[number];
 
@@ -19,6 +20,7 @@ export const WS_GUIDED_WORKFLOWS = [
   'picking',
   'packing',
   'inventory_count',
+  'transfer',
 ] as const;
 export type WsGuidedWorkflow = (typeof WS_GUIDED_WORKFLOWS)[number];
 
@@ -64,6 +66,22 @@ export type WsConnectivity = (typeof WS_CONNECTIVITY)[number];
 
 export const WS_CONFLICT_ACTIONS = ['retry', 'accept', 'discard'] as const;
 export type WsConflictAction = (typeof WS_CONFLICT_ACTIONS)[number];
+
+/** How a sync log entry was closed: by a supervisor (retry, accept, discard) or by the conflict policy (`auto`). */
+export type WsSyncResolution = WsConflictAction | 'auto';
+
+/** What the server does with a refused offline event before a supervisor sees it. */
+export const WS_CONFLICT_POLICIES = [
+  'manual',
+  'server_wins',
+  'last_write_wins',
+  'merge_quantities',
+] as const;
+export type WsConflictPolicy = (typeof WS_CONFLICT_POLICIES)[number];
+
+/** What a transfer scan does: move stock between two bins, ship an approved order, receive an order in transit. */
+export const WS_TRANSFER_LEGS = ['move', 'ship', 'receive'] as const;
+export type WsTransferLeg = (typeof WS_TRANSFER_LEGS)[number];
 
 export const WS_ENTITY_TYPES = ['load_unit', 'bin', 'serial', 'lot', 'item', 'unknown'] as const;
 export type WsEntityType = (typeof WS_ENTITY_TYPES)[number];
@@ -283,6 +301,12 @@ export interface WsScanContext {
   serial_number?: string;
   delivery_note_ref?: string;
   blind?: boolean;
+  /** Transfer flow: what the scans do, the order they belong to and the items scanned so far. */
+  leg?: WsTransferLeg;
+  transfer_order_id?: string;
+  final?: boolean;
+  damaged_qty?: number;
+  lines?: WsTransferScanLine[];
 }
 
 export interface WsVerifyRequest {
@@ -312,6 +336,13 @@ export interface WsConflictInfo {
   message: string;
 }
 
+/** The conflict policy that closed an offline event without a supervisor, and why. */
+export interface WsAutoResolution {
+  policy: WsConflictPolicy;
+  note: string;
+  conflict_code: string | null;
+}
+
 /** Answer of a post: the ledger entry of the event (also the body of a 422). */
 export interface WsSubmitResult<T = Record<string, unknown>> {
   client_event_uuid: string;
@@ -320,6 +351,60 @@ export interface WsSubmitResult<T = Record<string, unknown>> {
   already_processed: boolean;
   result: WsOutcome<T> | null;
   conflict: WsConflictInfo | null;
+  /** Set when a conflict policy applied or dropped the event (status resolved or discarded). */
+  auto_resolution?: WsAutoResolution | null;
+}
+
+// --- Transfer flow ---
+
+/** One line of a transfer order as the API describes it; quantities are decimal strings. */
+export interface WsTransferLine {
+  id: string;
+  stock_item_id: string;
+  sku: string | null;
+  lot_id: string | null;
+  lot_number: string | null;
+  quantity: string;
+  quantity_shipped: string;
+  quantity_received: string;
+  quantity_damaged: string;
+  outstanding: string;
+}
+
+export interface WsTransferOrder {
+  id: string;
+  transfer_number: string;
+  status: string;
+  source_warehouse_id: string;
+  destination_warehouse_id: string;
+  transit_bin_id: string | null;
+  lines: WsTransferLine[];
+}
+
+/** An item scanned for a shipment or a receipt: what the terminal sends back as `lines`. */
+export interface WsTransferScanLine {
+  stock_item_id: string;
+  lot_id?: string | null;
+  quantity: number;
+  damaged_qty?: number;
+}
+
+export interface WsTransferOrderData {
+  order: WsTransferOrder;
+  leg: WsTransferLeg;
+}
+
+export interface WsTransferItemData {
+  item: WsResolvedItem;
+  entry: { stock_item_id: string; lot_id: string | null; quantity: string; damaged_qty: string };
+  progress?: { scanned: string; total: string };
+  complete: boolean;
+}
+
+export interface WsTransferPostData {
+  order?: WsTransferOrder;
+  movement_id?: string;
+  destination_bin_id?: string;
 }
 
 // --- Data of the step answers ---
@@ -499,6 +584,8 @@ export interface WsPushResult {
   processed: number;
   duplicates: number;
   conflicts: number;
+  /** Events a conflict policy closed (applied again or dropped) without a supervisor. */
+  auto_resolved?: number;
   results: WsSubmitResult[];
 }
 
@@ -545,6 +632,13 @@ export interface WsGs1Rules {
   group_separator_ascii: number;
   internal_roles: Record<string, string>;
   application_identifiers: WsGs1Definition[];
+  /** Italian pharmaceutical code: Code 39 "A" + 9 digits, GTIN "380" / "0380" + AIC + check digit. */
+  pharma_aic?: {
+    length: number;
+    code39_prefix: string;
+    gtin13_prefix: string;
+    gtin14_prefix: string;
+  };
 }
 
 export interface WsSnapshotPickLine {
@@ -605,7 +699,11 @@ export interface WsSnapshot {
   tasks: {
     pick_lines: WsSnapshotPickLine[];
     count_sessions: WsSnapshotCountSession[];
+    /** Approved orders to ship and orders in transit to receive (absent in a snapshot cached by an older terminal). */
+    transfer_orders?: WsTransferOrder[];
   };
+  /** The conflict policy that applies to this device. */
+  sync?: { conflict_policy: WsConflictPolicy };
   device: WsSnapshotDevice | null;
 }
 
@@ -681,8 +779,17 @@ export interface WsSyncLog {
   processed_at: string | null;
   resolved_by: string | null;
   resolved_at: string | null;
-  resolution: WsConflictAction | null;
+  resolution: WsSyncResolution | null;
   resolution_note: string | null;
+  /** The conflict policy that closed the event without a supervisor. */
+  auto_resolution_policy?: WsConflictPolicy | null;
+}
+
+/** The company-wide conflict policy of the offline sync (`GET/PUT /wms/sync/settings`). */
+export interface WsSyncSettings {
+  conflict_policy: WsConflictPolicy;
+  policies: WsConflictPolicy[];
+  updated_at: string | null;
 }
 
 export interface WsConflictResolution {
@@ -794,6 +901,8 @@ export interface WsProfile {
   symbologies: string[];
   feedback_rules: WsFeedbackRules;
   wedge: WsWedgeProfile;
+  /** The conflict policy of the devices on this profile; null follows the company setting. */
+  conflict_policy?: WsConflictPolicy | null;
   is_default: boolean;
   is_active: boolean;
   devices_count?: number | null;
@@ -809,6 +918,7 @@ export interface WsProfilePayload {
   symbologies?: string[];
   feedback_rules?: WsFeedbackRules;
   wedge?: WsWedgeProfile;
+  conflict_policy?: WsConflictPolicy | null;
   is_default?: boolean;
   is_active?: boolean;
 }

@@ -102,6 +102,16 @@ export function tallyResults(results: readonly WsSubmitResult[]): PushTally {
   return tally;
 }
 
+/** How many answers of a push are events a conflict policy closed (applied again or dropped) without a supervisor. */
+export function countAutoResolved(results: readonly WsSubmitResult[]): number {
+  return results.filter(
+    (result) =>
+      !result.already_processed &&
+      result.auto_resolution !== undefined &&
+      result.auto_resolution !== null,
+  ).length;
+}
+
 /** The part of a snapshot a terminal needs offline (the GS1 rules, the tasks and its profile); the item and bin lists only if small. */
 export function slimSnapshot(snapshot: WsSnapshot, maxBytes = SNAPSHOT_MAX_BYTES): WsSnapshot {
   if (JSON.stringify(snapshot).length <= maxBytes) {

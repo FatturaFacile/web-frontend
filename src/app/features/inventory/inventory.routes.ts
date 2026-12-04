@@ -33,6 +33,12 @@ export const INVENTORY_ROUTES: Routes = [
   },
   wmsRoute('warehouse', 'Struttura & Putaway', WAREHOUSE_PAGE),
   wmsRoute('outbound', 'Uscite & Spedizioni', OUTBOUND_PAGE),
+  {
+    path: 'carriers',
+    data: { breadcrumb: 'NAV.CARRIER_CONNECTIONS', title: 'NAV.CARRIER_CONNECTIONS' },
+    loadComponent: () =>
+      import('./carriers/carrier-connections.component').then((m) => m.CarrierConnectionsComponent),
+  },
   wmsRoute('transfers', 'Trasferimenti', TRANSFERS_PAGE),
   wmsRoute('counting', 'Inventari ciclici', COUNTING_PAGE),
   wmsRoute('replenishment', 'Riordino', REPLENISHMENT_PAGE),
@@ -122,6 +128,12 @@ export const INVENTORY_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.SHELF_LIFE', title: 'PAGE_TITLE.SHELF_LIFE_DASHBOARD' },
     loadChildren: () =>
       import('../shelf-life/shelf-life.routes').then((m) => m.SHELF_LIFE_ROUTES),
+  },
+  {
+    path: 'period-closing',
+    data: { breadcrumb: 'NAV.INVENTORY_PERIOD_CLOSING', title: 'NAV.INVENTORY_PERIOD_CLOSING' },
+    loadComponent: () =>
+      import('./period-closing/period-closing.component').then((m) => m.PeriodClosingComponent),
   },
   {
     path: 'book',
