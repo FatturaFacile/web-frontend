@@ -102,6 +102,8 @@ describe('RtiApiService', () => {
         }),
     ],
     ['declareLost', 'POST', `${base}/movements/lost`, () => service.declareLost({ items })],
+    ['listDeposits', 'GET', `${base}/deposits`, () => service.listDeposits({ entry_type: 'charge' })],
+    ['listDepositBalances', 'GET', `${base}/deposits/balances`, () => service.listDepositBalances({ counterparty_id: 'c1' })],
     ['listBalances', 'GET', `${base}/balances`, () => service.listBalances({ overdue_only: true })],
     [
       'getStatement',

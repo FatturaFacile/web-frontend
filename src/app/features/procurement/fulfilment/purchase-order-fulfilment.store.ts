@@ -7,7 +7,10 @@ import {
   DropshipFilters,
   IssueDdtPayload,
   OverdueOrderRow,
+  OverrideDropshipVatSchemePayload,
+  ApproveConfirmationPayload,
   PurchaseOrderConfirmation,
+  RejectConfirmationPayload,
   PurchaseOrderDispatch,
   PurchaseOrderReminder,
   RecordDeliveryPayload,
@@ -50,7 +53,7 @@ export const PurchaseOrderFulfilmentStore = signalStore(
   withComputed(({ overdue, confirmations }) => ({
     overdueCount: computed(() => overdue().length),
     latestConfirmation: computed(() => confirmations()[0] ?? null),
-    confirmationsNeedingReview: computed(() => confirmations().filter((c) => c.requires_review).length),
+    confirmationsNeedingReview: computed(() => confirmations().filter((c) => c.review_status === 'pending').length),
   })),
   withMethods((store, api = inject(PurchaseOrderFulfilmentApiService)) => {
     /** Runs a read, keeping `loading` and `error` in sync; falls back to `fallback` on failure. */
@@ -134,6 +137,20 @@ export const PurchaseOrderFulfilmentStore = signalStore(
         );
       },
 
+      /** Approves a pending confirmation (optionally applying its prices to the order) and replaces its row. */
+      approveConfirmation(orderId: string, confirmationId: string, payload: ApproveConfirmationPayload): Observable<PurchaseOrderConfirmation> {
+        return write(api.approveConfirmation(orderId, confirmationId, payload), (row) =>
+          patchState(store, { confirmations: store.confirmations().map((c) => (c.id === row.id ? row : c)) }),
+        );
+      },
+
+      /** Rejects a pending confirmation with a reason and replaces its row. */
+      rejectConfirmation(orderId: string, confirmationId: string, payload: RejectConfirmationPayload): Observable<PurchaseOrderConfirmation> {
+        return write(api.rejectConfirmation(orderId, confirmationId, payload), (row) =>
+          patchState(store, { confirmations: store.confirmations().map((c) => (c.id === row.id ? row : c)) }),
+        );
+      },
+
       loadDropshipments(filters?: DropshipFilters): Observable<Dropshipment[]> {
         return read(
           api.listDropshipments(filters).pipe(map((res) => ({ rows: res.data ?? [], total: res.meta?.total ?? (res.data ?? []).length }))),
@@ -160,6 +177,14 @@ export const PurchaseOrderFulfilmentStore = signalStore(
 
       recordDelivery(id: string, payload: RecordDeliveryPayload): Observable<Dropshipment> {
         return write(api.recordDelivery(id, payload), replaceDropship);
+      },
+
+      overrideDropshipVatScheme(id: string, payload: OverrideDropshipVatSchemePayload): Observable<Dropshipment> {
+        return write(api.overrideDropshipVatScheme(id, payload), replaceDropship);
+      },
+
+      recomputeDropshipVatScheme(id: string): Observable<Dropshipment> {
+        return write(api.recomputeDropshipVatScheme(id), replaceDropship);
       },
 
       clearError(): void {

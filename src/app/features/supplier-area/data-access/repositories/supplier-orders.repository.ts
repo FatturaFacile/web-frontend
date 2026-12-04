@@ -152,6 +152,20 @@ export class SupplierOrdersRepository {
       .pipe(map((response) => toAsn(response.data)));
   }
 
+  /** PDF of a notice: the packing list, or the GS1-128 SSCC labels (of one unit when `sscc` is given). */
+  downloadAsnDocument(
+    id: string,
+    kind: 'packing-list' | 'sscc-labels',
+    sscc: string | null = null,
+  ): Observable<HttpResponse<Blob>> {
+    const params = sscc ? new HttpParams().set('sscc', sscc) : new HttpParams();
+    return this.http.get(`${supplierApiBase()}/asns/${id}/${kind}`, {
+      params,
+      observe: 'response',
+      responseType: 'blob',
+    });
+  }
+
   cancelAsn(id: string, reason: string | null): Observable<Asn> {
     return this.http
       .post<DataDto<AsnDto>>(`${supplierApiBase()}/asns/${id}/cancel`, reason ? { reason } : {})

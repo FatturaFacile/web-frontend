@@ -376,4 +376,52 @@ describe('BidComparisonMatrixComponent', () => {
     expect(text).toContain('RFQ.MATRIX.SEALED_BANNER');
     expect(text).not.toContain('RFQ.MATRIX.PRESET_LOWEST_TOTAL');
   });
+
+  it('shows the total cost of ownership breakdown of each bid column', () => {
+    const withTco = buildOpenMatrix();
+    withTco.columns[0].cost_breakdown = {
+      net_amount: '1200.0000',
+      shipping_cost: '25.0000',
+      insurance_cost: '15.0000',
+      customs_duty: '62.0000',
+      other_landed_charges: '10.0000',
+      landed_cost: '1312.0000',
+      financing_cost: '-8.2000',
+      total_cost_of_ownership: '1303.8000',
+    };
+    withTco.columns[0].total_cost_of_ownership = '1303.8000';
+
+    apiMock.getComparisonMatrix.mockReturnValueOnce(of({ data: withTco }));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('RFQ.MATRIX.TCO');
+    expect(text).toContain('RFQ.MATRIX.CUSTOMS_DUTY');
+    expect(text).toContain('RFQ.MATRIX.FINANCING_COST');
+    expect(text).toContain('1,303.80');
+    expect(text).toContain('-8.20');
+  });
+
+  it('shows the payment terms score only when the RFQ weights payment terms', () => {
+    expect(component.hasPaymentWeight()).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('RFQ.MATRIX.PAYMENT_SCORE');
+
+    const weighted = buildOpenMatrix();
+    weighted.evaluation_weights = {
+      price_weight: 50,
+      lead_time_weight: 20,
+      supplier_rating_weight: 10,
+      payment_terms_weight: 20,
+    };
+    weighted.columns[0].payment_terms_score = '66.67';
+
+    apiMock.getComparisonMatrix.mockReturnValueOnce(of({ data: weighted }));
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.hasPaymentWeight()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('RFQ.MATRIX.PAYMENT_SCORE');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('66.67');
+  });
 });

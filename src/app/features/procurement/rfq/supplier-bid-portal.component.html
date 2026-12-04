@@ -143,6 +143,43 @@
             </div>
 
             <div class="field">
+              <label for="customs-duty">{{ 'RFQ.PORTAL.CUSTOMS_DUTY_PERCENT' | translate }}</label>
+              <nz-input-number
+                id="customs-duty"
+                [nzDisabled]="!canInteract()"
+                [nzMin]="0"
+                [nzMax]="100"
+                [nzStep]="0.1"
+                [ngModel]="customsDutyPercent()"
+                (ngModelChange)="customsDutyPercent.set($event ?? 0)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="insurance-cost">{{ 'RFQ.PORTAL.INSURANCE_COST' | translate }}</label>
+              <nz-input-number
+                id="insurance-cost"
+                [nzDisabled]="!canInteract()"
+                [nzMin]="0"
+                [nzStep]="0.01"
+                [ngModel]="insuranceCost()"
+                (ngModelChange)="insuranceCost.set($event ?? 0)"
+              />
+            </div>
+
+            <div class="field">
+              <label for="other-landed-charges">{{ 'RFQ.PORTAL.OTHER_LANDED_CHARGES' | translate }}</label>
+              <nz-input-number
+                id="other-landed-charges"
+                [nzDisabled]="!canInteract()"
+                [nzMin]="0"
+                [nzStep]="0.01"
+                [ngModel]="otherLandedCharges()"
+                (ngModelChange)="otherLandedCharges.set($event ?? 0)"
+              />
+            </div>
+
+            <div class="field">
               <label for="valid-until">{{ 'RFQ.PORTAL.VALID_UNTIL' | translate }}</label>
               <input
                 id="valid-until"

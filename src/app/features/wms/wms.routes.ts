@@ -19,6 +19,11 @@ export const WMS_ROUTES: Routes = [
   pageRoute('tasks', 'NAV.WMS_TASKS', 'PAGE_TITLE.WMS_TASKS', WMS_TASKS_PAGE),
   pageRoute('slotting', 'NAV.WMS_SLOTTING', 'PAGE_TITLE.WMS_SLOTTING', WMS_SLOTTING_PAGE),
   pageRoute('cross-dock', 'NAV.WMS_CROSS_DOCK', 'PAGE_TITLE.WMS_CROSS_DOCK', WMS_CROSS_DOCK_PAGE),
+  {
+    path: 'cross-dock-adr',
+    data: { breadcrumb: 'NAV.WMS_CROSS_DOCK_ADR', title: 'PAGE_TITLE.WMS_CROSS_DOCK_ADR' },
+    loadComponent: () => import('./wms-cross-dock-adr.component').then((m) => m.WmsCrossDockAdrComponent),
+  },
   pageRoute('docks', 'NAV.WMS_DOCKS', 'PAGE_TITLE.WMS_DOCKS', WMS_DOCKS_PAGE),
   pageRoute('vlm', 'NAV.WMS_VLM', 'PAGE_TITLE.WMS_VLM', WMS_VLM_PAGE),
   {

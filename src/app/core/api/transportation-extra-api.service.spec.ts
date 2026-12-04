@@ -25,6 +25,15 @@ describe('TransportationExtraApiService', () => {
     req.flush(req.request.responseType === 'blob' ? new Blob(['x']) : { data: {} });
   }
 
+  it('reads the typed surcharges of a carrier, the zones and resolves a postcode to a zone', () => {
+    api.getTariffSurcharges('c1').subscribe();
+    expectCall('GET', '/tariff-surcharges');
+    api.getZones('CH').subscribe();
+    expectCall('GET', '/zones');
+    api.resolveZone('CH', '8001').subscribe();
+    expectCall('GET', '/zones/resolve');
+  });
+
   it('calculates rates and manages carriers and tariffs', () => {
     api.calculateRate({ carrier_id: 'c', weight_kg: 10 }).subscribe();
     expectCall('POST', '/rates/calculate');

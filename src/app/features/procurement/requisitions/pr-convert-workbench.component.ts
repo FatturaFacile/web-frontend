@@ -92,6 +92,7 @@ export class PrConvertWorkbenchComponent implements OnInit {
 
   readonly targetType = signal<'rfq' | 'po'>('rfq');
   readonly selectedSupplierId = signal<string | null>(null);
+  readonly consolidateMatchingItems = signal<boolean>(false);
 
   readonly urgencies: readonly { value: PurchaseRequisitionUrgency; labelKey: string }[] = [
     { value: 'low', labelKey: 'PR.URGENCY_LOW' },
@@ -365,6 +366,7 @@ export class PrConvertWorkbenchComponent implements OnInit {
     const payload: ConvertRequisitionLinesPayload = {
       target_type: target,
       ...(target === 'po' && supplierId ? { supplier_id: supplierId } : {}),
+      ...(this.consolidateMatchingItems() ? { consolidate_matching_items: true } : {}),
       items: this.selectedLineRows().map((row) => ({
         requisition_line_id: row.line_id,
         quantity: selected[row.line_id],

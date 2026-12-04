@@ -58,6 +58,22 @@ describe('PurchaseOrderFulfilmentApiService', () => {
     req.flush({ id: 'c-1' });
   });
 
+  it('approves and rejects a pending confirmation', () => {
+    const statuses: string[] = [];
+    api.approveConfirmation('po-1', 'c-1', { apply_price: true, notes: null }).subscribe((c) => statuses.push(c.review_status));
+    const approve = http.expectOne(`${base}/purchase-orders/po-1/confirmations/c-1/approve`);
+    expect(approve.request.method).toBe('POST');
+    expect(approve.request.body).toEqual({ apply_price: true, notes: null });
+    approve.flush({ id: 'c-1', review_status: 'approved' });
+
+    api.rejectConfirmation('po-1', 'c-2', { reason: 'Price too high' }).subscribe((c) => statuses.push(c.review_status));
+    const reject = http.expectOne(`${base}/purchase-orders/po-1/confirmations/c-2/reject`);
+    expect(reject.request.body).toEqual({ reason: 'Price too high' });
+    reject.flush({ id: 'c-2', review_status: 'rejected' });
+
+    expect(statuses).toEqual(['approved', 'rejected']);
+  });
+
   it('lists overdue orders, sends a reminder and runs the due reminders', () => {
     let rows = 0;
     let sent = -1;

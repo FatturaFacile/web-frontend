@@ -1,15 +1,17 @@
-import { Component, computed, effect, inject, input, model, output } from '@angular/core';
-import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import { FormArray, FormControl, FormGroup, FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PurchaseOrder, PurchaseOrderLine } from '@core/models';
 import { I18nService } from '@core/i18n';
 import {
   confirmationLineHasVariance,
+  PurchaseOrderConfirmation,
   ConfirmationLinePayload,
   PurchaseOrderConfirmationLine,
 } from '@domain/procurement/purchase-order-fulfilment.models';
 import { DateFormatPipe, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -41,11 +43,13 @@ export function differsFromOrdered(confirmed: number | null, ordered: string | n
 @Component({
   selector: 'app-po-confirmation-drawer',
   imports: [
+    FormsModule,
     ReactiveFormsModule,
     DateFormatPipe,
     TranslatePipe,
     NzAlertModule,
     NzButtonModule,
+    NzCheckboxModule,
     NzDatePickerModule,
     NzDrawerModule,
     NzFormModule,
@@ -58,6 +62,7 @@ export function differsFromOrdered(confirmed: number | null, ordered: string | n
     .variance { background: var(--ant-warning-color-deprecated-bg, #fffbe6); }
     .variance-flag { font-weight: 600; }
     .row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .review-actions, .review-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; margin: 8px 0; }
   `,
   template: `
     <nz-drawer
@@ -135,8 +140,12 @@ export function differsFromOrdered(confirmed: number | null, ordered: string | n
             <section [attr.data-testid]="'po-confirmation-' + confirmation.id">
               <p>
                 <strong>{{ confirmation.confirmation_number }}</strong> - {{ confirmation.confirmed_at | appDate }}
-                @if (confirmation.requires_review) {
-                  <nz-tag nzColor="error">{{ 'purchases.fulfilment.confirmation.requires_review' | translate }}</nz-tag>
+                @if (confirmation.review_status === 'pending') {
+                  <nz-tag nzColor="error" data-testid="po-confirmation-status">{{ 'procurement.confirmationReview.status.pending' | translate }}</nz-tag>
+                } @else if (confirmation.review_status === 'approved') {
+                  <nz-tag nzColor="success" data-testid="po-confirmation-status">{{ 'procurement.confirmationReview.status.approved' | translate }}</nz-tag>
+                } @else if (confirmation.review_status === 'rejected') {
+                  <nz-tag nzColor="default" data-testid="po-confirmation-status">{{ 'procurement.confirmationReview.status.rejected' | translate }}</nz-tag>
                 } @else if (confirmation.has_variance) {
                   <nz-tag nzColor="warning">{{ 'purchases.confirmation.variance' | translate }}</nz-tag>
                 } @else {
@@ -145,6 +154,42 @@ export function differsFromOrdered(confirmed: number | null, ordered: string | n
               </p>
               @if (confirmation.has_variance) {
                 <nz-alert nzType="warning" nzShowIcon [nzMessage]="varianceSummary(confirmation.price_variance_total, confirmation.quantity_variance_total)" />
+              }
+              @if (confirmation.review_status === 'pending') {
+                <nz-alert nzType="info" nzShowIcon [nzMessage]="'procurement.confirmationReview.pendingHint' | translate" />
+                @if (reviewing()?.id === confirmation.id) {
+                  <div class="review-form" data-testid="po-confirmation-review-form">
+                    @if (reviewing()?.mode === 'approve') {
+                      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+                      <label nz-checkbox [ngModel]="applyPrice()" (ngModelChange)="applyPrice.set($event)" data-testid="po-confirmation-apply-price">
+                        {{ 'procurement.confirmationReview.applyPrice' | translate }}
+                      </label>
+                      <textarea nz-input rows="2" maxlength="2000" [ngModel]="reviewText()" (ngModelChange)="reviewText.set($event)"
+                        [placeholder]="'procurement.confirmationReview.notes' | translate" data-testid="po-confirmation-review-text"></textarea>
+                    } @else {
+                      <textarea nz-input rows="2" maxlength="2000" [ngModel]="reviewText()" (ngModelChange)="reviewText.set($event)"
+                        [placeholder]="'procurement.confirmationReview.rejectReason' | translate" data-testid="po-confirmation-review-text"></textarea>
+                    }
+                    <button nz-button nzType="primary" type="button" [disabled]="!canSubmitReview()" [nzLoading]="store.busy()" (click)="submitReview(confirmation)" data-testid="po-confirmation-review-submit">
+                      {{ (reviewing()?.mode === 'approve' ? 'procurement.confirmationReview.confirmApprove' : 'procurement.confirmationReview.confirmReject') | translate }}
+                    </button>
+                    <button nz-button type="button" (click)="cancelReview()" data-testid="po-confirmation-review-cancel">
+                      {{ 'procurement.confirmationReview.cancel' | translate }}
+                    </button>
+                  </div>
+                } @else {
+                  <div class="review-actions">
+                    <button nz-button nzType="primary" type="button" (click)="startReview(confirmation, 'approve')" data-testid="po-confirmation-approve">
+                      {{ 'procurement.confirmationReview.approve' | translate }}
+                    </button>
+                    <button nz-button nzDanger type="button" (click)="startReview(confirmation, 'reject')" data-testid="po-confirmation-reject">
+                      {{ 'procurement.confirmationReview.reject' | translate }}
+                    </button>
+                  </div>
+                }
+              }
+              @if (confirmation.review_status === 'rejected' && confirmation.rejection_reason) {
+                <nz-alert nzType="warning" nzShowIcon [nzMessage]="('procurement.confirmationReview.rejectionReason' | translate) + ': ' + confirmation.rejection_reason" data-testid="po-confirmation-rejection" />
               }
               <nz-table #historyTable [nzData]="confirmation.lines ?? []" nzSize="small" [nzShowPagination]="false">
                 <thead>
@@ -237,6 +282,52 @@ export class PoConfirmationDrawerComponent {
       differsFromOrdered(value.confirmed_quantity, ordered.quantity_ordered) ||
       differsFromOrdered(value.confirmed_unit_price, ordered.unit_price)
     );
+  }
+
+  /** The pending confirmation a buyer is deciding on, and the decision being typed. */
+  protected readonly reviewing = signal<{ id: string; mode: 'approve' | 'reject' } | null>(null);
+  protected readonly applyPrice = signal(true);
+  protected readonly reviewText = signal('');
+
+  protected startReview(confirmation: PurchaseOrderConfirmation, mode: 'approve' | 'reject'): void {
+    this.reviewing.set({ id: confirmation.id, mode });
+    this.applyPrice.set(true);
+    this.reviewText.set('');
+  }
+
+  protected cancelReview(): void {
+    this.reviewing.set(null);
+  }
+
+  /** A rejection needs a reason of at least three characters; an approval can go without notes. */
+  canSubmitReview(): boolean {
+    const review = this.reviewing();
+    return review !== null && (review.mode === 'approve' || this.reviewText().trim().length >= 3);
+  }
+
+  /** Approves (optionally applying the confirmed prices) or rejects (with the reason) the pending confirmation. */
+  submitReview(confirmation: PurchaseOrderConfirmation): void {
+    const review = this.reviewing();
+    const order = this.order();
+    if (!review || !order || review.id !== confirmation.id || !this.canSubmitReview()) {
+      return;
+    }
+    const text = this.reviewText().trim();
+    const call$ =
+      review.mode === 'approve'
+        ? this.store.approveConfirmation(order.id, confirmation.id, { apply_price: this.applyPrice(), notes: text || null })
+        : this.store.rejectConfirmation(order.id, confirmation.id, { reason: text });
+
+    call$.subscribe({
+      next: () => {
+        this.message.success(
+          this.i18n.translate(review.mode === 'approve' ? 'procurement.confirmationReview.approved' : 'procurement.confirmationReview.rejected'),
+        );
+        this.reviewing.set(null);
+        this.recorded.emit();
+      },
+      error: (err: unknown) => this.message.error(extractApiErrorMessage(err) || this.i18n.translate('common.errors.generic')),
+    });
   }
 
   protected hasVariance(line: PurchaseOrderConfirmationLine): boolean {

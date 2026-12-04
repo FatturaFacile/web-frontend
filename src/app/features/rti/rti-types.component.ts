@@ -145,6 +145,7 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
                 <th class="num">{{ 'RTI.UI.col_free_days' | translate }}</th>
                 <th class="num">{{ 'RTI.UI.col_daily_rate' | translate }}</th>
                 <th class="num">{{ 'RTI.UI.col_replacement_value' | translate }}</th>
+                <th class="num">{{ 'RTI.UI.col_deposit_amount' | translate }}</th>
                 <th>{{ 'RTI.UI.col_sanitation' | translate }}</th>
                 <th class="num">{{ 'RTI.UI.col_units' | translate }}</th>
                 <th></th>
@@ -168,6 +169,9 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
                   </td>
                   <td class="num">
                     {{ type.replacement_value | number: '1.2-2' }} {{ type.currency }}
+                  </td>
+                  <td class="num">
+                    {{ type.deposit_amount | number: '1.2-2' }} {{ type.currency }}
                   </td>
                   <td>
                     @if (type.requires_sanitation_on_return) {
@@ -457,6 +461,10 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
             <nz-input-number formControlName="replacement_value" [nzMin]="0"></nz-input-number>
           </label>
           <label class="field">
+            <span>{{ 'RTI.UI.col_deposit_amount' | translate }}</span>
+            <nz-input-number formControlName="deposit_amount" [nzMin]="0"></nz-input-number>
+          </label>
+          <label class="field">
             <span>{{ 'RTI.UI.col_free_days' | translate }}</span>
             <nz-input-number
               formControlName="default_free_days"
@@ -673,6 +681,7 @@ export class RtiTypesComponent implements OnInit {
     capacity_liters: this.fb.control<number | null>(null),
     dimensions_cm: [''],
     replacement_value: [0],
+    deposit_amount: [0],
     currency: ['EUR'],
     default_free_days: [30],
     default_daily_demurrage_rate: [0],
@@ -732,6 +741,7 @@ export class RtiTypesComponent implements OnInit {
         capacity_liters: type.capacity_liters,
         dimensions_cm: type.dimensions_cm ?? '',
         replacement_value: type.replacement_value,
+        deposit_amount: type.deposit_amount ?? 0,
         currency: type.currency,
         default_free_days: type.default_free_days,
         default_daily_demurrage_rate: type.default_daily_demurrage_rate,

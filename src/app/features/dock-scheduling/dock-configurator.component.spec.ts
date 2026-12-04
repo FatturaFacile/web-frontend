@@ -3,11 +3,18 @@ import { DockSchedulingApiService, TranslateService } from '@core';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DockConfiguratorComponent } from './dock-configurator.component';
-import { dock, lookups, translateSpy, wrap } from './dock-scheduling.testing';
+import { dock, lookups, settings, translateSpy, wrap } from './dock-scheduling.testing';
 
 describe('DockConfiguratorComponent', () => {
   let fixture: ComponentFixture<DockConfiguratorComponent>;
-  const api = { getLookups: vi.fn(), listDocks: vi.fn(), saveDock: vi.fn(), deleteDock: vi.fn() };
+  const api = {
+    getLookups: vi.fn(),
+    listDocks: vi.fn(),
+    saveDock: vi.fn(),
+    deleteDock: vi.fn(),
+    getSettings: vi.fn(),
+    saveSettings: vi.fn(),
+  };
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const body = (selector: string): HTMLElement | null =>
@@ -25,6 +32,10 @@ describe('DockConfiguratorComponent', () => {
     );
     api.saveDock.mockImplementation((payload: object) => of(wrap({ ...dock('9'), ...payload })));
     api.deleteDock.mockReturnValue(of(wrap(null)));
+    api.getSettings.mockReturnValue(of(wrap(settings())));
+    api.saveSettings.mockImplementation((payload: object) =>
+      of(wrap({ ...settings(), ...payload })),
+    );
     await TestBed.configureTestingModule({
       imports: [DockConfiguratorComponent],
       providers: [

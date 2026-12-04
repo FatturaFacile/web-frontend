@@ -78,6 +78,9 @@ export const GR_ERROR_CODES = [
   'qc_not_pending',
   'qc_inspection_blocking',
   'resolution_quantity_invalid',
+  'ncr_receipt_status',
+  'ncr_already_raised',
+  'ncr_quantity_invalid',
   'destination_required_for_downgrade',
   'scope_invalid',
   'tenant_default_not_removable',
@@ -92,6 +95,7 @@ export interface GrAbilities {
   approve_tolerance: boolean;
   reject_tolerance: boolean;
   resolve_quality: boolean;
+  raise_ncr?: boolean;
   cancel: boolean;
   download_voucher: boolean;
 }
@@ -146,6 +150,10 @@ export interface GrLine {
   quality_status: GrQualityStatus;
   quality_inspection_id: string | null;
   quality_inspection_status: string | null;
+  ncr_id?: string | null;
+  ncr_number?: string | null;
+  ncr_severity?: GrNcrSeverity | null;
+  ncr_raised_at?: string | null;
   destination_location_id: string | null;
   destination_location_code: string | null;
   notes: string | null;
@@ -352,4 +360,15 @@ export interface QualityResolutionPayload {
 export interface GrVoucher {
   generated_at: string | null;
   [key: string]: unknown;
+}
+
+export const GR_NCR_SEVERITIES = ['minor', 'major', 'critical'] as const;
+export type GrNcrSeverity = (typeof GR_NCR_SEVERITIES)[number];
+
+/** Non-Conformity Report raised from a receipt line (`POST /{id}/lines/{lineId}/ncr`). */
+export interface RaiseNcrPayload {
+  severity: GrNcrSeverity;
+  title?: string | null;
+  description?: string | null;
+  quantity?: number;
 }

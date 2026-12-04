@@ -6,6 +6,7 @@ import {
   GrListQuery,
   GrPageMeta,
   QualityResolutionPayload,
+  RaiseNcrPayload,
 } from '@domain/goods-receiving/goods-receiving.models';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { catchError, finalize, Observable, of, tap } from 'rxjs';
@@ -100,6 +101,8 @@ export const GoodsReceivingStore = signalStore(
         lineId: string,
         payload: QualityResolutionPayload,
       ): Observable<GoodsReceipt | null> => act(api.resolveQuality(id, lineId, payload)),
+      raiseNcr: (id: string, lineId: string, payload: RaiseNcrPayload): Observable<GoodsReceipt | null> =>
+        act(api.raiseNcr(id, lineId, payload)),
 
       /** Deletes a draft; true when it is gone. */
       remove(id: string): Observable<boolean> {

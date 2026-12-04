@@ -29,4 +29,5 @@ export const TRANSPORTATION_ROUTES: Routes = [
   detailRoute('trips/:id', 'NAV.TMS_TRIP', 'PAGE_TITLE.TMS_TRIP', () => import('./tms-trip-detail.component').then((m) => m.TmsTripDetailComponent)),
   pageRoute('quotes', 'NAV.TMS_QUOTES', 'PAGE_TITLE.TMS_QUOTES', TMS_QUOTES_PAGE),
   pageRoute('audit', 'NAV.TMS_AUDIT', 'PAGE_TITLE.TMS_AUDIT', TMS_AUDIT_PAGE),
+  detailRoute('audit/:id', 'NAV.TMS_AUDIT_INVOICE', 'PAGE_TITLE.TMS_AUDIT_INVOICE', () => import('./tms-invoice-detail.component').then((m) => m.TmsInvoiceDetailComponent)),
 ];

@@ -10,6 +10,11 @@ export const RTI_CATEGORIES = [
   'gitterbox',
   'isothermal_box',
   'pallet_pool',
+  'epal_eur1',
+  'epal_eur2',
+  'epal_eur3',
+  'epal_eur6',
+  'stillage',
   'speed_box',
   'other',
 ] as const;
@@ -132,6 +137,7 @@ export interface RtiContainerType {
   capacity_liters: number | null;
   dimensions_cm: string | null;
   replacement_value: number;
+  deposit_amount: number;
   currency: string;
   default_free_days: number;
   default_daily_demurrage_rate: number;
@@ -748,3 +754,60 @@ export interface RtiDashboard {
 // --- Public portal ---
 
 export type RtiPortalDictionary = Record<string, string>;
+
+// --- Deposits (cauzione, Pfand) ---
+
+export const RTI_DEPOSIT_ENTRY_TYPES = ['charge', 'refund', 'forfeit'] as const;
+export type RtiDepositEntryType = (typeof RTI_DEPOSIT_ENTRY_TYPES)[number];
+
+export interface RtiDepositEntry {
+  id: string;
+  entry_number: string;
+  entry_type: RtiDepositEntryType;
+  entry_date: string;
+  counterparty_type: RtiCounterpartyType;
+  counterparty_id: string;
+  counterparty_name: string | null;
+  rti_container_type_id: string;
+  container_type?: { id: string; code: string; name: string };
+  movement_id: string | null;
+  settles_entry_id: string | null;
+  quantity: number;
+  unit_amount: number;
+  amount: number;
+  currency: string;
+  vat_regime: string | null;
+  vat_nature: string | null;
+  vat_rate: number;
+  vat_amount: number;
+  billing_id: string | null;
+}
+
+export interface RtiDepositBalance {
+  counterparty_type: RtiCounterpartyType;
+  counterparty_id: string;
+  counterparty_name: string;
+  rti_container_type_id: string;
+  container_type_code: string;
+  container_type_name: string;
+  currency: string;
+  charged_quantity: number;
+  charged_amount: number;
+  refunded_quantity: number;
+  refunded_amount: number;
+  forfeited_quantity: number;
+  forfeited_amount: number;
+  open_quantity: number;
+  open_amount: number;
+}
+
+export interface RtiDepositFilters {
+  counterparty_type?: string;
+  counterparty_id?: string;
+  entry_type?: string;
+  rti_container_type_id?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  per_page?: number;
+}

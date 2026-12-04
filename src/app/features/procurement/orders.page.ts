@@ -59,6 +59,18 @@ const LANDED_COST_FIELDS = [
   req(rf.tags('purchase_receipt_ids')),
 ];
 
+/** Pending dock appointment of an order (Mod 237): the order route sets the reference and the direction, the carrier receives the booking link. */
+const DOCK_SLOT_FIELDS = [
+  req(rf.lookup('warehouse_id', 'warehouses', { labelKey: 'DOCK_SCHEDULING.UI.warehouse' })),
+  req(rf.integer('pallet_count', { labelKey: 'DOCK_SCHEDULING.UI.pallet_count', min: 0 })),
+  rf.integer('parcel_count', { labelKey: 'DOCK_SCHEDULING.UI.parcel_count', min: 0 }),
+  rf.datetime('scheduled_start_at', { labelKey: 'DOCK_SCHEDULING.UI.planned_start' }),
+  rf.text('carrier_company_name', { labelKey: 'DOCK_SCHEDULING.UI.carrier', maxLength: 160 }),
+  rf.text('driver_email', { labelKey: 'DOCK_SCHEDULING.UI.driver_email', maxLength: 160 }),
+  rf.textarea('cargo_notes', { labelKey: 'DOCK_SCHEDULING.UI.cargo_notes', maxLength: 2000 }),
+  rf.bool('send_link', { labelKey: 'DOCK_SCHEDULING.UI.send_link', defaultValue: false }),
+];
+
 const OPEN_ORDER = whenIn('status', 'draft', 'pending_approval', 'approved', 'sent', 'confirmed', 'partially_received');
 
 /** Purchase orders, goods receipts, returns, landed costs and invoice matching. */
@@ -103,6 +115,11 @@ export const PROCUREMENT_ORDERS_PAGE: ResourcePageConfig = {
           fields: RECEIPT_FIELDS,
           showResult: true,
           visible: whenIn('status', 'sent', 'confirmed', 'partially_received'),
+        }),
+        act('POST', 'DOCK_SCHEDULING.UI.book_dock_slot', '/dock-scheduling/purchase-orders/{id}/appointment', {
+          fields: DOCK_SLOT_FIELDS,
+          showResult: true,
+          visible: whenIn('status', 'approved', 'sent', 'confirmed', 'partially_received'),
         }),
         act('POST', 'RES.A.new_return', '/procurement/purchase-orders/{orderId}/returns', { fields: RETURN_FIELDS, showResult: true }),
         act('POST', 'RES.ACTION.CANCEL', '/procurement/purchase-orders/{id}/cancel', { confirm: true, danger: true, visible: OPEN_ORDER }),

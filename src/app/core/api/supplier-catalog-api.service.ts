@@ -14,6 +14,9 @@ import {
   SupDiscountPayload,
   SupDiscountRule,
   SupEnvelope,
+  SupEtimMapping,
+  SupEtimMappingFilters,
+  SupEtimMappingPayload,
   SupFacets,
   SupImport,
   SupImportFilters,
@@ -24,6 +27,12 @@ import {
   SupMarginPayload,
   SupMarginSummary,
   SupMatrix,
+  SupOriginDocument,
+  SupOriginDocumentFilters,
+  SupOriginDocumentPayload,
+  SupOriginStatus,
+  SupOriginStatusFilters,
+  SupOriginStatusPayload,
   SupPromotePayload,
   SupPromoteResult,
   SupPurchaseOrderResult,
@@ -107,6 +116,87 @@ export class SupplierCatalogApiService {
 
   deleteDiscountRule(id: string): Envelope<null> {
     return this.http.delete<SupEnvelope<null>>(`${this.base}/discount-matrices/${id}`);
+  }
+
+  // --- ETIM class mappings ---
+
+  listEtimMappings(filters: SupEtimMappingFilters = {}): Envelope<SupEtimMapping[]> {
+    return this.http.get<SupEnvelope<SupEtimMapping[]>>(`${this.base}/etim-mappings`, {
+      params: toHttpParams({ ...filters }),
+    });
+  }
+
+  saveEtimMapping(payload: SupEtimMappingPayload, id: string | null = null): Envelope<SupEtimMapping> {
+    return id === null
+      ? this.http.post<SupEnvelope<SupEtimMapping>>(`${this.base}/etim-mappings`, payload)
+      : this.http.put<SupEnvelope<SupEtimMapping>>(`${this.base}/etim-mappings/${id}`, payload);
+  }
+
+  deleteEtimMapping(id: string): Envelope<null> {
+    return this.http.delete<SupEnvelope<null>>(`${this.base}/etim-mappings/${id}`);
+  }
+
+  /** Files the promoted products without a category under the category of their ETIM class. */
+  applyEtimMappings(): Envelope<{ updated: number }> {
+    return this.http.post<SupEnvelope<{ updated: number }>>(`${this.base}/etim-mappings/apply`, {});
+  }
+
+  // --- Preferential origin ---
+
+  listOriginStatuses(filters: SupOriginStatusFilters = {}): Envelope<SupOriginStatus[]> {
+    return this.http.get<SupEnvelope<SupOriginStatus[]>>(`${this.base}/origin-statuses`, {
+      params: toHttpParams({ ...filters }),
+    });
+  }
+
+  saveOriginStatus(payload: SupOriginStatusPayload, id: string | null = null): Envelope<SupOriginStatus> {
+    return id === null
+      ? this.http.post<SupEnvelope<SupOriginStatus>>(`${this.base}/origin-statuses`, payload)
+      : this.http.put<SupEnvelope<SupOriginStatus>>(`${this.base}/origin-statuses/${id}`, payload);
+  }
+
+  deleteOriginStatus(id: string): Envelope<null> {
+    return this.http.delete<SupEnvelope<null>>(`${this.base}/origin-statuses/${id}`);
+  }
+
+  // --- Proofs of origin (EUR.1, REX, approved exporter) ---
+
+  listOriginDocuments(filters: SupOriginDocumentFilters = {}): Envelope<SupOriginDocument[]> {
+    return this.http.get<SupEnvelope<SupOriginDocument[]>>(`${this.base}/origin-documents`, {
+      params: toHttpParams({ ...filters }),
+    });
+  }
+
+  /** Multipart body: the scan is optional, the covered articles travel as `item_ids[]`. */
+  saveOriginDocument(payload: SupOriginDocumentPayload, id: string | null = null): Envelope<SupOriginDocument> {
+    const form = new FormData();
+    const { item_ids: itemIds, file, ...fields } = payload;
+
+    for (const [key, value] of Object.entries(fields)) {
+      if (value !== undefined) {
+        // An empty text reaches the API as null: it clears an optional field.
+        form.append(key, value === null ? '' : String(value));
+      }
+    }
+    for (const itemId of itemIds) {
+      form.append('item_ids[]', itemId);
+    }
+    if (file) {
+      form.append('file', file);
+    }
+
+    return this.http.post<SupEnvelope<SupOriginDocument>>(
+      id === null ? `${this.base}/origin-documents` : `${this.base}/origin-documents/${id}`,
+      form,
+    );
+  }
+
+  deleteOriginDocument(id: string): Envelope<null> {
+    return this.http.delete<SupEnvelope<null>>(`${this.base}/origin-documents/${id}`);
+  }
+
+  downloadOriginDocument(id: string): Observable<Blob> {
+    return this.http.get(`${this.base}/origin-documents/${id}/file`, { responseType: 'blob' });
   }
 
   // --- Comparison ---

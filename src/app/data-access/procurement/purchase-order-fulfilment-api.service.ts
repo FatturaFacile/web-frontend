@@ -9,9 +9,12 @@ import {
   DropshipFilters,
   IssueDdtPayload,
   OverdueOrderRow,
+  OverrideDropshipVatSchemePayload,
   PricingPreview,
   PricingPreviewPayload,
+  ApproveConfirmationPayload,
   PurchaseOrderConfirmation,
+  RejectConfirmationPayload,
   PurchaseOrderDispatch,
   PurchaseOrderReminder,
   RecordDeliveryPayload,
@@ -52,6 +55,20 @@ export class PurchaseOrderFulfilmentApiService {
     return this.http
       .get<ApiResponse<PurchaseOrderConfirmation[]>>(`${this.base}/purchase-orders/${orderId}/confirmations`)
       .pipe(map((res) => res.data ?? []));
+  }
+
+  approveConfirmation(orderId: string, confirmationId: string, payload: ApproveConfirmationPayload): Observable<PurchaseOrderConfirmation> {
+    return this.http.post<PurchaseOrderConfirmation>(
+      `${this.base}/purchase-orders/${orderId}/confirmations/${confirmationId}/approve`,
+      payload,
+    );
+  }
+
+  rejectConfirmation(orderId: string, confirmationId: string, payload: RejectConfirmationPayload): Observable<PurchaseOrderConfirmation> {
+    return this.http.post<PurchaseOrderConfirmation>(
+      `${this.base}/purchase-orders/${orderId}/confirmations/${confirmationId}/reject`,
+      payload,
+    );
   }
 
   // --- Overdue orders and reminders ---
@@ -103,5 +120,13 @@ export class PurchaseOrderFulfilmentApiService {
 
   recordDelivery(id: string, payload: RecordDeliveryPayload): Observable<Dropshipment> {
     return this.http.post<Dropshipment>(`${this.base}/dropshipments/${id}/deliveries`, payload);
+  }
+
+  overrideDropshipVatScheme(id: string, payload: OverrideDropshipVatSchemePayload): Observable<Dropshipment> {
+    return this.http.put<Dropshipment>(`${this.base}/dropshipments/${id}/vat-scheme`, payload);
+  }
+
+  recomputeDropshipVatScheme(id: string): Observable<Dropshipment> {
+    return this.http.post<Dropshipment>(`${this.base}/dropshipments/${id}/vat-scheme/recompute`, {});
   }
 }

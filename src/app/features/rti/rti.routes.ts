@@ -29,6 +29,11 @@ export const RTI_ROUTES: Routes = [
     loadComponent: () => import('./rti-balances.component').then((m) => m.RtiBalancesComponent),
   },
   {
+    path: 'deposits',
+    data: { breadcrumb: 'NAV.RTI_DEPOSITS', title: 'PAGE_TITLE.RTI_DEPOSITS' },
+    loadComponent: () => import('./rti-deposits.component').then((m) => m.RtiDepositsComponent),
+  },
+  {
     path: 'sanitation',
     data: { breadcrumb: 'NAV.RTI_SANITATION', title: 'PAGE_TITLE.RTI_SANITATION' },
     loadComponent: () => import('./rti-sanitation.component').then((m) => m.RtiSanitationComponent),

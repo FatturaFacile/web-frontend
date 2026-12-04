@@ -1,6 +1,7 @@
 import { FormControl, FormGroup } from '@angular/forms';
 import {
   EsgQuestion,
+  PO_STAGES,
   PoEvaluation,
   RatingSnapshot,
   SupplierProfile,
@@ -223,6 +224,21 @@ describe('supplier master helpers', () => {
     expect(onboardingEditable('draft')).toBe(true);
     expect(onboardingEditable('in_progress')).toBe(true);
     expect(onboardingEditable('submitted')).toBe(false);
+  });
+
+  it('treats the payment stage like any other stage of the eligibility gate', () => {
+    expect(PO_STAGES).toContain('payment');
+    const payment: PoEvaluation = {
+      supplier_id: 's',
+      stage: 'payment',
+      mode: 'block',
+      eligible: false,
+      issues: [{ code: 'certification_expired', document_type: 'durc', severity: 'block' }],
+      override: null,
+      rating: { score: null, tier: null },
+    };
+    expect(eligibilityState(payment)).toBe('blocked');
+    expect(eligibilityState({ ...payment, mode: 'warn', eligible: true })).toBe('warn');
   });
 
   it('derives the eligibility state of a stage', () => {

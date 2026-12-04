@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { renderPageWithEmptyBackend } from '../../../testing/component-smoke';
 import { CatalogExplorerComponent } from './catalog-explorer.component';
 import { DiscountMatrixComponent } from './discount-matrix.component';
+import { EtimMappingComponent } from './etim-mapping.component';
 import { ImportMonitorComponent } from './import-monitor.component';
+import { SupplierOriginComponent } from './origin.component';
 import { PriceComparisonComponent } from './price-comparison.component';
 import { PriceDiffsComponent } from './price-diffs.component';
 
@@ -12,6 +14,8 @@ const PAGES: { name: string; component: Type<unknown>; endpoint: string }[] = [
   { name: 'catalogue explorer', component: CatalogExplorerComponent, endpoint: '/supplier-catalog/items' },
   { name: 'import monitor', component: ImportMonitorComponent, endpoint: '/supplier-catalog/imports' },
   { name: 'discount matrix', component: DiscountMatrixComponent, endpoint: '' },
+  { name: 'ETIM mapping', component: EtimMappingComponent, endpoint: '/supplier-catalog/etim-mappings' },
+  { name: 'preferential origin', component: SupplierOriginComponent, endpoint: '/supplier-catalog/origin-statuses' },
   { name: 'price diffs', component: PriceDiffsComponent, endpoint: '/supplier-catalog/price-diffs' },
   { name: 'price comparison', component: PriceComparisonComponent, endpoint: '' },
 ];

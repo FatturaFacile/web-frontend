@@ -17,6 +17,9 @@ import {
   RtiCounterpartyType,
   RtiCycle,
   RtiDashboard,
+  RtiDepositBalance,
+  RtiDepositEntry,
+  RtiDepositFilters,
   RtiDispatchPayload,
   RtiGeneratePayload,
   RtiGenerateResult,
@@ -468,4 +471,41 @@ export const RtiBillingStore = signalStore(
         attempt(async () => replace((await firstValueFrom(api.invoiceBilling(id))).data)),
     };
   }),
+);
+
+// --- Deposits (cauzione, Pfand) ---
+
+export interface RtiDepositsState {
+  entries: RtiDepositEntry[];
+  meta: RtiPageMeta | null;
+  balances: RtiDepositBalance[];
+  filters: RtiDepositFilters;
+  loading: boolean;
+  error: RtiProblem | null;
+}
+
+/** The deposit ledger (charged at the shipment, refunded at the return, forfeited when lost) and the deposit position per customer and type. */
+export const RtiDepositsStore = signalStore(
+  withState<RtiDepositsState>({
+    entries: [],
+    meta: null,
+    balances: [],
+    filters: {},
+    loading: false,
+    error: null,
+  }),
+  withMethods((store, api = inject(RtiApiService)) => ({
+    load: async (filters: RtiDepositFilters = store.filters()): Promise<void> => {
+      patchState(store, { filters, loading: true, error: null });
+      try {
+        const [entries, balances] = await Promise.all([
+          firstValueFrom(api.listDeposits({ per_page: 25, ...filters })),
+          firstValueFrom(api.listDepositBalances({ ...filters, entry_type: undefined, page: undefined })),
+        ]);
+        patchState(store, { entries: entries.data, meta: entries.meta ?? null, balances: balances.data, loading: false });
+      } catch (error) {
+        patchState(store, { loading: false, error: problemOf(error) });
+      }
+    },
+  })),
 );

@@ -6,7 +6,7 @@ describe('RTI_ROUTES', () => {
     expect(RTI_ROUTES[0]).toMatchObject({ path: '', redirectTo: 'dashboard' });
   });
 
-  it('declares the seven screens with the dictionary keys of the breadcrumb and the page title', () => {
+  it('declares the eight screens with the dictionary keys of the breadcrumb and the page title', () => {
     const screens = RTI_ROUTES.filter((route) => route.loadComponent !== undefined);
 
     expect(screens.map((route) => route.path)).toEqual([
@@ -15,6 +15,7 @@ describe('RTI_ROUTES', () => {
       'units',
       'custody',
       'balances',
+      'deposits',
       'sanitation',
       'billing',
     ]);

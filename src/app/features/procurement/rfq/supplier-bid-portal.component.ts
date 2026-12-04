@@ -84,6 +84,9 @@ export class SupplierBidPortalComponent implements OnInit {
   readonly paymentTermsDays = signal<number>(30);
   readonly incoterms = signal<string>('');
   readonly shippingCost = signal<number>(0);
+  readonly customsDutyPercent = signal<number>(0);
+  readonly insuranceCost = signal<number>(0);
+  readonly otherLandedCharges = signal<number>(0);
   readonly validUntil = signal<string>('');
   readonly generalNotes = signal<string>('');
   readonly quotePdfFile = signal<File | null>(null);
@@ -260,6 +263,9 @@ export class SupplierBidPortalComponent implements OnInit {
       payment_terms_days: Math.max(0, Number(this.paymentTermsDays() || 0)),
       incoterms: this.incoterms().trim() || null,
       shipping_cost: Math.max(0, Number(this.shippingCost() || 0)),
+      customs_duty_percent: Math.min(100, Math.max(0, Number(this.customsDutyPercent() || 0))),
+      insurance_cost: Math.max(0, Number(this.insuranceCost() || 0)),
+      other_landed_charges: Math.max(0, Number(this.otherLandedCharges() || 0)),
       valid_until: this.validUntil() || null,
       general_notes: this.generalNotes().trim() || null,
       quote_attachment: this.quotePdfFile(),
@@ -308,6 +314,9 @@ export class SupplierBidPortalComponent implements OnInit {
         this.paymentTermsDays.set(existingBid?.payment_terms_days ?? 30);
         this.incoterms.set(existingBid?.incoterms ?? view.rfq.incoterms ?? '');
         this.shippingCost.set(existingBid?.shipping_cost ? Number(existingBid.shipping_cost) : 0);
+        this.customsDutyPercent.set(existingBid?.customs_duty_percent ? Number(existingBid.customs_duty_percent) : 0);
+        this.insuranceCost.set(existingBid?.insurance_cost ? Number(existingBid.insurance_cost) : 0);
+        this.otherLandedCharges.set(existingBid?.other_landed_charges ? Number(existingBid.other_landed_charges) : 0);
         this.validUntil.set(existingBid?.valid_until ?? '');
         this.generalNotes.set(existingBid?.general_notes ?? '');
 

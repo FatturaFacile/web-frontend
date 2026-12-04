@@ -437,3 +437,14 @@
     display: none !important;
   }
 }
+
+.settings-card {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--ant-color-border-secondary, #f0f0f0);
+  border-radius: 8px;
+
+  h3 {
+    margin: 0 0 4px;
+  }
+}

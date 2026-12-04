@@ -16,8 +16,10 @@ import {
   DockDwellKpis,
   DockDwellRecord,
   DockEnvelope,
+  DockPurchaseOrderBookingPayload,
   DockLookups,
   DockReschedulePayload,
+  DockSettings,
   DockSlotEstimate,
   DockSlotEstimateQuery,
   DockYardBoard,
@@ -38,6 +40,16 @@ export class DockSchedulingApiService {
 
   getLookups(): Envelope<DockLookups> {
     return this.http.get<DockEnvelope<DockLookups>>(`${this.base}/lookups`);
+  }
+
+  // --- Settings ---
+
+  getSettings(): Envelope<DockSettings> {
+    return this.http.get<DockEnvelope<DockSettings>>(`${this.base}/settings`);
+  }
+
+  saveSettings(payload: Partial<DockSettings>): Envelope<DockSettings> {
+    return this.http.put<DockEnvelope<DockSettings>>(`${this.base}/settings`, payload);
   }
 
   // --- Loading docks ---
@@ -95,6 +107,17 @@ export class DockSchedulingApiService {
 
   createAppointment(payload: DockAppointmentPayload): Envelope<DockAppointment> {
     return this.http.post<DockEnvelope<DockAppointment>>(`${this.base}/appointments`, payload);
+  }
+
+  /** Pending appointment and carrier booking link of a purchase order (`booking_link` is set on the response). */
+  bookPurchaseOrderSlot(
+    purchaseOrderId: string,
+    payload: DockPurchaseOrderBookingPayload,
+  ): Envelope<DockAppointment> {
+    return this.http.post<DockEnvelope<DockAppointment>>(
+      `${this.base}/purchase-orders/${purchaseOrderId}/appointment`,
+      payload,
+    );
   }
 
   updateAppointment(

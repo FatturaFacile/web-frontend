@@ -30,6 +30,7 @@ import {
 } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { DockConfigStore, DockLookupsStore } from './dock-scheduling.stores';
+import { DockSettingsFormComponent } from './dock-settings-form.component';
 import {
   DEFAULT_SLOT_RULES,
   defaultDayHours,
@@ -67,6 +68,7 @@ interface Feedback {
     NzSwitchModule,
     NzTableModule,
     NzTagModule,
+    DockSettingsFormComponent,
     PageHeaderComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -180,6 +182,8 @@ interface Feedback {
         </tbody>
       </nz-table>
     </nz-spin>
+
+    <app-dock-settings-form />
 
     <nz-drawer
       nzPlacement="right"

@@ -28,6 +28,8 @@ export interface EvaluationWeights {
   price_weight: number;
   lead_time_weight: number;
   supplier_rating_weight: number;
+  /** Optional fourth criterion; the four weights must sum to 100. */
+  payment_terms_weight?: number;
 }
 
 export interface RfqLine {
@@ -113,6 +115,11 @@ export interface SupplierBid {
   payment_terms_days?: number;
   incoterms?: string | null;
   shipping_cost?: string;
+  customs_duty_percent?: string;
+  insurance_cost?: string;
+  other_landed_charges?: string;
+  financing_cost?: string;
+  total_cost_of_ownership?: string;
   lead_time_days?: number | null;
   status: BidStatus;
   total_amount?: string;
@@ -161,6 +168,18 @@ export interface RfqSummary {
   created_at: string | null;
 }
 
+/** Cost build-up of a bid in its own currency; financing is negative when the supplier grants long payment terms. */
+export interface BidCostBreakdown {
+  net_amount: string;
+  shipping_cost: string;
+  insurance_cost: string;
+  customs_duty: string;
+  other_landed_charges: string;
+  landed_cost: string;
+  financing_cost: string;
+  total_cost_of_ownership: string;
+}
+
 export interface MatrixColumn {
   bid_id: string | null;
   supplier_id: string;
@@ -174,11 +193,19 @@ export interface MatrixColumn {
   payment_terms_days: number | null;
   incoterms: string | null;
   shipping_cost: string | null;
+  customs_duty_percent?: string | null;
+  insurance_cost?: string | null;
+  other_landed_charges?: string | null;
   valid_until: string | null;
   general_notes: string | null;
   total_net_amount: string | null;
   total_landed_cost: string | null;
   normalized_landed_cost: string | null;
+  financing_cost?: string | null;
+  total_cost_of_ownership?: string | null;
+  normalized_total_cost_of_ownership?: string | null;
+  payment_terms_score?: string | null;
+  cost_breakdown?: BidCostBreakdown | null;
   weighted_overall_score: string | null;
   quoted_line_count: number;
   covers_all_lines: boolean;
@@ -396,6 +423,9 @@ export interface ExternalBidSubmissionPayload {
   payment_terms_days: number;
   incoterms?: string | null;
   shipping_cost: number | string;
+  customs_duty_percent?: number | string;
+  insurance_cost?: number | string;
+  other_landed_charges?: number | string;
   valid_until?: string | null;
   general_notes?: string | null;
   lines: ExternalBidLinePayload[];

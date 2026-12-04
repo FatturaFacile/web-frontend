@@ -152,7 +152,7 @@ export function allocationsOf(summary: SupStrategySummary | undefined): { item_i
 
 /** The strategies to show, in display order, those the API returned. */
 export function strategiesOf(matrix: SupMatrix | null): SupStrategy[] {
-  const order: SupStrategy[] = ['lowest_cost', 'fastest', 'single_supplier', 'manual'];
+  const order: SupStrategy[] = ['lowest_cost', 'lowest_landed_cost', 'fastest', 'single_supplier', 'manual'];
   return order.filter((strategy) => matrix?.strategies[strategy] !== undefined);
 }
 

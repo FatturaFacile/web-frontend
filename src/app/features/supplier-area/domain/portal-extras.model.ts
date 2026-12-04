@@ -99,11 +99,44 @@ export interface InvoiceTimelineStep {
   at: string | null;
 }
 
+export type InvoiceMatchFlag = 'not_received' | 'invoiced_beyond_received' | 'invoiced_beyond_ordered';
+
+export interface InvoiceMatchingLine {
+  line_number: number;
+  description: string | null;
+  uom: string | null;
+  unit_price: string;
+  quantity_ordered: string;
+  quantity_received: string;
+  quantity_invoiced: string;
+  quantity_to_invoice: string;
+  quantity_over_invoiced: string;
+  received_value: string;
+  flags: InvoiceMatchFlag[];
+}
+
+/** Read-only three-way match view of an invoice tied to an order: quantities per line and the result of the match. */
+export interface InvoiceMatching {
+  status: string | null;
+  purchase_order_id: string;
+  evaluated_at: string | null;
+  totals: {
+    ordered_value: string;
+    received_value: string;
+    invoice_net: string;
+    variance_amount: string;
+    variance_percentage: string;
+  } | null;
+  lines: InvoiceMatchingLine[];
+}
+
 export interface PortalInvoiceDetail extends Omit<PortalInvoiceRow, 'document_type'> {
   purchase_order_id: string | null;
   asn_id: string | null;
   timeline: InvoiceTimelineStep[];
   payments: { value_date: string; amount: string; currency: string; payment_reference: string | null }[];
+  /** Quantities per order line and the match result; null when the invoice is not tied to an order of the supplier. */
+  matching: InvoiceMatching | null;
 }
 
 export interface InvoiceSubmission {

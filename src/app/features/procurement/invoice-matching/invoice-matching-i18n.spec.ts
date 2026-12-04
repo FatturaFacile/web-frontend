@@ -1,3 +1,8 @@
+import {
+  GRIR_ACCOUNTING_STANDARDS,
+  GRIR_CLOSING_STATUSES,
+  GRIR_REVERSAL_STATUSES,
+} from '@domain/procurement/grir-closing.models';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -35,6 +40,9 @@ function dynamicKeys(): string[] {
     ...group('trigger', INVOICE_MATCH_TRIGGERS),
     ...group('scope', TOLERANCE_SCOPES),
     ...group('action', INVOICE_MATCH_ACTIONS),
+    ...group('grirClosing.status', GRIR_CLOSING_STATUSES),
+    ...group('grirClosing.reversal', GRIR_REVERSAL_STATUSES),
+    ...group('grirClosing.standardName', GRIR_ACCOUNTING_STANDARDS),
     'invoiceMatching.notification.blockedTitle',
     'invoiceMatching.notification.blockedBody',
     'PAGE_TITLE.PROCUREMENT_INVOICE_MATCHING_DETAIL',

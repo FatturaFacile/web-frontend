@@ -11,7 +11,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { PermissionsService, TMS_TRACKING_EVENT_TYPES, TmsOrderStatus, TmsTrackingEvent, TmsTransportOrder, TranslateService, TransportationApiService } from '@core';
-import { ModalActionsDirective, PageHeaderComponent, TranslatePipe } from '@shared';
+import { AdrLoadPanelComponent, ModalActionsDirective, PageHeaderComponent, TranslatePipe } from '@shared';
 import { TrackingTimelineComponent } from './tracking-timeline.component';
 import { apiErrorText, nullable, ORDER_STATUS_COLORS } from './transportation.util';
 
@@ -22,6 +22,7 @@ import { apiErrorText, nullable, ORDER_STATUS_COLORS } from './transportation.ut
   imports: [
     ReactiveFormsModule,
     RouterLink,
+    AdrLoadPanelComponent,
     ModalActionsDirective,
     PageHeaderComponent,
     TrackingTimelineComponent,
@@ -115,6 +116,12 @@ import { apiErrorText, nullable, ORDER_STATUS_COLORS } from './transportation.ut
             <div>
               <dt>{{ 'TMS.GOODS' | translate }}</dt>
               <dd>{{ record.goods_description }}</dd>
+            </div>
+          }
+          @if (record.adr?.has_dangerous_goods) {
+            <div data-test="order-adr">
+              <dt>{{ 'ADR_LOAD.TITLE' | translate }}</dt>
+              <dd><app-adr-load-panel [assessment]="record.adr" /></dd>
             </div>
           }
           @if (record.notes) {

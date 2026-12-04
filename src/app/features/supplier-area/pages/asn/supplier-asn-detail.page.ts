@@ -10,6 +10,7 @@ import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { SUPPLIER_AREA_PATH } from '../../core/supplier-area.config';
 import { SupplierFormat } from '../../core/supplier-format';
 import { SupplierTranslatePipe, SupplierTranslator } from '../../core/supplier-translator.service';
+import { Asn } from '../../domain/orders.model';
 import { AsnStore } from '../../state/asn.store';
 import { asnStatusColor } from '../../ui/colors';
 import { SupplierStateComponent, SupplierTagComponent } from '../../ui/supplier-ui.components';
@@ -136,6 +137,30 @@ import { SupplierStateComponent, SupplierTagComponent } from '../../ui/supplier-
               {{ 'SUPPLIER_ORDERS.ACTION.SUBMIT' | st }}
             </button>
           }
+          @if (asn.status !== 'CANCELLED') {
+            <button
+              nz-button
+              type="button"
+              data-test="download-packing-list"
+              [nzLoading]="store.downloading() === 'packing-list'"
+              (click)="download(asn, 'packing-list')"
+            >
+              {{ 'SUPPLIER_ORDERS.ASN.DOWNLOAD_PACKING_LIST' | st }}
+            </button>
+            <button
+              nz-button
+              type="button"
+              data-test="print-sscc-labels"
+              [disabled]="asn.logisticUnits.length === 0"
+              [nzLoading]="store.downloading() === 'sscc-labels'"
+              (click)="download(asn, 'sscc-labels')"
+            >
+              {{ 'SUPPLIER_ORDERS.ASN.PRINT_SSCC_LABELS' | st }}
+            </button>
+            @if (asn.logisticUnits.length === 0) {
+              <p class="muted" role="note">{{ 'SUPPLIER_ORDERS.ASN.NO_UNITS_FOR_LABELS' | st }}</p>
+            }
+          }
           @if (asn.canCancel) {
             <button nz-button nzDanger type="button" (click)="cancelling.set(!cancelling())">
               {{ 'SUPPLIER_ORDERS.ACTION.CANCEL' | st }}
@@ -199,6 +224,7 @@ import { SupplierStateComponent, SupplierTagComponent } from '../../ui/supplier-
                   <th scope="col">{{ 'SUPPLIER_ORDERS.ASN.UNIT_TYPE' | st }}</th>
                   <th scope="col">{{ 'SUPPLIER_ORDERS.ASN.GROSS_WEIGHT' | st }}</th>
                   <th scope="col">{{ 'SUPPLIER_ORDERS.ASN.PACKED_QUANTITY' | st }}</th>
+                  <th scope="col"></th>
                 </tr>
               </thead>
               <tbody>
@@ -214,6 +240,17 @@ import { SupplierStateComponent, SupplierTagComponent } from '../../ui/supplier-
                           {{ fmt.number(packed.quantity) }}
                         </div>
                       }
+                    </td>
+                    <td>
+                      <button
+                        nz-button
+                        nzSize="small"
+                        type="button"
+                        data-test="print-unit-label"
+                        (click)="download(asn, 'sscc-labels', unit.sscc)"
+                      >
+                        {{ 'SUPPLIER_ORDERS.ASN.PRINT_UNIT_LABEL' | st }}
+                      </button>
                     </td>
                   </tr>
                 }
@@ -317,6 +354,18 @@ export class SupplierAsnDetailPageComponent {
     if (outcome.ok) {
       this.message.success(this.translator.t('SUPPLIER_ORDERS.ASN.SUBMITTED_OK'));
     } else {
+      this.error.set(outcome.message);
+    }
+  }
+
+  protected async download(
+    asn: Pick<Asn, 'id' | 'asnNumber'>,
+    kind: 'packing-list' | 'sscc-labels',
+    sscc: string | null = null,
+  ): Promise<void> {
+    this.error.set(null);
+    const outcome = await this.store.downloadDocument(asn, kind, sscc);
+    if (!outcome.ok) {
       this.error.set(outcome.message);
     }
   }

@@ -18,6 +18,9 @@ import {
   RtiCounterpartyType,
   RtiCycle,
   RtiDashboard,
+  RtiDepositBalance,
+  RtiDepositEntry,
+  RtiDepositFilters,
   RtiDispatchPayload,
   RtiEnvelope,
   RtiGeneratePayload,
@@ -159,6 +162,20 @@ export class RtiApiService {
 
   declareLost(payload: RtiLostPayload): Envelope<RtiBilling[]> {
     return this.http.post<RtiEnvelope<RtiBilling[]>>(`${this.base}/movements/lost`, payload);
+  }
+
+  // --- Deposits ---
+
+  listDeposits(filters: RtiDepositFilters = {}): Envelope<RtiDepositEntry[]> {
+    return this.http.get<RtiEnvelope<RtiDepositEntry[]>>(`${this.base}/deposits`, {
+      params: toHttpParams(filters),
+    });
+  }
+
+  listDepositBalances(filters: RtiDepositFilters = {}): Envelope<RtiDepositBalance[]> {
+    return this.http.get<RtiEnvelope<RtiDepositBalance[]>>(`${this.base}/deposits/balances`, {
+      params: toHttpParams(filters),
+    });
   }
 
   // --- Balances and statements ---

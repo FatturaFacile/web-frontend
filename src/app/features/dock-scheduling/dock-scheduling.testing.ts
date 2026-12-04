@@ -10,6 +10,7 @@ import {
   DockLookups,
   DockPageMeta,
   DockPortalBooking,
+  DockSettings,
   DockYardBoard,
   DockYardCard,
   LoadingDock,
@@ -311,6 +312,15 @@ export function kioskAppointment(
     is_late: false,
     delay_minutes: 0,
     driver_language: 'it',
+    ...overrides,
+  };
+}
+
+export function settings(overrides: Partial<DockSettings> = {}): DockSettings {
+  return {
+    grace_period_minutes: 90,
+    late_arrival_tolerance_minutes: 15,
+    booking_link_ttl_hours: 72,
     ...overrides,
   };
 }

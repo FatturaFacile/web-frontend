@@ -145,6 +145,17 @@ export const PROCUREMENT_ROUTES: Routes = [
           ),
       },
       {
+        path: 'grir-closing',
+        data: {
+          breadcrumb: 'NAV.PROCUREMENT_INVOICE_MATCHING_GRIR',
+          title: 'PAGE_TITLE.PROCUREMENT_INVOICE_MATCHING_GRIR',
+        },
+        loadComponent: () =>
+          import('./invoice-matching/grir-closing-page.component').then(
+            (m) => m.GrIrClosingPageComponent,
+          ),
+      },
+      {
         path: ':id',
         data: {
           breadcrumb: 'PAGE_TITLE.PROCUREMENT_INVOICE_MATCHING_DETAIL',

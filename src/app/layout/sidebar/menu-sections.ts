@@ -536,6 +536,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'procurement',
           },
           {
+            key: 'NAV.PROCUREMENT_INVOICE_MATCHING_GRIR',
+            route: '/procurement/invoice-matching/grir-closing',
+            icon: 'fa-solid fa-calendar-check',
+            module: 'procurement_period_closing',
+          },
+          {
             key: 'NAV.PROC_ADMIN',
             route: '/procurement/admin',
             icon: 'fa-solid fa-sliders',
@@ -3019,6 +3025,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_catalog',
           },
           {
+            key: 'NAV.SUPCAT_ETIM_MAPPINGS',
+            route: '/supplier-catalog/etim-mappings',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'supplier_catalog',
+          },
+          {
+            key: 'NAV.SUPCAT_ORIGIN',
+            route: '/supplier-catalog/origin',
+            icon: 'fa-solid fa-passport',
+            module: 'supplier_catalog',
+          },
+          {
             key: 'NAV.SUPCAT_COMPARISON',
             route: '/supplier-catalog/comparison',
             icon: 'fa-solid fa-scale-balanced',
@@ -3337,6 +3355,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.RTI_SANITATION',
             route: '/rti/sanitation',
             icon: 'fa-solid fa-shower',
+            module: 'rti',
+          },
+          {
+            key: 'NAV.RTI_DEPOSITS',
+            route: '/rti/deposits',
+            icon: 'fa-solid fa-hand-holding-dollar',
             module: 'rti',
           },
           {
@@ -4133,6 +4157,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.WMS_CROSS_DOCK',
             route: '/wms/cross-dock',
             icon: 'fa-solid fa-right-left',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_CROSS_DOCK_ADR',
+            route: '/wms/cross-dock-adr',
+            icon: 'fa-solid fa-triangle-exclamation',
             module: 'wms',
           },
           {

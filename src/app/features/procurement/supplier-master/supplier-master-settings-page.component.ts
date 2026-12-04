@@ -342,6 +342,7 @@ export class SupplierMasterSettingsPageComponent implements OnInit {
     { name: 'block_mode_create', label: 'supplier_master.settings.modeCreate' },
     { name: 'block_mode_approve', label: 'supplier_master.settings.modeApprove' },
     { name: 'block_mode_issue', label: 'supplier_master.settings.modeIssue' },
+    { name: 'block_mode_payment', label: 'supplier_master.settings.modePayment' },
   ] as const;
 
   protected readonly switchFields = [
@@ -364,6 +365,7 @@ export class SupplierMasterSettingsPageComponent implements OnInit {
     block_mode_create: mode('warn'),
     block_mode_approve: mode('warn'),
     block_mode_issue: mode('block'),
+    block_mode_payment: mode('warn'),
     block_on_certifications: new FormControl(true, { nonNullable: true }),
     block_on_rating: new FormControl(true, { nonNullable: true }),
     block_on_status: new FormControl(true, { nonNullable: true }),
@@ -486,6 +488,7 @@ export class SupplierMasterSettingsPageComponent implements OnInit {
         block_mode_create: value.block_mode_create,
         block_mode_approve: value.block_mode_approve,
         block_mode_issue: value.block_mode_issue,
+        block_mode_payment: value.block_mode_payment,
         block_on_certifications: value.block_on_certifications,
         block_on_rating: value.block_on_rating,
         block_on_status: value.block_on_status,

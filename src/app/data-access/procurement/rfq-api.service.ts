@@ -168,6 +168,9 @@ export class RfqApiService {
         formData.append('incoterms', payload.incoterms);
       }
       formData.append('shipping_cost', String(payload.shipping_cost));
+      formData.append('customs_duty_percent', String(payload.customs_duty_percent ?? 0));
+      formData.append('insurance_cost', String(payload.insurance_cost ?? 0));
+      formData.append('other_landed_charges', String(payload.other_landed_charges ?? 0));
       if (payload.valid_until) {
         formData.append('valid_until', payload.valid_until);
       }
@@ -187,6 +190,9 @@ export class RfqApiService {
       payment_terms_days: payload.payment_terms_days,
       incoterms: payload.incoterms ?? null,
       shipping_cost: payload.shipping_cost,
+      customs_duty_percent: payload.customs_duty_percent ?? 0,
+      insurance_cost: payload.insurance_cost ?? 0,
+      other_landed_charges: payload.other_landed_charges ?? 0,
       valid_until: payload.valid_until ?? null,
       general_notes: payload.general_notes ?? null,
       lines: payload.lines,
