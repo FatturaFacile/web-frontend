@@ -514,6 +514,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/privacy-governance/dsar',
   '/privacy-governance/ropa',
   '/procurement/admin',
+  '/procurement/goods-receiving',
   '/procurement/orders',
   '/procurement/requisitions',
   '/procurement/rfqs',
