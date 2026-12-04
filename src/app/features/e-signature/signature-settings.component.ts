@@ -21,6 +21,8 @@ import {
   ESIG_PROVIDER_JURISDICTIONS,
   ESIG_ROUTING_MODES,
   ESIG_SIGNABLE_TYPES,
+  EsigJurisdiction,
+  EsigProvider,
   EsigProviderConfig,
   EsigTemplate,
   TranslateService,
@@ -302,7 +304,7 @@ import { SignatureSettingsStore } from './signature-settings.store';
               [ngModel]="providerForm().provider"
               (ngModelChange)="patchProvider({ provider: $event, credentials: {} })"
             >
-              @for (provider of providerTypes; track provider) {
+              @for (provider of providerTypes(); track provider) {
                 <nz-option
                   [nzValue]="provider"
                   [nzLabel]="'signatures.provider.' + provider | translate"
@@ -517,7 +519,7 @@ import { SignatureSettingsStore } from './signature-settings.store';
               [ngModel]="templateForm().jurisdiction"
               (ngModelChange)="patchTemplate({ jurisdiction: $event })"
             >
-              @for (jurisdiction of jurisdictions; track jurisdiction) {
+              @for (jurisdiction of jurisdictions(); track jurisdiction) {
                 <nz-option
                   [nzValue]="jurisdiction"
                   [nzLabel]="'signatures.jurisdictionBadge.' + jurisdiction | translate"
@@ -668,9 +670,18 @@ export class SignatureSettingsComponent implements OnInit {
   private readonly toast = inject(NzMessageService);
   private readonly i18n = inject(TranslateService);
 
-  protected readonly providerTypes = ESIG_PROVIDERS;
+  /** The provider types the API offers (it knows which adapters are installed); the static list is the fallback. */
+  protected readonly providerTypes = computed<readonly EsigProvider[]>(() => {
+    const offered = this.store.lookups()?.providers ?? [];
+    const known = offered.filter((provider) => provider in ESIG_CREDENTIAL_FIELDS);
+    return known.length > 0 ? known : ESIG_PROVIDERS;
+  });
   protected readonly providerJurisdictions = ESIG_PROVIDER_JURISDICTIONS;
-  protected readonly jurisdictions = ESIG_JURISDICTIONS;
+  protected readonly jurisdictions = computed<readonly EsigJurisdiction[]>(() => {
+    const offered = this.store.lookups()?.jurisdictions ?? [];
+    const known = offered.filter((value) => ESIG_JURISDICTIONS.includes(value));
+    return known.length > 0 ? known : ESIG_JURISDICTIONS;
+  });
   protected readonly levels = ESIG_LEVELS;
   protected readonly routingModes = ESIG_ROUTING_MODES;
   protected readonly signableTypes = ESIG_SIGNABLE_TYPES;
@@ -688,7 +699,7 @@ export class SignatureSettingsComponent implements OnInit {
   private readonly editingConfig = signal<EsigProviderConfig | null>(null);
 
   protected readonly credentialFields = computed(
-    () => ESIG_CREDENTIAL_FIELDS[this.providerForm().provider],
+    () => ESIG_CREDENTIAL_FIELDS[this.providerForm().provider] ?? [],
   );
   protected readonly providerValid = computed(() => isProviderFormValid(this.providerForm()));
   protected readonly templateValid = computed(() => isTemplateFormValid(this.templateForm()));
