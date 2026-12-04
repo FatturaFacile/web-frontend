@@ -4029,6 +4029,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'NAV.DOCS',
         icon: 'fa-solid fa-book',
         children: [
+          { key: 'NAV.DEVELOPER_PORTAL', route: '/docs/developer', icon: 'fa-solid fa-code', module: 'integrations' },
           { key: 'NAV.DOC_INTRO', route: '/docs/intro', icon: 'fa-solid fa-circle-info' },
           { key: 'NAV.DOC_LABELS', route: '/docs/labels', icon: 'fa-solid fa-tag' },
           { key: 'NAV.DOC_USE_CASES', route: '/docs/use-cases', icon: 'fa-solid fa-lightbulb' },
