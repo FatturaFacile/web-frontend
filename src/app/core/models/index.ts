@@ -159,6 +159,7 @@ export * from './customer-satisfaction.model';
 export * from './subcontracting.model';
 export * from './down-payments.model';
 export * from './swiss-ebill.model';
+export * from './openapi-invoice.model';
 export * from './foreign-vat-refund.model';
 export * from './bonded-warehouses.model';
 export * from './olive-mill.model';
