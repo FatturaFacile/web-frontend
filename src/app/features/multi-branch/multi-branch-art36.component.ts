@@ -77,24 +77,26 @@ interface Feedback {
       [subtitle]="'BRANCH.UI.art36_hint' | translate"
     >
       @if (isIt()) {
-        <a
-          nz-button
-          type="button"
-          header-actions
-          routerLink="../art36-settlement"
-          data-test="go-settlement"
-          >{{ 'BRANCH.UI.go_settlement' | translate }}</a
-        >
-        <button
-          nz-button
-          nzType="primary"
-          type="button"
-          header-actions
-          data-test="new-activity"
-          (click)="openActivity(null)"
-        >
-          {{ 'BRANCH.UI.new_activity' | translate }}
-        </button>
+        <ng-container ngProjectAs="[header-actions]">
+          <a
+            nz-button
+            type="button"
+            header-actions
+            routerLink="../art36-settlement"
+            data-test="go-settlement"
+            >{{ 'BRANCH.UI.go_settlement' | translate }}</a
+          >
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            header-actions
+            data-test="new-activity"
+            (click)="openActivity(null)"
+          >
+            {{ 'BRANCH.UI.new_activity' | translate }}
+          </button>
+        </ng-container>
       }
     </app-page-header>
 

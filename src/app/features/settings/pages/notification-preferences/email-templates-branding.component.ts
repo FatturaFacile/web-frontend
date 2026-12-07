@@ -52,12 +52,12 @@ import { TranslatePipe } from '@shared';
 
       <h4 style="margin-top: 24px;">{{ 'PLATFORM.BRANDING_SETTINGS' | translate }}</h4>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px;">
-        <input nz-input [(ngModel)]="branding.logo_url" placeholder="Logo URL" />
-        <input nz-input [(ngModel)]="branding.primary_color" placeholder="Primary Color (#1890ff)" />
-        <input nz-input [(ngModel)]="branding.secondary_color" placeholder="Secondary Color (#001529)" />
-        <input nz-input [(ngModel)]="branding.sender_name" placeholder="Sender Name" />
-        <input nz-input [(ngModel)]="branding.sender_email" placeholder="Sender Email" />
-        <input nz-input [(ngModel)]="branding.footer_text" placeholder="Footer Text" />
+        <input nz-input [(ngModel)]="branding['logo_url']" placeholder="Logo URL" />
+        <input nz-input [(ngModel)]="branding['primary_color']" placeholder="Primary Color (#1890ff)" />
+        <input nz-input [(ngModel)]="branding['secondary_color']" placeholder="Secondary Color (#001529)" />
+        <input nz-input [(ngModel)]="branding['sender_name']" placeholder="Sender Name" />
+        <input nz-input [(ngModel)]="branding['sender_email']" placeholder="Sender Email" />
+        <input nz-input [(ngModel)]="branding['footer_text']" placeholder="Footer Text" />
       </div>
       <button nz-button nzType="primary" type="button" [nzLoading]="savingBranding()" (click)="saveBranding()">
         {{ 'PLATFORM.SAVE' | translate }}

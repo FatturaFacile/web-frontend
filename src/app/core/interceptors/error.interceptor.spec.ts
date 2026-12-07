@@ -205,4 +205,39 @@ describe('errorInterceptor (RFC 7807 Problem Details)', () => {
       .flush({ message: 'Boom' }, { status: 500, statusText: 'Server Error' });
     expect(messageService.error).toHaveBeenCalledWith('Boom');
   });
+
+  it('displays formatted RFC 9457 ValidationProblemDetails errors on 422', () => {
+    http.post('/api/v1/sales/invoices', {}).subscribe({ error: () => undefined });
+
+    httpTesting.expectOne('/api/v1/sales/invoices').flush(
+      {
+        title: 'Unprocessable Entity',
+        status: 422,
+        detail: 'The given data was invalid.',
+        errors: {
+          client_id: ['Il cliente è obbligatorio.'],
+          items: ['Inserire almeno una riga.'],
+        },
+      },
+      { status: 422, statusText: 'Unprocessable Entity' }
+    );
+
+    expect(messageService.error).toHaveBeenCalledWith(
+      'client_id: Il cliente è obbligatorio.; items: Inserire almeno una riga.'
+    );
+  });
+
+  it('gracefully warns on 404 and 503 for unmigrated backend modules without crashing', () => {
+    http.get('/api/v1/phase-c/module').subscribe({ error: () => undefined });
+    httpTesting
+      .expectOne('/api/v1/phase-c/module')
+      .flush({ detail: 'Endpoint non ancora disponibile.' }, { status: 404, statusText: 'Not Found' });
+    expect(messageService.warning).toHaveBeenCalledWith('Endpoint non ancora disponibile.');
+
+    http.get('/api/v1/phase-c/unavailable').subscribe({ error: () => undefined });
+    httpTesting
+      .expectOne('/api/v1/phase-c/unavailable')
+      .flush(null, { status: 503, statusText: 'Service Unavailable' });
+    expect(messageService.warning).toHaveBeenCalledWith('ERRORS.SERVICE_UNAVAILABLE');
+  });
 });

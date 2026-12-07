@@ -29,7 +29,7 @@ import { isKnownConflictCode } from './pos-util';
       @if (pending() > 0) {
         <nz-badge
           [nzCount]="pending()"
-          nzOverflowCount="99"
+          [nzOverflowCount]="99"
           data-testid="sync-pending"
           class="count"
         />

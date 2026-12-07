@@ -27,7 +27,7 @@ describe('AuthService (Pure Cookie-Based Authentication with CSRF Protection)', 
     sessionStorage.clear();
   });
 
-  it('login() should first GET /sanctum/csrf-cookie and then POST /auth/login with credentials', () => {
+  it('login() should first GET /auth/csrf-cookie, POST /auth/login?useCookies=true, refresh CSRF, and GET /auth/profile', () => {
     const credentials = { email: 'user@example.com', password: TEST_PASSWORD };
     let responseData: unknown = null;
 
@@ -35,24 +35,45 @@ describe('AuthService (Pure Cookie-Based Authentication with CSRF Protection)', 
       responseData = data;
     });
 
-    // 1. First request must be GET /sanctum/csrf-cookie
+    // 1. First request must be GET /api/v1/auth/csrf-cookie
     const csrfReq = httpTesting.expectOne(
-      (req) => req.url.endsWith('/sanctum/csrf-cookie') && req.method === 'GET',
+      (req) => req.url.endsWith('/auth/csrf-cookie') && req.method === 'GET',
     );
     expect(csrfReq.request.method).toBe('GET');
     csrfReq.flush('', { status: 204, statusText: 'No Content' });
 
-    // 2. Second request must be POST /login
+    // 2. Second request must be POST /auth/login?useCookies=true
     const loginReq = httpTesting.expectOne(
-      (req) => req.url.endsWith('/auth/login') && req.method === 'POST',
+      (req) =>
+        req.url.endsWith('/auth/login') &&
+        req.params.get('useCookies') === 'true' &&
+        req.method === 'POST',
     );
     expect(loginReq.request.method).toBe('POST');
     expect(loginReq.request.body).toEqual(credentials);
-    loginReq.flush({ message: 'Authenticated' });
+    loginReq.flush(null);
 
-    expect(responseData).toEqual({ message: 'Authenticated' });
+    // 3. Refresh CSRF cookie and load /auth/profile
+    httpTesting
+      .expectOne((req) => req.url.endsWith('/auth/csrf-cookie') && req.method === 'GET')
+      .flush('', { status: 204, statusText: 'No Content' });
 
-    // 3. Confirm NO tokens are written to localStorage or sessionStorage
+    const mockUser = { id: '1', name: 'User', email: 'user@example.com' };
+    httpTesting
+      .expectOne((req) => req.url.endsWith('/auth/profile') && req.method === 'GET')
+      .flush({ success: true, message: 'OK', data: mockUser });
+
+    expect(responseData).toEqual({
+      success: true,
+      message: 'OK',
+      data: {
+        user: mockUser,
+        active_tenant: null,
+        tenant_id: undefined,
+      },
+    });
+
+    // 4. Confirm NO tokens are written to localStorage or sessionStorage
     expect(localStorage.getItem('token')).toBeNull();
     expect(localStorage.getItem('access_token')).toBeNull();
     expect(localStorage.getItem('ff_access_token')).toBeNull();

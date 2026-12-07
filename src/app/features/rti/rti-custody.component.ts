@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -63,7 +62,6 @@ interface ScannedCode {
   selector: 'app-rti-custody',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DecimalPipe,
     FormsModule,
     NzAlertModule,
     NzButtonModule,

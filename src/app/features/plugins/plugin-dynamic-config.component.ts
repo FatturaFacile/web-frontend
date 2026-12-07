@@ -89,10 +89,10 @@ export interface PlgConfigState {
                   [ngModel]="numberOf(field)"
                   (ngModelChange)="set(field, $event)"
                   [ngModelOptions]="{ standalone: true }"
-                  [nzMin]="field.property.minimum ?? -Infinity"
-                  [nzMax]="field.property.maximum ?? Infinity"
+                  [nzMin]="field.property.minimum ?? minInf"
+                  [nzMax]="field.property.maximum ?? maxInf"
                   [nzStep]="field.type === 'integer' ? 1 : 0.01"
-                  [nzPrecision]="field.type === 'integer' ? 0 : undefined"
+                  [nzPrecision]="field.type === 'integer' ? 0 : null"
                 />
               }
               @case ('switch') {
@@ -177,6 +177,8 @@ export class PluginDynamicConfigComponent {
   readonly stateChange = output<PlgConfigState>();
 
   protected readonly mask = PLUGIN_SECRET_MASK;
+  protected readonly minInf = -Infinity;
+  protected readonly maxInf = Infinity;
   protected readonly fields = computed(() => settingFields(this.schema()));
 
   private readonly values = linkedSignal<Record<string, PlgSettingValue | null>>(() =>

@@ -84,37 +84,39 @@ const MODEL_SECTIONS: Readonly<Record<F24ModelType, readonly TaxF24Section[]>> =
         'TAXPAY.UI.back' | translate
       }}</a>
       @if (store.editable()) {
-        <button
-          nz-button
-          type="button"
-          header-actions
-          data-test="open-credits"
-          (click)="creditsOpen.set(true)"
-        >
-          {{ 'TAXPAY.UI.btn_credits' | translate }}
-        </button>
-        @if (store.f24()) {
+        <ng-container ngProjectAs="[header-actions]">
           <button
             nz-button
             type="button"
             header-actions
-            data-test="open-ravvedimento"
-            (click)="ravvedimentoOpen.set(true)"
+            data-test="open-credits"
+            (click)="creditsOpen.set(true)"
           >
-            {{ 'TAXPAY.UI.btn_ravvedimento' | translate }}
+            {{ 'TAXPAY.UI.btn_credits' | translate }}
           </button>
-        }
-        <button
-          nz-button
-          nzType="primary"
-          type="button"
-          header-actions
-          data-test="save"
-          [nzLoading]="store.busy()"
-          (click)="save()"
-        >
-          {{ 'TAXPAY.UI.save' | translate }}
-        </button>
+          @if (store.f24()) {
+            <button
+              nz-button
+              type="button"
+              header-actions
+              data-test="open-ravvedimento"
+              (click)="ravvedimentoOpen.set(true)"
+            >
+              {{ 'TAXPAY.UI.btn_ravvedimento' | translate }}
+            </button>
+          }
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            header-actions
+            data-test="save"
+            [nzLoading]="store.busy()"
+            (click)="save()"
+          >
+            {{ 'TAXPAY.UI.save' | translate }}
+          </button>
+        </ng-container>
       }
     </app-page-header>
 

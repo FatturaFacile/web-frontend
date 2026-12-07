@@ -2,7 +2,7 @@ import { environment } from '@env';
 
 /**
  * Reads a cookie value by name from `document.cookie` and decodes URI components.
- * Laravel Sanctum sets the `XSRF-TOKEN` cookie URL-encoded.
+ * The backend sets the `XSRF-TOKEN` cookie URL-encoded.
  */
 export function getXsrfCookie(name = 'XSRF-TOKEN'): string | null {
   if (typeof document === 'undefined' || !document.cookie) {
@@ -20,7 +20,7 @@ export function getXsrfCookie(name = 'XSRF-TOKEN'): string | null {
 }
 
 /**
- * Resolves the base origin of the Laravel backend.
+ * Resolves the base origin of the backend API.
  * For absolute URLs (e.g. `https://api.example.com/api/v1`), returns origin `https://api.example.com`.
  * For relative URLs, returns an empty string so paths remain relative.
  */
@@ -37,16 +37,16 @@ export function getSanctumBaseUrl(): string {
 }
 
 /**
- * Returns the fully qualified or relative URL to the Laravel Sanctum CSRF cookie initialization endpoint.
- * Typically `GET /sanctum/csrf-cookie` (or prefixed by backend origin if absolute).
+ * Returns the fully qualified or relative URL to the .NET 11 CSRF cookie initialization endpoint.
+ * Typically `GET /api/v1/auth/csrf-cookie` (or prefixed by `environment.apiBaseUrl`).
  */
 export function getCsrfCookieUrl(): string {
-  const origin = getSanctumBaseUrl();
-  return origin ? `${origin}/sanctum/csrf-cookie` : '/sanctum/csrf-cookie';
+  const base = (environment.apiBaseUrl || '/api/v1').replace(/\/+$/, '');
+  return `${base}/auth/csrf-cookie`;
 }
 
 /**
- * Determines whether an outgoing HTTP request targets the Laravel backend API.
+ * Determines whether an outgoing HTTP request targets the backend API.
  * Static frontend assets (`/assets/...`) and external 3rd-party origins are excluded.
  */
 export function isBackendApiRequest(url: string): boolean {
@@ -64,7 +64,6 @@ export function isBackendApiRequest(url: string): boolean {
   // 2. Relative URLs targeting backend endpoints
   return (
     url.startsWith('/api') ||
-    url.includes('/sanctum/') ||
     url.startsWith('/login') ||
     url.startsWith('/logout') ||
     (Boolean(environment.apiBaseUrl) && url.startsWith(environment.apiBaseUrl))

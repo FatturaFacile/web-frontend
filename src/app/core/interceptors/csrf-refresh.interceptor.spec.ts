@@ -35,7 +35,7 @@ describe('csrfRefreshInterceptor', () => {
     environment.apiBaseUrl = originalApiBaseUrl;
   });
 
-  it('should intercept HTTP 419, fetch /sanctum/csrf-cookie from remote domain, and replay the original request', () => {
+  it('should intercept HTTP 419, fetch /api/v1/auth/csrf-cookie from remote domain, and replay the original request', () => {
     let response: unknown = null;
 
     http.post(`${TEST_API_ORIGIN}/api/v1/invoices`, { title: 'Invoice #1' }).subscribe({
@@ -51,8 +51,8 @@ describe('csrfRefreshInterceptor', () => {
       { status: 419, statusText: 'unknown status' },
     );
 
-    // 2. Interceptor fetches GET /sanctum/csrf-cookie
-    const csrfReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+    // 2. Interceptor fetches GET /api/v1/auth/csrf-cookie
+    const csrfReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`);
     expect(csrfReq.request.method).toBe('GET');
     expect(csrfReq.request.withCredentials).toBe(true);
     csrfReq.flush('', { status: 204, statusText: 'No Content' });
@@ -67,7 +67,7 @@ describe('csrfRefreshInterceptor', () => {
     expect(response).toEqual({ id: 101, title: 'Invoice #1' });
   });
 
-  it('should resolve relative requests to the configured API origin /sanctum/csrf-cookie on 419', () => {
+  it('should resolve relative requests to the configured API origin /api/v1/auth/csrf-cookie on 419', () => {
     http.post('/api/invoices', { title: 'Invoice #2' }).subscribe();
 
     const initialReq = httpTesting.expectOne('/api/invoices');
@@ -76,7 +76,7 @@ describe('csrfRefreshInterceptor', () => {
       { status: 419, statusText: 'unknown status' },
     );
 
-    const csrfReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+    const csrfReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`);
     expect(csrfReq.request.withCredentials).toBe(true);
     csrfReq.flush('', { status: 204, statusText: 'No Content' });
 
@@ -85,7 +85,7 @@ describe('csrfRefreshInterceptor', () => {
     retryReq.flush({ ok: true });
   });
 
-  it('should keep /sanctum/csrf-cookie same-origin when the API base URL is relative', () => {
+  it('should keep /api/v1/auth/csrf-cookie same-origin when the API base URL is relative', () => {
     environment.apiBaseUrl = '/api/v1';
     http.post('/api/v1/invoices', { title: 'Invoice #3' }).subscribe();
 
@@ -94,7 +94,7 @@ describe('csrfRefreshInterceptor', () => {
       .flush({ message: 'CSRF token mismatch.' }, { status: 419, statusText: 'unknown status' });
 
     httpTesting
-      .expectOne('/sanctum/csrf-cookie')
+      .expectOne('/api/v1/auth/csrf-cookie')
       .flush('', { status: 204, statusText: 'No Content' });
 
     httpTesting.expectOne('/api/v1/invoices').flush({ ok: true });
@@ -116,19 +116,39 @@ describe('csrfRefreshInterceptor', () => {
     expect((capturedError as HttpErrorResponse).status).toBe(401);
   });
 
-  it('should not intercept 419 on the /sanctum/csrf-cookie endpoint itself to prevent infinite loops', () => {
+  it('should not intercept 419 on the /api/v1/auth/csrf-cookie endpoint itself to prevent infinite loops', () => {
     let capturedError: unknown = null;
 
-    http.get(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).subscribe({
+    http.get(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`).subscribe({
       error: (err: unknown) => {
         capturedError = err;
       },
     });
 
-    const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+    const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`);
     req.flush({ message: 'CSRF token error.' }, { status: 419, statusText: 'unknown status' });
 
     expect(capturedError).toBeInstanceOf(HttpErrorResponse);
     expect((capturedError as HttpErrorResponse).status).toBe(419);
+  });
+
+  it('should attach refreshed X-XSRF-TOKEN header on mutating retry when cookie is updated', () => {
+    document.cookie = 'XSRF-TOKEN=fresh-csrf-token%3D42; path=/';
+
+    http.post(`${TEST_API_ORIGIN}/api/v1/invoices`, { title: 'Invoice #4' }).subscribe();
+
+    httpTesting
+      .expectOne(`${TEST_API_ORIGIN}/api/v1/invoices`)
+      .flush({ message: 'CSRF token mismatch.' }, { status: 419, statusText: 'unknown status' });
+
+    httpTesting
+      .expectOne(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`)
+      .flush('', { status: 204, statusText: 'No Content' });
+
+    const retryReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/invoices`);
+    expect(retryReq.request.headers.get('X-XSRF-TOKEN')).toBe('fresh-csrf-token=42');
+    retryReq.flush({ ok: true });
+
+    document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
   });
 });

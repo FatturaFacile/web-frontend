@@ -1,26 +1,29 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
-import { getSanctumBaseUrl, getXsrfCookie } from '../auth/csrf.utils';
+import { getCsrfCookieUrl, getXsrfCookie } from '../auth/csrf.utils';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-// Absolute requests refresh the token on their own origin; relative ones use the configured backend
-// origin, which is empty (same-origin) when the API base URL is relative
-function resolveBaseUrl(requestUrl: string): string {
+function resolveCsrfCookieUrl(requestUrl: string): string {
   if (requestUrl.startsWith('http://') || requestUrl.startsWith('https://')) {
     try {
-      return new URL(requestUrl).origin;
+      const reqOrigin = new URL(requestUrl).origin;
+      const defaultUrl = getCsrfCookieUrl();
+      if (defaultUrl.startsWith(reqOrigin)) {
+        return defaultUrl;
+      }
+      return `${reqOrigin}/api/v1/auth/csrf-cookie`;
     } catch {
       // Fallback
     }
   }
-  return getSanctumBaseUrl();
+  return getCsrfCookieUrl();
 }
 
 export const csrfRefreshInterceptor: HttpInterceptorFn = (req, next) => {
   const http = inject(HttpClient);
-  const baseUrl = resolveBaseUrl(req.url);
+  const csrfUrl = resolveCsrfCookieUrl(req.url);
 
   return next(req).pipe(
     catchError((error: unknown) => {
@@ -28,9 +31,9 @@ export const csrfRefreshInterceptor: HttpInterceptorFn = (req, next) => {
       if (
         error instanceof HttpErrorResponse &&
         error.status === 419 &&
-        !req.url.includes('/sanctum/csrf-cookie')
+        !req.url.includes('/auth/csrf-cookie')
       ) {
-        return http.get(`${baseUrl}/sanctum/csrf-cookie`, { withCredentials: true }).pipe(
+        return http.get(csrfUrl, { withCredentials: true }).pipe(
           switchMap(() => {
             // Re-execute original failed request with the refreshed token and withCredentials
             const freshXsrf = getXsrfCookie('XSRF-TOKEN');

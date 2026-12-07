@@ -31,11 +31,17 @@ export function toHttpParams(source: object): HttpParams {
 export function isValidationError(err: unknown): err is HttpErrorResponse & {
   error: ApiValidationErrorResponse;
 } {
-  return err instanceof HttpErrorResponse && err.status === 422 && !!err.error?.errors;
+  return (
+    err instanceof HttpErrorResponse &&
+    err.status === 422 &&
+    typeof err.error === 'object' &&
+    err.error !== null &&
+    !!(err.error as Partial<ApiValidationErrorResponse>).errors
+  );
 }
 
 /**
- * Binds a Laravel 422 response to the matching form controls via
+ * Binds an RFC 9457 / Laravel 422 ValidationProblemDetails response to the matching form controls via
  * `setErrors({ serverError: message })`. Dotted keys (`address.city`,
  * `items.0.quantity`) resolve through `FormGroup.get`.
  * Returns the messages of fields that could not be mapped to a control.
@@ -45,9 +51,10 @@ export function applyServerErrors(form: FormGroup, err: unknown): string[] {
     return [];
   }
   const unmapped: string[] = [];
+  const fallback = err.error.message ?? err.error.detail ?? err.error.title ?? '';
   for (const [field, messages] of Object.entries(err.error.errors)) {
     const control = form.get(field);
-    const message = (messages as string[])[0] ?? err.error.message;
+    const message = (messages as string[])[0] ?? fallback;
     if (control) {
       control.setErrors({ serverError: message });
       control.markAsDirty();

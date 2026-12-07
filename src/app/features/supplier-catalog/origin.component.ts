@@ -180,7 +180,7 @@ export function validityColor(validity: SupOriginValidity): string {
       </div>
     </div>
 
-    <nz-tabset>
+    <nz-tabs>
       <nz-tab [nzTitle]="'SUPCAT.UI.origin.tab_statuses' | translate">
         @if (statuses.error(); as error) {
           <nz-alert class="feedback" data-test="statuses-error" nzType="error" nzShowIcon [nzMessage]="error.message ?? ('SUPCAT.UI.error.unknown' | translate)"></nz-alert>
@@ -336,7 +336,7 @@ export function validityColor(validity: SupOriginValidity): string {
           </tbody>
         </nz-table>
       </nz-tab>
-    </nz-tabset>
+    </nz-tabs>
   `,
 })
 export class SupplierOriginComponent implements OnInit {

@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
-import { map, Observable, switchMap } from 'rxjs';
+import { map, Observable, of, switchMap } from 'rxjs';
 import {
   ApiResponse,
   ConfirmedPasswordPayload,
@@ -186,7 +186,7 @@ export class AuthApiService {
   private readonly base = environment.apiBaseUrl;
 
   /**
-   * Fetches the CSRF cookie from Laravel Sanctum (`GET /sanctum/csrf-cookie`).
+   * Fetches the CSRF cookie from the .NET 11 backend (`GET /api/v1/auth/csrf-cookie`).
    * This initializes the browser session and sets the `XSRF-TOKEN` cookie required
    * for state-mutating requests (such as login).
    */
@@ -198,19 +198,62 @@ export class AuthApiService {
   }
 
   /**
-   * Executes a cookie-based login request.
-   * Ensures the CSRF cookie handshake is performed before dispatching the `POST /auth/login` mutation.
-   * On success, the backend sets the HTTP-only session cookie (`laravel_session`).
+   * Executes a cookie-based login request via .NET 11 Identity API (`POST /api/v1/auth/login?useCookies=true`).
+   * Ensures the CSRF cookie handshake is performed before dispatching the login mutation.
+   * When 2FA is not required, refreshes the user-bound CSRF cookie and loads `/auth/profile`.
    */
   login(payload: LoginPayload): Observable<ApiResponse<LoginResult>> {
+    const headers = payload.trusted_device_token
+      ? { 'X-Trusted-Device-Token': payload.trusted_device_token }
+      : undefined;
+
     return this.getCsrfCookie().pipe(
       switchMap(() =>
-        this.http.post<ApiResponse<LoginResult>>(
+        this.http.post<ApiResponse<LoginResult> | null>(
           `${this.base}/auth/login`,
-          payload,
-          { withCredentials: true }
+          {
+            email: payload.email,
+            password: payload.password,
+          },
+          {
+            params: { useCookies: 'true' },
+            withCredentials: true,
+            ...(headers ? { headers } : {}),
+          }
         )
-      )
+      ),
+      switchMap((res) => {
+        if (res?.data?.two_factor_required) {
+          return of(res);
+        }
+        return this.completeCookieSession(res?.message);
+      })
+    );
+  }
+
+  private completeCookieSession(
+    message = 'OK',
+    trustedDeviceToken?: string | null
+  ): Observable<ApiResponse<LoginResult>> {
+    return this.getCsrfCookie().pipe(
+      switchMap(() => this.me()),
+      map((profile) => ({
+        success: true,
+        message,
+        data: {
+          user: profile.data,
+          active_tenant: profile.data.active_tenant
+            ? {
+                id: profile.data.active_tenant.id,
+                name: profile.data.active_tenant.name,
+                country: profile.data.active_tenant.country ?? 'IT',
+                role: profile.data.active_tenant.role,
+              }
+            : null,
+          tenant_id: profile.data.active_tenant?.id,
+          ...(trustedDeviceToken ? { trusted_device_token: trustedDeviceToken } : {}),
+        },
+      }))
     );
   }
 
@@ -272,14 +315,22 @@ export class AuthApiService {
   }
 
   /**
-   * Exchanges the challenge of a login with two factors for a Sanctum session.
+   * Exchanges the challenge of a login with two factors for a .NET 11 Identity cookie session.
    */
   twoFactorChallenge(payload: TwoFactorChallengePayload): Observable<ApiResponse<LoginResult>> {
-    return this.http.post<ApiResponse<LoginResult>>(
-      `${this.base}/auth/two-factor-challenge`,
-      payload,
-      { withCredentials: true, context: CHALLENGE_LOCAL_ERRORS }
-    );
+    return this.http
+      .post<ApiResponse<LoginResult>>(`${this.base}/auth/two-factor-challenge`, payload, {
+        params: { useCookies: 'true' },
+        observe: 'response',
+        withCredentials: true,
+        context: CHALLENGE_LOCAL_ERRORS,
+      })
+      .pipe(
+        switchMap((response) => {
+          const trustedToken = response.headers.get('X-Trusted-Device-Token');
+          return this.completeCookieSession(response.body?.message ?? 'OK', trustedToken);
+        })
+      );
   }
 
   /** Emails a new sign-in code for the challenge; 429 carries `Retry-After` when asked too soon. */
@@ -619,14 +670,16 @@ export class AuthApiService {
   }
 
   /**
-   * Invalidates the active Laravel Sanctum cookie session on the server.
+   * Invalidates the active cookie session on the server (`POST /api/v1/auth/logout`, 204 No Content).
    */
   logout(): Observable<ApiResponse<{ idp_logout_url?: string | null } | null>> {
-    return this.http.post<ApiResponse<{ idp_logout_url?: string | null } | null>>(
-      `${this.base}/auth/logout`,
-      {},
-      { withCredentials: true }
-    );
+    return this.http
+      .post<ApiResponse<{ idp_logout_url?: string | null } | null> | null>(
+        `${this.base}/auth/logout`,
+        {},
+        { withCredentials: true }
+      )
+      .pipe(map((res) => res ?? { success: true, message: '', data: null }));
   }
 
   /**
@@ -654,17 +707,6 @@ export class AuthApiService {
     return this.http.post<ApiResponse<unknown>>(
       `${this.base}/auth/switch-tenant`,
       payload,
-      { withCredentials: true }
-    );
-  }
-
-  /**
-   * Refreshes the active session.
-   */
-  refreshToken(): Observable<ApiResponse<{ token: string }>> {
-    return this.http.post<ApiResponse<{ token: string }>>(
-      `${this.base}/auth/refresh`,
-      {},
       { withCredentials: true }
     );
   }

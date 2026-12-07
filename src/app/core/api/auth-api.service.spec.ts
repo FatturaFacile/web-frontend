@@ -32,13 +32,13 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
   it('should fetch the CSRF cookie via getCsrfCookie()', () => {
     service.getCsrfCookie().subscribe();
 
-    const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+    const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`);
     expect(req.request.method).toBe('GET');
     expect(req.request.withCredentials).toBe(true);
     req.flush('');
   });
 
-  it('should execute getCsrfCookie before POST /auth/login during login()', () => {
+  it('should execute getCsrfCookie before POST /auth/login?useCookies=true and load profile on success', () => {
     const payload: LoginPayload = {
       email: 'm.rossi@example.com',
       password: TEST_PASSWORD,
@@ -50,50 +50,94 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
       loginResult = res;
     });
 
-    // 1. First request must be to the Sanctum CSRF cookie endpoint
-    const csrfReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+    // 1. First request must be to the CSRF cookie endpoint
+    const csrfReq = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`);
     expect(csrfReq.request.method).toBe('GET');
     expect(csrfReq.request.withCredentials).toBe(true);
     csrfReq.flush('');
 
-    // 2. Second request must be the login mutation with credentials
-    const loginReq = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/login`);
+    // 2. Second request must be the Identity login mutation with useCookies=true
+    const loginReq = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/login?useCookies=true`);
     expect(loginReq.request.method).toBe('POST');
     expect(loginReq.request.withCredentials).toBe(true);
-    expect(loginReq.request.body).toEqual(payload);
+    expect(loginReq.request.body).toEqual({
+      email: 'm.rossi@example.com',
+      password: TEST_PASSWORD,
+    });
+    loginReq.flush(null);
 
-    const mockResponse = {
-      success: true,
-      message: 'Authenticated',
-      data: {
-        user: {
-          id: 'usr-001',
-          name: 'Marco Rossi',
-          email: 'm.rossi@example.com',
-          avatar: '',
-          role: 'Admin',
-          roles: ['ADMIN'],
-        },
-      },
+    // 3. Refresh CSRF cookie bound to authenticated user and fetch /auth/profile
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+    const profileReq = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`);
+    const mockUser = {
+      id: 'usr-001',
+      name: 'Marco Rossi',
+      email: 'm.rossi@example.com',
+      avatar: '',
+      role: 'Admin',
+      roles: ['ADMIN'],
+      active_tenant: { id: 't-1', name: 'Rossi', country: 'IT', role: 'owner' },
     };
-    loginReq.flush(mockResponse);
+    profileReq.flush({ success: true, message: 'OK', data: mockUser });
 
-    expect(loginResult).toEqual(mockResponse);
+    expect(loginResult).toEqual({
+      success: true,
+      message: 'OK',
+      data: {
+        user: mockUser,
+        active_tenant: { id: 't-1', name: 'Rossi', country: 'IT', role: 'owner' },
+        tenant_id: 't-1',
+      },
+    });
   });
 
-  it('should call POST /auth/two-factor-challenge with credentials on twoFactorChallenge()', () => {
+  it('should return two-factor challenge directly when login requires 2FA', () => {
+    let loginResult: unknown = null;
+    service.login({ email: 'm.rossi@example.com', password: TEST_PASSWORD }).subscribe((res) => {
+      loginResult = res;
+    });
+
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+    const challengeEnvelope = {
+      success: true,
+      message: 'Two-factor authentication required.',
+      data: {
+        two_factor_required: true,
+        challenge_token: 'chal-123',
+        methods: ['totp'],
+      },
+    };
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/login?useCookies=true`).flush(challengeEnvelope);
+
+    expect(loginResult).toEqual(challengeEnvelope);
+  });
+
+  it('should call POST /auth/two-factor-challenge?useCookies=true with credentials on twoFactorChallenge()', () => {
     const payload = {
       challenge_token: 'a'.repeat(64),
       code: '123456',
     };
 
-    service.twoFactorChallenge(payload).subscribe();
+    let result: unknown = null;
+    service.twoFactorChallenge(payload).subscribe((res) => {
+      result = res;
+    });
 
-    const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/two-factor-challenge`);
+    const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge?useCookies=true`);
     expect(req.request.method).toBe('POST');
     expect(req.request.withCredentials).toBe(true);
     expect(req.request.body).toEqual(payload);
-    req.flush({ success: true, message: 'Authenticated successfully', data: {} });
+    req.flush(
+      { success: true, message: 'Authenticated successfully', data: { authenticated: true } },
+      { headers: { 'X-Trusted-Device-Token': 'trusted-tok-999' } }
+    );
+
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+    httpTesting
+      .expectOne(`${TEST_API_BASE_URL}/auth/profile`)
+      .flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
+
+    expect((result as { data: { trusted_device_token?: string } }).data.trusted_device_token).toBe('trusted-tok-999');
   });
 
   it('should call GET /auth/two-factor with credentials on getTwoFactorStatus()', () => {
@@ -271,7 +315,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
       privacy_accepted: true,
     }).subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/register`);
     expect(req.request.method).toBe('POST');
@@ -290,7 +334,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
   it('should request the CSRF cookie before POST /auth/resend-verification-email', () => {
     service.resendVerificationEmail('giuliabianchitest@example.com').subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/resend-verification-email`);
     expect(req.request.body).toEqual({ email: 'giuliabianchitest@example.com' });
@@ -303,7 +347,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
   ] as const)('should request the CSRF cookie before %s', (method, path) => {
     service[method]('giuliabianchitest@example.com').subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/${path}`);
     expect(req.request.method).toBe('POST');
@@ -323,7 +367,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
     const payload = { token: 'abc.def', password: TEST_PASSWORD, password_confirmation: TEST_PASSWORD };
     service.resetPassword(payload).subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/reset-password`);
     expect(req.request.body).toEqual(payload);
@@ -369,7 +413,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
   it('gets the CSRF cookie before exchanging the SSO code, with credentials', () => {
     service.exchangeSsoCode('c'.repeat(64)).subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/sso/exchange`);
     expect(req.request.method).toBe('POST');
@@ -400,7 +444,7 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
   it('posts the OpenID Connect code and state to the callback with credentials, after the CSRF cookie', () => {
     service.completeOidcSso('abc', 'xyz').subscribe();
 
-    httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
+    httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
 
     const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/sso/callback`);
     expect(req.request.withCredentials).toBe(true);
@@ -414,20 +458,24 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
         .twoFactorChallenge({ challenge_token: 'tok', email_code: '123456', remember_device: true, device_name: 'Laptop' })
         .subscribe();
 
-      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge`);
+      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge?useCookies=true`);
       expect(req.request.method).toBe('POST');
       expect(req.request.withCredentials).toBe(true);
       expect(req.request.body).toEqual({ challenge_token: 'tok', email_code: '123456', remember_device: true, device_name: 'Laptop' });
       expect(req.request.context.get(LOCALLY_HANDLED_ERROR_STATUSES)).toEqual([401, 403, 422, 423, 429]);
       req.flush({ data: {} });
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`).flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
     });
 
     it('sends the security key assertion with its ceremony', () => {
       service.twoFactorChallenge({ challenge_token: 'tok', webauthn: { ceremony_id: 'c1', credential: { id: 'x' } } }).subscribe();
 
-      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge`);
+      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge?useCookies=true`);
       expect(req.request.body.webauthn).toEqual({ ceremony_id: 'c1', credential: { id: 'x' } });
       req.flush({ data: {} });
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`).flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
     });
 
     it('asks for an emailed sign-in code', () => {
@@ -451,14 +499,16 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
       req.flush({ data: { ceremony_id: 'c1', options: {} } });
     });
 
-    it('sends the remembered device token with the login', () => {
+    it('sends the remembered device token header with the login', () => {
       const payload: LoginPayload = { email: 'a@b.test', password: TEST_PASSWORD, trusted_device_token: 't'.repeat(64) };
       service.login(payload).subscribe();
 
-      httpTesting.expectOne(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`).flush('');
-      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/login`);
-      expect(req.request.body.trusted_device_token).toBe('t'.repeat(64));
-      req.flush({ data: {} });
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/login?useCookies=true`);
+      expect(req.request.headers.get('X-Trusted-Device-Token')).toBe('t'.repeat(64));
+      req.flush(null);
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`).flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
     });
   });
 
@@ -578,9 +628,11 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
     it('answers the challenge with the SMS code', () => {
       service.twoFactorChallenge({ challenge_token: 'tok', sms_code: '123456' }).subscribe();
 
-      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge`);
+      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/two-factor-challenge?useCookies=true`);
       expect(req.request.body).toEqual({ challenge_token: 'tok', sms_code: '123456' });
       req.flush({ data: {} });
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/csrf-cookie`).flush('');
+      httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`).flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
     });
 
     it('starts the enrolment with the password and the phone, and confirms it with the code', () => {
@@ -624,6 +676,33 @@ describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
       const change = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/password`);
       expect(change.request.body.sms_code).toBe('222222');
       change.flush({ data: {} });
+    });
+  });
+
+  describe('session lifecycle helpers', () => {
+    it('maps 204 No Content on logout() to a valid ApiResponse', () => {
+      let result: unknown = null;
+      service.logout().subscribe((res) => {
+        result = res;
+      });
+      const req = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/logout`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.withCredentials).toBe(true);
+      req.flush(null, { status: 204, statusText: 'No Content' });
+      expect(result).toEqual({ success: true, message: '', data: null });
+    });
+
+    it('calls POST /auth/switch-tenant and GET /auth/profile via getProfile()', () => {
+      service.switchTenant({ tenant_id: 't-ch-02' }).subscribe();
+      const switchReq = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/switch-tenant`);
+      expect(switchReq.request.method).toBe('POST');
+      expect(switchReq.request.body).toEqual({ tenant_id: 't-ch-02' });
+      switchReq.flush({ success: true, message: 'OK', data: {} });
+
+      service.getProfile().subscribe();
+      const profileReq = httpTesting.expectOne(`${TEST_API_BASE_URL}/auth/profile`);
+      expect(profileReq.request.method).toBe('GET');
+      profileReq.flush({ success: true, message: 'OK', data: { id: 'u1', name: 'A', email: 'a@b.c' } });
     });
   });
 });

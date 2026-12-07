@@ -98,28 +98,14 @@ describe('tenantAuthInterceptor', () => {
     req.flush({});
   });
 
-  it('should handle 422 Unprocessable Entity by surfacing validation errors', () => {
-    let errorCaught = false;
+  it('should attach X-XSRF-TOKEN on mutating requests from the XSRF-TOKEN cookie', () => {
+    document.cookie = 'XSRF-TOKEN=xsrf-secret-value%3D1; path=/';
 
-    http.post(`${TEST_API_ORIGIN}/api/v1/sales/invoices`, {}).subscribe({
-      error: () => {
-        errorCaught = true;
-      },
-    });
+    http.post(`${TEST_API_ORIGIN}/api/v1/sales/invoices`, { title: 'Test' }).subscribe();
 
     const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/sales/invoices`);
-    req.flush(
-      {
-        message: 'The given data was invalid.',
-        errors: {
-          client_id: ['Il cliente è obbligatorio.'],
-          items: ['Inserire almeno una riga.'],
-        },
-      },
-      { status: 422, statusText: 'Unprocessable Entity' },
-    );
-
-    expect(errorCaught).toBe(true);
-    expect(notificationService.error).toHaveBeenCalled();
+    expect(req.request.withCredentials).toBe(true);
+    expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('xsrf-secret-value=1');
+    req.flush({ success: true, data: {} });
   });
 });

@@ -36,9 +36,10 @@ function getInitialTenantId(): string {
  */
 interface DictionaryData {
   locale: string;
-  version_hash: string;
+  version_hash?: string;
   mode?: 'full' | 'delta';
   entries?: TranslationDictionary;
+  translations?: TranslationDictionary;
   added?: TranslationDictionary;
   updated?: TranslationDictionary;
   deleted?: string[];
@@ -447,7 +448,7 @@ export class I18nService {
     }
 
     // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
-    const dict = body?.data?.entries ?? body?.translations;
+    const dict = body?.data?.entries ?? body?.data?.translations ?? body?.translations;
     if (!dict || typeof dict !== 'object' || Object.keys(dict).length === 0) {
       throw new Error('Risposta traduzioni vuota o non valida');
     }

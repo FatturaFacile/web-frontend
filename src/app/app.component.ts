@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, OnInit } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -123,8 +124,10 @@ export class AppComponent implements OnInit {
             this.authStore.updateProfile(res.data);
           }
         },
-        error: () => {
-          // Handled by tenantAuthInterceptor if session cookie expired (401)
+        error: (err: unknown) => {
+          if (err instanceof HttpErrorResponse && err.status === 401) {
+            this.authStore.logout();
+          }
         },
       });
     }

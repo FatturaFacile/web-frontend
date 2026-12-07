@@ -3,7 +3,7 @@ import { throwError } from 'rxjs';
 import { isBackendApiRequest, isInsecureBackendRequest } from '../auth/csrf.utils';
 
 /**
- * Global Credentials Interceptor for Laravel Sanctum SPA Cookie Session Authentication.
+ * Global Credentials Interceptor for .NET 11 Identity HttpOnly Cookie Session Authentication.
  *
  * Cookie-only: every request to the backend API transmits the HttpOnly session cookie
  * (`req.clone({ withCredentials: true })`); no bearer token is ever added.

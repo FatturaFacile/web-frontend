@@ -46,7 +46,7 @@ import { PageHeaderComponent, TranslatePipe } from '@shared';
                 <a (click)="open(item)">{{ item.data.title ?? item.data.message ?? item.type }}</a>
               </td>
               <td>
-                <nz-tag>{{ item.data.category ?? 'system' }}</nz-tag>
+                <nz-tag>{{ item.data['category'] ?? 'system' }}</nz-tag>
               </td>
               <td>{{ item.created_at | date: 'short' }}</td>
               <td>

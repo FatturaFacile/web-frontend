@@ -26,7 +26,7 @@ describe('EmailTemplatesBrandingComponent', () => {
         },
         {
           provide: TranslateService,
-          useValue: { instant: (k: string) => k },
+          useValue: { instant: (k: string) => k, translate: (k: string) => k },
         },
       ],
     }).compileComponents();

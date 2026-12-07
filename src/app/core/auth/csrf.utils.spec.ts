@@ -57,32 +57,31 @@ describe('CSRF and Sanctum Utilities', () => {
   });
 
   describe('getCsrfCookieUrl', () => {
-    it('should return full URL to /sanctum/csrf-cookie for absolute base URL', () => {
+    it('should return full URL to /api/v1/auth/csrf-cookie for absolute base URL', () => {
       environment.apiBaseUrl = TEST_API_BASE_URL;
-      expect(getCsrfCookieUrl()).toBe(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`);
+      expect(getCsrfCookieUrl()).toBe(`${TEST_API_BASE_URL}/auth/csrf-cookie`);
     });
 
-    it('should return relative /sanctum/csrf-cookie for relative base URL', () => {
+    it('should return relative /api/auth/csrf-cookie for relative base URL', () => {
       environment.apiBaseUrl = '/api';
-      expect(getCsrfCookieUrl()).toBe('/sanctum/csrf-cookie');
+      expect(getCsrfCookieUrl()).toBe('/api/auth/csrf-cookie');
     });
   });
 
   describe('isBackendApiRequest', () => {
     it('should return false for frontend assets', () => {
       expect(isBackendApiRequest('/assets/i18n/it.json')).toBe(false);
-      expect(isBackendApiRequest('/assets/i18n/it.json')).toBe(false);
     });
 
     it('should return true for relative API routes', () => {
       expect(isBackendApiRequest('/api/crm/clients')).toBe(true);
-      expect(isBackendApiRequest('/sanctum/csrf-cookie')).toBe(true);
+      expect(isBackendApiRequest('/api/v1/auth/csrf-cookie')).toBe(true);
     });
 
     it('should return true for configured apiBaseUrl routes', () => {
       environment.apiBaseUrl = TEST_API_BASE_URL;
       expect(isBackendApiRequest(`${TEST_API_ORIGIN}/api/v1/auth/login`)).toBe(true);
-      expect(isBackendApiRequest(`${TEST_API_ORIGIN}/sanctum/csrf-cookie`)).toBe(true);
+      expect(isBackendApiRequest(`${TEST_API_ORIGIN}/api/v1/auth/csrf-cookie`)).toBe(true);
     });
 
     it('should return false for third-party external URLs', () => {

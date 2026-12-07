@@ -5,6 +5,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { catchError, throwError } from 'rxjs';
 import { TWO_FACTOR_SETUP_PATH } from '../auth/auth.guard';
 import { AuthStore } from '../auth/auth.store';
+import { purgeLegacyTokenKeys } from '../auth/token-storage.service';
 import { I18nService } from '../i18n';
 import { isLocallyHandled } from '../http/error-handling.context';
 
@@ -13,6 +14,7 @@ interface ProblemDetails {
   title?: string;
   detail?: string;
   status?: number;
+  code?: string;
   message?: string;
   errors?: Record<string, string[]>;
 }
@@ -23,14 +25,26 @@ interface ProblemDetails {
  */
 export const HANDLED_ERROR_STATUSES = new HttpContextToken<readonly number[]>(() => []);
 
+function formatValidationErrors(body: ProblemDetails | null): string | null {
+  if (!body?.errors || typeof body.errors !== 'object') {
+    return null;
+  }
+  const fieldErrors = Object.entries(body.errors)
+    .map(([field, msgs]) => `${field}: ${Array.isArray(msgs) ? msgs.join(', ') : String(msgs)}`)
+    .filter((entry) => entry.length > 0)
+    .join('; ');
+  return fieldErrors || null;
+}
+
 /**
- * Global RFC 7807 Problem Details and system error interceptor.
- * HTTP 422 (validation errors) passes downstream untouched so reactive forms can bind field errors with nzErrorTip.
- * HTTP 401: ends the session and returns to login (except unauthenticated check endpoints).
- * HTTP 403 (two-factor-setup-required): triggers the mandatory 2FA setup wizard in AuthStore.
- * HTTP 409 (conflict): surfaces conflict details via nz-message.
- * HTTP 412 (precondition failed, ETag / If-Match): surfaces the edit conflict so the user reloads the record.
- * HTTP 429 (rate limiting): surfaces too-many-requests warning with retry advice.
+ * Global RFC 9457 Problem Details / ValidationProblemDetails and system error interceptor.
+ * - HTTP 401: ends the session, purges legacy token keys, and returns to login (except unauthenticated check endpoints).
+ * - HTTP 403 (two-factor-setup-required): triggers the mandatory 2FA setup wizard in AuthStore.
+ * - HTTP 404 / 503: surfaces a non-crashing warning for missing or unmigrated backend modules.
+ * - HTTP 409 (conflict): surfaces conflict details via nz-message.
+ * - HTTP 412 (precondition failed, ETag / If-Match): surfaces the edit conflict so the user reloads the record.
+ * - HTTP 422 (ValidationProblemDetails): surfaces validation details unless handled locally, and always passes the error downstream so forms can bind `serverError`.
+ * - HTTP 429 (rate limiting): surfaces too-many-requests warning with retry advice.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const injector = inject(Injector);
@@ -41,40 +55,41 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: unknown) => {
       if (
         err instanceof HttpErrorResponse &&
-        err.status !== 422 &&
-        !isLocallyHandled(req.context, err.status)
+        !isLocallyHandled(req.context, err.status) &&
+        !req.context.get(HANDLED_ERROR_STATUSES).includes(err.status)
       ) {
         const i18n = injector.get(I18nService);
         const authStore = injector.get(AuthStore);
+        const cleanUrl = req.url.split('?')[0];
         const isAuthCheck =
-          req.url.endsWith('/auth/login') ||
-          req.url.endsWith('/auth/two-factor-challenge') ||
-          req.url.endsWith('/auth/2fa/challenge') ||
-          req.url.includes('/auth/two-factor/challenge/') ||
-          req.url.includes('/auth/password-policy/') ||
-          req.url.endsWith('/auth/profile') ||
-          req.url.endsWith('/auth/register') ||
-          req.url.endsWith('/auth/verify-email') ||
-          req.url.endsWith('/auth/resend-verification-email') ||
-          req.url.endsWith('/auth/forgot-password') ||
-          req.url.endsWith('/auth/resend-reset-password-email') ||
-          req.url.endsWith('/auth/validate-reset-token') ||
-          req.url.endsWith('/auth/reset-password') ||
-          req.url.includes('/sanctum/') ||
+          cleanUrl.endsWith('/auth/login') ||
+          cleanUrl.endsWith('/auth/two-factor-challenge') ||
+          cleanUrl.endsWith('/auth/2fa/challenge') ||
+          cleanUrl.includes('/auth/two-factor/challenge/') ||
+          cleanUrl.includes('/auth/password-policy/') ||
+          cleanUrl.endsWith('/auth/profile') ||
+          cleanUrl.endsWith('/auth/register') ||
+          cleanUrl.endsWith('/auth/verify-email') ||
+          cleanUrl.endsWith('/auth/resend-verification-email') ||
+          cleanUrl.endsWith('/auth/forgot-password') ||
+          cleanUrl.endsWith('/auth/resend-reset-password-email') ||
+          cleanUrl.endsWith('/auth/validate-reset-token') ||
+          cleanUrl.endsWith('/auth/reset-password') ||
+          cleanUrl.endsWith('/auth/csrf-cookie') ||
           // Member area and public enrolment have their own token: a 401 there must not end the staff session.
-          req.url.includes('/association-area/') ||
-          req.url.includes('/association-public/') ||
+          cleanUrl.includes('/association-area/') ||
+          cleanUrl.includes('/association-public/') ||
           // The family portal is token based: a refused token must not end the session of the staff user.
-          req.url.includes('/childcare-family/') ||
+          cleanUrl.includes('/childcare-family/') ||
           // The reception kiosk authenticates with its own key and secret: a refused kiosk must not end the staff session.
-          req.url.includes('/visitor-kiosk/') ||
+          cleanUrl.includes('/visitor-kiosk/') ||
           // The supplier self-service & public RFQ portal endpoints use token auth: a 401 must not end the staff session.
-          req.url.includes('/supplier-self-service/') ||
-          req.url.includes('/public/rfq-portal/') ||
-          req.url.includes('/public/dock-booking/') ||
-          req.url.includes('/public/dock-kiosk/') ||
-          req.url.includes('/public/dock-scheduling/') ||
-          req.url.includes('/procurement/purchase-requisitions/one-click-action');
+          cleanUrl.includes('/supplier-self-service/') ||
+          cleanUrl.includes('/public/rfq-portal/') ||
+          cleanUrl.includes('/public/dock-booking/') ||
+          cleanUrl.includes('/public/dock-kiosk/') ||
+          cleanUrl.includes('/public/dock-scheduling/') ||
+          cleanUrl.includes('/procurement/purchase-requisitions/one-click-action');
 
         const body: ProblemDetails | null =
           typeof err.error === 'object' && err.error !== null
@@ -83,25 +98,25 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
         const detailOrMessage =
           body?.detail ||
-          body?.title ||
           body?.message ||
+          body?.title ||
           null;
 
-        if (isAuthCheck && (err.status === 401 || err.status === 403)) {
+        if (isAuthCheck && (err.status === 401 || err.status === 403 || err.status === 422)) {
           // Authentication/verification endpoints manage their own inline form feedback.
-        } else if (req.context.get(HANDLED_ERROR_STATUSES).includes(err.status)) {
-          // The caller maps this status to its own (translated) message.
         } else if (err.status === 401) {
           const returnUrl = router.url;
           authStore.logout();
+          purgeLegacyTokenKeys();
           if (!router.url.startsWith('/login')) {
             void router.navigate(['/login'], { queryParams: { returnUrl } });
           }
           message.warning(i18n.translate('ERRORS.SESSION_EXPIRED'));
         } else if (err.status === 403) {
-          if (body?.type === 'urn:fatturafacile:problem:two-factor-setup-required') {
-            // The auth guard sends every navigation to the enrolment page while the flag is set; leave the current
-            // (blocked) page for it right away.
+          if (
+            body?.type === 'urn:fatturafacile:problem:two-factor-setup-required' ||
+            body?.code === 'two_factor_setup_required'
+          ) {
             authStore.setTwoFactorSetupRequired(true);
             message.warning(detailOrMessage || i18n.translate('ERRORS.TWO_FACTOR_SETUP_REQUIRED'));
             if (!router.url.startsWith(TWO_FACTOR_SETUP_PATH)) {
@@ -114,6 +129,19 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               detailOrMessage || i18n.translate('ERRORS.FORBIDDEN_MODULE')
             );
           }
+        } else if (err.status === 422) {
+          const formatted = formatValidationErrors(body);
+          message.error(
+            formatted || detailOrMessage || i18n.translate('ERRORS.VALIDATION_FAILED')
+          );
+        } else if (err.status === 404) {
+          message.warning(
+            detailOrMessage || i18n.translate('ERRORS.NOT_FOUND')
+          );
+        } else if (err.status === 503) {
+          message.warning(
+            detailOrMessage || i18n.translate('ERRORS.SERVICE_UNAVAILABLE')
+          );
         } else if (err.status === 409) {
           message.warning(
             detailOrMessage || i18n.translate('ERRORS.CONFLICT')

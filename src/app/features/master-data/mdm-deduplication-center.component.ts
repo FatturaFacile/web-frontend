@@ -95,7 +95,7 @@ const ALL = 'all';
     <app-page-header [title]="'PAGE_TITLE.MDM_DEDUP' | translate" [subtitle]="'MDM.UI.center.subtitle' | translate"></app-page-header>
 
     <nz-card>
-      <nz-tabset [nzSelectedIndex]="tab()" (nzSelectedIndexChange)="onTab($event)">
+      <nz-tabs [nzSelectedIndex]="tab()" (nzSelectedIndexChange)="onTab($event)">
         <nz-tab [nzTitle]="'MDM.UI.center.tab.candidates' | translate">
           <div class="toolbar">
             <div class="filter">
@@ -292,7 +292,7 @@ const ALL = 'all';
             <nz-empty data-test="audits-empty" [nzNotFoundContent]="'MDM.UI.center.empty.audits' | translate"></nz-empty>
           }
         </nz-tab>
-      </nz-tabset>
+      </nz-tabs>
     </nz-card>
 
     <nz-drawer

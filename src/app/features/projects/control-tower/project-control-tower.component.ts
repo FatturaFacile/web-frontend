@@ -49,43 +49,43 @@ import {
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_CONTRACTED_REVENUE' | translate"
-              [nzValue]="data.kpis.contracted_revenue | number: '1.2-2'"
+              [nzValue]="(data.kpis.contracted_revenue | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_REVISED_BUDGET' | translate"
-              [nzValue]="data.kpis.total_revised_budget | number: '1.2-2'"
+              [nzValue]="(data.kpis.total_revised_budget | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_COMMITTED' | translate"
-              [nzValue]="data.kpis.total_committed | number: '1.2-2'"
+              [nzValue]="(data.kpis.total_committed | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_ACCRUED' | translate"
-              [nzValue]="data.kpis.total_accrued | number: '1.2-2'"
+              [nzValue]="(data.kpis.total_accrued | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_ACTUAL' | translate"
-              [nzValue]="data.kpis.total_actual | number: '1.2-2'"
+              [nzValue]="(data.kpis.total_actual | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_EAC' | translate"
-              [nzValue]="data.kpis.total_eac | number: '1.2-2'"
+              [nzValue]="(data.kpis.total_eac | number: '1.2-2') ?? ''"
             />
           </nz-card>
           <nz-card>
             <nz-statistic
               [nzTitle]="'PROJECTS.MOD187.KPI_EXPECTED_MARGIN' | translate"
-              [nzValue]="data.kpis.expected_margin_pct | number: '1.2-2'"
+              [nzValue]="(data.kpis.expected_margin_pct | number: '1.2-2') ?? ''"
               nzSuffix="%"
             />
           </nz-card>
