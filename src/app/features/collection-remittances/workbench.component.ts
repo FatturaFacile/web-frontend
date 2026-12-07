@@ -107,6 +107,7 @@ import { WorkbenchStore } from './workbench.store';
               <thead>
                 <tr>
                   <th scope="col" nzWidth="40px">
+                    <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                     <label
                       nz-checkbox
                       [nzChecked]="allValidSelected()"
@@ -126,6 +127,7 @@ import { WorkbenchStore } from './workbench.store';
                 @for (row of table.data; track row.installment_id) {
                   <tr [class.invalid]="!row.valid">
                     <td>
+                      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                       <label
                         nz-checkbox
                         [nzChecked]="store.selectedIds().includes(row.installment_id)"

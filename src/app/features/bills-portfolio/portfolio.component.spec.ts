@@ -16,34 +16,34 @@ import { RenewModalComponent } from './renew-modal.component';
 import { SettleModalComponent } from './settle-modal.component';
 
 @Component({ selector: 'app-bp-effect-detail-drawer', template: '' })
-class DetailStub {
+class DetailStubComponent {
   readonly effect = input<unknown>(null);
   readonly closed = output<void>();
   readonly act = output<string>();
 }
 
 @Component({ selector: 'app-bp-effect-form-drawer', template: '' })
-class FormStub {
+class FormStubComponent {
   readonly visible = input(false);
   readonly closed = output<void>();
 }
 
 @Component({ selector: 'app-bp-endorse-modal', template: '' })
-class EndorseStub {
+class EndorseStubComponent {
   readonly effect = input<unknown>();
   readonly visible = input(false);
   readonly closed = output<void>();
 }
 
 @Component({ selector: 'app-bp-renew-modal', template: '' })
-class RenewStub {
+class RenewStubComponent {
   readonly effect = input<unknown>();
   readonly visible = input(false);
   readonly closed = output<void>();
 }
 
 @Component({ selector: 'app-bp-settle-modal', template: '' })
-class SettleStub {
+class SettleStubComponent {
   readonly effect = input<unknown>();
   readonly visible = input(false);
   readonly closed = output<void>();
@@ -139,7 +139,7 @@ describe('PortfolioComponent', () => {
     })
       .overrideComponent(PortfolioComponent, {
         remove: { imports: [EffectDetailDrawerComponent, EffectFormDrawerComponent, EndorseModalComponent, RenewModalComponent, SettleModalComponent] },
-        add: { imports: [DetailStub, FormStub, EndorseStub, RenewStub, SettleStub] },
+        add: { imports: [DetailStubComponent, FormStubComponent, EndorseStubComponent, RenewStubComponent, SettleStubComponent] },
         set: { providers: [{ provide: PortfolioStore, useValue: store }] },
       })
       .compileComponents();

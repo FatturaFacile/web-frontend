@@ -246,14 +246,17 @@ const EMPTY_FORM: MandateForm = {
               <span>{{ 'collections.field.qrrPrefix' | translate }}</span>
               <input id="m-prefix" nz-input name="prefix" [ngModel]="form().esr_qrr_reference_prefix" (ngModelChange)="patch({ esr_qrr_reference_prefix: $event })" />
             </label>
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-checkbox name="ebill" [ngModel]="form().ebill_direct_debit_active" (ngModelChange)="patch({ ebill_direct_debit_active: $event })">
               {{ 'collections.field.ebillActive' | translate }}
             </label>
           }
           @if (form().scheme_type === 'SEPA_SDD_B2B') {
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-checkbox name="business" [ngModel]="form().debtor_is_business" (ngModelChange)="patch({ debtor_is_business: $event })">
               {{ 'collections.field.debtorIsBusiness' | translate }}
             </label>
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-checkbox name="registered" [ngModel]="form().bank_mandate_registered" (ngModelChange)="patch({ bank_mandate_registered: $event })">
               {{ 'collections.field.bankMandateRegistered' | translate }}
             </label>

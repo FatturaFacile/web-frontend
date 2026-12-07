@@ -18,7 +18,7 @@ import {
 } from '../../../domain/projects/project-control-tower.model';
 
 @Component({
-  selector: 'ff-project-control-tower',
+  selector: 'app-project-control-tower',
   imports: [
     DecimalPipe,
     FormsModule,

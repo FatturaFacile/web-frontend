@@ -25,7 +25,7 @@ interface Plan {
 
 interface Internals {
   plans: () => Plan[];
-  plan: { (): Plan | null };
+  plan: () => Plan | null;
   dirty: () => Map<string, Record<string, string>>;
   editable: () => boolean;
   code: string;

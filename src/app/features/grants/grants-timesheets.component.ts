@@ -206,10 +206,14 @@ import {
             </td>
             <td>
               @if (row.status === 'draft') {
-                <a
+                <button
+                  type="button"
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
                   data-test="submit"
                   (click)="run(store.submit(row.id), 'GRANTS.MSG.timesheet_submitted')"
-                  >{{ 'GRANTS.ACTION.submit' | translate }}</a
+                  >{{ 'GRANTS.ACTION.submit' | translate }}</button
                 >
                 ·
                 <a
@@ -221,24 +225,36 @@ import {
               }
               @if (row.status === 'submitted') {
                 @if (!row.researcher_signed) {
-                  <a
+                  <button
+                    type="button"
+                    nz-button
+                    nzType="link"
+                    nzSize="small"
                     data-test="sign-researcher"
                     (click)="run(store.sign(row.id, 'researcher'), 'GRANTS.MSG.timesheet_signed')"
-                    >{{ 'GRANTS.TS.signResearcher' | translate }}</a
+                    >{{ 'GRANTS.TS.signResearcher' | translate }}</button
                   >
                 } @else if (!row.pm_signed) {
-                  <a
+                  <button
+                    type="button"
+                    nz-button
+                    nzType="link"
+                    nzSize="small"
                     data-test="sign-pm"
                     (click)="run(store.sign(row.id, 'pm'), 'GRANTS.MSG.timesheet_signed')"
-                    >{{ 'GRANTS.TS.signPm' | translate }}</a
+                    >{{ 'GRANTS.TS.signPm' | translate }}</button
                   >
                 }
               }
               @if (row.status === 'signed') {
-                <a
+                <button
+                  type="button"
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
                   data-test="certify"
                   (click)="run(store.certify(row.id), 'GRANTS.MSG.timesheet_certified')"
-                  >{{ 'GRANTS.ACTION.certify' | translate }}</a
+                  >{{ 'GRANTS.ACTION.certify' | translate }}</button
                 >
               }
             </td>

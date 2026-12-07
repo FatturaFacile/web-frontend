@@ -66,8 +66,9 @@ import { ChatChannel, CollaborationIntegration, CollaborationPlatform } from '..
 
         @if (isChat()) {
           <div class="channel">
-            <label>{{ 'COLLAB_WS_UI.HUB.ALERTS_CHANNEL' | translate }}</label>
+            <label [htmlFor]="'connection-channel-' + current.id">{{ 'COLLAB_WS_UI.HUB.ALERTS_CHANNEL' | translate }}</label>
             <nz-select
+              [nzId]="'connection-channel-' + current.id"
               class="channel-select"
               nzAllowClear
               nzShowSearch

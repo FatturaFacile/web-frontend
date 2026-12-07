@@ -143,9 +143,9 @@ import {
                 }}</a>
                 ·
               }
-              <a (click)="openEdit(project)" data-test="edit">{{
+              <button type="button" nz-button nzType="link" nzSize="small" (click)="openEdit(project)" data-test="edit">{{
                 'GRANTS.ACTION.edit' | translate
-              }}</a>
+              }}</button>
               ·
               <a
                 nz-popconfirm

@@ -43,7 +43,7 @@ import { PageHeaderComponent, TranslatePipe } from '@shared';
           @for (item of notifications(); track item.id) {
             <tr>
               <td>
-                <a (click)="open(item)">{{ item.data.title ?? item.data.message ?? item.type }}</a>
+                <button type="button" nz-button nzType="link" nzSize="small" (click)="open(item)">{{ item.data.title ?? item.data.message ?? item.type }}</button>
               </td>
               <td>
                 <nz-tag>{{ item.data['category'] ?? 'system' }}</nz-tag>

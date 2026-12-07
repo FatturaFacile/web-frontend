@@ -15,7 +15,7 @@ interface Row {
 }
 
 interface Internals {
-  groupBy: { (): string };
+  groupBy: () => string;
   colDimension: { set: (value: string) => void };
   drill: () => { dimension: string; value: string; label: string }[];
   sort: () => { field: string; direction: string };

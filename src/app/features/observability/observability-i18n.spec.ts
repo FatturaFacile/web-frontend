@@ -8,29 +8,11 @@ import {
   OBS_PLAN_STATUSES,
   OBS_STATEMENT_REASONS,
 } from '../../core/models/observability.model';
-import { OPS_ALERT_METRICS, OPS_COMPONENTS } from '../../core/models/observability-ops.model';
 import {
   hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
-
-const opsGroup = (prefix: string, values: readonly string[]): string[] =>
-  values.map((value) => `${prefix}.${value.toUpperCase()}`);
-
-/** Keys of the operations pages (issue #261) that the code builds from a value reported by the API. */
-const OPS_DERIVED = [
-  ...opsGroup('OBSERVABILITY.OPS.COMPONENT', OPS_COMPONENTS),
-  ...opsGroup('OBSERVABILITY.OPS.SEVERITY', ['info', 'warning', 'critical']),
-  ...opsGroup('OBSERVABILITY.OPS.INCIDENT_STATUS', ['open', 'acknowledged', 'resolved']),
-  ...opsGroup('OBSERVABILITY.OPS.METRIC', OPS_ALERT_METRICS),
-  ...opsGroup('OBSERVABILITY.OPS.CHANNEL', ['email', 'webhook', 'slack', 'teams']),
-  ...opsGroup('OBSERVABILITY.OPS.SLO.STATUS', ['meeting', 'at_risk', 'breached', 'no_data']),
-  ...opsGroup('OBSERVABILITY.OPS.STATUS_PAGE.OVERALL', ['operational', 'degraded', 'outage', 'maintenance']),
-  'NAV.OBSERVABILITY_SIGNALS',
-  'NAV.OBSERVABILITY_EXPLORER',
-  'NAV.OBSERVABILITY_ALERTING',
-];
 
 /** Prefixes the code completes with a value (a status, a connector, a reason ...): derivedKeys() lists the full keys. */
 const DYNAMIC_PREFIXES = [

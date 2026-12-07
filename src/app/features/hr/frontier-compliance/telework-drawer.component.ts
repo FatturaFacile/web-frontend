@@ -66,6 +66,7 @@ import { reportHttpError } from '../shared/hr-http.util';
           <div class="flex gap-2 mb-2 items-center">
             <input nz-input type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" [attr.aria-label]="'xborder.field.startDate' | translate" />
             <input nz-input type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" [attr.aria-label]="'xborder.field.endDate' | translate" />
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-checkbox [ngModel]="includeWeekends()" (ngModelChange)="includeWeekends.set($event)">{{ 'xborder.field.includeWeekends' | translate }}</label>
             <button nz-button (click)="validate(w)" [disabled]="!startDate() || !endDate()">{{ 'xborder.telework.validate' | translate }}</button>
           </div>

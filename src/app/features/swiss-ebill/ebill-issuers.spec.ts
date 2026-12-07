@@ -139,7 +139,7 @@ describe('eBill issuers', () => {
   });
 
   describe('panel', () => {
-    type View = { name: { set(v: string): void }; billerId: { set(v: string): void }; add(): Promise<void> };
+    interface View { name: { set(v: string): void }; billerId: { set(v: string): void }; add(): Promise<void> }
 
     it('lists the issuers and marks the default one', async () => {
       api.listIssuers.mockReturnValue(envelope([issuer('a', { is_default: true }), issuer('b')]));

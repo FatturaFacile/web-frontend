@@ -166,6 +166,7 @@ import {
                     <label for="ic-iot">{{ 'GRANTS.FIELD.iot_device_id' | translate }}</label>
                     <input nz-input id="ic-iot" formControlName="iot_device_id" />
                   </div>
+                  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                   <label nz-checkbox formControlName="verified">{{
                     'GRANTS.FIELD.verified' | translate
                   }}</label>
@@ -230,6 +231,7 @@ import {
                     <label for="au-date">{{ 'GRANTS.FIELD.date' | translate }}</label>
                     <input nz-input id="au-date" type="date" formControlName="date" />
                   </div>
+                  <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
                   <label nz-checkbox formControlName="certified">{{
                     'GRANTS.FIELD.certified' | translate
                   }}</label>

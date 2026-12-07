@@ -133,9 +133,14 @@ const ngArgs = [
   '--define',
   `NG_APP_OTEL_SERVICE_NAME=${JSON.stringify(env.OTEL_SERVICE_NAME ?? 'fatturafacile-web')}`,
 ];
+const existingNodeOptions = process.env.NODE_OPTIONS ?? '';
+const nodeOptions = existingNodeOptions.includes('--max-old-space-size')
+  ? existingNodeOptions
+  : [existingNodeOptions, '--max-old-space-size=8192'].filter(Boolean).join(' ');
+
 const result = spawnSync(process.execPath, ngArgs, {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, ...env },
+  env: { ...process.env, ...env, NODE_OPTIONS: nodeOptions },
 });
 process.exit(result.status ?? 1);

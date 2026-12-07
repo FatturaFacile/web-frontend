@@ -88,8 +88,8 @@ import {
         </ng-template>
 
         <div class="row">
-          <label>{{ 'COLLAB_WS_UI.CALENDAR.DIRECTION' | translate }}</label>
-          <nz-select [ngModel]="binding.sync_direction" (ngModelChange)="changeDirection(binding, $event)" data-testid="binding-direction">
+          <label [htmlFor]="'binding-direction-' + binding.id">{{ 'COLLAB_WS_UI.CALENDAR.DIRECTION' | translate }}</label>
+          <nz-select [nzId]="'binding-direction-' + binding.id" [ngModel]="binding.sync_direction" (ngModelChange)="changeDirection(binding, $event)" data-testid="binding-direction">
             @for (direction of directions; track direction) {
               <nz-option [nzValue]="direction" [nzLabel]="'COLLAB_WS_UI.DIRECTION.' + direction.toUpperCase() | translate"></nz-option>
             }
@@ -144,24 +144,24 @@ import {
     >
       <ng-container *nzModalContent>
         <div class="row">
-          <label>{{ 'COLLAB_WS_UI.CALENDAR.PROVIDER' | translate }}</label>
-          <nz-select [ngModel]="draft().provider" (ngModelChange)="pickProvider($event)" data-testid="draft-provider">
+          <label for="draft-provider">{{ 'COLLAB_WS_UI.CALENDAR.PROVIDER' | translate }}</label>
+          <nz-select nzId="draft-provider" [ngModel]="draft().provider" (ngModelChange)="pickProvider($event)" data-testid="draft-provider">
             @for (provider of availableProviders(); track provider) {
               <nz-option [nzValue]="provider" [nzLabel]="'COLLAB_WS_UI.PROVIDER.' + provider.toUpperCase() | translate"></nz-option>
             }
           </nz-select>
         </div>
         <div class="row">
-          <label>{{ 'COLLAB_WS_UI.CALENDAR.TARGET' | translate }}</label>
-          <nz-select [ngModel]="draft().calendarId" (ngModelChange)="patchDraft({ calendarId: $event })" [nzLoading]="loadingCalendars()" data-testid="draft-calendar">
+          <label for="draft-calendar">{{ 'COLLAB_WS_UI.CALENDAR.TARGET' | translate }}</label>
+          <nz-select nzId="draft-calendar" [ngModel]="draft().calendarId" (ngModelChange)="patchDraft({ calendarId: $event })" [nzLoading]="loadingCalendars()" data-testid="draft-calendar">
             @for (calendar of calendars(); track calendar.id) {
               <nz-option [nzValue]="calendar.id" [nzLabel]="calendar.name"></nz-option>
             }
           </nz-select>
         </div>
         <div class="row">
-          <label>{{ 'COLLAB_WS_UI.CALENDAR.DIRECTION' | translate }}</label>
-          <nz-select [ngModel]="draft().direction" (ngModelChange)="patchDraft({ direction: $event })" data-testid="draft-direction">
+          <label for="draft-direction">{{ 'COLLAB_WS_UI.CALENDAR.DIRECTION' | translate }}</label>
+          <nz-select nzId="draft-direction" [ngModel]="draft().direction" (ngModelChange)="patchDraft({ direction: $event })" data-testid="draft-direction">
             @for (direction of directions; track direction) {
               <nz-option [nzValue]="direction" [nzLabel]="'COLLAB_WS_UI.DIRECTION.' + direction.toUpperCase() | translate"></nz-option>
             }

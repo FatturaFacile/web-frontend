@@ -27,7 +27,9 @@ export type PickMode = 'warehouse' | 'production';
     <div class="pick" data-testid="pick-panel">
       <p class="hint">{{ 'VOICE.PICK.HINT' | translate }}</p>
       <nz-radio-group [ngModel]="mode()" (ngModelChange)="mode.set($event)" data-testid="pick-mode">
+        <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
         <label nz-radio-button nzValue="warehouse">{{ 'VOICE.PICK.MODE_WAREHOUSE' | translate }}</label>
+        <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
         <label nz-radio-button nzValue="production">{{ 'VOICE.PICK.MODE_PRODUCTION' | translate }}</label>
       </nz-radio-group>
 

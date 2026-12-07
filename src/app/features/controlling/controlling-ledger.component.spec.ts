@@ -10,7 +10,7 @@ import { ControllingLedgerComponent } from './controlling-ledger.component';
 interface Internals {
   entries: () => unknown[];
   total: () => number;
-  page: { (): number };
+  page: () => number;
   loading: () => boolean;
   saving: () => boolean;
   amount: number | null;

@@ -47,6 +47,7 @@ import { formatQuantity, outcomeKey } from './goods-receiving.labels';
         }
         <nz-radio-group [ngModel]="outcome()" (ngModelChange)="outcome.set($event)" nzId="gr-resolution-outcome">
           @for (value of outcomes; track value) {
+            <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label nz-radio [nzValue]="value">{{ outcomeLabel(value) | translate }}</label>
           }
         </nz-radio-group>

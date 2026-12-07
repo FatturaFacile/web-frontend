@@ -84,7 +84,7 @@ export class EsterometroStore extends signalStore(
           settings: settingsRes.data,
           loading: false,
         });
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           loading: false,
           error: ESTEROMETRO_ERROR_KEYS.load,
@@ -111,7 +111,7 @@ export class EsterometroStore extends signalStore(
           selfInvoices: listRes.data,
           loading: false,
         });
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           loading: false,
           error: ESTEROMETRO_ERROR_KEYS.refresh,
@@ -124,7 +124,7 @@ export class EsterometroStore extends signalStore(
       try {
         const res = await firstValueFrom(api.getSelfInvoice(id));
         patchState(store, { selectedSelfInvoice: res.data, loading: false });
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           loading: false,
           error: ESTEROMETRO_ERROR_KEYS.detail,
@@ -169,7 +169,7 @@ export class EsterometroStore extends signalStore(
         const res = await firstValueFrom(api.validateXml(id, true));
         patchState(store, { selectedSelfInvoice: res.data, submitting: false });
         return res.data;
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           submitting: false,
           error: ESTEROMETRO_ERROR_KEYS.validate,
@@ -184,7 +184,7 @@ export class EsterometroStore extends signalStore(
         const res = await firstValueFrom(api.sendToSdi(id));
         patchState(store, { selectedSelfInvoice: res.data, submitting: false });
         return res.data;
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           submitting: false,
           error: ESTEROMETRO_ERROR_KEYS.send,
@@ -204,7 +204,7 @@ export class EsterometroStore extends signalStore(
           sentCount: res.data.sent_ids.length,
           failedCount: res.data.failed.length,
         };
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           submitting: false,
           error: ESTEROMETRO_ERROR_KEYS.batch,
@@ -219,7 +219,7 @@ export class EsterometroStore extends signalStore(
         const res = await firstValueFrom(api.updateSettings(payload));
         patchState(store, { settings: res.data, submitting: false });
         return true;
-      } catch (err: unknown) {
+      } catch {
         patchState(store, {
           submitting: false,
           error: ESTEROMETRO_ERROR_KEYS.settings,

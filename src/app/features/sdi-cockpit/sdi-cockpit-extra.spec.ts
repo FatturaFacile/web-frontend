@@ -257,7 +257,7 @@ describe('SDI cockpit extras', () => {
   });
 
   describe('settings', () => {
-    type View = {
+    interface View {
       patch(key: string, value: unknown): void;
       save(): void;
       pickCertificate(event: Event): void;
@@ -265,7 +265,7 @@ describe('SDI cockpit extras', () => {
       counter(): number;
       hasCertificate(): boolean;
       saving(): boolean;
-    };
+    }
 
     it('loads the progressive counter and whether a certificate is stored', () => {
       const view = setup(SdiSettingsComponent).componentInstance as unknown as View;

@@ -122,8 +122,8 @@ type MovementType = RetailCashMovementPayload['type'];
             <nz-option [nzValue]="terminal.id" [nzLabel]="terminal.name" />
           }
         </nz-select>
-        <label>{{ 'RETAIL_POS.OPENING_FLOAT' | translate }}</label>
-        <nz-input-number class="full" [ngModel]="newFloat()" (ngModelChange)="newFloat.set($event ?? 0)" [nzMin]="0" />
+        <label for="pos-opening-float">{{ 'RETAIL_POS.OPENING_FLOAT' | translate }}</label>
+        <nz-input-number nzId="pos-opening-float" class="full" [ngModel]="newFloat()" (ngModelChange)="newFloat.set($event ?? 0)" [nzMin]="0" />
       </ng-container>
     </nz-modal>
 
@@ -155,8 +155,8 @@ type MovementType = RetailCashMovementPayload['type'];
         }
         <div class="count-grid">
           @for (denomination of denominations; track denomination) {
-            <label>{{ denomination | money }}</label>
-            <nz-input-number [ngModel]="counts()['' + denomination] ?? 0" (ngModelChange)="setCount(denomination, $event)" [nzMin]="0" [nzStep]="1" />
+            <label [htmlFor]="'pos-denom-' + denomination">{{ denomination | money }}</label>
+            <nz-input-number [nzId]="'pos-denom-' + denomination" [ngModel]="counts()['' + denomination] ?? 0" (ngModelChange)="setCount(denomination, $event)" [nzMin]="0" [nzStep]="1" />
           }
         </div>
         <p>{{ 'RETAIL_POS.COUNTED_CASH' | translate }}: <strong data-testid="counted-total">{{ counted() | money }}</strong></p>

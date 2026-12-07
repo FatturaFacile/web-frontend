@@ -23,7 +23,7 @@ const translateSpy = {
   instant: vi.fn().mockImplementation((key: string) => key),
 };
 
-type Internals = {
+interface Internals {
   toggle(binding: CalendarBinding, flag: string, value: boolean): void;
   changeDirection(binding: CalendarBinding, direction: string): void;
   syncNow(binding: CalendarBinding): void;
@@ -31,8 +31,8 @@ type Internals = {
   openAdd(): void;
   create(): void;
   patchFlag(flag: string, value: boolean): void;
-  draft: { (): ReturnType<typeof emptyDraft> };
-};
+  draft: () => ReturnType<typeof emptyDraft>;
+}
 
 describe('CalendarBindingsPanelComponent', () => {
   let fixture: ComponentFixture<CalendarBindingsPanelComponent>;

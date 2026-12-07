@@ -77,6 +77,7 @@ import {
           }
         </nz-select>
       </div>
+      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
       <label
         nz-checkbox
         data-test="open-only"
@@ -136,14 +137,14 @@ import {
             </td>
             <td>{{ check.created_at | date: 'short' }}</td>
             <td>
-              <a data-test="details" (click)="select(check)">{{
+              <button type="button" nz-button nzType="link" nzSize="small" data-test="details" (click)="select(check)">{{
                 'GRANTS.ACTION.details' | translate
-              }}</a>
+              }}</button>
               @if (isOpen(check)) {
                 ·
-                <a data-test="regularize" (click)="openRegularize(check)">{{
+                <button type="button" nz-button nzType="link" nzSize="small" data-test="regularize" (click)="openRegularize(check)">{{
                   'GRANTS.ACTION.regularize' | translate
-                }}</a>
+                }}</button>
               }
             </td>
           </tr>

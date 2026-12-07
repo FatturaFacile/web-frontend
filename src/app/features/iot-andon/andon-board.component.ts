@@ -25,7 +25,7 @@ import { IotStore } from './iot-andon.store';
 import { BOARD_REFRESH_SECONDS, formatDuration, statusColors } from './iot-andon.util';
 import { OeeGaugeComponent } from './oee-gauge.component';
 
-type StopTarget = { stopId: string; machine: IotBoardMachine };
+interface StopTarget { stopId: string; machine: IotBoardMachine }
 
 /**
  * Live shop-floor Andon board (Mod 163): one high-contrast tile per machine with the OEE gauges, work order, part program, counters and energy;

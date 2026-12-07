@@ -51,12 +51,12 @@ describe('Swiss VAT reconciliation and returns pages', () => {
   });
 
   describe('reconciliation page', () => {
-    type View = {
+    interface View {
       canFinalize(): boolean;
       validateXml(): Promise<void>;
       finalize(): Promise<void>;
       exportXml(): Promise<void>;
-    };
+    }
 
     it('loads the reconciliation workspace of the route return', async () => {
       const fixture = TestBed.createComponent(SwissVatReconciliationComponent);
