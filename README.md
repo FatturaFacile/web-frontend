@@ -75,7 +75,7 @@ The application follows modern Angular best practices, emphasizing modularity, f
 Registered in [`src/app/app.config.ts`](src/app/app.config.ts) through `provideHttpClient(withFetch(), withXsrfConfiguration(), withInterceptors([...]))`:
 
 1. **`credentialsInterceptor`**: Ensures all outgoing requests include credentials (`withCredentials: true`) to support cookie-based sessions.
-2. **`csrfRefreshInterceptor`**: Automatically requests and refreshes the Laravel Sanctum CSRF token cookie (`XSRF-TOKEN` / `X-XSRF-TOKEN`) prior to mutating HTTP requests (`POST`, `PUT`, `PATCH`, `DELETE`).
+2. **`csrfRefreshInterceptor`**: Automatically requests and refreshes the CSRF token cookie (`XSRF-TOKEN` / `X-XSRF-TOKEN`) prior to mutating HTTP requests (`POST`, `PUT`, `PATCH`, `DELETE`).
 3. **`tenantAuthInterceptor`**: Injects active multi-tenant identification headers (`X-Tenant-ID`) and Bearer authorization tokens when operating in token mode.
 4. **`idempotencyInterceptor`**: Generates and attaches unique UUID `Idempotency-Key` headers on mutating requests to guard against double-submissions.
 5. **`optimisticLockInterceptor`**: Injects optimistic concurrency headers (e.g., `If-Match` ETags) and monitors `412 Precondition Failed` responses.
@@ -150,7 +150,7 @@ src/
 │   ├── core/                  # Path alias: @core
 │   │   ├── api/               # Typed HTTP client services & generated API contracts
 │   │   ├── auth/              # AuthStore, guards (auth, guest, role, menu), permissions, SSO
-│   │   ├── http/              # HTTP utilities and Laravel Sanctum response wrappers
+│   │   ├── http/              # HTTP utilities and API response wrappers
 │   │   ├── i18n/              # Quad-lingual translation service, types, and title strategy
 │   │   ├── interceptors/      # Credentials, CSRF, tenant, idempotency, locks, errors
 │   │   ├── lookups/           # Global dropdown data, fiscal codes, and lookup stores
@@ -251,14 +251,14 @@ Application runtime settings are managed via [`scripts/ng-env.mjs`](scripts/ng-e
 2. Local root `.env` file (git-ignored, optional developer overrides).
 3. Preset files under `env/<configuration>.env`:
    - [`env/development.env`](env/development.env): Targets shared development server (`https://dev-api.fatturafacile.eu`).
-   - [`env/local.env`](env/local.env): Targets local Docker/Laravel backend (`https://localhost:8080`).
+   - [`env/local.env`](env/local.env): Targets a local Docker/.NET backend (`https://localhost:8080`).
    - [`env/dev.env`](env/dev.env): Production-like development configuration.
    - [`env/production.env`](env/production.env): Production API configuration (`https://api.fatturafacile.eu/api/v1`).
    - [`env/demo.env`](env/demo.env): Public showcase configuration with `DEMO_MODE=true`.
 
 ### 4. Dev-Server Proxy (`proxy.conf.mjs`)
 
-To enable same-origin cookie authentication with Laravel Sanctum, [`proxy.conf.mjs`](proxy.conf.mjs) intercepts `/api` and `/sanctum` paths and forwards them to `API_PROXY_TARGET` with rewritten cookie paths and forwarded HTTPS headers.
+To enable same-origin cookie authentication with the .NET API, [`proxy.conf.mjs`](proxy.conf.mjs) intercepts `/api` and `/sanctum` paths and forwards them to `API_PROXY_TARGET` with rewritten cookie paths and forwarded HTTPS headers.
 
 ---
 
