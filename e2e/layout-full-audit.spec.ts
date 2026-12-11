@@ -354,7 +354,7 @@ test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler',
     await expect(page).not.toHaveURL(/\/docs\/intro/);
   });
 
-  const CHUNK_COUNT = 4;
+  const CHUNK_COUNT = 8;
   const chunkSize = Math.ceil(TESTED_MENU_ROUTES.length / CHUNK_COUNT);
 
   for (let chunkIndex = 0; chunkIndex < CHUNK_COUNT; chunkIndex++) {
