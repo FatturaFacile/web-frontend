@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nService, TranslateService } from '@core';
+import { I18nService } from '@core';
 import { icons } from '../../icons-provider';
 import { BP_OK } from './bills-portfolio.util';
 import { SettingsComponent } from './settings.component';
@@ -44,8 +44,7 @@ describe('Bills portfolio SettingsComponent', () => {
     saveAccount: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn() };
-  const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('en') };
-  const translate = { instant: vi.fn((key: string) => key) };
+  const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const bank = { bank_account_id: 'b1', bank_name: 'Bank', iban: 'IT60X0542811101000000123456', ceiling_amount: '5000.00', used_amount: '1000.00', available_amount: '4000.00', utilization_percentage: 20, traffic_light: 'GREEN', currency: 'EUR' };
   const globalRule = { id: 'g1', is_global: true, country: 'IT', effect_type: 'PAGHERO', rate_per_mille: '12', rounding_unit: '100', valid_from: '2020-01-01', valid_to: null, legal_reference: 'DPR 642/72', is_active: true };
   const ownRule = { ...globalRule, id: 'r1', is_global: false };
@@ -71,7 +70,6 @@ describe('Bills portfolio SettingsComponent', () => {
         provideNzIcons(icons),
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: i18n },
-        { provide: TranslateService, useValue: translate },
       ],
     })
       .overrideComponent(SettingsComponent, { set: { providers: [{ provide: SettingsStore, useValue: store }] } })

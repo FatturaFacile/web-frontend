@@ -51,7 +51,8 @@ import { amountsLabel } from './rti.util';
 
     <nz-spin [nzSpinning]="store.loading()">
       @if (store.dashboard(); as dashboard) {
-        <h3 class="section-title">{{ 'RTI.UI.section_units' | translate }}</h3>
+        @if (dashboard.units) {
+          <h3 class="section-title">{{ 'RTI.UI.section_units' | translate }}</h3>
         <div class="kpi-grid" data-test="kpi-units">
           <nz-card nzSize="small" data-test="kpi-clean">
             <nz-statistic
@@ -183,6 +184,7 @@ import { amountsLabel } from './rti.util';
             }
           </tbody>
         </nz-table>
+        }
       }
     </nz-spin>
   `,

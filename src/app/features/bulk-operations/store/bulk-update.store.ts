@@ -202,7 +202,8 @@ export const BulkUpdateStore = signalStore(
                   .find((candidate) => candidate.name === next.field);
                 const allowed = changeModesForField(field, catalog.changeModes());
                 next.mode = allowed.includes(next.mode ?? '') ? next.mode : (allowed[0] ?? null);
-                next.value = patch.field === row.field ? next.value : '';
+                next.value =
+                  patch.field === row.field || patch.value !== undefined ? next.value : '';
               }
               return next;
             }),

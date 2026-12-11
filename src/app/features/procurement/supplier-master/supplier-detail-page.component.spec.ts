@@ -86,6 +86,7 @@ describe('SupplierDetailPageComponent', () => {
 
     fixture = TestBed.createComponent(SupplierDetailPageComponent);
     fixture.detectChanges();
+    fixture.detectChanges();
   }
 
   beforeEach(() => {

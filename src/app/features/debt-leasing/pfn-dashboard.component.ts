@@ -160,10 +160,11 @@ import { PfnStore } from './pfn.store';
           <div class="kpi">
             <nz-statistic
               [nzTitle]="'debtLeasing.pfn.fixedFloating' | translate"
-              [nzValue]="
-                pfn.totals.fixed_share_percent + ' / ' + pfn.totals.floating_share_percent + ' %'
-              "
+              [nzValueTemplate]="fixedFloatingTpl"
             ></nz-statistic>
+            <ng-template #fixedFloatingTpl>
+              {{ pfn.totals.fixed_share_percent }} / {{ pfn.totals.floating_share_percent }} %
+            </ng-template>
             <small class="kpi-sub">{{ 'debtLeasing.pfn.fixedFloatingHint' | translate }}</small>
           </div>
           <div class="kpi">

@@ -148,17 +148,17 @@ interface Bar {
             @for (row of rows(); track row.key) {
               <tr>
                 <td>{{ row.label }}</td>
-                <td class="num">{{ row.actual.margin | number: '1.0-0' }}</td>
-                <td class="num">{{ row.budget.margin | number: '1.0-0' }}</td>
-                <td class="num">{{ row.forecast.margin | number: '1.0-0' }}</td>
-                <td class="num">{{ row.prior_year.margin | number: '1.0-0' }}</td>
+                <td class="num">{{ row.actual?.margin | number: '1.0-0' }}</td>
+                <td class="num">{{ row.budget?.margin | number: '1.0-0' }}</td>
+                <td class="num">{{ row.forecast?.margin | number: '1.0-0' }}</td>
+                <td class="num">{{ row.prior_year?.margin | number: '1.0-0' }}</td>
                 <td class="num" [class]="row.favorable ? 'badge-up' : 'badge-down'">
                   {{ row.variance | number: '1.0-0' }}
                 </td>
                 <td class="num" [class]="row.favorable ? 'badge-up' : 'badge-down'">
                   {{ row.variance_percent | number: '1.1-1' }} %
                 </td>
-                <td class="num">{{ row.eac.margin | number: '1.0-0' }}</td>
+                <td class="num">{{ row.eac?.margin | number: '1.0-0' }}</td>
               </tr>
             }
           </tbody>

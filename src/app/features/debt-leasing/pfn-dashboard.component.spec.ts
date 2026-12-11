@@ -70,7 +70,7 @@ describe('PfnDashboardComponent', () => {
   it('lists the position by currency and by institution', async () => {
     const fixture = await render();
 
-    expect(find(fixture, 'by-currency')?.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(find(fixture, 'by-currency')?.querySelectorAll('tbody tr:not(.ant-table-measure-row)')).toHaveLength(2);
     expect(find(fixture, 'by-institution')?.textContent).toContain('Banca Esempio');
   });
 

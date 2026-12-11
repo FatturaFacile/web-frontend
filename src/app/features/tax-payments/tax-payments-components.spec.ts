@@ -352,7 +352,8 @@ describe('tax payments components', () => {
 
     it('selects and unselects installments for the pain.001 file', () => {
       const { view } = create();
-      const select = view['select'] as (id: string, checked: boolean) => void;
+      const select = (id: string, checked: boolean) =>
+        (view['select'] as (id: string, checked: boolean) => void).call(view, id, checked);
       select('i1', true);
       select('i1', true);
       select('i2', true);

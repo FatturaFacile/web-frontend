@@ -70,7 +70,7 @@ describe('LoanDetailComponent', () => {
   it('shows the amortization schedule with the status of every installment and the usury badge', async () => {
     await render();
 
-    expect(overlayAll('[data-test="schedule"] tbody tr')).toHaveLength(4);
+    expect(overlayAll('[data-test="schedule"] tbody tr:not(.ant-table-measure-row)')).toHaveLength(4);
     expect(overlay('[data-test="installment-1"]')?.textContent).toContain(
       'debtLeasing.enum.installmentStatus.paid',
     );

@@ -1,8 +1,27 @@
 import '@angular/localize/init';
+import { ANIMATION_MODULE_TYPE, NgModule } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import en from '@angular/common/locales/en';
 import { getTestBed } from '@angular/core/testing';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
+import { en_US, provideNzI18n } from 'ng-zorro-antd/i18n';
+import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { icons } from './app/icons-provider';
 
-getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+registerLocaleData(en);
+
+@NgModule({
+  providers: [
+    provideNzIcons(icons),
+    provideNzI18n(en_US),
+    provideNzDateFnsAdapter(),
+    { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
+  ],
+})
+class GlobalTestProvidersModule {}
+
+getTestBed().initTestEnvironment([BrowserTestingModule, GlobalTestProvidersModule], platformBrowserTesting());
 
 // The UI strings live only in the API and the frontend has no copy of them. A component that creates the real
 // I18nService gets an empty dictionary from the translations endpoint, so it shows translation keys. The specs that

@@ -374,6 +374,9 @@ describe('manufacturing costing pages', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
+          { path: 'rollup', component: MfcRollupComponent },
+          { path: 'wip', component: MfcWipValuationComponent },
+          { path: 'variances', component: MfcVarianceAnalysisComponent },
           { path: 'orders/:orderId', component: MfcOrderSheetComponent },
           { path: 'orders', component: MfcOrderSheetComponent },
         ]),
@@ -390,6 +393,12 @@ describe('manufacturing costing pages', () => {
         provideNzIcons(icons),
       ],
     });
+    TestBed.overrideComponent(MfcRollupComponent, {
+      add: { providers: [{ provide: NzModalService, useValue: modal }] },
+    });
+    TestBed.overrideComponent(MfcSettlementDrawerComponent, {
+      add: { providers: [{ provide: NzModalService, useValue: modal }] },
+    });
   });
 
   afterEach(() => {
@@ -399,7 +408,7 @@ describe('manufacturing costing pages', () => {
   describe('rollup explorer', () => {
     it('shows the version, its status and the cost tree with the first level open', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -415,7 +424,7 @@ describe('manufacturing costing pages', () => {
 
     it('expands the whole tree, with the operation nodes, and collapses it again', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -434,7 +443,7 @@ describe('manufacturing costing pages', () => {
 
     it('expands a single node from its toggle', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -450,7 +459,7 @@ describe('manufacturing costing pages', () => {
 
     it('shows the stacked cost composition of the root item', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -462,7 +471,7 @@ describe('manufacturing costing pages', () => {
 
     it('offers the freeze action only for a simulated version and only to who has the ability', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -482,7 +491,7 @@ describe('manufacturing costing pages', () => {
     it('hides the freeze and archive actions from a user without the ability', async () => {
       abilities['manufacturing_costing_freeze'] = false;
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -495,7 +504,7 @@ describe('manufacturing costing pages', () => {
     it('offers the archive action for a frozen version and no freeze', async () => {
       currentVersions = [version({ status: 'frozen_active' })];
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -508,7 +517,7 @@ describe('manufacturing costing pages', () => {
     it('hides the rollup form from a read-only user', async () => {
       abilities['manufacturing_costing'] = false;
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -529,7 +538,7 @@ describe('manufacturing costing pages', () => {
         })),
       );
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcRollupComponent);
+      await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -643,7 +652,7 @@ describe('manufacturing costing pages', () => {
       expect(html.querySelector('[data-testid="mfc-entry-form"]')).toBeNull();
     });
 
-    it('lets a writer post a manual entry and hides the form from a read-only user', async () => {
+    it('lets a writer post a manual entry', async () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
@@ -652,7 +661,9 @@ describe('manufacturing costing pages', () => {
       expect(
         (harness.routeNativeElement as HTMLElement).querySelector('[data-testid="mfc-entry-form"]'),
       ).not.toBeNull();
+    });
 
+    it('hides the manual entry form from a read-only user', async () => {
       abilities['manufacturing_costing'] = false;
       const readOnly = await RouterTestingHarness.create();
       await readOnly.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
@@ -748,7 +759,7 @@ describe('manufacturing costing pages', () => {
   describe('WIP valuation', () => {
     it('shows the statutory schedule with the excluded non-production cost in its own column', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcWipValuationComponent);
+      await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -767,7 +778,7 @@ describe('manufacturing costing pages', () => {
 
     it('reloads the schedule when the standard changes and filters a department in the page', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcWipValuationComponent);
+      await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -784,7 +795,7 @@ describe('manufacturing costing pages', () => {
 
     it('exports the schedule in the four formats', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcWipValuationComponent);
+      await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -807,7 +818,7 @@ describe('manufacturing costing pages', () => {
   describe('variance analysis', () => {
     it('shows the four KPI cards, the Pareto chart and the settled orders', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcVarianceAnalysisComponent);
+      await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -821,7 +832,7 @@ describe('manufacturing costing pages', () => {
 
     it('picks a Pareto bar and shows its figures', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcVarianceAnalysisComponent);
+      await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 
@@ -836,7 +847,7 @@ describe('manufacturing costing pages', () => {
 
     it('reloads the report with the filters when they are applied', async () => {
       const harness = await RouterTestingHarness.create();
-      await harness.navigateByUrl('/', MfcVarianceAnalysisComponent);
+      await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
       harness.detectChanges();
 

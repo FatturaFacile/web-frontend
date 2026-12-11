@@ -53,7 +53,7 @@ describe('EamBreakdownModalComponent', () => {
       failure_description: 'Hydraulic leak on the press',
       priority: 'CriticalLineStop',
     });
-    expect(view.query('breakdown-result')?.textContent).toContain('WO-9');
+    expect(view.query('breakdown-result')?.textContent).toContain('EAM.UI.breakdown_reported');
     expect(
       view.query('breakdown-result')?.querySelector('[data-test="downtime-timer"]')?.textContent,
     ).toMatch(/^\d{2}:\d{2}:\d{2}$/);

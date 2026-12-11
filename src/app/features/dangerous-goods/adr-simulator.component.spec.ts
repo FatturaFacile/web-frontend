@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ANIMATION_MODULE_TYPE } from '@angular/core';
 import { DangerousGoodsApiService, I18nService, ProductCatalogApiService } from '@core';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +30,7 @@ describe('AdrSimulatorComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AdrSimulatorComponent],
       providers: [
-        provideNoopAnimations(),
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: DangerousGoodsApiService, useValue: api },
         { provide: ProductCatalogApiService, useValue: { listProducts: () => of({ data: [] }) } },
         { provide: I18nService, useValue: i18nSpy() },

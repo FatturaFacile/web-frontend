@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nService, TranslateService } from '@core';
+import { I18nService } from '@core';
 import { icons } from '../../icons-provider';
 import { BP_OK } from './bills-portfolio.util';
 import { PortfolioStore } from './portfolio.store';
@@ -25,8 +25,7 @@ describe('SettleModalComponent', () => {
     settle: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn() };
-  const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('en') };
-  const translate = { instant: vi.fn((key: string) => key) };
+  const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const effect = {
     id: 'e1',
     protocol_number: 'P-1',
@@ -55,7 +54,6 @@ describe('SettleModalComponent', () => {
         { provide: PortfolioStore, useValue: store },
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: i18n },
-        { provide: TranslateService, useValue: translate },
       ],
     }).compileComponents();
   });

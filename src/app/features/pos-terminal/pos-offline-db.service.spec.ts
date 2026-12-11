@@ -114,6 +114,7 @@ describe('PosOfflineDbService', () => {
         display_name: 'Bianchi Mario',
         vat_number: null,
         fiscal_code: 'BNCMRA80A01H501Z',
+        email: 'mario@bianchi.example',
         pending: true,
       }),
     );

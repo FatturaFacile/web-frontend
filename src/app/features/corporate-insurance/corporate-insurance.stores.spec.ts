@@ -272,7 +272,7 @@ describe('corporate insurance stores', () => {
       expect(outcome.ok).toBe(true);
       expect(api['extractCertifiedData']).toHaveBeenCalledWith({
         policy_id: 'p1',
-        fiscal_year: 2027,
+        fiscal_year: new Date().getFullYear() - 1,
         provisional_premium_paid: 1000,
       });
       expect(store.bases().map((item) => item.key)).toEqual(['CH', 'IT']);
@@ -319,7 +319,7 @@ describe('corporate insurance stores', () => {
       expect((await store.saveDraft()).ok).toBe(true);
       expect(api['createAdjustment']).toHaveBeenCalledWith({
         policy_id: 'p1',
-        fiscal_year: 2027,
+        fiscal_year: new Date().getFullYear() - 1,
         manual_overrides: { CH: 1_500_000 },
         override_notes: 'Audited figures',
         provisional_premium_paid: 1000,

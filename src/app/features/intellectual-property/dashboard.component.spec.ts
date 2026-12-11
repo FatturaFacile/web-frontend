@@ -34,6 +34,7 @@ describe('IpDashboardComponent', () => {
   async function render() {
     const fixture = TestBed.createComponent(IpDashboardComponent);
     fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.store.loading()).toBe(false));
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;

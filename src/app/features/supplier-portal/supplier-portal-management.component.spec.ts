@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createArea, MGMT_BASE, textOf, verifyHttp } from '../supplier-portal-area/supplier-area.testing';
+import { createArea, MGMT_BASE, textOf, verifyHttp } from './supplier-portal.testing';
 import { SupplierPortalManagementComponent } from './supplier-portal-management.component';
 
 describe('SupplierPortalManagementComponent', () => {

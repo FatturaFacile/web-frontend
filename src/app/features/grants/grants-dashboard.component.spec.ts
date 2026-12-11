@@ -117,7 +117,7 @@ describe('GrantsDashboardComponent', () => {
       ) as never,
     );
 
-    expect(text('[data-test="load-error"]')).toContain('GRANTS.ERR.project_not_found');
+    expect(text('[data-test="load-error"]')).toContain('GRANTS.FEEDBACK.unknown');
   });
 
   it('keeps the legend empty without assets', async () => {
@@ -138,7 +138,7 @@ describe('GrantsPillarLightsComponent', () => {
     fixture.detectChanges();
 
     const lights = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-test^="pillar-"]'),
+      (fixture.nativeElement as HTMLElement).querySelectorAll('[data-test="pillar-lights"] [data-test^="pillar-"]'),
     );
     expect(lights.map((light) => light.getAttribute('data-test'))).toEqual([
       'pillar-order',

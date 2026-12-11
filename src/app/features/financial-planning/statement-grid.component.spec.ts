@@ -17,7 +17,7 @@ describe('StatementGridComponent', () => {
   }
 
   const headers = (html: HTMLElement): string[] => [...html.querySelectorAll('thead th')].map((cell) => (cell.textContent ?? '').trim());
-  const labels = (html: HTMLElement): string[] => [...html.querySelectorAll('tbody tr td:first-child')].map((cell) => (cell.textContent ?? '').trim());
+  const labels = (html: HTMLElement): string[] => [...html.querySelectorAll('tbody tr:not(.ant-table-measure-row) td:first-child')].map((cell) => (cell.textContent ?? '').trim());
   const choose = async (fixture: ComponentFixture<StatementGridComponent>, html: HTMLElement, group: string, index: number): Promise<void> => {
     html.querySelectorAll<HTMLElement>(`[data-testid="${group}"] label`)[index].click();
     fixture.detectChanges();
@@ -80,7 +80,7 @@ describe('StatementGridComponent', () => {
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve, 10));
     fixture.detectChanges();
-    const revenueRow = html.querySelector('tbody tr');
+    const revenueRow = html.querySelector('tbody tr:not(.ant-table-measure-row)');
     expect(revenueRow?.textContent).toContain('200,000.00');
     expect(revenueRow?.textContent).toContain('20.0 %');
   });

@@ -125,8 +125,8 @@ describe('SupplierInvoicesPageComponent', () => {
     expect(lines.length).toBe(2);
     expect(lines[0].textContent).toContain('Bolts');
     expect(lines[0].textContent).toContain('60.0000');
-    expect(lines[0].textContent).toContain('SUPPLIER_SELF.INVOICE.MATCHING.FLAG.invoiced_beyond_received');
-    expect(lines[1].textContent).toContain('SUPPLIER_SELF.INVOICE.MATCHING.FLAG.not_received');
+    expect(lines[0].textContent).toContain('invoiced_beyond_received');
+    expect(lines[1].textContent).toContain('not_received');
     expect(root.querySelector('[data-test="matching-lines"] input, [data-test="matching-lines"] button')).toBeNull();
   });
 

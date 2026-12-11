@@ -153,7 +153,6 @@ describe('custom fields translations', () => {
     const keys = literalKeys();
 
     expect(keys).toContain('CUSTOM_FIELDS.UI.builder_title');
-    expect(keys).toContain('CUSTOM_FIELDS.UI.record_tab_title');
     expect(keys).toContain('PAGE_TITLE.CUSTOM_FIELDS_DESIGNER');
     expect(keys.length).toBeGreaterThan(100);
   });

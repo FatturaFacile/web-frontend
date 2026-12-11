@@ -88,6 +88,7 @@ import {
   LinkOutline,
   ThunderboltOutline,
   RollbackOutline,
+  ShopOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const icons = [
@@ -180,4 +181,5 @@ export const icons = [
   LinkOutline,
   ThunderboltOutline,
   RollbackOutline,
+  ShopOutline,
 ];

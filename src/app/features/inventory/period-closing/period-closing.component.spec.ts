@@ -76,6 +76,7 @@ describe('PeriodClosingComponent', () => {
     component.closeWarehouseId.set('w-1');
     expect(component.closePeriod()).toBe('2026-11');
     component.closePeriodNow();
+    fixture.detectChanges();
     vi.advanceTimersByTime(400);
 
     expect(closings['close']).toHaveBeenCalledWith({ period: '2026-11', warehouse_id: 'w-1' });

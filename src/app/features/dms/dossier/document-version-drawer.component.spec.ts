@@ -62,6 +62,9 @@ describe('DocumentVersionDrawerComponent', () => {
     TestBed.configureTestingModule({
       providers: [provideNzIcons(icons), { provide: DmsApiService, useValue: api }, { provide: NzModalService, useValue: { confirm } }],
     });
+    TestBed.overrideComponent(DocumentVersionDrawerComponent, {
+      add: { providers: [{ provide: NzModalService, useValue: { confirm } }] },
+    });
   });
 
   it('loads the history of the document, newest first', async () => {

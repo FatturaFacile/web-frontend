@@ -393,7 +393,7 @@ export class SignaturePdfPlacerComponent {
 
   protected onStageClick(event: MouseEvent): void {
     // A click that ends a drag or lands on a box does not place another one.
-    if (this.size().width === 0 || (event.target as HTMLElement).closest('.box')) {
+    if (this.size().width === 0 || (event.target as HTMLElement | null)?.closest('.box')) {
       return;
     }
     const point = pointToFraction(

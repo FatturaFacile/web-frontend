@@ -1,6 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { I18nService } from '@core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { environment } from '@env';
 import { SwissIntegrityApiService } from './swiss-integrity-api.service';
@@ -84,7 +86,13 @@ describe('SwissIntegrityApiService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: I18nService, useValue: { translate: (k: string) => k, instant: (k: string) => k, currentLanguage: signal('en') } },
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
   });
 
@@ -110,7 +118,13 @@ describe('SwissIntegrityPanelComponent', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: I18nService, useValue: { translate: (k: string) => k, instant: (k: string) => k, currentLanguage: signal('en') } },
+      ],
+    });
     http = TestBed.inject(HttpTestingController);
   });
 

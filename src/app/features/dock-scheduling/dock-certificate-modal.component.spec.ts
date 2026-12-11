@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ANIMATION_MODULE_TYPE } from '@angular/core';
 import { TranslateService } from '@core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DockCertificateModalComponent } from './dock-certificate-modal.component';
@@ -23,7 +23,7 @@ describe('DockCertificateModalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DockCertificateModalComponent],
-      providers: [provideNoopAnimations(), { provide: TranslateService, useValue: translateSpy() }],
+      providers: [{ provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' }, { provide: TranslateService, useValue: translateSpy() }],
     }).compileComponents();
     fixture = TestBed.createComponent(DockCertificateModalComponent);
     await settle();

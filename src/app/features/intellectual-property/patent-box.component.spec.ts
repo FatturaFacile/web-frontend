@@ -14,7 +14,6 @@ import {
   wrap,
 } from './intellectual-property.testing';
 import { PatentBoxComponent } from './patent-box.component';
-import { PATENT_BOX_DEBOUNCE_MS } from './patent-box.store';
 
 describe('PatentBoxComponent', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
@@ -73,10 +72,8 @@ describe('PatentBoxComponent', () => {
   }
 
   async function compute(fixture: Awaited<ReturnType<typeof render>>) {
-    vi.useFakeTimers();
     fixture.componentInstance.store.setScope({ familyId: 'fam-1' });
-    await vi.advanceTimersByTimeAsync(PATENT_BOX_DEBOUNCE_MS);
-    vi.useRealTimers();
+    await fixture.componentInstance.store.compute();
     await fixture.whenStable();
     fixture.detectChanges();
   }

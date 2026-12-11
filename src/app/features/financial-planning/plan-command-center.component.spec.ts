@@ -17,8 +17,8 @@ class HostComponent {
 
 describe('PlanCommandCenterComponent', () => {
   async function render(readonly = false) {
-    const { api, store } = await setupFinancialPlanning();
     TestBed.overrideComponent(PlanCommandCenterComponent, { remove: { imports: [PlanWizardComponent] }, add: { imports: [WizardStubComponent] } });
+    const { api, store } = await setupFinancialPlanning();
     const fixture = TestBed.createComponent(HostComponent);
     fixture.componentRef.setInput('readonly', readonly);
     fixture.detectChanges();

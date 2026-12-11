@@ -93,6 +93,7 @@ describe('DocumentPreviewDrawerComponent', () => {
 
   it('shows the text the OCR read from that version and no other', async () => {
     await render();
+    (globalThis.document.body.querySelectorAll('.ant-tabs-tab')[1] as HTMLElement)?.click();
 
     const text = globalThis.document.body.querySelector('[data-test="ocr-text"]')?.textContent;
 
@@ -110,6 +111,7 @@ describe('DocumentPreviewDrawerComponent', () => {
 
   it('shows the details of the version, its signature and the audit trail', async () => {
     await render();
+    (globalThis.document.body.querySelectorAll('.ant-tabs-tab')[2] as HTMLElement)?.click();
     const text = globalThis.document.body.textContent ?? '';
 
     expect(text).toContain('receipt.png');

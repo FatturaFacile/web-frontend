@@ -121,6 +121,7 @@ describe('LeasingStore', () => {
       of(envelope({ installment: installment(1), maxicanone: null })),
     );
     api.payLeasingInstallment.mockReturnValue(of(envelope(installment(1))));
+    api.generateLeasingSchedule.mockReturnValue(of(envelope([installment(1), installment(2)])));
 
     expect((await store.post(lease.id, 1)).ok).toBe(true);
     expect(api.postLeasingInstallment).toHaveBeenCalledWith(lease.id, { installment_number: 1 });

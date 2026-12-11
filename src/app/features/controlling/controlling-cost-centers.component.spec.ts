@@ -14,8 +14,8 @@ interface Node {
   name: string;
   center_type: string;
   children: Node[];
-  own: { net_result: string };
-  rollup: { net_result: string };
+  own: { revenue: string; direct_costs: string; allocations_in: string; allocations_out: string; net_result: string };
+  rollup: { revenue: string; direct_costs: string; allocations_in: string; allocations_out: string; net_result: string };
 }
 
 interface Internals {
@@ -37,14 +37,29 @@ interface Internals {
   reverse: (runId: string) => void;
 }
 
+const ownAmounts: Record<string, string> = { prod: '100', sales: '200', hq: '300' };
+const rollupAmounts: Record<string, string> = { prod: '1100', sales: '1200', hq: '1300' };
+
 const node = (id: string, children: Node[] = []): Node => ({
   id,
   code: id.toUpperCase(),
   name: `Centre ${id}`,
   center_type: 'cost',
   children,
-  own: { net_result: `own-${id}` },
-  rollup: { net_result: `rollup-${id}` },
+  own: {
+    revenue: '0',
+    direct_costs: '0',
+    allocations_in: '0',
+    allocations_out: '0',
+    net_result: ownAmounts[id] ?? '10',
+  },
+  rollup: {
+    revenue: '0',
+    direct_costs: '0',
+    allocations_in: '0',
+    allocations_out: '0',
+    net_result: rollupAmounts[id] ?? '110',
+  },
 });
 
 describe('ControllingCostCentersComponent', () => {
@@ -124,9 +139,9 @@ describe('ControllingCostCentersComponent', () => {
     const sales = rows.find((row) => row.node.id === 'sales')!;
     const hq = rows.find((row) => row.node.id === 'hq')!;
 
-    expect(component.figures(prod).net_result).toBe('rollup-prod');
-    expect(component.figures(sales).net_result).toBe('own-sales');
-    expect(component.figures(hq).net_result).toBe('own-hq');
+    expect(component.figures(prod).net_result).toBe('1100');
+    expect(component.figures(sales).net_result).toBe('200');
+    expect(component.figures(hq).net_result).toBe('300');
   });
 
   it('names cost centers and jobs by code and shortens an unknown id', () => {

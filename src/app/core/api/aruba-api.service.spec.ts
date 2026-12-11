@@ -63,7 +63,7 @@ describe('ArubaApiService', () => {
 
     const request = httpTesting.expectOne((req) => req.url === url);
     expect(request.request.method).toBe(method);
-    request.flush({});
+    request.flush(request.request.responseType === 'blob' ? new Blob(['']) : {});
   });
 
   it('saves the configuration with PUT', () => {
@@ -72,7 +72,7 @@ describe('ArubaApiService', () => {
     const request = httpTesting.expectOne(settings);
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toMatchObject({ environment: 'demo' });
-    request.flush({});
+    request.flush(request.request.responseType === 'blob' ? new Blob(['']) : {});
   });
 
   it('sends an invoice through Aruba, optionally queued', () => {
@@ -81,7 +81,7 @@ describe('ArubaApiService', () => {
     const request = httpTesting.expectOne(`${base}/invoices/inv-1/send`);
     expect(request.request.method).toBe('POST');
     expect(JSON.stringify(request.request.body)).toContain('queue');
-    request.flush({});
+    request.flush(request.request.responseType === 'blob' ? new Blob(['']) : {});
   });
 
   it('sends the buyer outcome of a received invoice', () => {
@@ -90,6 +90,6 @@ describe('ArubaApiService', () => {
     const request = httpTesting.expectOne(`${base}/invoices-in/i1/esito`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toMatchObject({ esito: 'EC02' });
-    request.flush({});
+    request.flush(request.request.responseType === 'blob' ? new Blob(['']) : {});
   });
 });

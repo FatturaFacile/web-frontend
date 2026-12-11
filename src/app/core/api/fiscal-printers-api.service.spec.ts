@@ -124,7 +124,11 @@ describe('FiscalPrintersApiService', () => {
     const request = httpTesting.expectOne((candidate) => candidate.url === `${base}/${path}`);
 
     expect(request.request.method).toBe(method);
-    request.flush({ success: true, message: 'ok', data: {} });
+    request.flush(
+      request.request.responseType === 'blob'
+        ? new Blob([''])
+        : { success: true, message: 'ok', data: {} },
+    );
   });
 
   it('sends the list filters as query parameters and skips the empty ones', () => {

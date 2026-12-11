@@ -39,6 +39,6 @@ describe('WMS screens', () => {
   });
 
   it('lazy routes cover the dashboard, the pages and the enterprise area', () => {
-    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'docks', 'vlm', 'picking', 'enterprise', 'inventory-optimization', 'packing', 'mobile-scanner', 'scanning-console']);
+    expect(WMS_ROUTES.map((route) => route.path)).toEqual(['', 'tasks', 'slotting', 'cross-dock', 'cross-dock-adr', 'docks', 'vlm', 'picking', 'enterprise', 'inventory-optimization', 'packing', 'mobile-scanner', 'scanning-console']);
   });
 });

@@ -136,6 +136,9 @@ export function pointsForCents(cents: number, pointValue: string): number {
  * it, then the next round hundred when no banknote does.
  */
 export function quickCashSuggestions(dueCents: number, denominations: readonly string[]): number[] {
+  if (dueCents <= 0) {
+    return [];
+  }
   const notes = denominations
     .map((value) => toCents(value))
     .filter((cents) => cents >= 500)

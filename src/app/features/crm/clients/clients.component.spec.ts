@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
@@ -52,6 +53,7 @@ describe('ClientsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ClientsComponent],
       providers: [
+        provideRouter([]),
         provideNzIcons(icons),
         ClientFacade,
         { provide: ClientApiService, useValue: mockClientApi },

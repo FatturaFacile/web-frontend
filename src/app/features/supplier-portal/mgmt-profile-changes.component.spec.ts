@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createArea, MGMT_BASE, textOf, verifyHttp } from '../supplier-portal-area/supplier-area.testing';
+import { createArea, MGMT_BASE, textOf, verifyHttp } from './supplier-portal.testing';
 import { MgmtProfileChangesComponent } from './mgmt-profile-changes.component';
 
 const CHANGE = { id: 'c1', supplier_id: 's1', status: 'pending' as const, current_values: { phone: null }, requested_values: { phone: '+39 02 1' }, reason: 'New office', decided_at: null, decision_note: null, created_at: null };
