@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 
 const shards = Number.parseInt(process.env.VITEST_SHARDS ?? '4', 10);
 const maxWorkers = process.env.VITEST_MAX_WORKERS ?? '1';
+// Heap of the Vitest main process (it holds the Vite/Angular transform graph); workers take theirs from NODE_OPTIONS
+const mainHeapMb = process.env.VITEST_MAIN_HEAP_MB ?? '4096';
 // CI runs one shard per matrix job (--shard-only=N) and a final job that only merges the reports (--merge-only):
 // with no flag the script runs every shard in sequence and merges them, as before.
 const args = process.argv.slice(2);
@@ -41,7 +43,7 @@ for (const i of shardsToRun) {
   const result = spawnSync(
     process.execPath,
     [
-      '--max-old-space-size=4096',
+      `--max-old-space-size=${mainHeapMb}`,
       vitestEntry,
       'run',
       `--shard=${i}/${shards}`,

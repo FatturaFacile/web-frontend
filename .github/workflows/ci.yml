@@ -50,7 +50,10 @@ jobs:
         shard: [ 1, 2, 3, 4, 5, 6 ]
     env:
       VITEST_SHARDS: '6'
-      VITEST_MAX_WORKERS: '3'
+      # Memory budget on a 16 GB runner: 8 GB for the Vitest main process, 3 GB for each of the 2 workers
+      VITEST_MAX_WORKERS: '2'
+      VITEST_MAIN_HEAP_MB: '8192'
+      NODE_OPTIONS: --max-old-space-size=3072
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
