@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { createArea, MGMT_BASE, textOf, verifyHttp } from '../supplier-portal-area/supplier-area.testing';
+import { createArea, MGMT_BASE, textOf, verifyHttp } from './supplier-portal.testing';
 import { MgmtMagicLinksComponent } from './mgmt-magic-links.component';
 
 const LINK = { id: 'm1', supplier_id: 's1', purpose: 'rfq', subject_type: 'rfq', subject_id: 'r1', sent_to: 'a@acme.it', expires_at: '2027-03-01T10:00:00Z', redeemed_at: null, revoked_at: null, is_usable: true, created_at: null };

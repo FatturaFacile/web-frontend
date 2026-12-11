@@ -86,7 +86,7 @@ describe('EmployeeDetailComponent tabs', () => {
     const el = fixture.nativeElement as HTMLElement;
     const titles = [...el.querySelectorAll('.ant-tabs-tab')].map((tab) => tab.textContent?.trim());
 
-    expect(titles).toEqual(['HCM360.TAB_PROFILE', 'HCM360.TAB_CONTRACTS', 'HCM360.TAB_ATTENDANCE', 'HCM360.TAB_SAFETY', 'HCM360.TAB_DOCUMENTS']);
+    expect(titles).toEqual(['HCM360.TAB_PROFILE', 'HCM360.TAB_CONTRACTS', 'HCM360.TAB_ATTENDANCE', 'HCM360.TAB_SAFETY', 'HCM360.TAB_DOCUMENTS', 'dmsDossier.tab']);
     expect(el.textContent).toContain('EMP-1');
     expect(el.querySelector('[data-testid="period-status-tag"]')?.textContent).toContain('HCM_MD.STATUS_SUSPENDED');
   });

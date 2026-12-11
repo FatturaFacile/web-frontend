@@ -274,7 +274,7 @@ export const SandboxDemoStore = signalStore(
       },
 
       /** Provisions the demo of a blueprint, waits for it, opens the session and enters the app. */
-      async launch(blueprintCode: string, personaCode?: string): Promise<void> {
+      async startLaunch(blueprintCode: string, personaCode?: string): Promise<void> {
         stopPolling();
         const seq = ++launchSeq;
         accessToken = null;
@@ -355,7 +355,7 @@ export const SandboxDemoStore = signalStore(
       async retryLaunch(personaCode?: string): Promise<void> {
         const code = store.launch().blueprintCode;
         if (code) {
-          await this.launch(code, personaCode);
+          await this.startLaunch(code, personaCode);
         }
       },
 

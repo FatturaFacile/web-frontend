@@ -82,12 +82,17 @@ export const UnpaidsStore = signalStore(
     return {
       load,
       async init(): Promise<void> {
+        let dictError: string | null = null;
         try {
           patchState(store, { dictionary: (await firstValueFrom(api.getDictionary())).data });
         } catch (error) {
-          patchState(store, { error: (await failureOf(error)).errorKey });
+          dictError = (await failureOf(error)).errorKey;
+          patchState(store, { error: dictError });
         }
         await load();
+        if (dictError !== null && store.error() === null) {
+          patchState(store, { error: dictError });
+        }
       },
       async setFilters(change: Partial<CrUnpaidFilters>): Promise<void> {
         patchState(store, { filters: { ...store.filters(), page: 1, ...change } });

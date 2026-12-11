@@ -196,6 +196,7 @@ describe('ExplorerPageComponent', () => {
   it('searches with the correlation id typed by the user', async () => {
     const store = fakeStore();
     const fixture = create(store);
+    await fixture.whenStable();
     const input = fixture.nativeElement.querySelector('[data-test="correlation"]') as HTMLInputElement;
 
     input.value = 'corr-id-0000001';
@@ -265,11 +266,21 @@ describe('AlertingPageComponent', () => {
   it('loads everything and lists incidents, rules, runbooks and maintenance', () => {
     const store = fakeStore();
     const fixture = create(store);
+    const tabs = fixture.nativeElement.querySelectorAll('.ant-tabs-tab') as NodeListOf<HTMLElement>;
 
     expect(store.loadAll).toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('[data-test="incident-incident-1"]')).not.toBeNull();
+
+    tabs[1]?.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-test="rule-rule-1"]')).not.toBeNull();
+
+    tabs[2]?.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-test="runbook-runbook-1"]')).not.toBeNull();
+
+    tabs[3]?.click();
+    fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-test="maintenance-maintenance-1"]')).not.toBeNull();
   });
 
@@ -300,6 +311,8 @@ describe('AlertingPageComponent', () => {
   it('deletes a rule from the list', () => {
     const store = fakeStore();
     const fixture = create(store);
+    (fixture.nativeElement.querySelectorAll('.ant-tabs-tab')[1] as HTMLElement)?.click();
+    fixture.detectChanges();
 
     (fixture.nativeElement.querySelector('[data-test="rule-rule-1"] [data-test="delete-rule"]') as HTMLButtonElement).click();
 

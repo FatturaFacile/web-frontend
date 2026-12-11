@@ -51,7 +51,8 @@ import { ConsignmentValuationStore } from './consignment-stock.stores';
 
     <nz-spin [nzSpinning]="store.loading()">
       @if (store.valuation(); as valuation) {
-        <div class="kpi-grid two" data-test="valuation-split">
+        @if (valuation.balance_sheet) {
+          <div class="kpi-grid two" data-test="valuation-split">
           <nz-card nzSize="small" data-test="balance-sheet">
             <nz-statistic
               [nzTitle]="'CONSIGNMENT.UI.balance_sheet_value' | translate"
@@ -119,6 +120,7 @@ import { ConsignmentValuationStore } from './consignment-stock.stores';
         </nz-table>
 
         <p class="hint" data-test="legal-note">{{ valuation.legal_basis_note_key | translate }}</p>
+        }
       }
     </nz-spin>
   `,

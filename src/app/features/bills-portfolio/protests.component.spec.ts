@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nService, TranslateService } from '@core';
+import { I18nService } from '@core';
 import { icons } from '../../icons-provider';
 import { BP_OK } from './bills-portfolio.util';
 import { ProtestsComponent } from './protests.component';
@@ -62,8 +62,7 @@ describe('ProtestsComponent', () => {
     recharge: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn() };
-  const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('en') };
-  const translate = { instant: vi.fn((key: string) => key) };
+  const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const protestable = { id: 'e1', protocol_number: 'P-1', effect_number: 'E-1', amount: '100.00', currency: 'EUR', allowed_transitions: ['PROTESTATO'] };
   const recallable = { id: 'e2', protocol_number: 'P-2', effect_number: 'E-2', amount: '50.00', currency: 'EUR', allowed_transitions: ['RICHIAMATO', 'INSOLUTO'] };
   const dossier = { id: 'd1', case_number: 'C-1', kind: 'INSOLUTO', recovery_status: 'IN_RECUPERO', notes: 'called', nominal_amount: '100.00', bank_fees_amount: '5.00', protest_fees_amount: '0.00', default_interest_amount: '0.00', total_recharged_amount: '5.00', event_date: '2027-03-01', credit_block_applied: false };
@@ -93,7 +92,6 @@ describe('ProtestsComponent', () => {
         provideNzIcons(icons),
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: i18n },
-        { provide: TranslateService, useValue: translate },
       ],
     })
       .overrideComponent(ProtestsComponent, { set: { providers: [{ provide: ProtestsStore, useValue: store }] } })

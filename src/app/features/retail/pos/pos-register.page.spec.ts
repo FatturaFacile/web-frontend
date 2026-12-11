@@ -107,7 +107,7 @@ describe('PosRegisterComponent', () => {
     component.addProduct(item);
     component.pay([{ method: 'cash', amount: 20 }]);
 
-    const payload = api.createTicket.mock.calls[0][0] as unknown as { client_uuid: string; payments: unknown[] };
+    const payload = (api.createTicket.mock.calls[0] as unknown as [{ client_uuid: string; payments: unknown[] }])[0];
     expect(payload.client_uuid).toMatch(/^[0-9a-f-]{36}$/);
     expect(component.receipt()?.number).toBe('R-1');
     expect(component.receipt()?.changeDue).toBe(7.8);

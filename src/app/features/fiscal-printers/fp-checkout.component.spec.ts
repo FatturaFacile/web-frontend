@@ -178,8 +178,8 @@ describe('FiscalCheckoutComponent', () => {
   });
 
   it('polls the terminal every two seconds until the payment is final', async () => {
-    vi.useFakeTimers();
     const component = await render([swissDevice()], '22.20', '10.00');
+    vi.useFakeTimers();
     api['getTerminalTransaction']
       .mockReturnValueOnce(wrap(transaction({ status: 'AwaitingCustomer' })))
       .mockReturnValueOnce(wrap(transaction({ status: 'Declined', is_final: true })));
@@ -196,6 +196,7 @@ describe('FiscalCheckoutComponent', () => {
 
     vi.advanceTimersByTime(10000);
     expect(api['getTerminalTransaction']).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
   });
 
   it('cancels a pending terminal payment', async () => {

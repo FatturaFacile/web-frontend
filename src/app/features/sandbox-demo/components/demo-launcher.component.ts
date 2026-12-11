@@ -192,7 +192,7 @@ export class DemoLauncherComponent implements OnDestroy {
   }
 
   protected launch(blueprint: DemoBlueprint): void {
-    void this.demo.launch(blueprint.code, blueprint.personas[0]?.code);
+    void this.demo.startLaunch(blueprint.code, blueprint.personas[0]?.code);
   }
 
   protected retry(): void {

@@ -226,6 +226,8 @@ describe('SalesOrdersComponent', () => {
   const mockAuthStore = {
     activeJurisdiction: vi.fn().mockReturnValue('IT'),
     activeCurrency: vi.fn().mockReturnValue('EUR'),
+    activeRoles: signal([]),
+    userPermissions: signal([]),
   };
 
   beforeEach(async () => {

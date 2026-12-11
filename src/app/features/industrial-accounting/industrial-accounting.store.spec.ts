@@ -88,6 +88,7 @@ describe('IndustrialAccountingStore', () => {
   });
 
   it('closes the period and marks the run as closed', async () => {
+    api['getMatrix'].mockReturnValueOnce(of({ data: matrixOf(run({ status: 'CLOSED' })) }));
     const s = store();
 
     expect(await s.closePeriod()).toBe(true);

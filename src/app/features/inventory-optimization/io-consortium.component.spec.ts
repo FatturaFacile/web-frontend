@@ -1,6 +1,5 @@
-import { signal } from '@angular/core';
+import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nService } from '@core';
 import { IoConsortiumComponent } from './io-consortium.component';
@@ -95,7 +94,7 @@ describe('consortium components', () => {
     store = fakeStore();
     TestBed.configureTestingModule({
       providers: [
-        provideNoopAnimations(),
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: ConsortiumStore, useValue: store },
         { provide: InventoryOptimizationStore, useValue: { warehouseId: signal('w-1') } },
         {

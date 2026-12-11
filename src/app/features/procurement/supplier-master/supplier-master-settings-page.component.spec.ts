@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SupplierMasterApiService } from '@data-access/procurement/supplier-master-api.service';
 import { RatingSettings } from '@domain/procurement/supplier-master.models';
@@ -64,6 +65,7 @@ describe('SupplierMasterSettingsPageComponent', () => {
     TestBed.configureTestingModule({
       imports: [SupplierMasterSettingsPageComponent],
       providers: [
+        provideRouter([]),
         provideNzIcons(icons),
         provideNzI18n(en_US),
         { provide: SupplierMasterApiService, useValue: api },

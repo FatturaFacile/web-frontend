@@ -104,7 +104,7 @@ describe('PoliciesComponent', () => {
     await render([policy('1'), policy('2', { status: 'EXPIRED', insurer_name: 'Zurich' })]);
 
     expect(api.listPolicies).toHaveBeenCalledWith({ page: 1, per_page: 20 });
-    const rows = root().querySelectorAll('tbody tr');
+    const rows = root().querySelectorAll('tbody tr:not(.ant-table-measure-row)');
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('POL-1');
     expect(rows[0].textContent).toContain('Helvetia');

@@ -97,7 +97,7 @@ describe('SandboxDemoStore', () => {
       of({ user: { id: 'u' }, active_tenant: { id: 't1', name: 'n', country: 'CH', role: 'owner' }, sandbox: status() }),
     );
     const store = TestBed.inject(SandboxDemoStore);
-    await store.launch('ch-ticino-precision', 'CEO');
+    await store.startLaunch('ch-ticino-precision', 'CEO');
 
     expect(api.getEnvironment).toHaveBeenCalledWith('e1', 'tok', 'it');
     expect(api.startSession).toHaveBeenCalledWith('e1', 'tok', 'CEO');
@@ -112,7 +112,7 @@ describe('SandboxDemoStore', () => {
     api.createEnvironment.mockReturnValue(of({ ...status({ status: 'provisioning' }), access_token: 'tok' }));
     api.getEnvironment.mockReturnValue(of(status({ status: 'failed', failure_reason: 'boom' })));
     const store = TestBed.inject(SandboxDemoStore);
-    await store.launch('holding-ch-it');
+    await store.startLaunch('holding-ch-it');
     expect(store.launch().phase).toBe('failed');
     expect(store.launch().error).toBe('boom');
     expect(api.startSession).not.toHaveBeenCalled();

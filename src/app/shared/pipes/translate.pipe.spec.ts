@@ -26,7 +26,7 @@ describe('TranslatePipe', () => {
     http
       .match((req) => req.url.includes('/i18n/bundles/'))
       .forEach((req) => {
-        const language = req.request.params.get('locale') ?? 'en';
+        const language = req.request.url.split('/').pop()?.split('?')[0] ?? 'en';
         req.flush({ data: { locale: language, version_hash: `hash-${language}`, entries: API_DICTIONARIES[language] ?? {} } });
       });
 

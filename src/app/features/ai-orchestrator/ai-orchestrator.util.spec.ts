@@ -214,6 +214,7 @@ describe('draftIssues', () => {
     const draft = {
       ...newDraft('ChatCopilot'),
       primary_provider: 'OpenAi' as const,
+      endpoint_base_url: '',
       api_key: 'k',
       fallback_provider: 'GoogleGemini' as const,
       fallback_model_identifier: 'g',

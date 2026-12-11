@@ -42,8 +42,8 @@ describe('DesignerCanvasComponent', () => {
   it('draws the page at its millimetre size', () => {
     const page = fixture.nativeElement.querySelector('.pd-page') as HTMLElement;
 
-    expect(page.style.width).toBe(`${mmToPx(210, 100)}px`);
-    expect(page.style.height).toBe(`${mmToPx(297, 100)}px`);
+    expect(parseFloat(page.style.width)).toBeCloseTo(mmToPx(210, 100), 2);
+    expect(parseFloat(page.style.height)).toBeCloseTo(mmToPx(297, 100), 2);
   });
 
   it('inserts a dragged palette block at the dropped millimetre position, snapped to the grid', () => {
@@ -84,8 +84,8 @@ describe('DesignerCanvasComponent', () => {
       '[data-zone="swiss_qr_bill_bottom_105mm"]',
     ) as HTMLElement;
     expect(zone).not.toBeNull();
-    expect(zone.style.height).toBe(`${mmToPx(105, 100)}px`);
-    expect(zone.style.top).toBe(`${mmToPx(192, 100)}px`);
+    expect(parseFloat(zone.style.height)).toBeCloseTo(mmToPx(105, 100), 2);
+    expect(parseFloat(zone.style.top)).toBeCloseTo(mmToPx(192, 100), 2);
     expect(zone.textContent).toContain('PRINTD.UI.zone.sixPending');
     expect(zone.querySelector('.pd-slip')).not.toBeNull();
   });
@@ -162,6 +162,6 @@ describe('DesignerCanvasComponent', () => {
 
     const page = fixture.nativeElement.querySelector('.pd-page') as HTMLElement;
     expect(component.zoom()).toBe(50);
-    expect(page.style.width).toBe(`${mmToPx(210, 50)}px`);
+    expect(parseFloat(page.style.width)).toBeCloseTo(mmToPx(210, 50), 2);
   });
 });

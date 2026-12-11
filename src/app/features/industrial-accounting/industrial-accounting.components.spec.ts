@@ -142,7 +142,11 @@ describe('industrial accounting pages', () => {
     };
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'bab', component: IaBabMatrixComponent },
+          { path: 'variances', component: IaVariancesComponent },
+          { path: 'abc', component: IaAbcCostingComponent },
+        ]),
         IndustrialAccountingStore,
         { provide: IndustrialAccountingApiService, useValue: api },
         { provide: NzMessageService, useValue: messageSpy },
@@ -160,7 +164,7 @@ describe('industrial accounting pages', () => {
 
   it('shows the BAB sheet with a column per cost center and the outflows of the service center negative', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', IaBabMatrixComponent);
+    await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -176,7 +180,7 @@ describe('industrial accounting pages', () => {
 
   it('simulates a BAB run from the toolbar', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', IaBabMatrixComponent);
+    await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -192,7 +196,7 @@ describe('industrial accounting pages', () => {
   it('hides the simulate and close actions from a read-only user', async () => {
     canWrite = false;
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', IaBabMatrixComponent);
+    await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -204,7 +208,7 @@ describe('industrial accounting pages', () => {
 
   it('shows the three variances as KPI cards and one table row per production center', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', IaVariancesComponent);
+    await harness.navigateByUrl('/variances', IaVariancesComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -218,7 +222,7 @@ describe('industrial accounting pages', () => {
 
   it('computes the ABC cost of a batch and flags the margin eroding one', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/', IaAbcCostingComponent);
+    await harness.navigateByUrl('/abc', IaAbcCostingComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
 

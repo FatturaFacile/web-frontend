@@ -284,8 +284,9 @@ describe('EamAssetFormComponent', () => {
       [EamAssetsStore],
     );
     const store = view.fixture.debugElement.injector.get(EamAssetsStore);
-    await store.loadTree();
+    const loading = store.loadTree();
     await view.settle();
+    await loading;
     const form = formOf(view.fixture.componentInstance);
 
     expect((view.query('asset-save') as HTMLButtonElement).disabled).toBe(true);

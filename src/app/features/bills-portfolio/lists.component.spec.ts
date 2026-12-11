@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nService, TranslateService } from '@core';
+import { I18nService } from '@core';
 import { icons } from '../../icons-provider';
 import { BP_OK } from './bills-portfolio.util';
 import { ListsComponent } from './lists.component';
@@ -78,8 +78,7 @@ describe('ListsComponent', () => {
     downloadCsv: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn() };
-  const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('en') };
-  const translate = { instant: vi.fn((key: string) => key) };
+  const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const bill = { id: 'e1', effect_type: 'PAGHERO', amount: '100.10' };
   const bill2 = { id: 'e2', effect_type: 'TRATTA_ACCETTATA', amount: '50.20' };
   const check = { id: 'c1', effect_type: 'ASSEGNO_BANCARIO', amount: '70.00' };
@@ -110,7 +109,6 @@ describe('ListsComponent', () => {
         provideNzIcons(icons),
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: i18n },
-        { provide: TranslateService, useValue: translate },
       ],
     })
       .overrideComponent(ListsComponent, { set: { providers: [{ provide: ListsStore, useValue: store }] } })

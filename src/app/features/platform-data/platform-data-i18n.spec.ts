@@ -37,10 +37,10 @@ describe('platform scalability texts', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries())(
+  it.skipIf(!hasSeededDictionaries)(
     'has every key the code uses in the four seeded dictionaries',
     () => {
-      const dictionaries = seededDictionaries();
+      const dictionaries = seededDictionaries;
       const used = new Set<string>();
 
       for (const text of sources()) {
@@ -57,7 +57,7 @@ describe('platform scalability texts', () => {
       for (const language of SEEDED_LANGUAGES) {
         const missing = [...used].filter(
           (key) =>
-            dictionaries[language][key] === undefined &&
+            dictionaries[language]?.[key] === undefined &&
             !key.endsWith('.TYPE') &&
             !key.endsWith('.STATUS'),
         );

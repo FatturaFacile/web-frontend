@@ -341,7 +341,7 @@ export class ControllingMarginsComponent {
       item('direct_cogs', t.direct_cogs, 'direct_cogs', false, true),
       item('allocated_overheads', t.allocated_overheads, 'allocated_overheads', false, true),
       item('gross_margin', t.gross_margin, 'gross_margin'),
-      item('gross_margin_percent', t.gross_margin_percent, null, true),
+      item('gross_margin_percent', t.gross_margin_percent, 'gross_margin_percent', true),
       item('commercial_margin', t.commercial_margin, 'commercial_margin'),
       item('full_industrial_margin', t.full_industrial_margin, 'full_industrial_margin'),
       item('credit_note_incidence', t.credit_note_incidence_percent, null, true),

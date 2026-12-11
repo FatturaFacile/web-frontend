@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nService, TranslateService } from '@core';
+import { I18nService } from '@core';
 import { icons } from '../../icons-provider';
 import { BP_OK, actionsFor } from './bills-portfolio.util';
 import { EffectDetailDrawerComponent } from './effect-detail-drawer.component';
@@ -81,8 +81,7 @@ describe('PortfolioComponent', () => {
     printForm: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn() };
-  const i18n = { translate: vi.fn((key: string) => key), currentLanguage: signal('en') };
-  const translate = { instant: vi.fn((key: string) => key) };
+  const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const bucket = (count: number, amount: string) => ({ count, amount });
   const dashboard = {
     in_vault: bucket(3, '300.00'),
@@ -134,12 +133,13 @@ describe('PortfolioComponent', () => {
         provideNzIcons(icons),
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: i18n },
-        { provide: TranslateService, useValue: translate },
       ],
     })
       .overrideComponent(PortfolioComponent, {
         remove: { imports: [EffectDetailDrawerComponent, EffectFormDrawerComponent, EndorseModalComponent, RenewModalComponent, SettleModalComponent] },
         add: { imports: [DetailStubComponent, FormStubComponent, EndorseStubComponent, RenewStubComponent, SettleStubComponent] },
+      })
+      .overrideComponent(PortfolioComponent, {
         set: { providers: [{ provide: PortfolioStore, useValue: store }] },
       })
       .compileComponents();

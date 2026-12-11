@@ -1,6 +1,5 @@
-import { signal } from '@angular/core';
+import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   I18nService,
@@ -88,7 +87,7 @@ describe('IoCapitalComponent', () => {
     await TestBed.configureTestingModule({
       imports: [IoCapitalComponent],
       providers: [
-        provideNoopAnimations(),
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: InventoryOptimizationStore, useValue: store },
         {
           provide: I18nService,

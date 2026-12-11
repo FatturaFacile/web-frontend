@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ANIMATION_MODULE_TYPE } from '@angular/core';
 import {
   AdrSdsDelivery,
   DangerousGoodsApiService,
@@ -81,7 +81,7 @@ describe('AdrLedgerComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AdrLedgerComponent],
       providers: [
-        provideNoopAnimations(),
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: DangerousGoodsApiService, useValue: api },
         { provide: ProductCatalogApiService, useValue: { listProducts: () => of({ data: [] }) } },
         { provide: I18nService, useValue: i18nSpy() },

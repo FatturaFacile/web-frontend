@@ -259,7 +259,7 @@ describe('MarketplaceCatalogComponent', () => {
     await click('[data-test="confirm"]');
 
     expect(query('[data-test="review"]')).not.toBeNull();
-    expect(text('[data-test="error"]')).toContain('PLUGINS.ERR.package_signature_invalid');
+    expect(text('[data-test="error"]')).toContain('The signature is not valid.');
     expect(toast.show).not.toHaveBeenCalled();
   });
 
@@ -299,7 +299,7 @@ describe('MarketplaceCatalogComponent', () => {
     await setup(problem('plugin_not_found', 'Nothing here.'));
 
     expect(text('[data-test="load-error"]')).toContain('PLUGINS.CAT.load_error');
-    expect(text('[data-test="load-error"]')).toContain('PLUGINS.ERR.plugin_not_found');
+    expect(text('[data-test="load-error"]')).toContain('Nothing here.');
     expect(query('[data-test="empty"]')).toBeNull();
   });
 });

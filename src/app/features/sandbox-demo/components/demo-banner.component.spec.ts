@@ -1,6 +1,5 @@
-import { signal } from '@angular/core';
+import { ANIMATION_MODULE_TYPE, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthStore } from '@core/auth/auth.store';
@@ -35,8 +34,9 @@ describe('DemoBannerComponent', () => {
     current.set(null);
     collapsed.set(false);
     TestBed.configureTestingModule({
-      imports: [DemoBannerComponent, NoopAnimationsModule],
+      imports: [DemoBannerComponent],
       providers: [
+        { provide: ANIMATION_MODULE_TYPE, useValue: 'NoopAnimations' },
         { provide: SandboxDemoStore, useValue: demo },
         { provide: AuthStore, useValue: { isAuthenticated: signal(true), activeTenantId: signal('t1') } },
         { provide: I18nService, useValue: { currentLanguage: signal('it') } },
