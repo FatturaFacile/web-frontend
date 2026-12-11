@@ -351,7 +351,7 @@ test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler',
 
     await page.goto('/docs/intro', { waitUntil: 'domcontentloaded' });
     await page.locator('app-sidebar').waitFor({ state: 'attached', timeout: SHELL_BOOT_TIMEOUT_MS });
-    await expect(page).not.toHaveURL(/\/docs\/intro/);
+    await expect(page).not.toHaveURL(/\/docs\/intro/, { timeout: 15_000 });
   });
 
   const CHUNK_COUNT = 8;

@@ -114,12 +114,19 @@ export class AccessAuditComponent implements OnInit {
   }
 
   protected filter(type: AccessAuditType | null): void {
-    this.type.set(type ?? null);
+    const next = type ?? null;
+    if (next === this.type()) {
+      return;
+    }
+    this.type.set(next);
     this.page.set(1);
     this.load();
   }
 
   protected goTo(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
     this.page.set(page);
     this.load();
   }
@@ -134,8 +141,9 @@ export class AccessAuditComponent implements OnInit {
     this.loading.set(true);
     this.api.getAudit({ type: this.type(), per_page: PAGE_SIZE, page: this.page() }).subscribe({
       next: (res) => {
-        this.events.set(res.data);
-        this.total.set(res.meta?.total ?? res.data.length);
+        const items = Array.isArray(res.data) ? res.data : [];
+        this.events.set(items);
+        this.total.set(res.meta?.total ?? items.length);
         this.loading.set(false);
       },
       error: (err: unknown) => {
