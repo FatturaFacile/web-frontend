@@ -334,6 +334,7 @@ jobs:
   notify:
     needs:
       - lint
+      - unit
       - validate
       - build
       - e2e
@@ -361,6 +362,8 @@ jobs:
             📌 Event: ${{ github.event_name }}
             🔗 Commit: ${{ github.sha }}
             📊 Jobs Overview:
+            • Lint: ${{ needs.lint.result }}
+            • Unit: ${{ needs.unit.result }}
             • Validate: ${{ needs.validate.result }}
             • Build: ${{ needs.build.result }}
             • E2E: ${{ needs.e2e.result }}

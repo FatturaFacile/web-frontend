@@ -1,3 +1,4 @@
+import '@angular/compiler';
 import '@angular/localize/init';
 import { ANIMATION_MODULE_TYPE, NgModule } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
