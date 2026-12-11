@@ -19,6 +19,12 @@ const route = {
     'X-Forwarded-Host': 'localhost:4200',
     'X-Forwarded-Proto': 'https',
   },
+  on: {
+    proxyRes(proxyRes) {
+      // HTTP/2 (RFC 7540 8.1.2.4) has no status reason phrase; clearing it avoids Node's UnsupportedWarning.
+      delete proxyRes.statusMessage;
+    },
+  },
 };
 
 export default {

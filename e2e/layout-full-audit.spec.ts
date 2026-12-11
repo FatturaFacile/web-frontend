@@ -271,17 +271,27 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
 }
 
 async function navigateInSpa(page: Page, targetRoute: string): Promise<void> {
-  const hasSidebar = await page.locator('app-sidebar').count();
-  if (hasSidebar === 0) {
+  const navigatedInPlace = await page.evaluate((url) => {
+    if (!document.querySelector('app-sidebar')) {
+      return false;
+    }
+    window.history.pushState({}, '', url);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    return true;
+  }, targetRoute);
+
+  if (!navigatedInPlace) {
     await page.goto(targetRoute, { waitUntil: 'domcontentloaded' });
     await page.locator('app-sidebar').waitFor({ state: 'attached', timeout: SHELL_BOOT_TIMEOUT_MS });
-  } else {
-    await page.evaluate((url) => {
-      window.history.pushState({}, '', url);
-      window.dispatchEvent(new PopStateEvent('popstate'));
-    }, targetRoute);
   }
-  await page.waitForTimeout(120);
+
+  // Wait two animation frames so Angular change detection and layout settle without a fixed 120ms sleep per route.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
 }
 
 async function auditCurrentPage(page: Page, route: string, viewportName: string): Promise<RouteAuditResult> {

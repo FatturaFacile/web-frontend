@@ -11,12 +11,18 @@ const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
   const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 
-  const apiMatch = urlStr.match(/\/api\/(?:v\d+\/)?translations\/([a-z]{2})/i);
+  const apiMatch = urlStr.match(/\/api\/(?:v\d+\/)?(?:translations|i18n\/bundles)\/([a-z]{2})/i);
   if (apiMatch) {
-    return new Response(JSON.stringify({ locale: apiMatch[1], translations: {} }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        data: { locale: apiMatch[1], version_hash: 'test', entries: { __test__: '1' } },
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    );
   }
 
   if (originalFetch) {

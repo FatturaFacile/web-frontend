@@ -51,6 +51,7 @@ describe('eBill issuers', () => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        EbillIssuersStore,
         { provide: SwissEbillApiService, useValue: api },
         { provide: NzMessageService, useValue: message },
         { provide: PermissionsService, useValue: { canWrite: () => true, canRead: () => true } },
