@@ -80,12 +80,30 @@ test('keyboard: the skip link and the sidebar are reachable with Tab and show a 
   await stubSession(page, 'light', 'comfortable');
   await page.goto('/dashboard');
   await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 3; i++) {
-    await page.keyboard.press('Tab');
-  }
-  const outline = await page.evaluate(() => {
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.locator('app-sidebar a.menu-item-link').first().waitFor({ state: 'visible', timeout: 30_000 });
+
+  await page.keyboard.press('Tab');
+  const skipLinkFocus = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
-    return el && el !== document.body ? getComputedStyle(el).outlineStyle : 'none';
+    return {
+      isSkipLink: el?.classList.contains('skip-link') ?? false,
+      outlineStyle: el ? getComputedStyle(el).outlineStyle : 'none',
+    };
   });
-  expect(outline).not.toBe('none');
+  expect(skipLinkFocus.isSkipLink).toBe(true);
+  expect(skipLinkFocus.outlineStyle).not.toBe('none');
+
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('Tab');
+    const stepFocus = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return {
+        inSidebar: Boolean(el?.closest('app-sidebar')),
+        outlineStyle: el && el !== document.body ? getComputedStyle(el).outlineStyle : 'none',
+      };
+    });
+    expect(stepFocus.inSidebar).toBe(true);
+    expect(stepFocus.outlineStyle).not.toBe('none');
+  }
 });
