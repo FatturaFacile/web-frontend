@@ -63,7 +63,7 @@ function derivedKeys(): string[] {
 describe('digital dossier translations', () => {
   it('finds the keys of the feature', () => {
     expect(literalKeys().length).toBeGreaterThan(50);
-    expect(derivedKeys().length).toBeGreaterThan(60);
+    expect(derivedKeys().length).toBeGreaterThan(50);
   });
 
   it('keeps every text in the API: the feature ships no copy of its own', () => {

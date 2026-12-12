@@ -87,11 +87,12 @@ describe('IoBalancingComponent', () => {
     fixture = TestBed.createComponent(IoBalancingComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   });
 
   it('lists the suggestions with source, destination and status', () => {
-    const rows = root().querySelectorAll('tbody tr');
+    const rows = root().querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
 
     expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('SKU-1');
@@ -134,6 +135,7 @@ describe('IoBalancingComponent', () => {
     button('reject-1').click();
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
     const reason = document.body.querySelector('[data-test="reject-reason"]') as HTMLTextAreaElement;

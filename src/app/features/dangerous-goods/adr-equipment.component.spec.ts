@@ -62,10 +62,11 @@ describe('AdrEquipmentComponent', () => {
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
   const page = (): EquipmentInternals => fixture.componentInstance as unknown as EquipmentInternals;
   const rows = (table: string): NodeListOf<Element> =>
-    root().querySelectorAll(`[data-test="${table}"] tbody tr`);
+    root().querySelectorAll(`[data-test="${table}"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])`);
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   };
 

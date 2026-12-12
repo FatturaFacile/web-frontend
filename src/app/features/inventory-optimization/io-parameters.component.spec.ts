@@ -86,6 +86,7 @@ describe('IoParametersComponent', () => {
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   };
 
@@ -111,7 +112,7 @@ describe('IoParametersComponent', () => {
   });
 
   it('lists safety stock, reorder point and EOQ per item and warehouse', () => {
-    const rows = root().querySelectorAll('tbody tr');
+    const rows = root().querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
 
     expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('SKU-1');
@@ -121,7 +122,7 @@ describe('IoParametersComponent', () => {
   });
 
   it('flags the items below the reorder point and colours the suggested action', () => {
-    const rows = root().querySelectorAll('tbody tr');
+    const rows = root().querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
 
     expect(rows[0].textContent).toContain('MEIO.V.reorder_ok');
     expect(rows[1].textContent).toContain('MEIO.V.reorder_below_rop');

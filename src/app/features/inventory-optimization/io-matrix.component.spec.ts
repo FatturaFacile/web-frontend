@@ -71,6 +71,7 @@ describe('IoMatrixComponent', () => {
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   };
 
@@ -147,7 +148,7 @@ describe('IoMatrixComponent', () => {
     store.quadrant.set('AX');
     await settle();
 
-    const rows = document.body.querySelectorAll('nz-drawer tbody tr, .ant-drawer tbody tr');
+    const rows = document.body.querySelectorAll('nz-drawer tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row]), .ant-drawer tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('SKU-1');
     expect(rows[0].textContent).not.toContain('MEIO.UI.matrix.croston');

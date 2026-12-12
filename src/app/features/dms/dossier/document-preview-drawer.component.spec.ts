@@ -58,6 +58,7 @@ describe('DocumentPreviewDrawerComponent', () => {
     fixture.componentRef.setInput('versionId', versionId);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   }
 
@@ -94,6 +95,10 @@ describe('DocumentPreviewDrawerComponent', () => {
   it('shows the text the OCR read from that version and no other', async () => {
     await render();
     (globalThis.document.body.querySelectorAll('.ant-tabs-tab')[1] as HTMLElement)?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
 
     const text = globalThis.document.body.querySelector('[data-test="ocr-text"]')?.textContent;
 
@@ -112,6 +117,16 @@ describe('DocumentPreviewDrawerComponent', () => {
   it('shows the details of the version, its signature and the audit trail', async () => {
     await render();
     (globalThis.document.body.querySelectorAll('.ant-tabs-tab')[2] as HTMLElement)?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    // The audit trail has its own tab, rendered once it is opened.
+    (globalThis.document.body.querySelectorAll('.ant-tabs-tab')[3] as HTMLElement)?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
     const text = globalThis.document.body.textContent ?? '';
 
     expect(text).toContain('receipt.png');

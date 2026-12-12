@@ -67,6 +67,7 @@ describe('PatentBoxComponent', () => {
     const fixture = TestBed.createComponent(PatentBoxComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     return fixture;
   }
@@ -75,6 +76,7 @@ describe('PatentBoxComponent', () => {
     fixture.componentInstance.store.setScope({ familyId: 'fam-1' });
     await fixture.componentInstance.store.compute();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   }
 
@@ -113,7 +115,8 @@ describe('PatentBoxComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent as string;
 
     expect(text).toContain('intellectualProperty.patentBox.swiss');
-    expect(text).toContain('135,000.00');
+    // CHF follows the Swiss grouping (apostrophe), which varies with the ICU data of the runtime.
+    expect(text).toMatch(/135[\u2019\u0027,\u202f\u00a0 ]000\.00/);
     expect(text).toContain('intellectualProperty.field.reliefPercentage');
     expect(text).not.toContain('intellectualProperty.patentBox.recapture');
   });

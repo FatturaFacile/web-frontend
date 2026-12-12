@@ -42,8 +42,10 @@ describe('LoanDetailComponent', () => {
     await store.open(selected.id);
     const fixture = TestBed.createComponent(LoanDetailComponent);
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     return fixture;
   }
@@ -70,7 +72,7 @@ describe('LoanDetailComponent', () => {
   it('shows the amortization schedule with the status of every installment and the usury badge', async () => {
     await render();
 
-    expect(overlayAll('[data-test="schedule"] tbody tr:not(.ant-table-measure-row)')).toHaveLength(4);
+    expect(overlayAll('[data-test="schedule"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(4);
     expect(overlay('[data-test="installment-1"]')?.textContent).toContain(
       'debtLeasing.enum.installmentStatus.paid',
     );
@@ -97,6 +99,7 @@ describe('LoanDetailComponent', () => {
 
     overlay('[data-test="installment-3"] [data-test="post-installment"]')?.click();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.postLoanInstallment).toHaveBeenCalledWith(loan.id, { installment_number: 3 });
     expect(message.success).toHaveBeenCalledWith('debtLeasing.message.installmentPosted');
@@ -108,6 +111,7 @@ describe('LoanDetailComponent', () => {
 
     overlay('[data-test="installment-2"] [data-test="mark-paid"]')?.click();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.payLoanInstallment).toHaveBeenCalledWith(loan.id, 2, undefined);
   });
@@ -118,6 +122,7 @@ describe('LoanDetailComponent', () => {
 
     overlay('[data-test="recalculate"]')?.click();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.generateLoanSchedule).toHaveBeenCalledWith(loan.id);
   });

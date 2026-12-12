@@ -64,7 +64,7 @@ describe('ControllingLedgerComponent', () => {
   });
 
   it('falls back to the row count when the response has no meta', () => {
-    api.getLedgerEntries.mockReturnValue(of({ data: [{ id: 'a' }, { id: 'b' }] }));
+    api.getLedgerEntries.mockReturnValue(of({ data: [{ id: 'a', nature_type: 'capex', source_type: 'manual' }, { id: 'b', nature_type: 'opex', source_type: 'manual' }] }));
 
     expect(create().total()).toBe(2);
   });

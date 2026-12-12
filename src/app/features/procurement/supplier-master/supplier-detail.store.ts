@@ -84,7 +84,10 @@ export const SupplierDetailStore = signalStore(
       onFailure?: () => void,
     ): void => {
       setBusy(key, true);
-      patchState(store, { error: null, fieldErrors: {}, forbidden: false });
+      // The eligibility check starts together with the profile: it must not wipe the load error of the profile.
+      if (key !== 'eligibility') {
+        patchState(store, { error: null, fieldErrors: {}, forbidden: false });
+      }
       source
         .pipe(
           tap((value) => onSuccess(value)),

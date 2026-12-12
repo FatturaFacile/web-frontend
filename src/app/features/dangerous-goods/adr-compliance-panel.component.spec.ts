@@ -22,6 +22,7 @@ describe('AdrCompliancePanelComponent', () => {
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   };
   const show = async (value: AdrEvaluation): Promise<void> => {
