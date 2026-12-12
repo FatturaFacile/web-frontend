@@ -106,7 +106,7 @@ describe('GrTrackingDrawerComponent', () => {
 
     expect(state.duplicates()).toEqual(['S1']);
     expect(state.issues().map((issue) => issue.key)).toContain('GR.VALIDATION.serialDuplicate');
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="serial-duplicates"]')).not.toBeNull();
+    expect(globalThis.document.body.querySelector('[data-testid="serial-duplicates"]')).not.toBeNull();
 
     component.apply();
     expect(applied).toHaveLength(0);

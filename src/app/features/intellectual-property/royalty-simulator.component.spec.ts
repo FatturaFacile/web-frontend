@@ -65,12 +65,12 @@ describe('RoyaltySimulatorComponent', () => {
   });
 
   it('shows the aggregation, the tier breakdown, the shortfall and the net settlement once simulated', async () => {
-    vi.useFakeTimers();
     const fixture = await render();
+    vi.useFakeTimers();
     fixture.componentInstance.store.pickAgreement('ag-1');
     await vi.advanceTimersByTimeAsync(ROYALTY_PREVIEW_DEBOUNCE_MS);
     vi.useRealTimers();
-    await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent as string;
 

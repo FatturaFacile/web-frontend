@@ -19,7 +19,7 @@ describe('Customer360Component', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         provideNzIcons(icons),
-        { provide: I18nService, useValue: { translate: (key: string) => key } },
+        { provide: I18nService, useValue: { translate: (key: string) => key, instant: (key: string) => key } },
         // The embedded audit timeline renders only for a member who may read the audit trail.
         { provide: PermissionsService, useValue: { canRead: () => false, canWrite: () => false } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'c1' } } } },
@@ -111,7 +111,7 @@ describe('Customer360Component', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('WO-9');
     // The addresses, persons, hierarchy, consents, interaction and audit history sections and the AI opt-out switch load their own data.
     http
-      .match((r) => /\/(crm\/(contacts\/c1\/(addresses|persons|hierarchy|interactions)|consents|accounts)|audit\/history\/Contact\/c1|ai-governance\/opt-outs\/status)/.test(r.url))
+      .match((r) => /\/(crm\/(contacts\/c1\/(addresses|persons|hierarchy|interactions)|consents|accounts)|audit\/history\/Contact\/c1|dms\/|ai-governance\/opt-outs\/status)/.test(r.url))
       .forEach((r) => r.error(new ProgressEvent('error')));
     http.verify();
   });

@@ -90,7 +90,7 @@ import { WtsFeedbackComponent } from './wts-feedback.component';
             <input
               nz-input
               data-test="b-plate"
-              [readOnly]="hasToken()"
+              [readonly]="hasToken()"
               [ngModel]="plate()"
               (ngModelChange)="plate.set($event)"
             />

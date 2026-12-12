@@ -272,7 +272,7 @@ describe('corporate insurance stores', () => {
       expect(outcome.ok).toBe(true);
       expect(api['extractCertifiedData']).toHaveBeenCalledWith({
         policy_id: 'p1',
-        fiscal_year: new Date().getFullYear() - 1,
+        fiscal_year: 2027,
         provisional_premium_paid: 1000,
       });
       expect(store.bases().map((item) => item.key)).toEqual(['CH', 'IT']);

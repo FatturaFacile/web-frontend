@@ -611,6 +611,11 @@ export class ProtestsComponent implements OnInit {
       bank_account_id: null,
     });
     this.effectId.set(effectId ?? '');
+    // The reset writes the default kind after the effect was chosen: keep only a kind the effect allows.
+    const kinds = this.availableKinds();
+    if (kinds.length > 0 && !kinds.includes(this.form.controls.kind.value)) {
+      this.form.controls.kind.setValue(kinds[0]);
+    }
     this.caseOpen.set(true);
   }
 

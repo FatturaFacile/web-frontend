@@ -11,17 +11,19 @@ describe('StatementGridComponent', () => {
     const fixture = TestBed.createComponent(StatementGridComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
 
     return { fixture, html: fixture.nativeElement as HTMLElement, api, store };
   }
 
   const headers = (html: HTMLElement): string[] => [...html.querySelectorAll('thead th')].map((cell) => (cell.textContent ?? '').trim());
-  const labels = (html: HTMLElement): string[] => [...html.querySelectorAll('tbody tr:not(.ant-table-measure-row) td:first-child')].map((cell) => (cell.textContent ?? '').trim());
+  const labels = (html: HTMLElement): string[] => [...html.querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row]) td:first-child')].map((cell) => (cell.textContent ?? '').trim());
   const choose = async (fixture: ComponentFixture<StatementGridComponent>, html: HTMLElement, group: string, index: number): Promise<void> => {
     html.querySelectorAll<HTMLElement>(`[data-testid="${group}"] label`)[index].click();
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   };
 
@@ -78,9 +80,10 @@ describe('StatementGridComponent', () => {
     api['simulate'].mockImplementation(() => of({ success: true, message: 'ok', data: other }));
     html.querySelector<HTMLElement>('[data-testid="sfp-variance-toggle"] button')?.click();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 10));
     fixture.detectChanges();
-    const revenueRow = html.querySelector('tbody tr:not(.ant-table-measure-row)');
+    const revenueRow = html.querySelector('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
     expect(revenueRow?.textContent).toContain('200,000.00');
     expect(revenueRow?.textContent).toContain('20.0 %');
   });

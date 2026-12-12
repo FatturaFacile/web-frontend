@@ -51,6 +51,7 @@ describe('EffectFormDrawerComponent', () => {
     receivables: signal<unknown[]>([]),
     supplierItems: signal<unknown[]>([]),
     saving: signal(false),
+    error: signal<string | null>(null),
     loadReceivables: vi.fn(),
     loadSupplierItems: vi.fn(),
     calculateStamp: vi.fn(),

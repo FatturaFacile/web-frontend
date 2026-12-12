@@ -14,8 +14,10 @@ describe('PfnDashboardComponent', () => {
   async function render(): Promise<ComponentFixture<PfnDashboardComponent>> {
     const fixture = TestBed.createComponent(PfnDashboardComponent);
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
     return fixture;
   }
@@ -70,7 +72,7 @@ describe('PfnDashboardComponent', () => {
   it('lists the position by currency and by institution', async () => {
     const fixture = await render();
 
-    expect(find(fixture, 'by-currency')?.querySelectorAll('tbody tr:not(.ant-table-measure-row)')).toHaveLength(2);
+    expect(find(fixture, 'by-currency')?.querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
     expect(find(fixture, 'by-institution')?.textContent).toContain('Banca Esempio');
   });
 
@@ -88,6 +90,7 @@ describe('PfnDashboardComponent', () => {
     input.value = '2026-06-30';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.getPfn).toHaveBeenLastCalledWith({ as_of: '2026-06-30' });
   });

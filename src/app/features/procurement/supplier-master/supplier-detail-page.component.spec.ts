@@ -140,6 +140,7 @@ describe('SupplierDetailPageComponent', () => {
   it('shows the load error instead of the tabs when the profile cannot be loaded', () => {
     api.profile.mockReturnValue(throwError(() => ({ error: { message: 'Not found' } })));
     create();
+    fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.textContent).toContain('supplier_master.detail.loadError');

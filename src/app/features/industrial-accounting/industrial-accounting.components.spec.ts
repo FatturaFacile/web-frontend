@@ -166,6 +166,7 @@ describe('industrial accounting pages', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     const html = harness.routeNativeElement as HTMLElement;
@@ -182,12 +183,14 @@ describe('industrial accounting pages', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     (harness.routeNativeElement as HTMLElement)
       .querySelector<HTMLButtonElement>('[data-testid="ia-simulate"]')
       ?.click();
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api['simulate']).toHaveBeenCalledTimes(1);
     expect(messageSpy.success).toHaveBeenCalledWith('ica.message.simulated');
@@ -198,6 +201,7 @@ describe('industrial accounting pages', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/bab', IaBabMatrixComponent);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     const html = harness.routeNativeElement as HTMLElement;
@@ -210,6 +214,7 @@ describe('industrial accounting pages', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/variances', IaVariancesComponent);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     const html = harness.routeNativeElement as HTMLElement;
@@ -224,13 +229,22 @@ describe('industrial accounting pages', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/abc', IaAbcCostingComponent);
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     const html = harness.routeNativeElement as HTMLElement;
     expect(html.querySelectorAll('[data-testid="ia-pool-row"]').length).toBe(1);
 
+    // The costing form lives in the second tab, rendered only once the tab is opened.
+    html.querySelectorAll<HTMLElement>('.ant-tabs-tab')[1]?.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    harness.detectChanges();
+
     html.querySelector<HTMLButtonElement>('[data-testid="ia-compute-sim"]')?.click();
     await harness.fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     harness.detectChanges();
 
     expect(api['computeAbc']).toHaveBeenCalledTimes(1);

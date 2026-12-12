@@ -72,6 +72,7 @@ describe('PoliciesComponent', () => {
     fixture = TestBed.createComponent(PoliciesComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   }
 
@@ -104,7 +105,7 @@ describe('PoliciesComponent', () => {
     await render([policy('1'), policy('2', { status: 'EXPIRED', insurer_name: 'Zurich' })]);
 
     expect(api.listPolicies).toHaveBeenCalledWith({ page: 1, per_page: 20 });
-    const rows = root().querySelectorAll('tbody tr:not(.ant-table-measure-row)');
+    const rows = root().querySelectorAll('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])');
     expect(rows).toHaveLength(2);
     expect(rows[0].textContent).toContain('POL-1');
     expect(rows[0].textContent).toContain('Helvetia');
@@ -121,7 +122,7 @@ describe('PoliciesComponent', () => {
   it('shows the empty state when there is no policy', async () => {
     await render([]);
 
-    expect(root().querySelector('tbody tr')).toBeNull();
+    expect(root().querySelector('tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toBeNull();
     expect(root().textContent).toContain('corporate_insurance.label.empty');
   });
 
@@ -130,6 +131,7 @@ describe('PoliciesComponent', () => {
 
     root().querySelector<HTMLButtonElement>('nz-switch button')?.click();
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.listPolicies).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 1, expiring_within_days: 90 }),

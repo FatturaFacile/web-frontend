@@ -410,6 +410,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -426,6 +427,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -445,6 +447,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -461,6 +464,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -473,6 +477,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -493,6 +498,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -506,6 +512,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -519,6 +526,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -540,6 +548,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/rollup', MfcRollupComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -575,11 +584,12 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
       expect(api['getCostSheet']).toHaveBeenCalledWith('o1');
-      expect(html.querySelectorAll('[data-testid="mfc-buckets"] tbody tr').length).toBe(5);
+      expect(html.querySelectorAll('[data-testid="mfc-buckets"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])').length).toBe(5);
       expect(html.querySelector('[data-testid="mfc-bucket-material"] .unfavorable')).not.toBeNull();
       expect(html.querySelector('[data-testid="mfc-bucket-labor"] .favorable')).not.toBeNull();
       expect(
@@ -592,6 +602,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -610,10 +621,25 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
       expect(html.querySelectorAll('[data-testid="mfc-entry-row"]').length).toBe(1);
+      // The variances and the allocation have their own tabs, rendered once opened.
+      html.querySelectorAll<HTMLElement>('.ant-tabs-tab')[1]?.click();
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      harness.detectChanges();
+      html.querySelectorAll<HTMLElement>('.ant-tabs-tab')[2]?.click();
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      harness.detectChanges();
       expect(html.querySelector('[data-testid="mfc-variance-order"]')).not.toBeNull();
       expect(html.querySelectorAll('[data-testid="mfc-co-row"]').length).toBe(1);
       expect(html.querySelector('[data-testid="mfc-co-row"]')?.textContent).toContain(
@@ -625,6 +651,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       expect(
@@ -639,6 +666,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -656,6 +684,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       expect(
@@ -668,6 +697,7 @@ describe('manufacturing costing pages', () => {
       const readOnly = await RouterTestingHarness.create();
       await readOnly.navigateByUrl('/orders/o1', MfcOrderSheetComponent);
       await readOnly.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       readOnly.detectChanges();
 
       expect(
@@ -686,6 +716,7 @@ describe('manufacturing costing pages', () => {
       fixture.componentRef.setInput('open', true);
       fixture.detectChanges();
       await fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       fixture.detectChanges();
 
       return fixture;
@@ -761,6 +792,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -780,6 +812,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const store = TestBed.inject(ManufacturingCostingStore);
@@ -797,6 +830,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/wip', MfcWipValuationComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -820,6 +854,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -834,6 +869,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       const html = harness.routeNativeElement as HTMLElement;
@@ -849,6 +885,7 @@ describe('manufacturing costing pages', () => {
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/variances', MfcVarianceAnalysisComponent);
       await harness.fixture.whenStable();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       harness.detectChanges();
 
       TestBed.inject(ManufacturingCostingStore).setFilters({ category: 'material' });

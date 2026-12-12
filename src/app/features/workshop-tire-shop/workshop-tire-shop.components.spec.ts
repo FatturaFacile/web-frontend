@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { AuthStore, CrmApiService, TranslateService, WorkshopTireShopApiService } from '@core';
 import { icons } from '../../icons-provider';
 import {
@@ -75,6 +75,7 @@ describe('workshop tire shop screens', () => {
   /** Lets the promises of the async handlers settle, then renders what they set. */
   async function flush(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
     await fixture.whenStable();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   }
@@ -308,7 +309,7 @@ describe('workshop tire shop screens', () => {
       const fixture = await render(WtsVehiclesComponent);
       const root = fixture.nativeElement as HTMLElement;
 
-      expect(all(root, '[data-test="vehicles"] tbody tr')).toHaveLength(2);
+      expect(all(root, '[data-test="vehicles"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
       expect(all(root, '[data-test="inspection-badge"]')).toHaveLength(1);
       expect(all(root, '[data-test="inspection-unknown"]')).toHaveLength(1);
     });
@@ -463,7 +464,7 @@ describe('workshop tire shop screens', () => {
       const fixture = await render(WtsTireHotelComponent);
       const root = fixture.nativeElement as HTMLElement;
 
-      expect(all(root, '[data-test="deposits"] tbody tr')).toHaveLength(2);
+      expect(all(root, '[data-test="deposits"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
       expect(q(root, '[data-test="picking-HG-2026-00001"]')).not.toBeNull();
       expect(q(root, '[data-test="prepare-HG-2026-00001"]')).toBeNull();
       expect(q(root, '[data-test="dispose-HG-2026-00001"]')).not.toBeNull();
@@ -610,7 +611,7 @@ describe('workshop tire shop screens', () => {
       const fixture = await render(WtsPickingComponent);
       const root = fixture.nativeElement as HTMLElement;
 
-      expect(all(root, '[data-test="picking"] tbody tr')).toHaveLength(2);
+      expect(all(root, '[data-test="picking"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
       expect(
         q(root, '[data-test="pick-HG-2026-00001"] [data-test="timing-upcoming"]'),
       ).not.toBeNull();
@@ -635,7 +636,12 @@ describe('workshop tire shop screens', () => {
 
   describe('bay planner', () => {
     it('draws a lane per bay with the bookings and the tire readiness of each', async () => {
+      // The planner shows the current day while the fixture bookings are dated: pin the clock to that day.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-03-02T08:00:00'));
+      onTestFinished(() => vi.useRealTimers());
       const fixture = await render(WtsPlannerComponent);
+      await settle(fixture);
       const root = fixture.nativeElement as HTMLElement;
 
       expect(all(root, '.lane')).toHaveLength(2);
@@ -778,7 +784,7 @@ describe('workshop tire shop screens', () => {
       const fixture = await render(WtsWorkOrdersComponent);
       const root = fixture.nativeElement as HTMLElement;
 
-      expect(all(root, '[data-test="orders"] tbody tr')).toHaveLength(2);
+      expect(all(root, '[data-test="orders"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
 
       (fixture.componentInstance as unknown as { status: { set(value: string): void } }).status.set(
         'completed',
@@ -1040,7 +1046,7 @@ describe('workshop tire shop screens', () => {
 
       expect(api['runCampaign']).toHaveBeenCalledWith({ dry_run: true });
       expect(q(root, '[data-test="run-summary"]')).not.toBeNull();
-      expect(all(root, '[data-test="candidates"] tbody tr')).toHaveLength(1);
+      expect(all(root, '[data-test="candidates"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(1);
     });
 
     it('opens the reminders of a run', async () => {
@@ -1067,6 +1073,7 @@ describe('workshop tire shop screens', () => {
     it('prefills the plate of the link, finds the free times and books one with the token', async () => {
       route.snapshot.queryParamMap = convertToParamMap({ plate: 'ZH10000', token: 'tok-1' });
       const fixture = await render(WtsBookingComponent);
+      await settle(fixture);
       const root = fixture.nativeElement as HTMLElement;
 
       expect((q(root, '[data-test="b-plate"]') as HTMLInputElement).value).toBe('ZH10000');
@@ -1146,7 +1153,7 @@ describe('workshop tire shop screens', () => {
       const root = fixture.nativeElement as HTMLElement;
 
       expect(q(root, '[data-test="indicative-note"]')).not.toBeNull();
-      expect(all(root, '[data-test="storage-tariffs"] tbody tr')).toHaveLength(2);
+      expect(all(root, '[data-test="storage-tariffs"] tbody tr:not([nz-table-measure-row]):not([nz-table-fixed-row])')).toHaveLength(2);
       expect(text(q(root, '[data-test="pfu"]')!)).toContain('Reference note of the source');
       expect(text(q(root, '[data-test="pfu"]')!)).toContain('workshopTireShop.general.indicative');
       expect(text(q(root, '[data-test="vrg"]')!)).toContain('vRG reference');
