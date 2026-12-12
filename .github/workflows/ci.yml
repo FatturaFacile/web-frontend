@@ -50,6 +50,8 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       VITEST_SHARDS: '12'
+      # Split each CI shard into 6 sequential Vitest runs (~27 files each, ~14 per worker) so worker heaps stay small
+      VITEST_SUB_SHARDS: '6'
       # Memory budget: 4 GB for the Vitest main process, 3 GB for each of the 2 workers (6 GB max worker heap)
       VITEST_MAX_WORKERS: '2'
       VITEST_MAIN_HEAP_MB: '4096'
