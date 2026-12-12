@@ -26,8 +26,18 @@ import {
   WorkbenchLine,
 } from './goods-receiving-workbench.util';
 
+const dateCache = new Map<string, Date>();
+
 function toDate(value: string | null): Date | null {
-  return value ? new Date(`${value}T00:00:00`) : null;
+  if (!value) {
+    return null;
+  }
+  let cached = dateCache.get(value);
+  if (!cached) {
+    cached = new Date(`${value}T00:00:00`);
+    dateCache.set(value, cached);
+  }
+  return cached;
 }
 
 function toIso(value: Date | null): string | null {
@@ -161,7 +171,7 @@ function toIso(value: Date | null): string | null {
               </tbody>
             </nz-table>
           } @else {
-            <nz-table #lotTable nzSize="small" [nzData]="rows()" [nzShowPagination]="false" [nzScroll]="{ x: '640px' }">
+            <nz-table #lotTable nzSize="small" [nzData]="rows()" [nzShowPagination]="false" [nzScroll]="tableScroll">
               <thead>
                 <tr>
                   <th>{{ 'GR.TRACKING.LOT' | translate }}</th>
@@ -295,6 +305,7 @@ export class GrTrackingDrawerComponent {
   protected readonly commonManufacturing = signal<Date | null>(null);
   protected readonly commonBin = signal<string | null>(null);
 
+  protected readonly tableScroll = { x: '640px' };
   protected readonly quantityText = formatQuantity;
   protected readonly toDate = toDate;
   protected readonly toIso = toIso;
