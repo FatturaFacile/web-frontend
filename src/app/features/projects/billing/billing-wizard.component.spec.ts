@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentRef } from '@angular/core';
+import { ComponentRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { I18nService } from '@core';
 import { describe, expect, it } from 'vitest';
 import { BillingWizardComponent } from './billing-wizard.component';
 import { BillingContract } from './project-billing.models';
@@ -39,7 +40,14 @@ async function render(contract: BillingContract | null) {
   TestBed.resetTestingModule();
   await TestBed.configureTestingModule({
     imports: [BillingWizardComponent],
-    providers: [provideHttpClient(), provideHttpClientTesting()],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      {
+        provide: I18nService,
+        useValue: { translate: (key: string) => key, currentLanguage: signal('en') },
+      },
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(BillingWizardComponent);
@@ -49,9 +57,6 @@ async function render(contract: BillingContract | null) {
   ref.setInput('projectId', 'p1');
   ref.setInput('contract', contract);
   fixture.detectChanges();
-  http
-    .match((request) => request.url.includes('/i18n/bundles/'))
-    .forEach((request) => request.flush({ translations: {} }));
 
   return { fixture, ref, http, element: fixture.nativeElement as HTMLElement };
 }

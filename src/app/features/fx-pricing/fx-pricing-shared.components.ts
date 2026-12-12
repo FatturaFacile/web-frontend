@@ -93,6 +93,7 @@ export class FxPricingFeedbackComponent {
           [nzMin]="0"
           [nzStep]="0.05"
           [ngModel]="amount()"
+          [ngModelOptions]="{ standalone: true }"
           (ngModelChange)="amount.set($event)"
         ></nz-input-number>
       </label>

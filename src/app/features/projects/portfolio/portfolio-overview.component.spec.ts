@@ -1,9 +1,14 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
-import { PermissionsService } from '@core';
+import { I18nService, PermissionsService } from '@core';
 import { PortfolioOverviewComponent } from './portfolio-overview.component';
 import { project } from './portfolio.testing';
 
@@ -15,29 +20,69 @@ interface Call {
 }
 
 const PROJECTS = [
-  project({ id: 'a', status: 'Active', plannedCost: 1000, actualCost: 400, plannedRevenue: 3000, percentComplete: 40, cupCode: 'B11H20000010001', cigCode: '8123456AB1' }),
-  project({ id: 'b', status: 'OnHold', plannedCost: 500, actualCost: 100, plannedRevenue: 800, percentComplete: 20 }),
-  project({ id: 'c', status: 'Completed', plannedCost: 100, actualCost: 120, plannedRevenue: 200, percentComplete: 100 }),
+  project({
+    id: 'a',
+    status: 'Active',
+    plannedCost: 1000,
+    actualCost: 400,
+    plannedRevenue: 3000,
+    percentComplete: 40,
+    cupCode: 'B11H20000010001',
+    cigCode: '8123456AB1',
+  }),
+  project({
+    id: 'b',
+    status: 'OnHold',
+    plannedCost: 500,
+    actualCost: 100,
+    plannedRevenue: 800,
+    percentComplete: 20,
+  }),
+  project({
+    id: 'c',
+    status: 'Completed',
+    plannedCost: 100,
+    actualCost: 120,
+    plannedRevenue: 200,
+    percentComplete: 100,
+  }),
 ];
 
 function answer(request: TestRequest, calls: Call[]): void {
   const { method, url, body, params } = request.request;
-  calls.push({ method, url, body, params: Object.fromEntries(params.keys().map((key) => [key, params.get(key) ?? ''])) });
+  calls.push({
+    method,
+    url,
+    body,
+    params: Object.fromEntries(params.keys().map((key) => [key, params.get(key) ?? ''])),
+  });
 
-  if (url.includes('/i18n/bundles/')) {
-    request.flush({ translations: {} });
-  } else if (method === 'GET' && url.endsWith('/projects/portfolio')) {
+  if (method === 'GET' && url.endsWith('/projects/portfolio')) {
     request.flush({ data: PROJECTS });
   } else if (method === 'GET' && url.endsWith('/projects/templates')) {
     request.flush({ data: [{ id: 't1', name: 'Fit-out template' }] });
   } else if (method === 'GET' && url.endsWith('/baselines')) {
-    request.flush({ data: [{ id: 'b1', projectId: 'a', baselineNumber: 1, name: 'Kick-off', capturedAt: '2027-01-01' }] });
+    request.flush({
+      data: [
+        { id: 'b1', projectId: 'a', baselineNumber: 1, name: 'Kick-off', capturedAt: '2027-01-01' },
+      ],
+    });
   } else if (method === 'GET' && url.endsWith('/variance')) {
     request.flush({
       data: {
         baselineId: 'b1',
         projectEndVarianceDays: 4,
-        rows: [{ nodeId: 'n1', wbsCode: '1.1', title: 'Design', startVarianceDays: 0, endVarianceDays: 4, plannedHoursVariance: 8, plannedCostVariance: 400 }],
+        rows: [
+          {
+            nodeId: 'n1',
+            wbsCode: '1.1',
+            title: 'Design',
+            startVarianceDays: 0,
+            endVarianceDays: 4,
+            plannedHoursVariance: 8,
+            plannedCostVariance: 400,
+          },
+        ],
       },
     });
   } else {
@@ -45,7 +90,11 @@ function answer(request: TestRequest, calls: Call[]): void {
   }
 }
 
-async function settle(fixture: ComponentFixture<PortfolioOverviewComponent>, http: HttpTestingController, calls: Call[]): Promise<void> {
+async function settle(
+  fixture: ComponentFixture<PortfolioOverviewComponent>,
+  http: HttpTestingController,
+  calls: Call[],
+): Promise<void> {
   for (let round = 0; round < 3; round++) {
     await new Promise<void>((resolve) => setTimeout(resolve, 20));
 
@@ -65,6 +114,10 @@ async function render(canWrite = true) {
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter([]),
+      {
+        provide: I18nService,
+        useValue: { translate: (key: string) => key, currentLanguage: signal('en') },
+      },
       { provide: PermissionsService, useValue: { canWrite: () => canWrite, canRead: () => true } },
     ],
   }).compileComponents();
@@ -76,17 +129,29 @@ async function render(canWrite = true) {
   fixture.detectChanges();
   await settle(fixture, http, calls);
 
-  return { fixture, component: fixture.componentInstance, calls, element: fixture.nativeElement as HTMLElement, settle: () => settle(fixture, http, calls) };
+  return {
+    fixture,
+    component: fixture.componentInstance,
+    calls,
+    element: fixture.nativeElement as HTMLElement,
+    settle: () => settle(fixture, http, calls),
+  };
 }
 
 describe('PortfolioOverviewComponent', () => {
   it('loads the portfolio and lists the projects with their codes', async () => {
     const { calls, element } = await render();
 
-    expect(calls.some((call) => call.method === 'GET' && call.url.endsWith('/projects/portfolio'))).toBe(true);
+    expect(
+      calls.some((call) => call.method === 'GET' && call.url.endsWith('/projects/portfolio')),
+    ).toBe(true);
     expect(element.querySelectorAll('[data-testid^="pf-row-"]')).toHaveLength(3);
-    expect(element.querySelector('[data-testid="pf-row-a"]')?.textContent).toContain('CUP B11H20000010001');
-    expect(element.querySelector('[data-testid="pf-row-a"]')?.textContent).toContain('CIG 8123456AB1');
+    expect(element.querySelector('[data-testid="pf-row-a"]')?.textContent).toContain(
+      'CUP B11H20000010001',
+    );
+    expect(element.querySelector('[data-testid="pf-row-a"]')?.textContent).toContain(
+      'CIG 8123456AB1',
+    );
     expect(element.querySelector('[data-testid="pf-row-b"]')?.textContent).not.toContain('CUP');
   });
 
@@ -100,7 +165,9 @@ describe('PortfolioOverviewComponent', () => {
   it('links every project to its WBS and Kanban workspaces', async () => {
     const { element } = await render();
 
-    expect(element.querySelector('[data-testid="pf-open-a"]')?.getAttribute('href')).toBe('/projects/a/wbs');
+    expect(element.querySelector('[data-testid="pf-open-a"]')?.getAttribute('href')).toBe(
+      '/projects/a/wbs',
+    );
   });
 
   it('asks the API for the filtered portfolio', async () => {
@@ -117,27 +184,48 @@ describe('PortfolioOverviewComponent', () => {
     component.setTypeFilter('CapexInvestment');
     await flush();
 
-    expect(calls.filter((call) => call.url.endsWith('/projects/portfolio')).at(-1)?.params['projectType']).toBe('CapexInvestment');
+    expect(
+      calls.filter((call) => call.url.endsWith('/projects/portfolio')).at(-1)?.params[
+        'projectType'
+      ],
+    ).toBe('CapexInvestment');
   });
 
   it('creates a project with the Italian CUP and CIG in uppercase', async () => {
     const { component, calls, settle: flush } = await render();
 
     component.openCreate();
-    component.projectForm.patchValue({ projectCode: 'P-9', name: 'Hospital wing', cupCode: 'b11h20000010001', cigCode: '8123456ab1', startDate: '2027-02-01', targetEndDate: '2027-08-01' });
+    component.projectForm.patchValue({
+      projectCode: 'P-9',
+      name: 'Hospital wing',
+      cupCode: 'b11h20000010001',
+      cigCode: '8123456ab1',
+      startDate: '2027-02-01',
+      targetEndDate: '2027-08-01',
+    });
     component.saveProject();
     await flush();
 
     const post = calls.find((call) => call.method === 'POST' && call.url.endsWith('/projects'));
 
-    expect(post?.body).toMatchObject({ projectCode: 'P-9', name: 'Hospital wing', cupCode: 'B11H20000010001', cigCode: '8123456AB1', customerId: null });
+    expect(post?.body).toMatchObject({
+      projectCode: 'P-9',
+      name: 'Hospital wing',
+      cupCode: 'B11H20000010001',
+      cigCode: '8123456AB1',
+      customerId: null,
+    });
   });
 
   it('drops CUP and CIG for a Swiss project', async () => {
     const { component, calls, settle: flush } = await render();
 
     component.openCreate();
-    component.projectForm.patchValue({ projectCode: 'P-10', name: 'Zurich office', cupCode: 'B11H20000010001' });
+    component.projectForm.patchValue({
+      projectCode: 'P-10',
+      name: 'Zurich office',
+      cupCode: 'B11H20000010001',
+    });
     component.projectForm.controls.context.setValue('CH');
     component.saveProject();
     await flush();
@@ -152,7 +240,15 @@ describe('PortfolioOverviewComponent', () => {
     const before = calls.length;
 
     component.openCreate();
-    component.projectForm.patchValue({ projectCode: 'P-11', name: 'Bad', cupCode: 'short', cigCode: '123', customerId: 'not-a-uuid', startDate: '2027-05-01', targetEndDate: '2027-04-01' });
+    component.projectForm.patchValue({
+      projectCode: 'P-11',
+      name: 'Bad',
+      cupCode: 'short',
+      cigCode: '123',
+      customerId: 'not-a-uuid',
+      startDate: '2027-05-01',
+      targetEndDate: '2027-04-01',
+    });
 
     expect(component.projectForm.controls.cupCode.errors).toHaveProperty('pattern');
     expect(component.projectForm.controls.cigCode.errors).toHaveProperty('pattern');
@@ -186,11 +282,18 @@ describe('PortfolioOverviewComponent', () => {
 
     component.openTemplate();
     await flush();
-    component.templateForm.patchValue({ templateId: 't1', projectCode: 'P-12', name: 'From template', startDate: '2027-03-01' });
+    component.templateForm.patchValue({
+      templateId: 't1',
+      projectCode: 'P-12',
+      name: 'From template',
+      startDate: '2027-03-01',
+    });
     component.createFromTemplate();
     await flush();
 
-    expect(calls.some((call) => call.method === 'GET' && call.url.endsWith('/projects/templates'))).toBe(true);
+    expect(
+      calls.some((call) => call.method === 'GET' && call.url.endsWith('/projects/templates')),
+    ).toBe(true);
     expect(calls.find((call) => call.url.endsWith('/projects/from-template'))?.body).toEqual({
       templateId: 't1',
       projectCode: 'P-12',
@@ -237,7 +340,10 @@ describe('PortfolioOverviewComponent', () => {
     component.captureBaseline();
     await flush();
 
-    expect(calls.find((call) => call.method === 'POST' && call.url.endsWith('/projects/a/baselines'))?.body).toEqual({ name: 'Re-plan' });
+    expect(
+      calls.find((call) => call.method === 'POST' && call.url.endsWith('/projects/a/baselines'))
+        ?.body,
+    ).toEqual({ name: 'Re-plan' });
 
     component.showVariance(component.baselines()[0]);
     await flush();
@@ -261,19 +367,31 @@ describe('PortfolioOverviewComponent', () => {
     component.setSectorFilter('epc');
     await flush();
 
-    expect(calls.filter((call) => call.url.endsWith('/projects/portfolio')).at(-1)?.params['sectorType']).toBe('epc');
+    expect(
+      calls.filter((call) => call.url.endsWith('/projects/portfolio')).at(-1)?.params['sectorType'],
+    ).toBe('epc');
   });
 
   it('saves the sector, the working days and the auto-schedule switch of a project', async () => {
     const { component, calls, settle: flush } = await render();
 
     component.openCreate();
-    component.projectForm.patchValue({ projectCode: 'P-10', name: 'Refit', sectorType: 'shipbuilding_construction', workingDays: [0, 1, 2, 3, 4, 5], autoSchedule: false });
+    component.projectForm.patchValue({
+      projectCode: 'P-10',
+      name: 'Refit',
+      sectorType: 'shipbuilding_construction',
+      workingDays: [0, 1, 2, 3, 4, 5],
+      autoSchedule: false,
+    });
     component.saveProject();
     await flush();
 
     const post = calls.find((call) => call.method === 'POST' && call.url.endsWith('/projects'));
 
-    expect(post?.body).toMatchObject({ sectorType: 'shipbuilding_construction', workingDaysMask: '1111110', autoSchedule: false });
+    expect(post?.body).toMatchObject({
+      sectorType: 'shipbuilding_construction',
+      workingDaysMask: '1111110',
+      autoSchedule: false,
+    });
   });
 });
