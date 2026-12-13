@@ -90,9 +90,13 @@ export class ActiveTimerStore {
   }
 
   private setTimer(timer: ActiveTimer | null): void {
+    const valid =
+      timer && typeof timer === 'object' && !Array.isArray(timer) && typeof timer.id === 'string'
+        ? timer
+        : null;
     this.receivedAt = Date.now();
     this.now.set(this.receivedAt);
-    this.timer.set(timer);
+    this.timer.set(valid);
   }
 
   private async run(action: () => Promise<void>): Promise<boolean> {
