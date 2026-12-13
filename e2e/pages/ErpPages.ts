@@ -55,7 +55,9 @@ export async function seedAuthenticatedSession(page: Page): Promise<void> {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ data: { translations: {} } }),
+      body: JSON.stringify({
+        data: { locale: 'en', version_hash: 'e2e', entries: { 'APP.TITLE': 'FatturaFacile' } },
+      }),
     });
   });
 

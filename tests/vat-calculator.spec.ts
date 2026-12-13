@@ -2,6 +2,14 @@
 
 test.describe('VAT Calculator', () => {
   test.beforeEach(async ({ page }) => {
+    await page.route('**/api/v1/i18n/bundles/*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { locale: 'en', version_hash: 'e2e', entries: { 'APP.TITLE': 'FatturaFacile' } } }),
+      }),
+    );
+
     // The route is protected by authGuard: stub the session profile so no backend is required.
     await page.route('**/auth/profile', (route) =>
       route.fulfill({
