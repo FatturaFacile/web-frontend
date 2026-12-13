@@ -223,8 +223,9 @@ const SYNC_MS = 60_000;
       align-items: center;
       gap: 6px;
       padding: 2px 8px;
-      border: 1px solid var(--ant-color-border, #d9d9d9);
+      border: 1px solid var(--border-color, #d9d9d9);
       border-radius: 16px;
+      color: var(--text-primary, inherit);
     }
 
     .timer-badge {

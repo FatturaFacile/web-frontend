@@ -23,8 +23,9 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
       gap: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid var(--ant-color-border, #d9d9d9);
-      background: var(--ant-color-bg-container, #fff);
+      border: 1px solid var(--border-color, #d9d9d9);
+      background: var(--bg-card, #fff);
+      color: var(--text-primary, inherit);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       font-size: 12px;
     }
@@ -81,7 +82,7 @@ import { TranslatePipe } from '@shared/pipes/translate.pipe';
         <button
           type="button"
           [attr.aria-pressed]="inspector.active()"
-          [attr.aria-label]="'I18N_CUSTOMIZER.INSPECTOR.TOGGLE' | translate"
+          [title]="'I18N_CUSTOMIZER.INSPECTOR.TOGGLE' | translate"
           (click)="inspector.toggle()"
         >
           {{
