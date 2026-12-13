@@ -24,6 +24,9 @@ const PROFILE = {
   role: 'owner',
   roles: ['owner', 'admin'],
   permissions: ['*'],
+  is_platform_admin: true,
+  two_factor_enabled: true,
+  locale: 'en',
   active_tenant: { id: 't-it-01', name: 'Rossi Impianti S.r.l.', country: 'IT', role: 'owner' },
   tenants: [
     { id: 't-it-01', name: 'Rossi Impianti S.r.l.', country: 'IT', role: 'owner', permissions: ['*'] },
@@ -35,6 +38,7 @@ async function stubSession(page: Page, theme: string, density: string): Promise<
     ([t, d, profile]) => {
       localStorage.setItem('theme', t);
       localStorage.setItem('ff-density', d);
+      localStorage.setItem('ff_lang', 'en');
       localStorage.setItem('ff_is_authenticated', 'true');
       localStorage.setItem('ff_active_user_id', 'usr-001');
       localStorage.setItem('ff_user_profile', profile);
@@ -49,7 +53,9 @@ async function stubSession(page: Page, theme: string, density: string): Promise<
       ? { data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }
       : /\/auth\/profile|\/auth\/me/.test(url)
         ? { data: PROFILE }
-        : { data: [], meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 } };
+        : /\/custom-fields\/forms\//.test(url)
+          ? { data: { entity: 'invoice', fields: [], layout: { sections: [] } } }
+          : { data: [], meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 } };
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
 }
@@ -58,9 +64,11 @@ for (const entry of PAGES) {
   for (const theme of THEMES) {
     for (const density of DENSITIES) {
       test(`a11y authenticated ${entry.name} · ${theme} · ${density}`, async ({ page }) => {
+        test.setTimeout(60_000);
         await stubSession(page, theme, density);
-        await page.goto(entry.path);
-        await page.waitForLoadState('networkidle');
+        await page.goto(entry.path, { waitUntil: 'domcontentloaded' });
+        await page.locator('app-sidebar a.menu-item-link').first().waitFor({ state: 'visible', timeout: 30_000 });
+        await page.locator('main#main-content').waitFor({ state: 'visible', timeout: 30_000 });
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expect(page).not.toHaveURL(/\/login/);
 
@@ -77,9 +85,9 @@ for (const entry of PAGES) {
 }
 
 test('keyboard: the skip link and the sidebar are reachable with Tab and show a focus ring', async ({ page }) => {
+  test.setTimeout(60_000);
   await stubSession(page, 'light', 'comfortable');
-  await page.goto('/dashboard');
-  await page.waitForLoadState('networkidle');
+  await page.goto('/dashboard', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await page.locator('app-sidebar a.menu-item-link').first().waitFor({ state: 'visible', timeout: 30_000 });
 

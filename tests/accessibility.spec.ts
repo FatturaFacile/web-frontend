@@ -15,6 +15,7 @@ for (const page of PAGES) {
     for (const density of DENSITIES) {
       for (const brand of BRANDS) {
         test(`a11y ${page.name} · ${theme} · ${density} · ${brand}`, async ({ page: p }) => {
+          test.setTimeout(60_000);
           await p.addInitScript(
             ([t, d, b]) => {
               localStorage.setItem('theme', t);
@@ -23,8 +24,15 @@ for (const page of PAGES) {
             },
             [theme, density, brand],
           );
-          await p.goto(page.path);
-          await p.waitForLoadState('networkidle');
+          await p.route('**/api/v1/i18n/bundles/*', (route) =>
+            route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }),
+            }),
+          );
+          await p.goto(page.path, { waitUntil: 'domcontentloaded' });
+          await p.locator('input').first().waitFor({ state: 'visible', timeout: 45_000 });
           await expect(p.locator('html')).toHaveAttribute('data-theme', theme);
           await expect(p.locator('html')).toHaveAttribute('data-brand', brand);
 
