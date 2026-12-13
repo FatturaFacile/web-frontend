@@ -298,11 +298,17 @@ export class SecurityAuditLogComponent implements OnInit {
   }
 
   protected onPage(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
     this.page.set(page);
     this.load();
   }
 
   protected onPageSize(size: number): void {
+    if (size === this.perPage()) {
+      return;
+    }
     this.perPage.set(size);
     this.page.set(1);
     this.load();

@@ -161,6 +161,9 @@ export class SalesOrdersWorkspaceComponent {
   }
 
   protected changePage(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
     this.page.set(page);
     this.load();
   }
