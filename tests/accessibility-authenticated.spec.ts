@@ -45,7 +45,7 @@ async function stubSession(page: Page, theme: string, density: string): Promise<
   await page.route('**/api/v1/**', (route) => {
     const url = route.request().url();
     // The app does not boot until translations arrive, so they must be served (a minimal dictionary is enough).
-    const body = /\/translations\/|\/i18n\/dictionary/.test(url)
+    const body = /\/translations\/|\/i18n\/(?:dictionary|bundles)\//.test(url)
       ? { data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }
       : /\/auth\/profile|\/auth\/me/.test(url)
         ? { data: PROFILE }
