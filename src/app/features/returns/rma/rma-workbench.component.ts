@@ -91,7 +91,7 @@ interface StageCard {
         [nzTotal]="total()"
         [nzPageIndex]="page()"
         [nzPageSize]="25"
-        (nzPageIndexChange)="page.set($event); load()"
+        (nzPageIndexChange)="goToPage($event)"
       >
         <thead>
           <tr>
@@ -203,6 +203,14 @@ export class RmaWorkbenchComponent implements OnInit {
   protected toggleStage(stage: RmaStage): void {
     this.stage.set(this.stage() === stage ? null : stage);
     this.reload();
+  }
+
+  protected goToPage(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
+    this.page.set(page);
+    this.load();
   }
 
   protected reload(): void {

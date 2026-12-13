@@ -240,10 +240,14 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           // The shared remote API may predate the i18n dictionary endpoint: the shell refuses an empty dictionary and never boots,
           // so serve a minimal one instead of the 404 (the audit checks the layout, not the translation catalogue).
           if (status === 404 && url.includes('/api/v1/i18n/bundles/')) {
+            const fallbackBody = JSON.stringify({
+              data: { locale: 'en', version_hash: 'e2e-fallback', entries: { 'APP.TITLE': 'FatturaFacile' } },
+            });
+            cachedGetResponses.set(url, { status: 200, body: fallbackBody });
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
-              body: JSON.stringify({ data: { locale: 'en', version_hash: 'e2e-fallback', entries: { 'APP.TITLE': 'FatturaFacile' } } }),
+              body: fallbackBody,
             });
             return;
           }
@@ -257,11 +261,15 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           }
           await route.fulfill({ response: res, body });
         } catch {
-          await route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ data: [], meta: { total: 0 } }),
-          });
+          try {
+            await route.fulfill({
+              status: 200,
+              contentType: 'application/json',
+              body: JSON.stringify({ data: [], meta: { total: 0 } }),
+            });
+          } catch {
+            // Route was already handled or page navigated away.
+          }
         }
       });
       return;
@@ -270,15 +278,41 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
   });
 }
 
-async function navigateInSpa(page: Page, targetRoute: string): Promise<void> {
-  const navigatedInPlace = await page.evaluate((url) => {
-    if (!document.querySelector('app-sidebar')) {
-      return false;
+const ROUTE_SETTLE_TIMEOUT_MS = 15_000;
+
+async function withRouteTimeout<T>(route: string, phase: string, task: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      task,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`Route ${route} timed out during ${phase} after ${ROUTE_SETTLE_TIMEOUT_MS}ms`)),
+          ROUTE_SETTLE_TIMEOUT_MS,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
     }
-    window.history.pushState({}, '', url);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-    return true;
-  }, targetRoute);
+  }
+}
+
+async function navigateInSpa(page: Page, targetRoute: string): Promise<void> {
+  // Check router-outlet instead of app-sidebar so publicPage routes (e.g. /pos) do not force a full page.goto on the next route.
+  const navigatedInPlace = await withRouteTimeout(
+    targetRoute,
+    'pushState',
+    page.evaluate((url) => {
+      if (!document.querySelector('router-outlet')) {
+        return false;
+      }
+      window.history.pushState({}, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      return true;
+    }, targetRoute),
+  );
 
   if (!navigatedInPlace) {
     await page.goto(targetRoute, { waitUntil: 'domcontentloaded' });
@@ -286,11 +320,15 @@ async function navigateInSpa(page: Page, targetRoute: string): Promise<void> {
   }
 
   // Wait two animation frames so Angular change detection and layout settle without a fixed 120ms sleep per route.
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      }),
+  await withRouteTimeout(
+    targetRoute,
+    'animationFrame',
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    ),
   );
 }
 

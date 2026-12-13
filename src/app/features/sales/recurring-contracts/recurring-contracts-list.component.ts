@@ -452,11 +452,17 @@ export class RecurringContractsListComponent implements OnInit {
   }
 
   onPageIndexChange(page: number): void {
+    if (page === this.pageIndex()) {
+      return;
+    }
     this.pageIndex.set(page);
     this.loadData();
   }
 
   onPageSizeChange(size: number): void {
+    if (size === this.pageSize()) {
+      return;
+    }
     this.pageSize.set(size);
     this.pageIndex.set(1);
     this.loadData();

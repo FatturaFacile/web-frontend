@@ -184,6 +184,9 @@ export class MfaComplianceReportComponent implements OnInit {
   }
 
   protected goTo(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
     this.page.set(page);
     this.load();
   }
