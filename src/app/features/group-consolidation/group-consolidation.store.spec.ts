@@ -119,7 +119,33 @@ describe('GroupConsolidationStore', () => {
         ),
       ),
       exportFile: vi.fn(() => of(new Blob(['x']))),
-      dictionary: vi.fn(() => of(env({ companies: [], standards: [] }))),
+      dictionary: vi.fn(() => of(env({ companies: [{ id: 'c1', name: 'Co 1' }], standards: [] }))),
+      deletePerimeter: vi.fn(() => of(env(null))),
+      createNode: vi.fn(() => of(env(node('c', 'a')))),
+      updateNode: vi.fn(() => of(env(node('b', 'a')))),
+      fxRates: vi.fn(() => of(env([{ currency: 'EUR', closing_rate: '0.95' }]))),
+      saveFxRates: vi.fn(() => of(env([{ currency: 'EUR', closing_rate: '0.96' }]))),
+      mappings: vi.fn(() => of(env([{ source_code: '1000', target_code: '1100' }]))),
+      saveMappings: vi.fn(() => of(env([{ source_code: '1000', target_code: '1100' }]))),
+      coaPresets: vi.fn(() => of(env([{ code: 'FER30' }]))),
+      getPackage: vi.fn(() => of(env({ id: 'k1', node_id: 'a', lines: [] }))),
+      extractPackage: vi.fn(() => of(env({ id: 'k2', node_id: 'a', lines: [] }))),
+      deletePackage: vi.fn(() => of(env(null))),
+      translation: vi.fn(() => of(env([{ node_id: 'b', cta: '10.00' }]))),
+      journals: vi.fn(() => of(env([{ id: 'j1' }]))),
+      journal: vi.fn(() => of(env({ id: 'j1', lines: [] }))),
+      createJournal: vi.fn(() => of(env({ id: 'j2' }))),
+      deleteJournal: vi.fn(() => of(env(null))),
+      reconciliation: vi.fn(() => of(env({ pairs: [] }))),
+      lots: vi.fn(() => of(env([{ id: 'lot1' }]))),
+      createLot: vi.fn(() => of(env({ id: 'lot2' }))),
+      updateLot: vi.fn(() => of(env({ id: 'lot1' }))),
+      deleteLot: vi.fn(() => of(env(null))),
+      calculateLots: vi.fn(() => of(env({ total_upi: '500.00' }))),
+      goodwill: vi.fn(() => of(env([{ node_id: 'b', amount: '100.00' }]))),
+      recordImpairment: vi.fn(() => of(env({ ok: true }))),
+      statements: vi.fn(() => of(env({ balance_sheet: [] }))),
+      auditTrail: vi.fn(() => of(env([{ id: 'aud1' }]))),
     };
 
     TestBed.configureTestingModule({
@@ -240,5 +266,193 @@ describe('GroupConsolidationStore', () => {
     expect(api['exportFile']).toHaveBeenCalledWith('p1', 'xlsx');
     expect(url).toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it('loads dictionary once and exposes internalCompanies', async () => {
+    await store.loadDictionary();
+    await store.loadDictionary();
+
+    expect(api['dictionary']).toHaveBeenCalledTimes(1);
+    expect(store.internalCompanies()).toHaveLength(1);
+  });
+
+  it('deletes a perimeter and reloads list', async () => {
+    expect(await store.deletePerimeter('p1')).toBe(true);
+    expect(api['deletePerimeter']).toHaveBeenCalledWith('p1');
+    expect(api['listPerimeters']).toHaveBeenCalled();
+  });
+
+  it('handles openPerimeter failure and ownershipTree fallback', async () => {
+    api['getPerimeter'].mockReturnValueOnce(throwError(() => new Error('not found')));
+    expect(await store.openPerimeter('missing')).toBe(false);
+    expect(store.perimeterId()).toBeNull();
+
+    api['ownershipTree'].mockReturnValueOnce(throwError(() => new Error('tree err')));
+    expect(await store.openPerimeter('p1')).toBe(false);
+    expect(store.nodes()).toHaveLength(2);
+    expect(store.tree()).toHaveLength(1);
+  });
+
+  it('manages nodes, fx rates, mappings, presets, and packages', async () => {
+    expect(await store.saveNode(null, {} as never)).toBe(false);
+    expect(await store.saveFxRates([])).toBe(false);
+    expect(await store.saveMappings([])).toBe(false);
+    await store.loadFxRates();
+    await store.loadMappings();
+
+    await store.openPerimeter('p1');
+    expect(await store.saveNode(null, {} as never)).toBe(true);
+    expect(await store.saveNode('b', {} as never)).toBe(true);
+
+    await store.loadFxRates();
+    expect(store.fxRates()).toHaveLength(1);
+    expect(await store.saveFxRates([])).toBe(true);
+
+    await store.loadMappings();
+    expect(store.mappings()).toHaveLength(1);
+    expect(await store.saveMappings([])).toBe(true);
+
+    await store.loadCoaPresets();
+    expect(store.coaPresets()).toHaveLength(1);
+
+    await store.loadPackage('a');
+    expect(store.activePackage()?.id).toBe('k1');
+    expect(await store.extractPackage('a')).toBe(true);
+    expect(store.activePackage()?.id).toBe('k2');
+    expect(await store.deletePackage('a')).toBe(true);
+    expect(store.activePackage()).toBeNull();
+  });
+
+  it('manages translation, journals, reconciliation, lots, goodwill, matrix, statements, audit', async () => {
+    await store.loadValidation();
+    expect(await store.finalize()).toBe(false);
+    expect(await store.reopen()).toBe(false);
+    await store.loadTranslation();
+    await store.loadJournals();
+    expect(await store.postJournal({} as never)).toBe(false);
+    await store.loadReconciliation();
+    await store.loadLots();
+    expect(await store.saveLot(null, {} as never)).toBe(false);
+    expect(await store.calculateLots()).toBe(false);
+    await store.loadGoodwill();
+    expect(await store.recordImpairment('b', '10', 'test')).toBe(false);
+    await store.loadStatements();
+    await store.loadAudit();
+    expect(await store.exportFile('xlsx')).toBe(false);
+
+    await store.openPerimeter('p1');
+
+    await store.loadTranslation();
+    expect(store.translation()).toHaveLength(1);
+
+    await store.loadJournals('elimination' as never);
+    expect(store.journals()).toHaveLength(1);
+    await store.openJournal('j1');
+    expect(store.journalDetail()?.id).toBe('j1');
+    await store.openJournal(null);
+    expect(store.journalDetail()).toBeNull();
+    expect(await store.postJournal({} as never)).toBe(true);
+    expect(await store.deleteJournal('j1')).toBe(true);
+
+    await store.loadReconciliation();
+    expect(store.reconciliation()).not.toBeNull();
+
+    await store.loadLots();
+    expect(store.lots()).toHaveLength(1);
+    expect(await store.saveLot(null, {} as never)).toBe(true);
+    expect(await store.saveLot('lot1', {} as never)).toBe(true);
+    expect(await store.calculateLots()).toBe(true);
+    expect(store.calculation()).not.toBeNull();
+    expect(await store.deleteLot('lot1')).toBe(true);
+
+    await store.loadGoodwill();
+    expect(store.goodwill()).toHaveLength(1);
+    expect(await store.recordImpairment('b', '50.00', 'impairment')).toBe(true);
+
+    await store.loadMatrix();
+    expect(store.matrix()).not.toBeNull();
+    await store.loadStatements();
+    expect(store.statements()).not.toBeNull();
+    await store.loadAudit();
+    expect(store.audit()).toHaveLength(1);
+  });
+
+  it('handles null-perimeter guards and API error branches across all actions', async () => {
+    expect(await store.loadNodes()).toBe(false);
+    expect(await store.refreshPerimeter()).toBe(false);
+
+    api['dictionary'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadDictionary();
+    expect(store.dictionary()).toBeNull();
+
+    api['listPerimeters'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadPerimeters();
+    expect(store.error()).toBe('CONS.UI.GENERIC_ERROR');
+
+    api['deletePerimeter'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.deletePerimeter('p1')).toBe(false);
+
+    await store.openPerimeter('p1');
+    api['listNodes'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.loadNodes()).toBe(false);
+
+    api['getPerimeter'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.refreshPerimeter()).toBe(false);
+
+    api['fxRates'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadFxRates();
+    api['saveFxRates'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.saveFxRates([])).toBe(false);
+
+    api['mappings'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadMappings();
+    api['saveMappings'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.saveMappings([])).toBe(false);
+
+    api['coaPresets'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadCoaPresets();
+
+    api['getPackage'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadPackage('a');
+    api['importPackage'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.importPackage('a', new File(['x'], 'a.csv'))).toBe(false);
+    api['extractPackage'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.extractPackage('a')).toBe(false);
+    api['deletePackage'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.deletePackage('a')).toBe(false);
+
+    api['validation'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadValidation();
+    api['execute'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.execute(true)).toBe(false);
+    api['finalize'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.finalize()).toBe(false);
+    api['reopen'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.reopen()).toBe(false);
+
+    api['translation'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadTranslation();
+    api['journals'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadJournals();
+    api['journal'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.openJournal('j1');
+    api['reconciliation'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadReconciliation();
+    api['lots'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadLots();
+    api['calculateLots'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.calculateLots()).toBe(false);
+    api['goodwill'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadGoodwill();
+    api['matrix'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadMatrix();
+    api['matrixCell'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.openCell('1100');
+    api['statements'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadStatements();
+    api['auditTrail'].mockReturnValueOnce(throwError(() => new Error('e')));
+    await store.loadAudit();
+    api['exportFile'].mockReturnValueOnce(throwError(() => new Error('e')));
+    expect(await store.exportFile('xbrl')).toBe(false);
   });
 });

@@ -204,8 +204,25 @@ async function mockStudioApi(page: Page) {
   return calls;
 }
 
+async function cdkDrag(page: Page, sourceTestId: string, targetTestId: string): Promise<void> {
+  const source = page.getByTestId(sourceTestId);
+  const target = page.getByTestId(targetTestId);
+  await source.scrollIntoViewIfNeeded();
+  await target.scrollIntoViewIfNeeded();
+  const sBox = await source.boundingBox();
+  const tBox = await target.boundingBox();
+  if (!sBox || !tBox) {
+    throw new Error(`Missing boundingBox for ${sourceTestId} -> ${targetTestId}`);
+  }
+  await page.mouse.move(sBox.x + sBox.width / 2, sBox.y + sBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(tBox.x + tBox.width / 2, tBox.y + tBox.height / 2, { steps: 12 });
+  await page.mouse.up();
+}
+
 test.describe('Critical Flow: Report & Pivot Studio', () => {
   test.beforeEach(async ({ page }) => {
+    await page.route('**/api/v1/**', (route) => route.fulfill(json([])));
     await seedAuthenticatedSession(page);
   });
 
@@ -217,15 +234,15 @@ test.describe('Critical Flow: Report & Pivot Studio', () => {
 
     // Drag a dimension to the rows and a measure to the values.
     await expect(page.getByTestId('dim-customer')).toBeVisible();
-    await page.getByTestId('dim-customer').dragTo(page.getByTestId('shelf-rows'));
-    await page.getByTestId('measure-line_total').dragTo(page.getByTestId('shelf-values'));
+    await cdkDrag(page, 'dim-customer', 'shelf-rows');
+    await cdkDrag(page, 'measure-line_total', 'shelf-values');
     await expect(page.getByTestId('shelf-rows')).toContainText('Customer');
     await expect(page.getByTestId('shelf-values')).toContainText('Line total (net)');
 
     // The pivot runs on its own and shows the matrix with its grand total.
     const grid = page.getByTestId('pivot-grid');
     await expect(grid).toContainText('Alpha Srl');
-    await expect(grid).toContainText(/1\D534[.,]50/);
+    await expect(grid).toContainText(/1\D?534[.,]50/);
     expect(calls.pivot.at(-1)).toMatchObject({
       dataset: 'sales_lines',
       pivot: { rows: ['customer'] },

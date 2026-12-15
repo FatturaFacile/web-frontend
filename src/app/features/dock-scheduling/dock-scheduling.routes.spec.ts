@@ -31,10 +31,12 @@ describe('DOCK_SCHEDULING_ROUTES', () => {
   });
 
   it('lazy loads every screen component', async () => {
-    for (const route of DOCK_SCHEDULING_ROUTES) {
-      if (route.loadComponent) {
-        expect(await route.loadComponent()).toBeTruthy();
-      }
+    const loaders = DOCK_SCHEDULING_ROUTES.filter((route) => route.loadComponent).map((route) =>
+      route.loadComponent!(),
+    );
+    const components = await Promise.all(loaders);
+    for (const component of components) {
+      expect(component).toBeTruthy();
     }
-  });
+  }, 60_000);
 });

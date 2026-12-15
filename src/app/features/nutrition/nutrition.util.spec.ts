@@ -1,28 +1,49 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { describe, expect, it } from 'vitest';
-import { NuMeasurement, NuPackage, NuRecord, NuShoppingItem, NuTrendPoint } from '@core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  NuMealPlan,
+  NuMealPlanItem,
+  NuMeasurement,
+  NuPackage,
+  NuRecord,
+  NuShoppingItem,
+  NuTrendPoint,
+} from '@core';
+import {
+  adherenceColor,
   aggregateItems,
   attempt,
   billingPayloadOf,
   blankBillingForm,
   blankMeasurementForm,
+  blankPackageForm,
   blankPlanForm,
   blankRecordForm,
+  bmiColor,
   canBill,
   canPreviewMeasurement,
   canRecordTransmission,
   centsToAmount,
+  consentGiven,
   copyDay,
   dateInputOf,
+  dateTimeInputOf,
   daysUntil,
+  downloadAs,
   draftOfFood,
+  draftOfItem,
+  errorKey,
   errorText,
   failureOf,
+  feedbackOf,
   foodSlug,
   freeTextDraft,
+  GLN_PATTERN,
   groupByDay,
   groupShopping,
+  hydrationColor,
+  isItalianBill,
+  isSwissBill,
   itemPayloadOf,
   itemsOfCell,
   kcalVsTarget,
@@ -34,20 +55,36 @@ import {
   metricValue,
   NU_OK,
   NuItemDraft,
+  numberOrNull,
   nutrientsOfFood,
+  packageFormOf,
   packagePercent,
+  packageStatusColor,
+  packageUsable,
+  planFormOf,
   planPayloadOf,
+  planStatusColor,
+  problemOf,
   recordFormOf,
   recordPayloadOf,
+  recordStatusColor,
   rescaleItem,
+  riskColor,
   round1,
   signed,
+  sistemaTsOptedOut,
+  slotsInUse,
+  swissProfileComplete,
   syncState,
   targetStatus,
+  todayIso,
+  toNumber,
+  transmissionColor,
   trendArrow,
   trendOption,
   visitsOfPackage,
   waterPercent,
+  ZSR_PATTERN,
 } from './nutrition.util';
 
 const food = {
@@ -621,5 +658,173 @@ describe('trend charts', () => {
     };
 
     expect(option.yAxis).toHaveLength(1);
+  });
+});
+
+describe('colours, helpers, and extra branches', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('builds feedback, error keys, and handles non-HTTP errors', () => {
+    expect(problemOf(new Error('x'))).toBeNull();
+    expect(problemOf(new HttpErrorResponse({ status: 500, error: null }))).toBeNull();
+    expect(feedbackOf(NU_OK, 'NUTRITION.SAVED')).toEqual({
+      type: 'success',
+      key: 'NUTRITION.SAVED',
+      outcome: NU_OK,
+    });
+    expect(errorKey('bad')).toBe('NUTRITION.ERR.bad');
+    expect(errorKey(null)).toBe('NUTRITION.FEEDBACK.unknown');
+    expect(
+      failureOf(new HttpErrorResponse({ status: 400, error: { message: 'Api msg' } })).message,
+    ).toBe('Api msg');
+  });
+
+  it('parses numbers, dates, and triggers file downloads', () => {
+    expect(toNumber(12.5)).toBe(12.5);
+    expect(toNumber('abc')).toBe(0);
+    expect(numberOrNull(null)).toBeNull();
+    expect(numberOrNull('')).toBeNull();
+    expect(numberOrNull(42)).toBe(42);
+    expect(numberOrNull('3.5')).toBe(3.5);
+    expect(numberOrNull('bad')).toBeNull();
+
+    expect(todayIso(new Date(2028, 0, 5))).toBe('2028-01-05');
+    expect(dateTimeInputOf('')).toBe('');
+    expect(dateTimeInputOf('not-a-date')).toBe('');
+    expect(daysUntil('invalid', '2028-03-01')).toBeNull();
+
+    const createUrl = vi.fn().mockReturnValue('blob:nu');
+    const revokeUrl = vi.fn();
+    vi.stubGlobal('URL', { createObjectURL: createUrl, revokeObjectURL: revokeUrl });
+    const click = vi.fn();
+    const link = { href: '', download: '', click };
+    vi.spyOn(document, 'createElement').mockReturnValue(link as unknown as HTMLElement);
+
+    downloadAs('csv-data', 'export.csv', 'text/csv');
+    expect(link.download).toBe('export.csv');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith('blob:nu');
+  });
+
+  it('maps status and risk values to tag colours', () => {
+    expect(recordStatusColor('active')).toBe('green');
+    expect(recordStatusColor('paused')).toBe('gold');
+    expect(recordStatusColor('discharged')).toBe('blue');
+    expect(recordStatusColor('archived' as never)).toBe('default');
+
+    expect(planStatusColor('published')).toBe('green');
+    expect(planStatusColor('draft')).toBe('gold');
+    expect(planStatusColor('archived')).toBe('default');
+
+    expect(packageStatusColor('active')).toBe('green');
+    expect(packageStatusColor('completed')).toBe('blue');
+    expect(packageStatusColor('expired')).toBe('red');
+    expect(packageStatusColor('cancelled')).toBe('default');
+
+    expect(adherenceColor('followed')).toBe('green');
+    expect(adherenceColor('substituted')).toBe('cyan');
+    expect(adherenceColor('off_plan')).toBe('red');
+    expect(adherenceColor('missed' as never)).toBe('default');
+
+    expect(riskColor('high')).toBe('red');
+    expect(riskColor('moderate')).toBe('gold');
+    expect(riskColor('low')).toBe('green');
+    expect(riskColor(null)).toBe('default');
+
+    expect(bmiColor('normal')).toBe('green');
+    expect(bmiColor('underweight')).toBe('gold');
+    expect(bmiColor('overweight')).toBe('gold');
+    expect(bmiColor('obese_i')).toBe('red');
+    expect(bmiColor('obese_ii')).toBe('red');
+    expect(bmiColor('obese_iii')).toBe('red');
+    expect(bmiColor(null)).toBe('default');
+
+    expect(hydrationColor('balanced')).toBe('green');
+    expect(hydrationColor('borderline')).toBe('gold');
+    expect(hydrationColor('excess')).toBe('red');
+    expect(hydrationColor('low')).toBe('red');
+    expect(hydrationColor(null)).toBe('default');
+
+    expect(transmissionColor('transmitted')).toBe('green');
+    expect(transmissionColor('pending')).toBe('gold');
+    expect(transmissionColor('rejected')).toBe('red');
+    expect(transmissionColor('opposed')).toBe('purple');
+    expect(transmissionColor('other' as never)).toBe('default');
+  });
+
+  it('handles consent, package forms, item drafts, plan forms, and Swiss billing', () => {
+    expect(consentGiven({ informed_consent_at: '2028-01-01' })).toBe(true);
+    expect(consentGiven({ informed_consent_at: null })).toBe(false);
+    expect(sistemaTsOptedOut({ sistema_ts_opt_out: true })).toBe(true);
+
+    const bareRecord = record({
+      clinical_notes: null,
+      macro_split_target: null,
+      professional_register_number: null,
+      informed_consent_at: null,
+      privacy_policy_version: null,
+    });
+    const bareForm = recordFormOf(bareRecord);
+    expect(bareForm.proteins_pct).toBeNull();
+    expect(recordPayloadOf(bareForm, true).informed_consent_at).toBeNull();
+
+    const pkgForm = blankPackageForm('CHF');
+    expect(pkgForm.currency).toBe('CHF');
+    const pkgItem = {
+      name: 'Pack',
+      follow_up_visits_included: 5,
+      total_price: 400,
+      currency: 'CHF',
+      validity_expires_at: '2028-12-31T00:00:00Z',
+      follow_up_interval_days: 14,
+      reminder_channel: 'sms',
+      reminder_days_before: 1,
+      status: 'active',
+    } as unknown as NuPackage;
+    expect(packageFormOf(pkgItem).validity_expires_at).toBe('2028-12-31');
+    expect(packageUsable({ status: 'active' })).toBe(true);
+    expect(packageUsable({ status: 'expired' })).toBe(false);
+
+    const storedDraft = draftOfItem({
+      id: 'i1',
+      day_of_week: 1,
+      meal_slot: 'lunch',
+      food_reference_id: 'f1',
+      food_name: 'Pasta',
+      food_category: 'grains_cereals',
+      quantity_grams: '80',
+      kcal: '280',
+      proteins_g: '10',
+      carbs_g: '55',
+      fats_g: '1.5',
+      fiber_g: '3',
+      preparation_notes: 'Al dente',
+      allowed_substitutions: [{ food_name: 'Rice', grams: null }],
+    } as unknown as NuMealPlanItem);
+    expect(storedDraft.quantity_grams).toBe(80);
+    expect(rescaleItem(storedDraft, 0).quantity_grams).toBe(0);
+    expect(rescaleItem(storedDraft, 160).allowed_substitutions[0].grams).toBeNull();
+    expect(draftOfFood({ ...food, label: '' }, 50, 1, 'breakfast').food_name).toBe('Whole egg');
+    expect(slotsInUse([storedDraft])).toEqual(['lunch']);
+
+    const mappedPlan = planFormOf({
+      title: 'P1',
+      start_date: '2028-03-01',
+      end_date: null,
+      daily_kcal_target: 2000,
+      macros_target: null,
+      hydration_target_ml: 2500,
+      daily_water_reminder_interval_min: 90,
+    } as NuMealPlan);
+    expect(mappedPlan.proteins_pct).toBeNull();
+
+    expect(isItalianBill({ jurisdiction: 'IT' } as never)).toBe(true);
+    expect(isSwissBill({ jurisdiction: 'CH' } as never)).toBe(true);
+    expect(swissProfileComplete({ zsr_number: 'A123456', gln: '1234567890123' })).toBe(true);
+    expect(swissProfileComplete({ zsr_number: null, gln: '1234567890123' })).toBe(false);
+    expect(ZSR_PATTERN.test('A123456')).toBe(true);
+    expect(GLN_PATTERN.test('1234567890123')).toBe(true);
   });
 });

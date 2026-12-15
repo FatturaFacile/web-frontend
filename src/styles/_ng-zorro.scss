@@ -140,7 +140,9 @@ html {
   .ant-select-dropdown,
   .ant-picker-dropdown .ant-picker-panel-container,
   .ant-popover-inner,
-  .ant-popover-content .ant-popover-inner {
+  .ant-popover-content .ant-popover-inner,
+  .ant-message-notice-content,
+  .ant-notification-notice {
     background: var(--bg-elevated);
     color: var(--text-primary);
     box-shadow: var(--elevated-shadow);

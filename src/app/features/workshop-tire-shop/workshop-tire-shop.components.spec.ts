@@ -639,7 +639,9 @@ describe('workshop tire shop screens', () => {
       // The planner shows the current day while the fixture bookings are dated: pin the clock to that day.
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date('2026-03-02T08:00:00'));
-      onTestFinished(() => vi.useRealTimers());
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
       const fixture = await render(WtsPlannerComponent);
       await settle(fixture);
       const root = fixture.nativeElement as HTMLElement;

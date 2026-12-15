@@ -2,13 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { I18nService, PermissionsService } from '@core';
+import { SignatureRequestService } from '@core/services/signature-request.service';
 import { environment } from '@env';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { icons } from '../../../icons-provider';
 import { act, col, cols, progressCol, rf, req } from './resource-config.helpers';
 import { ResourcePanelComponent } from './resource-panel.component';
-import { ResourcePanelConfig } from './resource-panel.types';
+import { ResourceAction, ResourcePanelConfig } from './resource-panel.types';
 
 const CONFIG: ResourcePanelConfig = {
   id: 'waves',
@@ -119,6 +122,213 @@ describe('ResourcePanelComponent', () => {
     expect(panel.formFields().map((f) => f.key)).toEqual(['code']);
     panel.scopeValue.set('statistical-keys');
     expect(panel.formFields().map((f) => f.key)).toEqual(['code', 'tariff_code']);
+  });
+
+  it('handles filters, pagination, and list error notifications (403, 404, 409, 500)', () => {
+    const msg = TestBed.inject(NzMessageService);
+    const errSpy = vi.spyOn(msg, 'error').mockImplementation(() => ({}) as never);
+
+    const scopedConfig: ResourcePanelConfig = {
+      id: 'scoped',
+      titleKey: 'RES.P.scoped',
+      module: 'inventory',
+      list: {
+        path: '/inventory/items/{scope_id}',
+        columns: [
+          col('created_at', 'datetime'),
+          col('due_date', 'date'),
+          col('meta_obj'),
+          col('empty_col'),
+        ],
+        scope: { key: 'scope_id', labelKey: 'RES.SCOPE', options: ['a', 'b'] },
+        filters: [
+          { key: 'status', labelKey: 'RES.STATUS', type: 'select', options: ['open'], defaultValue: 'open' },
+          { key: 'warehouse', labelKey: 'RES.WH', type: 'select', lookup: 'warehouses' },
+        ],
+      },
+      rowLink: { labelKey: 'RES.OPEN', route: '/items/{id}' },
+    };
+
+    fixture.componentRef.setInput('config', scopedConfig);
+    fixture.detectChanges();
+
+    // Lookup for warehouse filter
+    const lookupReq = http.expectOne((r) => r.url.includes('/warehouses'));
+    lookupReq.flush({ data: [{ id: 'wh1', name: 'Main' }] });
+
+    const panel = fixture.componentInstance as unknown as {
+      setScope: (v: string | null) => void;
+      setFilter: (k: string, v: unknown) => void;
+      onQueryParams: (p: { pageIndex: number; pageSize: number }) => void;
+      filterOptions: (f: unknown) => unknown[];
+      cellText: (row: Record<string, unknown>, c: { key: string; type?: string }) => string;
+      cellValue: (row: Record<string, unknown>, c: { key: string }) => unknown;
+      linkOf: (row: Record<string, unknown>) => string;
+      rowKey: (i: number, row: Record<string, unknown>) => string;
+    };
+
+    // Before scope is set, ready() is false -> no list call
+    http.expectNone((r) => r.url.includes('/inventory/items'));
+
+    expect(panel.filterOptions(scopedConfig.list.filters![0])).toEqual([{ value: 'open', label: 'Open' }]);
+    expect(panel.filterOptions(scopedConfig.list.filters![1])).toEqual([{ value: 'wh1', label: 'Main' }]);
+
+    panel.setScope('a');
+    http.expectOne(`${base}/inventory/items/a?status=open&page=1&per_page=20`).flush({
+      data: [{ id: 'i1', created_at: '2026-01-01T10:20:30Z', due_date: '2026-02-01T00:00:00Z', meta_obj: { x: 1 } }],
+      meta: { total: 1 },
+    });
+
+    panel.setFilter('status', 'closed');
+    http.expectOne(`${base}/inventory/items/a?status=closed&page=1&per_page=20`).flush(
+      { message: 'Forbidden' },
+      { status: 403, statusText: 'Forbidden' },
+    );
+    expect(errSpy).toHaveBeenCalledWith('RES.ERR.FORBIDDEN');
+
+    panel.onQueryParams({ pageIndex: 2, pageSize: 50 });
+    http.expectOne(`${base}/inventory/items/a?status=closed&page=2&per_page=50`).flush(
+      { message: 'Not Found' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    expect(errSpy).toHaveBeenCalledWith('Not Found');
+
+    panel.onQueryParams({ pageIndex: 2, pageSize: 50 }); // unchanged -> no request
+    http.expectNone((r) => r.url.includes('/inventory/items'));
+
+    panel.setScope('b');
+    http.expectOne(`${base}/inventory/items/b?status=closed&page=1&per_page=50`).flush(
+      {},
+      { status: 409, statusText: 'Conflict' },
+    );
+    expect(errSpy).toHaveBeenCalledWith('RES.ERR.CONFLICT');
+
+    const row = { id: 'i1', created_at: '2026-01-01T10:20:30Z', due_date: '2026-02-01T00:00:00Z', meta_obj: { x: 1 } };
+    expect(panel.cellText(row, { key: 'created_at', type: 'datetime' })).toBe('2026-01-01 10:20');
+    expect(panel.cellText(row, { key: 'due_date', type: 'date' })).toBe('2026-02-01');
+    expect(panel.cellText(row, { key: 'meta_obj' })).toBe('{"x":1}');
+    expect(panel.cellText(row, { key: 'empty_col' })).toBe('');
+    expect(panel.cellValue(row, { key: 'meta_obj' })).toEqual({ x: 1 });
+    expect(panel.linkOf(row)).toBe('/items/i1');
+    expect(panel.rowKey(3, {})).toBe('3');
+  });
+
+  it('handles confirm actions, signable actions, downloads, printLabel, and form save', () => {
+    const msg = TestBed.inject(NzMessageService);
+    const sig = TestBed.inject(SignatureRequestService);
+    vi.spyOn(msg, 'success').mockImplementation(() => ({}) as never);
+    const errSpy = vi.spyOn(msg, 'error').mockImplementation(() => ({}) as never);
+    const sigSpy = vi.spyOn(sig, 'open').mockImplementation(() => undefined);
+    const confirmSpy = vi.spyOn(NzModalService.prototype, 'confirm').mockImplementation((opts) => {
+      if (opts && typeof opts.nzOnOk === 'function') {
+        (opts.nzOnOk as () => void)();
+      }
+      return {} as never;
+    });
+
+    flushList();
+
+    const panel = fixture.componentInstance as unknown as {
+      run: (a: ResourceAction, r?: Record<string, unknown> | null) => void;
+      saveFn: () => (body: Record<string, unknown>) => { subscribe: (cb: (r: unknown) => void) => void };
+      onSaved: (res: unknown) => void;
+    };
+
+    // Confirm action
+    panel.run(CONFIG.rowActions![0], { id: 'w1' });
+    http.expectOne(`${base}/inventory/waves/w1/cancel`).flush({ data: {} });
+    http.expectOne((r) => r.url === `${base}/inventory/waves`).flush({ data: [], meta: { total: 0 } });
+
+    // Signable action
+    const signAction: ResourceAction = {
+      key: 'sign',
+      labelKey: 'RES.A.sign',
+      method: 'POST',
+      path: '/sign',
+      signable: 'purchase_order',
+      signableFields: { label: 'wave_number', amount: 'total', currency: 'currency' },
+    };
+    panel.run(signAction, { id: 'w1', wave_number: 'W-1', total: 100, currency: 'CHF' });
+    expect(sigSpy).toHaveBeenCalledWith({
+      signableType: 'purchase_order',
+      signableId: 'w1',
+      label: 'W-1',
+      amount: '100',
+      currency: 'CHF',
+    });
+
+    // Download action
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
+    const revokeUrlSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const dlAction: ResourceAction = {
+      key: 'export_pdf',
+      labelKey: 'RES.A.export',
+      method: 'GET',
+      path: '/inventory/waves/{id}/pdf',
+      download: true,
+    };
+    panel.run(dlAction, { id: 'w1' });
+    http.expectOne(`${base}/inventory/waves/w1/pdf`).flush(new Blob(['pdf']));
+    http.expectOne((r) => r.url === `${base}/inventory/waves`).flush({ data: [], meta: { total: 0 } });
+    expect(createUrlSpy).toHaveBeenCalled();
+    expect(clickSpy).toHaveBeenCalled();
+    expect(revokeUrlSpy).toHaveBeenCalledWith('blob:mock');
+    createUrlSpy.mockRestore();
+    revokeUrlSpy.mockRestore();
+    clickSpy.mockRestore();
+
+    // Print label action (invalid payload triggers error)
+    const printAction: ResourceAction = {
+      key: 'print_output_label',
+      labelKey: 'RES.A.print',
+      method: 'GET',
+      path: '/inventory/waves/{id}/label',
+      printLabel: true,
+    };
+    panel.run(printAction, { id: 'w1' });
+    http.expectOne(`${base}/inventory/waves/w1/label`).flush({ data: {} });
+    http.expectOne((r) => r.url === `${base}/inventory/waves`).flush({ data: [], meta: { total: 0 } });
+    expect(errSpy).toHaveBeenCalledWith('RES.ERR.REQUEST_FAILED');
+
+    // Form action -> saveFn & onSaved
+    const createAction = { ...CONFIG.create!, showResult: true };
+    panel.run(createAction);
+    panel.saveFn()({ notes: 'hello' }).subscribe(() => undefined);
+    http.expectOne(`${base}/inventory/waves`).flush({ data: { id: 'w2' } });
+    panel.onSaved({ id: 'w2' });
+    http.expectOne((r) => r.url === `${base}/inventory/waves`).flush({ data: [], meta: { total: 0 } });
+
+    // Report mode + prefill + 500 error without message + view without detailPath
+    const reportConfig: ResourcePanelConfig = {
+      id: 'rep',
+      titleKey: 'RES.P.rep',
+      module: 'inventory',
+      list: { path: '/inventory/report', columns: [], report: true },
+      toolbar: [
+        {
+          key: 'update_rep',
+          labelKey: 'RES.A.upd',
+          method: 'POST',
+          path: '/inventory/report',
+          prefill: true,
+          fields: [req(rf.text('notes'))],
+        },
+      ],
+    };
+    fixture.componentRef.setInput('config', reportConfig);
+    fixture.detectChanges();
+    (panel as unknown as { load: () => void }).load();
+    http.expectOne(`${base}/inventory/report`).flush({ data: { notes: 'existing' } });
+    panel.run(reportConfig.toolbar![0]);
+    (panel as unknown as { view: (r: Record<string, unknown>) => void }).view({ id: 'x' });
+
+    // Trigger 500 error without error.message
+    (panel as unknown as { load: () => void }).load();
+    http.expectOne(`${base}/inventory/report`).flush('Server error', { status: 500, statusText: 'Error' });
+    expect(errSpy).toHaveBeenCalledWith('RES.ERR.REQUEST_FAILED');
+
+    confirmSpy.mockRestore();
   });
 });
 

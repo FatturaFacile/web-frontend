@@ -1,4 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
+import { seedAuthenticatedSession } from './pages/ErpPages';
 
 const totals = (overrides: Record<string, string | null> = {}) => ({
   list_total: '1000.00',
@@ -118,6 +119,10 @@ test.describe('Critical Flow: CPQ quote — customer e-signature', () => {
 });
 
 test.describe('Critical Flow: CPQ quote — margin, approval and revisions in the back office', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedAuthenticatedSession(page);
+  });
+
   test('the manager simulates a margin, approves the pending level and compares two revisions', async ({ page }) => {
     await page.route('**/api/v1/sales/quotes/q2/margin', (route) => route.fulfill(json({ lines: [], totals: totals() })));
     await page.route('**/api/v1/sales/quotes/q2/simulate', (route) =>

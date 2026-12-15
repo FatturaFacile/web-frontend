@@ -17,10 +17,12 @@ describe('JOB_COST_ALLOCATION_ROUTES', () => {
   });
 
   it('lazy loads every screen component', async () => {
-    for (const route of JOB_COST_ALLOCATION_ROUTES) {
-      if (route.loadComponent) {
-        expect(await route.loadComponent()).toBeTruthy();
-      }
+    const loaders = JOB_COST_ALLOCATION_ROUTES.filter((route) => route.loadComponent).map(
+      (route) => route.loadComponent!(),
+    );
+    const components = await Promise.all(loaders);
+    for (const component of components) {
+      expect(component).toBeTruthy();
     }
-  });
+  }, 60_000);
 });

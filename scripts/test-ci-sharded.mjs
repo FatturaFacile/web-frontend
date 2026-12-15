@@ -19,10 +19,10 @@ const shardsToRun = mergeOnly
     ? [shardOnly]
     : Array.from({ length: shards }, (_, idx) => idx + 1);
 const thresholds = {
-  lines: 70,
-  functions: 60,
-  branches: 55,
-  statements: 70,
+  lines: 78,
+  functions: 70,
+  branches: 66,
+  statements: 77,
 };
 
 const coverageRoot = resolve('coverage');
