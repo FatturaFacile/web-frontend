@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { seedAuthenticatedSession } from './pages/ErpPages';
 
 test.describe('Critical Flow: Foreign Trade & Customs hub', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedAuthenticatedSession(page);
+  });
+
   test('lists the four foreign trade areas and computes the customs value by Incoterm', async ({ page }) => {
     await page.route('**/api/v1/foreign-trade/customs-value', async (route) => {
       const body = route.request().postDataJSON() as { incoterm: string; goods_value: number; freight: number; insurance: number };

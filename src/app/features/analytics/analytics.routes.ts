@@ -16,6 +16,27 @@ export const ANALYTICS_ROUTES: Routes = [
       import('./report-designer.component').then((m) => m.ReportDesignerComponent),
   },
   {
+    path: 'reports',
+    canActivate: [moduleGuard('analytics', 'read')],
+    data: { breadcrumb: 'NAV.ANALYTICS_REPORTS', title: 'NAV.ANALYTICS_REPORTS' },
+    loadComponent: () =>
+      import('./studio/reports-hub.component').then((m) => m.ReportsHubComponent),
+  },
+  {
+    path: 'reports/designer',
+    canActivate: [moduleGuard('analytics', 'read')],
+    data: { breadcrumb: 'NAV.ANALYTICS_DESIGNER', title: 'NAV.ANALYTICS_DESIGNER' },
+    loadComponent: () =>
+      import('./studio/report-studio.component').then((m) => m.ReportStudioComponent),
+  },
+  {
+    path: 'reports/designer/:id',
+    canActivate: [moduleGuard('analytics', 'read')],
+    data: { breadcrumb: 'NAV.ANALYTICS_DESIGNER', title: 'NAV.ANALYTICS_DESIGNER' },
+    loadComponent: () =>
+      import('./studio/report-studio.component').then((m) => m.ReportStudioComponent),
+  },
+  {
     path: 'exports',
     canActivate: [moduleGuard('analytics', 'read')],
     data: { breadcrumb: 'NAV.ANALYTICS_EXPORTS', title: 'NAV.ANALYTICS_EXPORTS' },

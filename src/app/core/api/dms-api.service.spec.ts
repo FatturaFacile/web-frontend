@@ -151,4 +151,271 @@ describe('DmsApiService', () => {
     expect(reqRet.request.method).toBe('POST');
     reqRet.flush({ success: true, data: { id: 'ret-1', ...retPayload } });
   });
+
+  it('covers document CRUD, versions, links, extractions, folders, tags, and retention', () => {
+    service.getDocuments().subscribe();
+    httpTesting.expectOne(`${base}/dms/documents`).flush({ success: true, data: [], meta: {} });
+
+    service.getDocument('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1`).flush({ success: true, data: {} });
+
+    service
+      .createDocument({
+        title: 'Doc',
+        file: new File(['x'], 'doc.pdf'),
+        description: 'desc',
+        comment: 'c',
+        allow_duplicate: false,
+      })
+      .subscribe();
+    const createReq = httpTesting.expectOne(`${base}/dms/documents`);
+    expect((createReq.request.body as FormData).get('allow_duplicate')).toBe('0');
+    createReq.flush({ success: true, data: {} });
+
+    service
+      .createDocument({
+        title: 'Doc2',
+        file: new File(['x'], 'doc2.pdf'),
+        allow_duplicate: true,
+      })
+      .subscribe();
+    const createReq2 = httpTesting.expectOne(`${base}/dms/documents`);
+    expect((createReq2.request.body as FormData).get('allow_duplicate')).toBe('1');
+    createReq2.flush({ success: true, data: {} });
+
+    service.updateDocument('d1', { title: 'Updated' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1`).request.method).toBe('PUT');
+
+    service.deleteDocument('d1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1`).request.method).toBe('DELETE');
+
+    service.getDuplicates({ sha256: 'abc' }).subscribe();
+    const dupReq = httpTesting.expectOne((r) => r.url === `${base}/dms/documents/duplicates`);
+    expect(dupReq.request.params.get('sha256')).toBe('abc');
+    dupReq.flush({ success: true, data: [] });
+
+    service.getDuplicates().subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/duplicates`).flush({ success: true, data: [] });
+
+    service.importAttachment({ attachment_id: 'att-1' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/import-attachment`).request.method).toBe('POST');
+
+    service.checkOutDocument('d1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/check-out`).request.body).toEqual({});
+
+    service.checkInDocument('d1', {}).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/check-in`).request.method).toBe('POST');
+
+    service.cancelCheckOut('d1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/check-out`).request.method).toBe('DELETE');
+
+    service.getDocumentAuditTrail('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/audit-trail`).flush({ success: true, data: [] });
+
+    service.getDocumentVersions('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/versions`).flush({ success: true, data: [] });
+
+    service
+      .createDocumentVersion('d1', { file: new File(['v3'], 'v3.pdf'), comment: 'v3' })
+      .subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/versions`).request.method).toBe('POST');
+
+    service
+      .createDocumentVersion('d1', { file: new File(['v4'], 'v4.pdf') })
+      .subscribe();
+    const v4Req = httpTesting.expectOne(`${base}/dms/documents/d1/versions`);
+    expect((v4Req.request.body as FormData).has('comment')).toBe(false);
+    v4Req.flush({ success: true, data: {} });
+
+    service.downloadVersion('d1', 'v1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/versions/v1/download`).request.responseType).toBe('blob');
+
+    service.verifyVersion('d1', 'v1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/versions/v1/verify`).flush({ success: true, data: {} });
+
+    service.getDocumentLinks('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/links`).flush({ success: true, data: [] });
+
+    service.linkDocument('d1', { target_type: 'invoice', target_id: 'inv1' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/links`).request.method).toBe('POST');
+
+    service.removeLink('d1', 'lnk1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/links/lnk1`).request.method).toBe('DELETE');
+
+    service.getDocumentExtractions('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/extractions`).flush({ success: true, data: [] });
+
+    service.confirmExtraction('ext1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/extractions/ext1/confirm`).request.body).toEqual({});
+
+    service.rejectExtraction('ext1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/extractions/ext1/reject`).request.method).toBe('POST');
+
+    service.getFolders().subscribe();
+    httpTesting.expectOne(`${base}/dms/folders`).flush({ success: true, data: [] });
+
+    service.updateFolder('f1', { name: 'F2' }).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/folders/f1`).request.method).toBe('PUT');
+
+    service.deleteFolder('f1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/folders/f1`).request.method).toBe('DELETE');
+
+    service.getTags().subscribe();
+    httpTesting.expectOne(`${base}/dms/tags`).flush({ success: true, data: [] });
+
+    service.createTag({ name: 'Urgent' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/tags`).request.method).toBe('POST');
+
+    service.deleteTag('t1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/tags/t1`).request.method).toBe('DELETE');
+
+    service.getRetentionPolicies().subscribe();
+    httpTesting.expectOne(`${base}/dms/retention-policies`).flush({ success: true, data: [] });
+
+    service.updateRetentionPolicy('r1', { is_active: false }).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/retention-policies/r1`).request.method).toBe('PUT');
+
+    service.deleteRetentionPolicy('r1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/retention-policies/r1`).request.method).toBe('DELETE');
+  });
+
+  it('covers dossiers, search, AI settings, approvals, OCR, and preservation chain', () => {
+    service.searchDocuments({ q: 'tax', tags: ['a', 'b'], page: undefined }).subscribe();
+    const searchReq = httpTesting.expectOne((r) => r.url === `${base}/dms/search`);
+    expect(searchReq.request.params.getAll('tags[]')).toEqual(['a', 'b']);
+    searchReq.flush({ success: true, data: [], meta: {} });
+
+    service.getDossierEntityTypes().subscribe();
+    httpTesting.expectOne(`${base}/dms/dossiers`).flush({ success: true, data: [] });
+
+    service.getDossierDocuments('contact', 'c1').subscribe();
+    httpTesting.expectOne(`${base}/dms/dossiers/contact/c1/documents`).flush({ success: true, data: [], meta: {} });
+
+    service.getDossierSummary('contact', 'c1').subscribe();
+    httpTesting.expectOne(`${base}/dms/dossiers/contact/c1/summary`).flush({ success: true, data: {} });
+
+    service
+      .uploadToDossier('contact', 'c1', new File(['x'], 'a.pdf'), {
+        document_type: 'id',
+        folder_id: 'f1',
+        comment: 'ok',
+        is_confidential: true,
+        allow_duplicate: true,
+        tag_ids: ['t1'],
+      })
+      .subscribe();
+    const upReq = httpTesting.expectOne(`${base}/dms/dossiers/contact/c1/documents`);
+    expect(upReq.request.reportProgress).toBe(true);
+    upReq.flush({ success: true, data: [] });
+
+    service
+      .uploadToDossier('contact', 'c1', new File(['y'], 'b.pdf'), { is_confidential: false })
+      .subscribe();
+    const upBare = httpTesting.expectOne(`${base}/dms/dossiers/contact/c1/documents`);
+    expect((upBare.request.body as FormData).get('is_confidential')).toBe('0');
+    upBare.flush({ success: true, data: [] });
+
+    service.uploadToDossier('contact', 'c1', new File(['z'], 'c.pdf')).subscribe();
+    const upDefault = httpTesting.expectOne(`${base}/dms/dossiers/contact/c1/documents`);
+    expect((upDefault.request.body as FormData).has('is_confidential')).toBe(false);
+    upDefault.flush({ success: true, data: [] });
+
+    service.restoreVersion('d1', 'v1', 'restore').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/versions/v1/restore`).request.body).toEqual({
+      comment: 'restore',
+    });
+
+    service.restoreVersion('d1', 'v2').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/versions/v2/restore`).request.body).toEqual({});
+
+    service.compareVersions('d1', 1, 2).subscribe();
+    const cmpReq = httpTesting.expectOne((r) => r.url === `${base}/dms/documents/d1/versions/compare`);
+    expect(cmpReq.request.params.get('from')).toBe('1');
+    cmpReq.flush({ success: true, data: {} });
+
+    service.previewVersion('d1', 'v1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/versions/v1/preview`).request.responseType).toBe('blob');
+
+    service.getStorageUsage().subscribe();
+    httpTesting.expectOne(`${base}/dms/storage`).flush({ success: true, data: {} });
+
+    service.updateStorageQuota(1024).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/storage`).request.body).toEqual({ quota_bytes: 1024 });
+
+    service.getAiSettings().subscribe();
+    httpTesting.expectOne(`${base}/dms/ai-settings`).flush({ success: true, data: {} });
+
+    service.updateAiSettings({ auto_ocr: true } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/ai-settings`).request.method).toBe('PUT');
+
+    service.getApprovalTemplates(true).subscribe();
+    const tplReq = httpTesting.expectOne((r) => r.url === `${base}/dms/approval-templates`);
+    expect(tplReq.request.params.get('active')).toBe('1');
+    tplReq.flush({ success: true, data: [] });
+
+    service.getApprovalTemplates(false).subscribe();
+    httpTesting.expectOne(`${base}/dms/approval-templates`).flush({ success: true, data: [] });
+
+    service.createApprovalTemplate({ name: 'T1' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-templates`).request.method).toBe('POST');
+
+    service.updateApprovalTemplate('t1', { name: 'T2' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-templates/t1`).request.method).toBe('PUT');
+
+    service.deleteApprovalTemplate('t1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-templates/t1`).request.method).toBe('DELETE');
+
+    service.getApprovalRequests({ status: 'pending' } as never).subscribe();
+    const arReq = httpTesting.expectOne((r) => r.url === `${base}/dms/approval-requests`);
+    expect(arReq.request.params.get('status')).toBe('pending');
+    arReq.flush({ success: true, data: [], meta: {} });
+
+    service.getApprovalRequests().subscribe();
+    httpTesting.expectOne(`${base}/dms/approval-requests`).flush({ success: true, data: [], meta: {} });
+
+    service.requestApproval('d1', { template_id: 't1' } as never).subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/approval-requests`).request.method).toBe('POST');
+
+    service.approveApprovalRequest('ar1', 'ok').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-requests/ar1/approve`).request.body).toEqual({
+      comment: 'ok',
+    });
+
+    service.approveApprovalRequest('ar2').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-requests/ar2/approve`).request.body).toEqual({});
+
+    service.rejectApprovalRequest('ar1', 'no').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-requests/ar1/reject`).request.body).toEqual({
+      comment: 'no',
+    });
+
+    service.cancelApprovalRequest('ar1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/approval-requests/ar1/cancel`).request.method).toBe('POST');
+
+    service.queueOcr('d1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/documents/d1/ocr`).request.method).toBe('POST');
+
+    service.getOcrJobs('d1', true).subscribe();
+    const ocrReq = httpTesting.expectOne((r) => r.url === `${base}/dms/documents/d1/ocr`);
+    expect(ocrReq.request.params.get('include_text')).toBe('1');
+    ocrReq.flush({ success: true, data: [] });
+
+    service.getOcrJobs('d1').subscribe();
+    httpTesting.expectOne(`${base}/dms/documents/d1/ocr`).flush({ success: true, data: [] });
+
+    service.retryOcrJob('j1').subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/ocr-jobs/j1/retry`).request.method).toBe('POST');
+
+    service.getPreservationChain().subscribe();
+    httpTesting.expectOne(`${base}/dms/preservation-chain`).flush({ success: true, data: [] });
+
+    service.getPreservationChainStatus().subscribe();
+    httpTesting.expectOne(`${base}/dms/preservation-chain/status`).flush({ success: true, data: {} });
+
+    service.verifyPreservationChain().subscribe();
+    httpTesting.expectOne(`${base}/dms/preservation-chain/verify`).flush({ success: true, data: {} });
+
+    service.anchorPreservationChain().subscribe();
+    expect(httpTesting.expectOne(`${base}/dms/preservation-chain/anchor`).request.method).toBe('POST');
+  });
 });

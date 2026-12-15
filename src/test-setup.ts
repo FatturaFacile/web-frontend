@@ -61,3 +61,31 @@ if (!globalThis.crypto?.subtle) {
   const { webcrypto } = await import('node:crypto');
   Object.defineProperty(globalThis.crypto, 'subtle', { value: webcrypto.subtle, configurable: true });
 }
+
+// jsdom 31+ throws NotFoundError on setPointerCapture/releasePointerCapture for synthetic pointer/mouse events.
+if (typeof Element !== 'undefined') {
+  const origSetPointerCapture = Element.prototype.setPointerCapture;
+  if (origSetPointerCapture) {
+    Element.prototype.setPointerCapture = function (pointerId: number): void {
+      try {
+        origSetPointerCapture.call(this, pointerId);
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === 'NotFoundError')) {
+          throw err;
+        }
+      }
+    };
+  }
+  const origReleasePointerCapture = Element.prototype.releasePointerCapture;
+  if (origReleasePointerCapture) {
+    Element.prototype.releasePointerCapture = function (pointerId: number): void {
+      try {
+        origReleasePointerCapture.call(this, pointerId);
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === 'NotFoundError')) {
+          throw err;
+        }
+      }
+    };
+  }
+}

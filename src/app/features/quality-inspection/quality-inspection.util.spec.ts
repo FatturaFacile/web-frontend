@@ -1,18 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { describe, expect, it } from 'vitest';
-import { QiEightD, QiEightDAction, QiNcr, QiPlanParameter } from '@core';
+import { QiControlPlan, QiEightD, QiEightDAction, QiMeasurement, QiNcr, QiPlanParameter } from '@core';
 import {
   actionKindOf,
+  actionsOfKind,
+  actionStatusColor,
   addCause,
   addWhy,
+  attachmentOf,
   barPercent,
   canConcede,
+  causeCount,
+  cellKey,
   cellState,
   certificateLocaleFor,
   chartScale,
+  contactLabel,
   copqTotal,
   cpkColor,
   disciplinePhase,
+  draftFromMeasurements,
+  draftsFromPlan,
   draftsToPayload,
   evaluateTolerance,
   failureOf,
@@ -21,13 +29,17 @@ import {
   groupEightDByDiscipline,
   groupNcrsByStatus,
   inspectionProgress,
+  inspectionStatusColor,
   isActionOverdue,
+  isEditable,
   ishikawaOf,
   isoDaysAgo,
+  MAX_CAUSES,
   MAX_WHYS,
   measurementInputs,
   mergeOptions,
   moveItem,
+  ncrStatusColor,
   newParameterDraft,
   nextDiscipline,
   normaliseIshikawa,
@@ -36,9 +48,15 @@ import {
   parameterErrors,
   parseNumber,
   planErrors,
+  polylinePoints,
+  problemOf,
   removeCause,
   removeWhy,
+  resultColor,
   rootCauseOf,
+  sampleCountOf,
+  severityColor,
+  stageIcon,
 } from './quality-inspection.util';
 
 const quantitative = (overrides: Partial<QiPlanParameter> = {}): QiPlanParameter => ({
@@ -444,5 +462,141 @@ describe('API problems', () => {
     expect(validation.detail).toBe('The title is required.');
 
     expect(failureOf(new Error('boom')).errorKey).toBe('QI.M.error_generic');
+    expect(problemOf(new HttpErrorResponse({ status: 500, error: null }))).toBeNull();
+    expect(
+      failureOf(
+        new HttpErrorResponse({
+          status: 400,
+          error: { detail: 'Bad req', context: { limit: 5, nested: { a: 1 } } },
+        }),
+      ),
+    ).toMatchObject({ detail: 'Bad req', params: { limit: 5 } });
+  });
+});
+
+describe('remaining quality inspection helpers', () => {
+  it('handles parameter drafts from plans, sample counts, and measurement grids', () => {
+    const plan = {
+      parameters: [
+        {
+          id: 'p2',
+          sequence: 2,
+          name: 'Look',
+          check_type: 'pass_fail_visual',
+          nominal_value: null,
+          lower_limit: null,
+          upper_limit: null,
+          unit: null,
+          is_critical: true,
+          instrument_type: null,
+        },
+        quantitative({ id: 'p1', sequence: 1, instrument_type: 'Caliper' }),
+      ],
+    } as QiControlPlan;
+
+    const drafts = draftsFromPlan(plan, 10);
+    expect(drafts.map((d) => d.uid)).toEqual([10, 11]);
+    expect(drafts[0].name).toBe('Diameter');
+    expect(drafts[1].unit).toBe('');
+
+    expect(sampleCountOf({ sample_size: null } as never)).toBe(1);
+    expect(sampleCountOf({ sample_size: 4 })).toBe(4);
+
+    const measurements: QiMeasurement[] = [
+      {
+        parameter_id: 'p1',
+        sample_index: 1,
+        measured_value: 10.05,
+        passed: true,
+        note: null,
+        has_attachment: false,
+      } as QiMeasurement,
+      {
+        parameter_id: 'p2',
+        sample_index: 1,
+        measured_value: null,
+        passed: false,
+        note: 'scratch',
+        has_attachment: true,
+      } as QiMeasurement,
+    ];
+    const grid = draftFromMeasurements(measurements);
+    expect(grid[cellKey('p1', 1)]).toEqual({ value: '10.05', passed: true, note: '' });
+    expect(grid[cellKey('p2', 1)]).toEqual({ value: '', passed: false, note: 'scratch' });
+    expect(attachmentOf(measurements, 'p2', 1)?.parameter_id).toBe('p2');
+    expect(attachmentOf(measurements, 'p1', 1)).toBeNull();
+
+    const fileParam = { id: 'p3', check_type: 'file_attachment' } as unknown as QiPlanParameter;
+    expect(cellState(fileParam, { value: '', passed: null, note: '' })).toBe('empty');
+    expect(measurementInputs([fileParam], 2, {})).toEqual([]);
+    expect(inspectionProgress([fileParam], 2, {})).toEqual({ expected: 0, filled: 0, failing: 0 });
+  });
+
+  it('maps statuses, severities, stages, actions, polylines, and contacts', () => {
+    expect(isEditable({ status: 'pending' })).toBe(true);
+    expect(isEditable({ status: 'in_progress' })).toBe(true);
+    expect(isEditable({ status: 'completed' })).toBe(false);
+
+    expect(resultColor('pass')).toBe('green');
+    expect(resultColor('conditional_pass')).toBe('gold');
+    expect(resultColor('fail')).toBe('red');
+    expect(resultColor('pending')).toBe('default');
+
+    expect(inspectionStatusColor('in_progress')).toBe('blue');
+    expect(inspectionStatusColor('completed')).toBe('green');
+    expect(inspectionStatusColor('cancelled')).toBe('default');
+    expect(inspectionStatusColor('pending')).toBe('gold');
+
+    expect(severityColor('critical')).toBe('red');
+    expect(severityColor('major')).toBe('orange');
+    expect(severityColor('minor')).toBe('gold');
+
+    expect(stageIcon('inbound_goods_receipt')).toBe('fa-solid fa-truck-ramp-box');
+    expect(stageIcon('in_process_routing_operation')).toBe('fa-solid fa-gears');
+    expect(stageIcon('final_production_output')).toBe('fa-solid fa-box-open');
+    expect(stageIcon('shipping_dispatch' as never)).toBe('fa-solid fa-truck-fast');
+
+    expect(actionStatusColor('completed')).toBe('green');
+    expect(actionStatusColor('in_progress')).toBe('blue');
+    expect(actionStatusColor('cancelled')).toBe('default');
+    expect(actionStatusColor('open')).toBe('gold');
+
+    expect(ncrStatusColor('closed')).toBe('green');
+    expect(ncrStatusColor('dispositioned')).toBe('blue');
+    expect(ncrStatusColor('cancelled')).toBe('default');
+    expect(ncrStatusColor('open')).toBe('red');
+
+    expect(
+      actionsOfKind(
+        {
+          actions: [
+            { kind: 'containment' } as QiEightDAction,
+            { kind: 'corrective' } as QiEightDAction,
+          ],
+        },
+        'containment',
+      ),
+    ).toHaveLength(1);
+
+    expect(polylinePoints([{ x: 1.234, y: 5.678 }, { x: 10, y: 20 }])).toBe('1.23,5.68 10,20');
+
+    const box = { width: 200, height: 100, padLeft: 10, padRight: 10, padTop: 10, padBottom: 10 };
+    const flatScale = chartScale([5, 5], box);
+    expect(flatScale.x(0, 1)).toBe(100);
+
+    expect(normaliseWhys(null)).toEqual([]);
+    expect(normaliseProblem(null).who).toBe('');
+
+    const fullCauses = ishikawaOf({
+      man: Array.from({ length: MAX_CAUSES }, (_, i) => `c${i}`),
+    });
+    expect(addCause(fullCauses, 'man', 'extra').man).toHaveLength(MAX_CAUSES);
+    expect(causeCount(fullCauses)).toBe(MAX_CAUSES);
+    expect(causeCount(null)).toBe(0);
+
+    expect(contactLabel({ company_name: ' Acme ', first_name: 'A', last_name: 'B' })).toBe('Acme');
+    expect(contactLabel({ company_name: null, first_name: 'Ada', last_name: 'Lovelace' })).toBe(
+      'Ada Lovelace',
+    );
   });
 });

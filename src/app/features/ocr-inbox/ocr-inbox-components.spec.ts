@@ -152,15 +152,16 @@ describe('document bounding box viewer', () => {
   });
 
   it('brings the active field closer, scrolls to it and pulses it', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await create();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const scroll = vi.fn();
     (byId(fixture, 'viewer-scroll') as HTMLElement).scrollTo = scroll;
 
     fixture.componentRef.setInput('activeKey', 'header.document_number');
     fixture.componentRef.setInput('focusTick', 1);
-    await settle(fixture);
-    await settle(fixture);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
 
     const active = byId(fixture, 'box-header.document_number') as HTMLElement;
 
@@ -177,7 +178,9 @@ describe('document bounding box viewer', () => {
     expect(active.classList.contains('pulse-b')).toBe(false);
 
     fixture.componentRef.setInput('focusTick', 2);
-    await settle(fixture);
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
     expect(active.classList.contains('pulse-a')).toBe(true);
   });
 

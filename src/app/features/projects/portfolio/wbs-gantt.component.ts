@@ -261,7 +261,7 @@ export class WbsGanttComponent {
     }
 
     event.stopPropagation();
-    (event.currentTarget as Element | null)?.setPointerCapture?.(event.pointerId);
+    this.updatePointerCapture(event.currentTarget as Element | null, event.pointerId, true);
     this.frozenScale.set(this.liveScale());
     this.drag = { nodeId: bar.id, mode, originX: event.clientX, lastDelta: 0 };
   }
@@ -289,7 +289,7 @@ export class WbsGanttComponent {
       return;
     }
 
-    (event.currentTarget as Element | null)?.releasePointerCapture?.(event.pointerId);
+    this.updatePointerCapture(event.currentTarget as Element | null, event.pointerId, false);
     this.drag = null;
     this.frozenScale.set(null);
 
@@ -305,6 +305,21 @@ export class WbsGanttComponent {
       this.drag = null;
       this.frozenScale.set(null);
       this.dragCancel.emit();
+    }
+  }
+
+  private updatePointerCapture(target: Element | null, pointerId: number, capture: boolean): void {
+    if (!target || typeof pointerId !== 'number') {
+      return;
+    }
+    try {
+      if (capture) {
+        target.setPointerCapture?.(pointerId);
+      } else if (target.hasPointerCapture?.(pointerId) ?? true) {
+        target.releasePointerCapture?.(pointerId);
+      }
+    } catch {
+      // Ignore synthetic or inactive pointer capture errors in non-interactive environments.
     }
   }
 

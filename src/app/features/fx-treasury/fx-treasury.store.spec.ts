@@ -28,6 +28,31 @@ describe('FxTreasuryStore', () => {
       pools: vi.fn(() => envelope([{ id: 'p1' }])),
       poolTree: vi.fn(() => envelope({ pool: { id: 'p1' } })),
       sweeps: vi.fn(() => envelope([{ id: 's1' }])),
+      computeMtm: vi.fn(() => envelope({ id: 'v2' })),
+      allocate: vi.fn(() => envelope({ id: 'a2' })),
+      cancelAllocation: vi.fn(() => envelope(null)),
+      settle: vi.fn(() => envelope({ settled: true })),
+      postEntry: vi.fn(() => envelope({ id: 'e1', posted: true })),
+      securitiesOverview: vi.fn(() => envelope({ total_value: '1000.00' })),
+      holdings: vi.fn(() => envelope([{ id: 'h1' }])),
+      createHolding: vi.fn(() => envelope({ id: 'h2' })),
+      updateHolding: vi.fn(() => envelope({ id: 'h1' })),
+      holdingTransactions: vi.fn(() => envelope([{ id: 'ht1' }])),
+      recordTransaction: vi.fn(() => envelope({ id: 'ht2' })),
+      revalue: vi.fn(() => envelope({ revalued: 1 })),
+      createPool: vi.fn(() => envelope({ id: 'p2' })),
+      poolAction: vi.fn(() => envelope({ id: 'p1' })),
+      addParticipant: vi.fn(() => envelope({ id: 'pt1' })),
+      removeParticipant: vi.fn(() => envelope(null)),
+      sweep: vi.fn(() => envelope({ total_swept: '500.00' })),
+      scalarStatement: vi.fn(() => envelope([{ id: 'st1' }])),
+      liquidate: vi.fn(() => envelope({ net_interest: '12.00' })),
+      safeHarbourRates: vi.fn(() => envelope([{ id: 'r1' }])),
+      findings: vi.fn(() => envelope([{ id: 'f1' }])),
+      report: vi.fn(() => envelope({ year: 2026 })),
+      saveSafeHarbourRate: vi.fn(() => envelope({ id: 'r2' })),
+      accountMappings: vi.fn(() => envelope([{ role: 'fx_gain', account_id: 'acc1' }])),
+      saveAccountMappings: vi.fn(() => envelope([{ role: 'fx_gain', account_id: 'acc2' }])),
     };
     TestBed.configureTestingModule({
       providers: [FxTreasuryStore, { provide: FxTreasuryApiService, useValue: api }],
@@ -135,5 +160,116 @@ describe('FxTreasuryStore', () => {
     await store.selectPool(null);
     expect(store.tree()).toBeNull();
     expect(store.sweeps()).toEqual([]);
+  });
+
+  it('runs MTM, allocation, settlement, and entry posting on a contract', async () => {
+    const store = TestBed.inject(FxTreasuryStore);
+
+    expect((await store.computeMtm('c1', '2026-06-30', true)).ok).toBe(true);
+    expect((await store.allocate('c1', { item_type: 'invoice', item_id: 'inv1', allocated_amount: '100' })).ok).toBe(true);
+    expect((await store.cancelAllocation('c1', 'a1')).ok).toBe(true);
+    expect((await store.settle('c1', { settlement_date: '2026-07-01' })).ok).toBe(true);
+    expect((await store.postEntry('c1', 'e1')).ok).toBe(true);
+    expect(api['allocations']).toHaveBeenCalledTimes(5);
+  });
+
+  it('manages securities, holdings, transactions, and revaluation', async () => {
+    const store = TestBed.inject(FxTreasuryStore);
+
+    await store.loadSecurities();
+    expect(store.overview()).toEqual({ total_value: '1000.00' });
+    expect(store.holdings()).toHaveLength(1);
+
+    expect((await store.saveHolding({} as never)).ok).toBe(true);
+    expect(api['createHolding']).toHaveBeenCalledTimes(1);
+    expect((await store.saveHolding({} as never, 'h1')).ok).toBe(true);
+    expect(api['updateHolding']).toHaveBeenCalledTimes(1);
+
+    await store.loadHoldingTransactions('h1');
+    expect(store.holdingTransactions()).toHaveLength(1);
+
+    expect((await store.recordTransaction('h1', {} as never)).ok).toBe(true);
+    expect((await store.revalue(false, { h1: '105' })).ok).toBe(true);
+  });
+
+  it('manages cash pools, participants, sweeps, statements, and liquidation', async () => {
+    const store = TestBed.inject(FxTreasuryStore);
+
+    expect((await store.createPool({} as never)).ok).toBe(true);
+    expect((await store.poolAction('p1', 'activate')).ok).toBe(true);
+    expect((await store.addParticipant('p1', {} as never)).ok).toBe(true);
+    expect((await store.removeParticipant('p1', 'pt1')).ok).toBe(true);
+
+    // Simulated sweep does not reload tree/sweeps
+    expect((await store.runSweep('p1', '2026-06-30', true)).ok).toBe(true);
+    expect(store.sweepResult()).toEqual({ total_swept: '500.00' });
+    const treeCallsBefore = api['poolTree'].mock.calls.length;
+
+    // Live sweep reloads tree and sweeps
+    expect((await store.runSweep('p1', '2026-06-30', false)).ok).toBe(true);
+    expect(api['poolTree'].mock.calls.length).toBe(treeCallsBefore + 1);
+
+    await store.loadStatements('p1', '2026-01-01', '2026-06-30');
+    expect(store.statements()).toHaveLength(1);
+
+    expect((await store.runLiquidation('p1', 2026, 2, false)).ok).toBe(true);
+    expect(store.liquidation()).toEqual({ net_interest: '12.00' });
+  });
+
+  it('loads compliance, saves safe harbour rates, and manages account mappings', async () => {
+    const store = TestBed.inject(FxTreasuryStore);
+
+    await store.loadCompliance(2026);
+    expect(store.rates()).toHaveLength(1);
+    expect(store.findings()).toHaveLength(1);
+    expect(store.report()).toEqual({ year: 2026 });
+
+    expect((await store.saveRate({ fiscal_year: 2026 } as never)).ok).toBe(true);
+    expect(api['safeHarbourRates']).toHaveBeenCalledTimes(2);
+
+    await store.loadMappings();
+    expect(store.mappings()).toHaveLength(1);
+
+    expect((await store.saveMappings([{ role: 'fx_gain', account_id: 'acc2' }])).ok).toBe(true);
+    expect(store.mappings()[0].account_id).toBe('acc2');
+  });
+
+  it('returns failed outcomes without reloading on API errors', async () => {
+    const err = () => throwError(() => new HttpErrorResponse({ status: 422, error: { code: 'err' } }));
+    const store = TestBed.inject(FxTreasuryStore);
+
+    api['contractAction'].mockReturnValueOnce(err());
+    expect((await store.contractAction('c1', 'activate')).ok).toBe(false);
+    api['computeMtm'].mockReturnValueOnce(err());
+    expect((await store.computeMtm('c1', null, false)).ok).toBe(false);
+    api['allocate'].mockReturnValueOnce(err());
+    expect((await store.allocate('c1', { item_type: 'x', item_id: 'y', allocated_amount: '1' })).ok).toBe(false);
+    api['cancelAllocation'].mockReturnValueOnce(err());
+    expect((await store.cancelAllocation('c1', 'a1')).ok).toBe(false);
+    api['settle'].mockReturnValueOnce(err());
+    expect((await store.settle('c1', { settlement_date: '2026-07-01' })).ok).toBe(false);
+    api['postEntry'].mockReturnValueOnce(err());
+    expect((await store.postEntry('c1', 'e1')).ok).toBe(false);
+    api['createHolding'].mockReturnValueOnce(err());
+    expect((await store.saveHolding({} as never)).ok).toBe(false);
+    api['recordTransaction'].mockReturnValueOnce(err());
+    expect((await store.recordTransaction('h1', {} as never)).ok).toBe(false);
+    api['revalue'].mockReturnValueOnce(err());
+    expect((await store.revalue(true, {})).ok).toBe(false);
+    api['createPool'].mockReturnValueOnce(err());
+    expect((await store.createPool({} as never)).ok).toBe(false);
+    api['poolAction'].mockReturnValueOnce(err());
+    expect((await store.poolAction('p1', 'close')).ok).toBe(false);
+    api['addParticipant'].mockReturnValueOnce(err());
+    expect((await store.addParticipant('p1', {} as never)).ok).toBe(false);
+    api['removeParticipant'].mockReturnValueOnce(err());
+    expect((await store.removeParticipant('p1', 'pt1')).ok).toBe(false);
+    api['sweep'].mockReturnValueOnce(err());
+    expect((await store.runSweep('p1', '2026-06-30', false)).ok).toBe(false);
+    api['saveSafeHarbourRate'].mockReturnValueOnce(err());
+    expect((await store.saveRate({ fiscal_year: 2026 } as never)).ok).toBe(false);
+    api['sensitivity'].mockReturnValueOnce(err());
+    store.setShock('EUR', 5);
+    expect((await store.loadSensitivity()).ok).toBe(false);
   });
 });

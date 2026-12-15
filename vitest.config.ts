@@ -19,10 +19,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       thresholds: {
-        lines: 70,
-        functions: 60,
-        branches: 55,
-        statements: 70,
+        lines: 78,
+        functions: 70,
+        branches: 66,
+        statements: 77,
       },
       exclude: [
         'coverage/**',
