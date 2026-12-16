@@ -394,7 +394,6 @@ These commands read `../web-api/docs/api/openapi.json`, so clone [`web-api`](htt
 | [`web-api`](https://github.com/FatturaFacile/web-api)                                 | Backend API; its OpenAPI file is the contract used by `api:*` scripts |
 | [`web-frontend-inglorious`](https://github.com/FatturaFacile/web-frontend-inglorious) | Experimental lighter port of this client                              |
 | [`website`](https://github.com/FatturaFacile/website)                                 | Public website; links to the live demo                                |
-| [`database`](https://github.com/FatturaFacile/database)                               | Reference relational schema                                           |
 | [`FatturaFacile`](https://github.com/FatturaFacile/FatturaFacile)                     | Organization overview and repository map                              |
 
 More in [`docs/`](docs/) and in the project wiki: [FatturaFacile/FatturaFacile wiki](https://github.com/FatturaFacile/FatturaFacile/wiki).
