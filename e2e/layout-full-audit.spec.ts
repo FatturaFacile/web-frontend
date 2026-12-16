@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page, type Cookie } from '@playwright/test';
+import {
+  buildFeatureDictionaryBody,
+  buildI18nBundleBody,
+  extractLocaleFromUrl,
+  hasValidI18nDictionary,
+} from './helpers/i18n-mock';
 
 function extractRouteArray(source: string, exportName: string): string[] {
   const regex = new RegExp(`export const ${exportName}[^=]*=\\s*\\[([\\s\\S]*?)\\];`);
@@ -56,8 +62,18 @@ let resolvedChTenantId = '01a1f066-0002-7364-a19d-6ed940ef06a6';
 let resolvedAdminUserId = '01a1f066-0248-7856-9103-fc137cc6e401';
 
 let cachedCookies: Cookie[] | null = null;
+let liveBackendChecked = false;
+let liveBackendAvailable = false;
 const cachedGetResponses = new Map<string, { status: number; body: string }>();
 let apiFetchQueue: Promise<void> = Promise.resolve();
+
+function shouldUseLiveBackend(): boolean {
+  if (process.env['E2E_LIVE_BACKEND'] === 'true') {
+    return true;
+  }
+  const proxyTarget = process.env['API_PROXY_TARGET'] ?? '';
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(proxyTarget);
+}
 
 function enqueueApiFetch<T>(task: () => Promise<T>): Promise<T> {
   const next = apiFetchQueue.then(task, task);
@@ -80,45 +96,18 @@ export interface RouteAuditResult {
   rawTranslationKeys: string[];
 }
 
-function buildFallbackI18nBundle(url: string): string {
-  const match = url.match(/\/api\/v1\/i18n\/bundles\/([^/?#]+)/);
-  const locale = match ? decodeURIComponent(match[1]) : 'en';
-  return JSON.stringify({
-    data: {
-      locale,
-      version_hash: 'e2e-fallback',
-      entries: { 'APP.TITLE': 'FatturaFacile' },
-    },
-  });
+interface SessionSetupOptions {
+  onI18nBundleRequest?: (locale: string) => void;
 }
 
-function hasValidI18nDictionary(body: string): boolean {
-  try {
-    const parsed = JSON.parse(body) as {
-      data?: { entries?: unknown; translations?: unknown };
-      translations?: unknown;
-    } | null;
-    const candidates = [
-      parsed?.data?.entries,
-      parsed?.data?.translations,
-      parsed?.translations,
-    ];
-    return candidates.some(
-      (candidate) =>
-        candidate !== null &&
-        typeof candidate === 'object' &&
-        !Array.isArray(candidate) &&
-        Object.keys(candidate as Record<string, unknown>).length > 0,
-    );
-  } catch {
-    return false;
-  }
-}
-
-async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
-  if (!cachedCookies) {
+async function setupLiveAuthenticatedSession(
+  page: Page,
+  options?: SessionSetupOptions,
+): Promise<void> {
+  if (shouldUseLiveBackend() && !liveBackendChecked) {
+    liveBackendChecked = true;
     try {
-      const csrfRes = await page.request.get('/sanctum/csrf-cookie', { timeout: 10_000 });
+      const csrfRes = await page.request.get('/sanctum/csrf-cookie', { timeout: 5_000 });
       const setCookies = csrfRes.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
       let xsrf = '';
       for (const sc of setCookies) {
@@ -128,7 +117,7 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
         }
       }
       const loginRes = await page.request.post('/api/v1/auth/login', {
-        timeout: 10_000,
+        timeout: 5_000,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -143,6 +132,7 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
         },
       });
       if (loginRes.ok()) {
+        liveBackendAvailable = true;
         const loginJson = (await loginRes.json()) as {
           data?: {
             user?: { id?: string };
@@ -172,10 +162,10 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
       }
       cachedCookies = await page.context().cookies();
     } catch {
-      // Allow ci-quality runs without a live backend to proceed with fallback IDs
+      liveBackendAvailable = false;
       cachedCookies = [];
     }
-  } else if (cachedCookies.length > 0) {
+  } else if (cachedCookies && cachedCookies.length > 0) {
     await page.context().addCookies(cachedCookies);
   }
 
@@ -227,10 +217,25 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
     }
   }, adminUser);
 
-  // Serialize and cache live GET responses against single-threaded `php artisan serve` on Windows so rapid 320-route crawling never drops sockets with 502
+  await page.route('**/sanctum/**', async (route) => {
+    if (!liveBackendAvailable) {
+      await route.fulfill({ status: 204, body: '' });
+      return;
+    }
+    await route.continue();
+  });
+
+  // Mock all backend API requests immediately when no live local backend is running (CI e2e-layout),
+  // or serialize and cache live GET responses against single-threaded `php artisan serve` when liveBackendAvailable is true.
   await page.route('**/api/v1/**', async (route) => {
     const req = route.request();
     const url = req.url();
+    const isI18nBundle = url.includes('/api/v1/i18n/') || url.includes('/api/v1/translations/');
+    const emptyListBody = JSON.stringify({
+      data: [],
+      meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 },
+    });
+
     if (req.method() === 'GET') {
       if (url.includes('/api/v1/auth/profile') || url.includes('/api/v1/auth/me')) {
         await route.fulfill({
@@ -256,6 +261,68 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
         });
         return;
       }
+
+      if (!liveBackendAvailable) {
+        if (isI18nBundle) {
+          options?.onI18nBundleRequest?.(extractLocaleFromUrl(url));
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: buildI18nBundleBody(url),
+          });
+          return;
+        }
+        if (
+          url.includes('/api/v1/eam/dictionary') ||
+          url.includes('/api/v1/public/dock-scheduling/dictionary')
+        ) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: buildFeatureDictionaryBody(url),
+          });
+          return;
+        }
+        if (url.includes('/api/v1/user/preferences')) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              data: { theme: 'light', density: 'comfortable', reduced_motion: false },
+            }),
+          });
+          return;
+        }
+        if (url.includes('/api/v1/tenant/branding') || url.includes('/api/v1/lookups')) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: {} }),
+          });
+          return;
+        }
+        if (url.includes('/api/v1/custom-fields/forms/')) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              data: { entity: 'generic', fields: [], layout: { sections: [] } },
+            }),
+          });
+          return;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: emptyListBody,
+        });
+        return;
+      }
+
+      if (isI18nBundle) {
+        options?.onI18nBundleRequest?.(extractLocaleFromUrl(url));
+      }
+
       const hit = cachedGetResponses.get(url);
       if (hit) {
         await route.fulfill({
@@ -282,20 +349,18 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           }
           return;
         }
-        const isI18nBundle = url.includes('/api/v1/i18n/bundles/');
-        const emptyListBody = JSON.stringify({ data: [], meta: { total: 0 } });
         try {
           const res = await route.fetch({ timeout: 8_000 });
           const status = res.status();
           const body = await res.text();
           // The shared remote API may predate or throttle the i18n bundle endpoint: the shell refuses an empty dictionary and never boots,
-          // so serve a minimal one on any non-2xx or invalid/empty response (the audit checks the layout, not the translation catalogue).
+          // so serve a multi-locale mock on any non-2xx or invalid/empty response.
           if (isI18nBundle) {
             if (status >= 200 && status < 300 && hasValidI18nDictionary(body)) {
               cachedGetResponses.set(url, { status, body });
               await route.fulfill({ response: res, body });
             } else {
-              const fallbackBody = buildFallbackI18nBundle(url);
+              const fallbackBody = buildI18nBundleBody(url);
               cachedGetResponses.set(url, { status: 200, body: fallbackBody });
               await route.fulfill({
                 status: 200,
@@ -324,7 +389,7 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
           if (page.isClosed()) {
             return;
           }
-          const fallbackBody = isI18nBundle ? buildFallbackI18nBundle(url) : emptyListBody;
+          const fallbackBody = isI18nBundle ? buildI18nBundleBody(url) : emptyListBody;
           cachedGetResponses.set(url, { status: 200, body: fallbackBody });
           try {
             await route.fulfill({
@@ -336,6 +401,15 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
             // Route was already handled or page navigated away.
           }
         }
+      });
+      return;
+    }
+
+    if (!liveBackendAvailable) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: {} }),
       });
       return;
     }
@@ -543,25 +617,61 @@ test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler',
 
   test('verifies i18n locale switching (it, en, de, fr) and data-brand integrity without layout breakage', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await setupLiveAuthenticatedSession(page);
+    const requestedLocales = new Set<string>();
+    await setupLiveAuthenticatedSession(page, {
+      onI18nBundleRequest: (locale) => requestedLocales.add(locale),
+    });
 
-    await page.goto('/crm/clients', { waitUntil: 'domcontentloaded' });
-    await page.locator('app-sidebar').waitFor({ state: 'attached', timeout: SHELL_BOOT_TIMEOUT_MS });
+    const localeCases = [
+      { locale: 'it-IT', lang: 'it', country: 'IT', tenantId: resolvedItTenantId },
+      { locale: 'it-CH', lang: 'it', country: 'CH', tenantId: resolvedChTenantId },
+      { locale: 'de-CH', lang: 'de', country: 'CH', tenantId: resolvedChTenantId },
+      { locale: 'fr-CH', lang: 'fr', country: 'CH', tenantId: resolvedChTenantId },
+      { locale: 'en', lang: 'en', country: 'IT', tenantId: resolvedItTenantId },
+    ] as const;
 
-    for (const lang of ['it', 'en', 'de', 'fr'] as const) {
-      await page.evaluate((l) => {
-        localStorage.setItem('ff_lang', l);
-        localStorage.setItem('lang', l);
-        document.documentElement.lang = l;
-      }, lang);
-      await page.waitForTimeout(100);
+    for (const entry of localeCases) {
+      await page.addInitScript(
+        ({ lang, country, tenantId }) => {
+          localStorage.setItem('ff_lang', lang);
+          localStorage.setItem('lang', lang);
+          localStorage.setItem('ff_active_tenant_id', tenantId);
+          localStorage.setItem('tenant_id', tenantId);
+          const rawProfile = localStorage.getItem('ff_user_profile');
+          if (rawProfile) {
+            try {
+              const profile = JSON.parse(rawProfile) as {
+                locale?: string;
+                active_tenant?: { id?: string; country?: string };
+              };
+              profile.locale = lang;
+              if (profile.active_tenant) {
+                profile.active_tenant.id = tenantId;
+                profile.active_tenant.country = country;
+              }
+              localStorage.setItem('ff_user_profile', JSON.stringify(profile));
+            } catch {
+              // Ignore malformed cached profile.
+            }
+          }
+        },
+        { lang: entry.lang, country: entry.country, tenantId: entry.tenantId },
+      );
 
+      await page.goto('/crm/clients', { waitUntil: 'domcontentloaded' });
+      await page.locator('app-sidebar').waitFor({ state: 'attached', timeout: SHELL_BOOT_TIMEOUT_MS });
+
+      await expect(page.locator('html')).toHaveAttribute('lang', entry.lang);
       await expect(page.locator('html')).toHaveAttribute('data-brand', /teal|indigo|purple|amber/);
       await expect(page.locator('html')).toHaveAttribute('data-theme', /light|dark/);
 
-      const result = await auditCurrentPage(page, '/crm/clients', `Desktop-1920x1080-${lang}`);
+      const result = await auditCurrentPage(page, '/crm/clients', `Desktop-1920x1080-${entry.locale}`);
       expect(result.horizontalOverflowPx).toBeLessThanOrEqual(4);
       expect(result.forbiddenTextMatches).toEqual([]);
+    }
+
+    for (const expectedLang of ['it', 'de', 'fr', 'en']) {
+      expect(requestedLocales.has(expectedLang)).toBe(true);
     }
   });
 });
