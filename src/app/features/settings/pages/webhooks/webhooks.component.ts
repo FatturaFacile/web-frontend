@@ -204,7 +204,7 @@ const emptyForm = (): EndpointForm => ({ id: null, name: '', url: '', descriptio
             [nzTotal]="store.deliveriesMeta()?.total ?? 0"
             [nzPageIndex]="store.deliveriesMeta()?.current_page ?? 1"
             [nzPageSize]="store.deliveriesMeta()?.per_page ?? 20"
-            (nzPageIndexChange)="store.setDeliveriesPage($event)"
+            (nzPageIndexChange)="onDeliveriesPageChange($event)"
           >
             <thead>
               <tr>
@@ -628,6 +628,13 @@ export class WebhooksComponent implements OnInit {
     if (open) {
       void this.store.openDelivery(id);
     }
+  }
+
+  protected onDeliveriesPageChange(page: number): void {
+    if (page === (this.store.deliveriesMeta()?.current_page ?? 1)) {
+      return;
+    }
+    void this.store.setDeliveriesPage(page);
   }
 
   protected async retry(delivery: WebhookDelivery): Promise<void> {

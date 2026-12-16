@@ -80,10 +80,45 @@ export interface RouteAuditResult {
   rawTranslationKeys: string[];
 }
 
+function buildFallbackI18nBundle(url: string): string {
+  const match = url.match(/\/api\/v1\/i18n\/bundles\/([^/?#]+)/);
+  const locale = match ? decodeURIComponent(match[1]) : 'en';
+  return JSON.stringify({
+    data: {
+      locale,
+      version_hash: 'e2e-fallback',
+      entries: { 'APP.TITLE': 'FatturaFacile' },
+    },
+  });
+}
+
+function hasValidI18nDictionary(body: string): boolean {
+  try {
+    const parsed = JSON.parse(body) as {
+      data?: { entries?: unknown; translations?: unknown };
+      translations?: unknown;
+    } | null;
+    const candidates = [
+      parsed?.data?.entries,
+      parsed?.data?.translations,
+      parsed?.translations,
+    ];
+    return candidates.some(
+      (candidate) =>
+        candidate !== null &&
+        typeof candidate === 'object' &&
+        !Array.isArray(candidate) &&
+        Object.keys(candidate as Record<string, unknown>).length > 0,
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
   if (!cachedCookies) {
     try {
-      const csrfRes = await page.request.get('/sanctum/csrf-cookie');
+      const csrfRes = await page.request.get('/sanctum/csrf-cookie', { timeout: 10_000 });
       const setCookies = csrfRes.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
       let xsrf = '';
       for (const sc of setCookies) {
@@ -93,6 +128,7 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
         }
       }
       const loginRes = await page.request.post('/api/v1/auth/login', {
+        timeout: 10_000,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -230,42 +266,71 @@ async function setupLiveAuthenticatedSession(page: Page): Promise<void> {
         return;
       }
       await enqueueApiFetch(async () => {
+        if (page.isClosed()) {
+          return;
+        }
+        const queuedHit = cachedGetResponses.get(url);
+        if (queuedHit) {
+          try {
+            await route.fulfill({
+              status: queuedHit.status,
+              contentType: 'application/json',
+              body: queuedHit.body,
+            });
+          } catch {
+            // Route was already handled or page navigated away.
+          }
+          return;
+        }
+        const isI18nBundle = url.includes('/api/v1/i18n/bundles/');
+        const emptyListBody = JSON.stringify({ data: [], meta: { total: 0 } });
         try {
-          const res = await route.fetch({ timeout: 12_000 });
+          const res = await route.fetch({ timeout: 8_000 });
           const status = res.status();
           const body = await res.text();
-          if (status >= 200 && status < 300) {
-            cachedGetResponses.set(url, { status, body });
-          }
-          // The shared remote API may predate the i18n dictionary endpoint: the shell refuses an empty dictionary and never boots,
-          // so serve a minimal one instead of the 404 (the audit checks the layout, not the translation catalogue).
-          if (status === 404 && url.includes('/api/v1/i18n/bundles/')) {
-            const fallbackBody = JSON.stringify({
-              data: { locale: 'en', version_hash: 'e2e-fallback', entries: { 'APP.TITLE': 'FatturaFacile' } },
-            });
-            cachedGetResponses.set(url, { status: 200, body: fallbackBody });
-            await route.fulfill({
-              status: 200,
-              contentType: 'application/json',
-              body: fallbackBody,
-            });
+          // The shared remote API may predate or throttle the i18n bundle endpoint: the shell refuses an empty dictionary and never boots,
+          // so serve a minimal one on any non-2xx or invalid/empty response (the audit checks the layout, not the translation catalogue).
+          if (isI18nBundle) {
+            if (status >= 200 && status < 300 && hasValidI18nDictionary(body)) {
+              cachedGetResponses.set(url, { status, body });
+              await route.fulfill({ response: res, body });
+            } else {
+              const fallbackBody = buildFallbackI18nBundle(url);
+              cachedGetResponses.set(url, { status: 200, body: fallbackBody });
+              await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: fallbackBody,
+              });
+            }
             return;
           }
-          if (status === 401 || status >= 502) {
+          if (status >= 200 && status < 300) {
+            cachedGetResponses.set(url, { status, body });
+            await route.fulfill({ response: res, body });
+            return;
+          }
+          if (status === 401 || status === 429 || status >= 502) {
+            cachedGetResponses.set(url, { status: 200, body: emptyListBody });
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
-              body: JSON.stringify({ data: [], meta: { total: 0 } }),
+              body: emptyListBody,
             });
             return;
           }
           await route.fulfill({ response: res, body });
         } catch {
+          if (page.isClosed()) {
+            return;
+          }
+          const fallbackBody = isI18nBundle ? buildFallbackI18nBundle(url) : emptyListBody;
+          cachedGetResponses.set(url, { status: 200, body: fallbackBody });
           try {
             await route.fulfill({
               status: 200,
               contentType: 'application/json',
-              body: JSON.stringify({ data: [], meta: { total: 0 } }),
+              body: fallbackBody,
             });
           } catch {
             // Route was already handled or page navigated away.
