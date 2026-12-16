@@ -70,7 +70,7 @@
         [nzTotal]="total()"
         [nzPageIndex]="page()"
         [nzPageSize]="15"
-        (nzPageIndexChange)="loadDocuments($event)"
+        (nzPageIndexChange)="onPageChange($event)"
         nzSize="middle"
       >
         <thead>

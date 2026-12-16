@@ -158,6 +158,13 @@ export class RetailComponent implements OnInit {
     this.loadLoyaltyCards();
   }
 
+  onPageChange(page: number): void {
+    if (page === this.page()) {
+      return;
+    }
+    this.loadDocuments(page);
+  }
+
   loadDocuments(page = 1): void {
     this.loading.set(true);
     this.page.set(page);
