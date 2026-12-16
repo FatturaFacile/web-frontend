@@ -1,4 +1,5 @@
 import { expect, test, Page } from '@playwright/test';
+import { mockI18nRoutes } from './helpers/i18n-mock';
 import { seedAuthenticatedSession } from './pages/ErpPages';
 
 const totals = (overrides: Record<string, string | null> = {}) => ({
@@ -18,15 +19,10 @@ const tid = (page: Page, id: string) => page.locator(`[data-test="${id}"]`);
 
 const json = (data: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify({ success: true, message: 'ok', data }) });
 
-/** The app waits for its translations before it starts: serve a minimal dictionary for every language. */
+/** The app waits for its translations before it starts: serve multi-locale dictionaries and stub Sanctum. */
 async function mockTranslations(page: Page): Promise<void> {
-  await page.route('**/api/v1/i18n/bundles/*', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ data: { locale: 'en', version_hash: 'e2e', entries: { 'CPQ.SIGN.TITLE': 'Quote signature', 'CPQ.BUILDER.TITLE': 'Quote' } } }),
-    }),
-  );
+  await page.route('**/sanctum/**', (route) => route.fulfill({ status: 204, body: '' }));
+  await mockI18nRoutes(page);
 }
 
 async function mockSigningApi(page: Page): Promise<{ signBody: () => unknown }> {

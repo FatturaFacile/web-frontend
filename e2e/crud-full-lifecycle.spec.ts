@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Cookie } from '@playwright/test';
+import { buildI18nBundleBody, hasValidI18nDictionary } from './helpers/i18n-mock';
 
 const RUN_ID = `E2E-${Date.now()}`;
 let resolvedItTenantId = '01a1f065-ffff-7ed4-b8c7-fb13a43a5b71';
@@ -160,6 +161,7 @@ async function authenticateAgainstLiveBackend(
         url.includes('/api/v1/user/preferences') ||
         url.includes('/api/v1/tenant/branding'))
     ) {
+      const isI18n = url.includes('/api/v1/i18n/bundles/') || url.includes('/api/v1/translations/');
       const hit = cachedCrudGetResponses.get(url);
       if (hit) {
         await route.fulfill({
@@ -173,15 +175,31 @@ async function authenticateAgainstLiveBackend(
         try {
           const res = await route.fetch({ timeout: 15_000 });
           const body = await res.text();
+          if (isI18n) {
+            if (res.status() === 200 && hasValidI18nDictionary(body)) {
+              cachedCrudGetResponses.set(url, { status: 200, body });
+              await route.fulfill({ response: res, body });
+            } else {
+              const fallbackBody = buildI18nBundleBody(url);
+              cachedCrudGetResponses.set(url, { status: 200, body: fallbackBody });
+              await route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: fallbackBody,
+              });
+            }
+            return;
+          }
           if (res.status() === 200) {
             cachedCrudGetResponses.set(url, { status: 200, body });
           }
           await route.fulfill({ response: res, body });
         } catch {
+          const fallbackBody = isI18n ? buildI18nBundleBody(url) : JSON.stringify({ data: {} });
           await route.fulfill({
             status: 200,
             contentType: 'application/json',
-            body: JSON.stringify({ data: {} }),
+            body: fallbackBody,
           });
         }
       });

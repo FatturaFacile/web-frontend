@@ -1,4 +1,5 @@
 import { type Page, type Locator } from '@playwright/test';
+import { mockI18nRoutes } from '../helpers/i18n-mock';
 
 export async function seedAuthenticatedSession(page: Page): Promise<void> {
   const mockUser = {
@@ -35,6 +36,30 @@ export async function seedAuthenticatedSession(page: Page): Promise<void> {
     localStorage.setItem('ff_user_profile', JSON.stringify(user));
   }, mockUser);
 
+  await page.route('**/sanctum/**', async (route) => {
+    await route.fulfill({ status: 204, body: '' });
+  });
+
+  // Catch-all registered first (Playwright evaluates routes LIFO) so unmocked shell/header endpoints never hang in CI.
+  await page.route('**/api/v1/**', async (route) => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          data: [],
+          meta: { current_page: 1, last_page: 1, per_page: 25, total: 0 },
+        }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: {} }),
+    });
+  });
+
   await page.route('**/api/v1/auth/profile', async (route) => {
     await route.fulfill({
       status: 200,
@@ -51,21 +76,57 @@ export async function seedAuthenticatedSession(page: Page): Promise<void> {
     });
   });
 
-  await page.route('**/api/v1/i18n/**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        data: { locale: 'en', version_hash: 'e2e', entries: { 'APP.TITLE': 'FatturaFacile' } },
-      }),
-    });
-  });
+  await mockI18nRoutes(page);
 
   await page.route('**/api/v1/lookups**', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({ data: {} }),
+    });
+  });
+
+  await page.route('**/api/v1/platform/notifications/realtime**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { enabled: false } }),
+    });
+  });
+
+  await page.route('**/api/v1/platform/notifications**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: [], unread_count: 0 }),
+    });
+  });
+
+  await page.route('**/api/v1/user/preferences**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: { theme: 'light', density: 'comfortable', reduced_motion: false },
+      }),
+    });
+  });
+
+  await page.route('**/api/v1/tenant/branding**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: {} }),
+    });
+  });
+
+  await page.route('**/api/v1/custom-fields/forms/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        data: { entity: 'generic', fields: [], layout: { sections: [] } },
+      }),
     });
   });
 }
