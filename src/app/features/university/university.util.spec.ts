@@ -216,12 +216,10 @@ describe('university util', () => {
 
   it('extracts API problems, scalar params, and outcomes', async () => {
     expect(problemOf(new Error('nope'))).toBeNull();
-    expect(
-      problemOf(new HttpErrorResponse({ status: 400, error: new Blob(['err']) })),
-    ).toBeNull();
-    expect(
-      problemOf(new HttpErrorResponse({ status: 400, error: { code: 'bad' } })),
-    ).toEqual({ code: 'bad' });
+    expect(problemOf(new HttpErrorResponse({ status: 400, error: new Blob(['err']) }))).toBeNull();
+    expect(problemOf(new HttpErrorResponse({ status: 400, error: { code: 'bad' } }))).toEqual({
+      code: 'bad',
+    });
 
     expect(scalarParams(null)).toEqual({});
     expect(
@@ -269,12 +267,12 @@ describe('university util', () => {
   });
 
   it('evaluates fee channels, status colours, open amount, and export blobs', () => {
-    expect(
-      paymentChannelOf({ pagopa_iuv_reference: 'IUV1', qr_bill_reference: null }),
-    ).toBe('pagopa');
-    expect(
-      paymentChannelOf({ pagopa_iuv_reference: null, qr_bill_reference: 'QR1' }),
-    ).toBe('qr_bill');
+    expect(paymentChannelOf({ pagopa_iuv_reference: 'IUV1', qr_bill_reference: null })).toBe(
+      'pagopa',
+    );
+    expect(paymentChannelOf({ pagopa_iuv_reference: null, qr_bill_reference: 'QR1' })).toBe(
+      'qr_bill',
+    );
     expect(paymentChannelOf({ pagopa_iuv_reference: null, qr_bill_reference: null })).toBeNull();
 
     expect(paymentStatusColor('paid')).toBe('green');
@@ -316,10 +314,10 @@ describe('university util', () => {
         params: {},
       },
       {
-        check: 'prereq',
+        check: 'prerequisites',
         passed: false,
-        titleKey: 'UNI.UI.eligibility.check.prereq',
-        reasonKey: 'UNI.ELIGIBILITY.prereq.missing',
+        titleKey: 'UNI.UI.eligibility.check.prerequisites',
+        reasonKey: 'UNI.ELIGIBILITY.prerequisites.missing',
         params: { course: 'CS101' },
       },
     ]);
@@ -370,15 +368,13 @@ describe('university util', () => {
         now,
       ),
     ).toBe(false);
-    expect(
-      daysToDecide({ decision_deadline_at: null } as UniBooking, now),
-    ).toBe(0);
-    expect(
-      daysToDecide({ decision_deadline_at: '2026-06-12T12:00:00Z' } as UniBooking, now),
-    ).toBe(2);
-    expect(
-      daysToDecide({ decision_deadline_at: '2026-06-01T12:00:00Z' } as UniBooking, now),
-    ).toBe(0);
+    expect(daysToDecide({ decision_deadline_at: null } as UniBooking, now)).toBe(0);
+    expect(daysToDecide({ decision_deadline_at: '2026-06-12T12:00:00Z' } as UniBooking, now)).toBe(
+      2,
+    );
+    expect(daysToDecide({ decision_deadline_at: '2026-06-01T12:00:00Z' } as UniBooking, now)).toBe(
+      0,
+    );
   });
 
   it('handles study plan locks, progress, diagnostics, and selection toggles', () => {
@@ -393,15 +389,33 @@ describe('university util', () => {
       ),
     ).toBe(9);
 
-    expect(progressPercent({ min: 12, max: 18, credits: 6, status: 'below_minimum' } as UniCategoryProgress)).toBe(50);
-    expect(progressPercent({ min: 0, max: 10, credits: 15, status: 'above_maximum' } as UniCategoryProgress)).toBe(100);
-    expect(progressPercent({ min: 0, max: null, credits: 0, status: 'ok' } as UniCategoryProgress)).toBe(100);
+    expect(
+      progressPercent({
+        min: 12,
+        max: 18,
+        credits: 6,
+        status: 'below_minimum',
+      } as UniCategoryProgress),
+    ).toBe(50);
+    expect(
+      progressPercent({
+        min: 0,
+        max: 10,
+        credits: 15,
+        status: 'above_maximum',
+      } as UniCategoryProgress),
+    ).toBe(100);
+    expect(
+      progressPercent({ min: 0, max: null, credits: 0, status: 'ok' } as UniCategoryProgress),
+    ).toBe(100);
 
     expect(progressStatus({ status: 'above_maximum' } as UniCategoryProgress)).toBe('exception');
     expect(progressStatus({ status: 'ok' } as UniCategoryProgress)).toBe('success');
     expect(progressStatus({ status: 'below_minimum' } as UniCategoryProgress)).toBe('active');
 
-    expect(diagnosticKey({ code: 'missing_core', params: {} } as never)).toBe('UNI.DIAG.missing_core');
+    expect(diagnosticKey({ code: 'missing_core', params: {} } as never)).toBe(
+      'UNI.DIAG.missing_core',
+    );
     expect(diagnosticParams({ code: 'x', params: { min: 12, bad: null } } as never)).toEqual({
       min: 12,
     });
@@ -457,8 +471,12 @@ describe('university util', () => {
     expect(ownCareerId(null)).toBeNull();
     expect(ownCareerId({ careers: [{ id: 'car-1' }] } as UniMe)).toBe('car-1');
     expect(isStaff(null)).toBe(false);
-    expect(isStaff({ user_id: 'u1', is_registrar: false, is_teacher: false, careers: [] } as UniMe)).toBe(false);
-    expect(isStaff({ user_id: 'u1', is_registrar: false, is_teacher: true, careers: [] } as UniMe)).toBe(true);
+    expect(
+      isStaff({ user_id: 'u1', is_registrar: false, is_teacher: false, careers: [] } as UniMe),
+    ).toBe(false);
+    expect(
+      isStaff({ user_id: 'u1', is_registrar: false, is_teacher: true, careers: [] } as UniMe),
+    ).toBe(true);
 
     expect(scaleOfCategory('TAF_A' as never)).toBe('IT_30_110');
     expect(scaleOfCategory('CH_CORE' as never)).toBe('CH_1_6');
