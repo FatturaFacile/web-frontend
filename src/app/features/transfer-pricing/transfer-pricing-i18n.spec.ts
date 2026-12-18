@@ -22,7 +22,6 @@ import {
   TP_WATERFALL_KEYS,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -136,7 +135,7 @@ describe('transfer pricing translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with a non-empty text',
     () => {
       const keys = [...new Set([...literalKeys(), ...derivedKeys()])];
@@ -150,7 +149,7 @@ describe('transfer pricing translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])

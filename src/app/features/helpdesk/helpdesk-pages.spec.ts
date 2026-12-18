@@ -1,6 +1,6 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { SDI_CHANNEL_PAGE } from '../settings/pages/sdi-channel/sdi-channel.page';
 import { HELPDESK_AGENT_TOOLS_PAGE } from './agent-tools.page';
 import { HELPDESK_AUTOMATION_PAGE } from './automation.page';
@@ -73,7 +73,7 @@ describe('helpdesk, ITSM and SDI channel resource pages', () => {
         }
       });
 
-      it.skipIf(!hasSeededDictionaries)('has every label translated in it, en, de and fr', () => {
+      it('has every label translated in it, en, de and fr', () => {
         const missing: string[] = [];
         for (const key of keysOf(page)) {
           for (const [lang, dictionary] of Object.entries(dictionaries)) {

@@ -1,17 +1,14 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { QMC_ISHIKAWA_CATEGORIES, QMC_NCR_SOURCES, QMC_PREVENTION_TYPES } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  type SeededTuple,
 } from '../../../testing/seeded-dictionaries';
 import { EIGHT_D_DISCIPLINES, QMC_ALERT_TYPES, qmcEnumLabelKeys } from './qmc.util';
-
-const SEEDER_DIR = join('database', 'seeders', 'Translations');
-const UI_SEEDER = join(SEEDER_DIR, 'QualityMaintenanceUiFrontendTranslations.php');
-const CATALOG_SEEDER = join(SEEDER_DIR, 'QualityMaintenanceCatalogTranslations.php');
 
 /** The sources of the feature (the specs and the testing helper carry no dictionary keys of their own). */
 function sources(): { file: string; text: string }[] {
@@ -22,7 +19,7 @@ function sources(): { file: string; text: string }[] {
     .map((file) => ({ file, text: readFileSync(join(__dirname, file), 'utf8') }));
 }
 
-/** Keys of the namespaces the screens must not seed: they belong to the quality-maintenance API module. */
+/** Keys of the namespaces the screens must not seed: they are the catalog of the API module. */
 const API_NAMESPACES = /^QMC\.(V|MSG|ERR|ALERT)\./;
 
 /** Keys that only start a family: they are completed by a value at runtime and are not entries of the dictionary. */
@@ -87,21 +84,6 @@ function catalogKeys(): string[] {
   return [...qmcEnumLabelKeys(), ...QMC_ALERT_TYPES.map((type) => `QMC.ALERT.${type}`)];
 }
 
-/** The entries `'KEY' => [it, en, de, fr],` of a seeder file. */
-function entriesOf(path: string): Map<string, string[]> {
-  const entries = new Map<string, string[]>();
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-    if (match) {
-      entries.set(
-        match[1],
-        match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-      );
-    }
-  }
-  return entries;
-}
-
 describe('quality-maintenance translations', () => {
   it('finds the keys of the feature', () => {
     expect(requiredKeys().length).toBeGreaterThan(300);
@@ -123,7 +105,7 @@ describe('quality-maintenance translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...requiredKeys(), ...catalogKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -133,42 +115,31 @@ describe('quality-maintenance translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const uiSeeder = resolve(apiRoot, UI_SEEDER);
-  const catalogSeeder = resolve(apiRoot, CATALOG_SEEDER);
+  it('has all four locales for every key of the quality-maintenance UI dictionary', () => {
+    const entries = new Map<string, SeededTuple>([
+      ...seededEntries('QMC.UI.'),
+      ...seededEntries('NAV.QMC'),
+      ...seededEntries('PAGE_TITLE.QMC'),
+    ]);
 
-  it.skipIf(!existsSync(uiSeeder))(
-    'has all four locales for every key in the quality-maintenance UI seeder file',
-    () => {
-      const entries = entriesOf(uiSeeder);
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = requiredKeys().filter((key) => !entries.has(key));
 
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const missing = requiredKeys().filter((key) => !entries.has(key));
-      const foreign = [...entries.keys()].filter((key) => API_NAMESPACES.test(key));
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-      expect(foreign).toEqual([]);
-    },
-  );
+  it('has every enumeration and alert label the screens use in all four locales', () => {
+    const entries = seededEntries('QMC.');
 
-  it.skipIf(!existsSync(catalogSeeder))(
-    'has every enumeration and alert label the screens use in the API catalog seeder',
-    () => {
-      const entries = entriesOf(catalogSeeder);
+    const missing = catalogKeys().filter((key) => !entries.has(key));
+    const incomplete = catalogKeys().filter((key) =>
+      (entries.get(key) ?? []).some((text) => text.trim() === ''),
+    );
 
-      const missing = catalogKeys().filter((key) => !entries.has(key));
-      const incomplete = catalogKeys().filter((key) => {
-        const texts = entries.get(key);
-        return (
-          texts !== undefined && (texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        );
-      });
-
-      expect(missing).toEqual([]);
-      expect(incomplete).toEqual([]);
-    },
-  );
+    expect(missing).toEqual([]);
+    expect(incomplete).toEqual([]);
+  });
 });

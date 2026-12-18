@@ -14,7 +14,6 @@ import {
   IOT_STOP_CATEGORIES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -119,7 +118,7 @@ describe('industrial IoT translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     const keys = [...new Set([...literalKeys(), ...derivedKeys()])];
 
     for (const language of SEEDED_LANGUAGES) {

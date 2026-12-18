@@ -1,18 +1,21 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  type SeededTuple,
 } from '../../../testing/seeded-dictionaries';
 
-const SEEDER = join(
-  'database',
-  'seeders',
-  'Translations',
-  'BulkOperationsUiFrontendTranslations.php',
-);
+/** Every key of the feature in the exported dictionaries: its own namespace, the menu entries and the page titles. */
+function featureEntries(): Map<string, SeededTuple> {
+  return new Map([
+    ...seededEntries('BULKUI.'),
+    ...seededEntries('NAV.BULK_'),
+    ...seededEntries('PAGE_TITLE.BULK_'),
+  ]);
+}
 
 /** The sources of the feature, in every sub folder (the specs carry no dictionary keys of their own). */
 function sources(directory = __dirname): { file: string; text: string }[] {
@@ -101,7 +104,7 @@ describe('bulk operations translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = requiredKeys().filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -111,30 +114,16 @@ describe('bulk operations translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPath = resolve(apiRoot, SEEDER);
+  it('has all four locales for every key of the bulk operations dictionary', () => {
+    const entries = featureEntries();
 
-  it.skipIf(!existsSync(seederPath))(
-    'has all four locales for every key in the bulk operations seeder file',
-    () => {
-      const entries = new Map<string, string[]>();
-      for (const line of readFileSync(seederPath, 'utf8').split(/\r?\n/)) {
-        const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-        if (match) {
-          entries.set(
-            match[1],
-            match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-          );
-        }
-      }
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = requiredKeys().filter((key) => !entries.has(key));
 
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const missing = requiredKeys().filter((key) => !entries.has(key));
-
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-    },
-  );
+    expect(entries.size).toBeGreaterThan(150);
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 });

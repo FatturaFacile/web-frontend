@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import {
   DMS_DOCUMENT_CATEGORIES,
   DMS_DOSSIER_ENTITY_TYPES,
@@ -78,14 +78,14 @@ describe('digital dossier translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries).each(SEEDED_LANGUAGES)('has every key of the feature seeded in %s', (language) => {
+  it.each(SEEDED_LANGUAGES)('has every key of the feature seeded in %s', (language) => {
     const dictionary = seededDictionaries[language] ?? {};
     const missing = [...new Set([...literalKeys(), ...derivedKeys()])].filter((key) => !(key in dictionary));
 
     expect(missing).toEqual([]);
   });
 
-  it.skipIf(!hasSeededDictionaries).each(SEEDED_LANGUAGES)('seeds a non-empty text for each key in %s', (language) => {
+  it.each(SEEDED_LANGUAGES)('seeds a non-empty text for each key in %s', (language) => {
     const dictionary = seededDictionaries[language] ?? {};
     const empty = [...new Set([...literalKeys(), ...derivedKeys()])].filter((key) => (dictionary[key] ?? '').trim() === '');
 

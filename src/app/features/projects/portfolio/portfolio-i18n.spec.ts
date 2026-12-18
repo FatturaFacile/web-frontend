@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import {
   BILLING_MODEL_KEYS,
   DEPENDENCY_KEYS,
@@ -47,7 +47,7 @@ describe('project portfolio translations', () => {
     expect(tableKeys()).toHaveLength(3 + 4 + 5 + 4 + 4 + 3);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     const keys = [...new Set([...literalKeys(), ...tableKeys()])];
 
     for (const language of SEEDED_LANGUAGES) {
@@ -58,7 +58,7 @@ describe('project portfolio translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('keeps the placeholders of the parametrised texts in every language', () => {
+  it('keeps the placeholders of the parametrised texts in every language', () => {
     for (const language of SEEDED_LANGUAGES) {
       expect(seededDictionaries[language]?.['PORTFOLIO.CRITICAL_NODES'], language).toContain('{count}');
     }

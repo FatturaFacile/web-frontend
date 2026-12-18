@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import { CERTIFICATE_KEYS, FITNESS_KEYS } from '../../hse/hse.utils';
 import { approverKey, decisionKey, leaveStatusKey } from '../../leave-management/leave-approval.util';
 import { noticeBasisKey, noticeUnitKey } from './employee-contract-summary.component';
@@ -116,7 +116,7 @@ describe('Employee 360 translations', () => {
     expect(keys.filter((key) => key.startsWith('HCM360.')).length).toBeGreaterThan(100);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key of the feature in it, en, de and fr with a non-empty text', () => {
+  it('has every key of the feature in it, en, de and fr with a non-empty text', () => {
     const keys = ownKeys();
 
     for (const language of SEEDED_LANGUAGES) {
@@ -127,7 +127,7 @@ describe('Employee 360 translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every existing key it reuses in all four languages', () => {
+  it('has every existing key it reuses in all four languages', () => {
     const keys = existingKeys();
 
     for (const language of SEEDED_LANGUAGES) {
@@ -138,7 +138,7 @@ describe('Employee 360 translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])
@@ -152,7 +152,7 @@ describe('Employee 360 translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('keeps the texts the code parameterises parameterised', () => {
+  it('keeps the texts the code parameterises parameterised', () => {
     const en = seededDictionaries['en'] ?? {};
 
     expect(en['HCM360.DAYS_LEFT']).toContain('{days}');

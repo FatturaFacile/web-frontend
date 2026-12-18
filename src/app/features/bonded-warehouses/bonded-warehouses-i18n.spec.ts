@@ -17,7 +17,6 @@ import {
   BW_WAREHOUSE_SUBTYPES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -97,7 +96,7 @@ describe('bonded warehouses translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const families = Object.keys(dictionary);
       // A literal that only starts a family (`bondedWarehouses.error` + code) is completed at runtime.

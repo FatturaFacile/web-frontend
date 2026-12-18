@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -37,7 +36,7 @@ describe('platform scalability texts', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key the code uses in the four seeded dictionaries',
     () => {
       const dictionaries = seededDictionaries;

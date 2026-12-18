@@ -3,7 +3,6 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BSI_BALANCE_STATUSES } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -69,7 +68,7 @@ describe('bank statement import dictionaries', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(
+    it(
       `has a text for every key of the screens in ${language}`,
       () => {
         const dictionary = seededDictionaries[language] ?? {};
@@ -79,7 +78,7 @@ describe('bank statement import dictionaries', () => {
     );
   }
 
-  it.skipIf(!hasSeededDictionaries)('keeps the same placeholders in the four languages', () => {
+  it('keeps the same placeholders in the four languages', () => {
     const [first, ...others] = SEEDED_LANGUAGES;
     const reference = seededDictionaries[first] ?? {};
     const different: string[] = [];

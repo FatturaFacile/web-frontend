@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -31,7 +30,7 @@ describe('PLM Mod 168 translations', () => {
     expect(keys).toContain('PLM.WHERE_USED_TITLE');
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every PLM key translated in it, en, de and fr', () => {
+  it('has every PLM key translated in it, en, de and fr', () => {
     const keys = collectPlmKeys();
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};

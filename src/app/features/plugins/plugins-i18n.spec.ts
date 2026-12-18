@@ -3,7 +3,6 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PLG_CATEGORIES } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -59,7 +58,7 @@ describe('plugins feature dictionaries', () => {
     expect(keys).toContain('NAV.PLUGINS_CATALOG');
   });
 
-  it.skipIf(!hasSeededDictionaries)('seeds every key the screens use in the four languages', () => {
+  it('seeds every key the screens use in the four languages', () => {
     const wanted = [
       ...literalKeys(),
       ...PLG_CATEGORIES.map((category) => `PLUGINS.CATEGORY.${category}`),
@@ -89,7 +88,7 @@ describe('plugins feature dictionaries', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'translates the plugin dictionaries, not just the keys, in every language',
     () => {
       for (const language of SEEDED_LANGUAGES) {

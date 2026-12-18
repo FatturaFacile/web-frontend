@@ -1,6 +1,6 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { QUALITY_AUDITS_PAGE, QUALITY_CAPA_PAGE, QUALITY_NONCONFORMITIES_PAGE } from './qms.pages';
 
 const PAGES: Record<string, ResourcePageConfig> = {
@@ -59,7 +59,7 @@ describe('quality management pages', () => {
         }
       });
 
-      it.skipIf(!hasSeededDictionaries)('has every label translated in it, en, de and fr', () => {
+      it('has every label translated in it, en, de and fr', () => {
         const missing: string[] = [];
         for (const key of keysOf(page)) {
           for (const [lang, dictionary] of Object.entries(seededDictionaries)) {

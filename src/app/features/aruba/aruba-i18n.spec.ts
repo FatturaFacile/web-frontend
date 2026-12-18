@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -29,7 +28,7 @@ function literalKeys(): string[] {
   return [...keys].sort();
 }
 
-describe.skipIf(!hasSeededDictionaries)('aruba translations', () => {
+describe('aruba translations', () => {
   it('finds the keys the screens use', () => {
     expect(literalKeys().length).toBeGreaterThan(50);
   });

@@ -1,6 +1,6 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { AUTOMOTIVE_ESTIMATES_PAGE, AUTOMOTIVE_PARTS_PAGE, AUTOMOTIVE_WARRANTY_PAGE } from './workshop-back-office.page';
 
 const PAGES: Record<string, ResourcePageConfig> = {
@@ -59,7 +59,7 @@ describe('workshop back office pages', () => {
         }
       });
 
-      it.skipIf(!hasSeededDictionaries)('has every label translated in it, en, de and fr', () => {
+      it('has every label translated in it, en, de and fr', () => {
         const missing: string[] = [];
         for (const key of keysOf(page)) {
           for (const [lang, dictionary] of Object.entries(seededDictionaries)) {

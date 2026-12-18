@@ -24,7 +24,7 @@ import {
 } from '@domain/supplier-portal/self-billing.models';
 import { DASHBOARD_SORTS, KPI_KEYS, RATING_TIER_FILTERS, SNAPSHOT_TRIGGERS } from '@domain/supplier-portal/vendor-rating.models';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
 import {
   agreementStatusKey,
   asnStatusKey,
@@ -115,7 +115,7 @@ describe('Supplier portal back-office translations', () => {
     expect(keys.length).toBeGreaterThan(150);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with non-empty text', () => {
+  it('has every key in it, en, de and fr with non-empty text', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = collectedKeys().filter((key) => (dictionary[key] ?? '').trim() === '');

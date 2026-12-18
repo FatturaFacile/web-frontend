@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -21,17 +21,11 @@ import {
   FXP_THRESHOLD_SOURCES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  type SeededTuple,
 } from '../../../testing/seeded-dictionaries';
-
-const SEEDERS = join('database', 'seeders', 'Translations');
-const UI_SEEDER = join(SEEDERS, 'MultiCurrencyPricingUiFrontendTranslations.php');
-const CATALOG_SEEDER = join(SEEDERS, 'MultiCurrencyPricingCatalogTranslations.php');
-
-/** Families the backend catalog seeder owns (`MultiCurrencyPricingCatalogTranslations`): the screens use them, the UI seeder must not define them. */
-const CATALOG_FAMILIES = /^FXP\.(V|ERR|ROUNDING)\./;
 
 /** The sources of the feature and the screens of the quotes and the orders that host the margin guard. */
 function sources(): { file: string; text: string }[] {
@@ -151,19 +145,13 @@ function catalogKeys(): string[] {
   ];
 }
 
-/** The entries of a seeder file: key => the four texts [it, en, de, fr] (one entry per line). */
-function seederEntries(path: string): Map<string, string[]> {
-  const entries = new Map<string, string[]>();
-  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-    const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-    if (match) {
-      entries.set(
-        match[1],
-        match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-      );
-    }
-  }
-  return entries;
+/** The interface entries of the exported dictionaries: the `FXP.UI.` namespace, the menu entries and the page titles. */
+function interfaceEntries(): Map<string, SeededTuple> {
+  return new Map([
+    ...seededEntries('FXP.UI.'),
+    ...seededEntries('NAV.FX_PRICING'),
+    ...seededEntries('PAGE_TITLE.FX_PRICING'),
+  ]);
 }
 
 function placeholdersOf(text: string): string {
@@ -219,7 +207,7 @@ describe('fx pricing translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...interfaceKeys(), ...catalogKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -229,41 +217,37 @@ describe('fx pricing translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const uiPath = resolve(apiRoot, UI_SEEDER);
-  const catalogPath = resolve(apiRoot, CATALOG_SEEDER);
+  it('has all four locales, and the same placeholders in each, for every interface key', () => {
+    const entries = interfaceEntries();
 
-  it.skipIf(!existsSync(uiPath))(
-    'has all four locales, and the same placeholders in each, for every key in the UI seeder file',
-    () => {
-      const entries = seederEntries(uiPath);
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const placeholders = [...entries]
+      .filter(([, texts]) => new Set(texts.map(placeholdersOf)).size > 1)
+      .map(([key]) => key);
+    const missing = interfaceKeys().filter((key) => !entries.has(key));
+    const unused = [...entries.keys()].filter((key) => !interfaceKeys().includes(key));
 
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const placeholders = [...entries]
-        .filter(([, texts]) => new Set(texts.map(placeholdersOf)).size > 1)
-        .map(([key]) => key);
-      const missing = interfaceKeys().filter((key) => !entries.has(key));
-      const foreign = [...entries.keys()].filter((key) => CATALOG_FAMILIES.test(key));
-      const unused = [...entries.keys()].filter((key) => !interfaceKeys().includes(key));
+    expect(incomplete).toEqual([]);
+    expect(placeholders).toEqual([]);
+    expect(missing).toEqual([]);
+    expect(unused).toEqual([]);
+  });
 
-      expect(incomplete).toEqual([]);
-      expect(placeholders).toEqual([]);
-      expect(missing).toEqual([]);
-      expect(foreign).toEqual([]);
-      expect(unused).toEqual([]);
-    },
-  );
+  it('defines every catalog key the screens use with all four locales', () => {
+    const entries = new Map([
+      ...seededEntries('FXP.V.'),
+      ...seededEntries('FXP.ERR.'),
+      ...seededEntries('FXP.ROUNDING.'),
+    ]);
 
-  it.skipIf(!existsSync(uiPath) || !existsSync(catalogPath))(
-    'defines every catalog key the screens use in the catalog seeder and none of them twice',
-    () => {
-      const catalog = seederEntries(catalogPath);
-      const ui = seederEntries(uiPath);
+    const missing = catalogKeys().filter((key) => !entries.has(key));
+    const incomplete = catalogKeys().filter((key) =>
+      (entries.get(key) ?? []).some((text) => text.trim() === ''),
+    );
 
-      expect(catalogKeys().filter((key) => !catalog.has(key))).toEqual([]);
-      expect([...ui.keys()].filter((key) => catalog.has(key))).toEqual([]);
-    },
-  );
+    expect(missing).toEqual([]);
+    expect(incomplete).toEqual([]);
+  });
 });

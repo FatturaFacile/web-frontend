@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -63,7 +62,7 @@ function usedKeys(): string[] {
   return [...found].sort();
 }
 
-describe.skipIf(!hasSeededDictionaries)('report studio translations', () => {
+describe('report studio translations', () => {
   const keys = usedKeys();
 
   it('finds the keys of the studio', () => {

@@ -23,7 +23,6 @@ import {
   TND_VERIFICATION_STATUSES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -139,7 +138,7 @@ describe('tender management translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with a non-empty text',
     () => {
       const keys = [...new Set([...literalKeys(), ...derivedKeys()])];

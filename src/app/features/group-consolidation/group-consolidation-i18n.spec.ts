@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -96,7 +95,7 @@ describe('group consolidation translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`seeds every key the pages use in ${language}`, () => {
+    it(`seeds every key the pages use in ${language}`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...literalKeys(), ...derivedKeys()].filter(
         (key) => typeof dictionary[key] !== 'string' || dictionary[key] === '',

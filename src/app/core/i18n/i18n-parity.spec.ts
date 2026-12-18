@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 
 type Language = 'it' | 'en' | 'de' | 'fr';
 
@@ -36,7 +36,7 @@ const placeholders = (text: string): string[] => {
   return names.sort();
 };
 
-describe.skipIf(!hasSeededDictionaries)('translation dictionaries', () => {
+describe('translation dictionaries', () => {
   it('Italian and English carry the same keys', () => {
     const it = Object.keys(dictionaries.it);
     const en = Object.keys(dictionaries.en);

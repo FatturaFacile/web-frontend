@@ -10,7 +10,6 @@ import {
   SIEM_SEVERITIES,
 } from '../../../core/models/siem.model';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -102,7 +101,7 @@ describe('SIEM translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...literalKeys(), ...derivedKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',

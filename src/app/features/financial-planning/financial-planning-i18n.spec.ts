@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SFP_OPENING_FIELDS, SFP_TORNADO_METRICS } from '@core';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { DRIVER_HINT_KEYS } from './driver-field.component';
 import { buildStatementRows, COVENANT_CODES, DRIVER_GROUP_ORDER, FEATURED_DRIVERS, KPI_STRIP } from './financial-planning.util';
 
@@ -91,7 +91,7 @@ describe('financial planning translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     const keys = [...new Set([...literalKeys(), ...derivedKeys()])];
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
@@ -100,7 +100,7 @@ describe('financial planning translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])

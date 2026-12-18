@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -20,15 +20,13 @@ import {
   ATTENDANCE_WORK_MODES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  seededTuple,
 } from '../../../testing/seeded-dictionaries';
 
-const SEEDER = join('database', 'seeders', 'Translations', 'AttendanceFrontendTranslations.php');
-const ERRORS_FILE = join('lang', 'en', 'attendance_tracking.php');
-
-/** The refusal codes of the API: the keys of `errors` in `lang/en/attendance_tracking.php`. */
+/** The refusal codes of the API: the `ATTENDANCE.ERR.*` keys of the dictionaries. */
 const ERROR_CODES = [
   'employee_not_linked',
   'employee_not_found',
@@ -200,17 +198,11 @@ function placeholders(text: string): string[] {
   return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]))].sort();
 }
 
-/** The entries `'KEY' => ['it', 'en', 'de', 'fr'],` of the seeder file. */
-function seederEntries(seederPath: string): Map<string, string[]> {
-  const entries = new Map<string, string[]>();
-  for (const line of readFileSync(seederPath, 'utf8').split(/\r?\n/)) {
-    const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-    if (match) {
-      entries.set(
-        match[1],
-        match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-      );
-    }
+/** The texts of the feature in it, en, de and fr: its own keys and the interface keys the sources use (menu, routes). */
+function featureEntries(): Map<string, readonly string[]> {
+  const entries = new Map<string, readonly string[]>(seededEntries('ATTENDANCE.'));
+  for (const key of interfaceKeys()) {
+    entries.set(key, seededTuple(key));
   }
   return entries;
 }
@@ -249,7 +241,7 @@ describe('attendance translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = interfaceKeys().filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -259,79 +251,59 @@ describe('attendance translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPath = resolve(apiRoot, SEEDER);
-  const errorsPath = resolve(apiRoot, ERRORS_FILE);
+  it('has all four locales for every key of the feature', () => {
+    const entries = featureEntries();
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
 
-  it.skipIf(!existsSync(seederPath))(
-    'has all four locales for every key in the seeder file',
-    () => {
-      const entries = seederEntries(seederPath);
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const missing = interfaceKeys().filter((key) => !entries.has(key));
+    expect(incomplete).toEqual([]);
+    expect(entries.size).toBeGreaterThan(250);
+  });
 
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-    },
-  );
-
-  it.skipIf(!existsSync(seederPath))('keeps the same placeholders in the four languages', () => {
-    const broken = [...seederEntries(seederPath)]
+  it('keeps the same placeholders in the four languages', () => {
+    const broken = [...featureEntries()]
       .filter(([, texts]) => new Set(texts.map((text) => placeholders(text).join())).size > 1)
       .map(([key]) => key);
 
     expect(broken).toEqual([]);
   });
 
-  it.skipIf(!existsSync(seederPath))(
-    'fills the descriptions of the findings only with parameters the API sends',
-    () => {
-      const entries = seederEntries(seederPath);
-      const wrong = ATTENDANCE_ANOMALY_CODES.filter((code) => {
-        const english = entries.get(`ATTENDANCE.ANOMALY_${code}`)?.[1] ?? '';
-        return placeholders(english).some((name) => !ANOMALY_PARAMS[code].includes(name));
-      });
+  it('fills the descriptions of the findings only with parameters the API sends', () => {
+    const wrong = ATTENDANCE_ANOMALY_CODES.filter((code) => {
+      const english = seededTuple(`ATTENDANCE.ANOMALY_${code}`)[1];
+      return placeholders(english).some((name) => !ANOMALY_PARAMS[code].includes(name));
+    });
 
-      expect(Object.keys(ANOMALY_PARAMS).sort()).toEqual([...ATTENDANCE_ANOMALY_CODES].sort());
-      expect(wrong).toEqual([]);
-    },
-  );
+    expect(Object.keys(ANOMALY_PARAMS).sort()).toEqual([...ATTENDANCE_ANOMALY_CODES].sort());
+    expect(wrong).toEqual([]);
+  });
 
-  it.skipIf(!existsSync(seederPath))(
-    'fills the refusals only with the context the API sends',
-    () => {
-      const entries = seederEntries(seederPath);
-      const wrong = ERROR_CODES.filter((code) => {
-        const english = entries.get(`ATTENDANCE.ERR.${code}`)?.[1] ?? '';
-        return (
-          placeholders(english).join() !== (ERROR_PLACEHOLDERS[code] ?? []).slice().sort().join()
-        );
-      });
+  it('fills the refusals only with the context the API sends', () => {
+    const wrong = ERROR_CODES.filter((code) => {
+      const english = seededTuple(`ATTENDANCE.ERR.${code}`)[1];
+      return (
+        placeholders(english).join() !== (ERROR_PLACEHOLDERS[code] ?? []).slice().sort().join()
+      );
+    });
 
-      expect(wrong).toEqual([]);
-    },
-  );
+    expect(wrong).toEqual([]);
+  });
 
-  it.skipIf(!existsSync(seederPath))('writes Swiss German with ss, never with the eszett', () => {
-    const withEszett = [...seederEntries(seederPath)]
+  it('writes Swiss German with ss, never with the eszett', () => {
+    const withEszett = [...featureEntries()]
       .filter(([, texts]) => (texts[2] ?? '').includes('ß'))
       .map(([key]) => key);
 
     expect(withEszett).toEqual([]);
   });
 
-  it.skipIf(!existsSync(errorsPath))(
-    'covers every refusal code of lang/en/attendance_tracking.php',
-    () => {
-      const text = readFileSync(errorsPath, 'utf8');
-      const block = /'errors' => \[([\s\S]*?)\n    \],/.exec(text)?.[1] ?? '';
-      const codes = [...block.matchAll(/^\s*'([a-z_0-9]+)' =>/gm)].map((match) => match[1]);
+  it('defines a refusal text for every refusal code of the API and for no other', () => {
+    const defined = [...seededEntries('ATTENDANCE.ERR.').keys()].map((key) =>
+      key.slice('ATTENDANCE.ERR.'.length),
+    );
 
-      expect(codes.length).toBeGreaterThan(0);
-      expect(codes.filter((code) => !ERROR_CODES.includes(code))).toEqual([]);
-      expect(ERROR_CODES.filter((code) => !codes.includes(code))).toEqual([]);
-    },
-  );
+    expect(defined.filter((code) => code !== 'generic' && !ERROR_CODES.includes(code))).toEqual([]);
+    expect(ERROR_CODES.filter((code) => !defined.includes(code))).toEqual([]);
+  });
 });

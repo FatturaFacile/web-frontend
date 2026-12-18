@@ -6,7 +6,7 @@ import {
   TT_AGING_BUCKETS,
   TT_VALUATION_METHODS,
 } from '../../core/models/time-travel.model';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { TIME_TRAVEL_PRESETS } from './time-travel.util';
 
 /** Prefixes the code completes with a value at run time; derivedKeys() lists the full keys. */
@@ -61,7 +61,7 @@ describe('time travel translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...literalKeys(), ...derivedKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',

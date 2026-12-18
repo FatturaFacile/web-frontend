@@ -1,18 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  seededTuple,
 } from '../../../testing/seeded-dictionaries';
-
-const SEEDER = join(
-  'database',
-  'seeders',
-  'Translations',
-  'WmsEnterpriseUiFrontendTranslations.php',
-);
 
 /** The sources of the feature (the specs carry no dictionary keys of their own). */
 function sources(): { file: string; text: string }[] {
@@ -157,7 +151,7 @@ describe('enterprise WMS translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = requiredKeys().filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -167,30 +161,17 @@ describe('enterprise WMS translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPath = resolve(apiRoot, SEEDER);
+  it('has all four locales for every key of the enterprise WMS feature', () => {
+    const entries = seededEntries('WMSENT.');
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = requiredKeys().filter((key) =>
+      seededTuple(key).some((text) => text.trim() === ''),
+    );
 
-  it.skipIf(!existsSync(seederPath))(
-    'has all four locales for every key in the enterprise WMS seeder file',
-    () => {
-      const entries = new Map<string, string[]>();
-      for (const line of readFileSync(seederPath, 'utf8').split(/\r?\n/)) {
-        const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-        if (match) {
-          entries.set(
-            match[1],
-            match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-          );
-        }
-      }
-
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const missing = requiredKeys().filter((key) => !entries.has(key));
-
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-    },
-  );
+    expect(entries.size).toBeGreaterThan(250);
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 });

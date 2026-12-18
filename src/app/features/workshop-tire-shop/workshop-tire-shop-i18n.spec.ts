@@ -23,7 +23,6 @@ import {
   WTS_WORK_ORDER_STATUSES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -171,7 +170,7 @@ describe('workshop tire shop translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const families = Object.keys(dictionary);
       const complete = literalKeys().filter((key) => !isFamily(key, families));

@@ -54,6 +54,7 @@ Single source of truth for all AI coding agents working on the latest-Angular en
   - Quad-lingual architecture: Italian (`it`), English (`en`), German (`de`), French (`fr`).
   - All user-facing strings must use translation keys via `TranslatePipe` (`'KEY' | translate`) or `I18nService`.
   - Every new key must be added across all four languages (seeded in the translation data of the .NET API, `web-api`).
+  - **Dictionaries for the specs**: the `*-i18n.spec.ts` specs read the dictionaries exported by the .NET API to `../web-api/docs/i18n/{it,en,de,fr}.json` (flat key -> text; `I18N_DICTIONARIES_DIR` overrides the folder) through `src/testing/seeded-dictionaries.ts` (`seededDictionaries`, `seededEntries(prefix)`, `seededTuple(key)`). There is no PHP and no skip-when-missing logic: a missing dictionary file or a missing key fails the spec. CI checks out `web-api/docs/i18n` for the unit shards. New keys go into `web-api` (`Persistence/Seeding/Data/frontend/*.json`), then a Release build of `FatturaFacile.Api` regenerates `docs/i18n`.
   - **TranslatePipe Parameter Hygiene**: Never pass `null` or `undefined` values inside `TranslatePipe` interpolation maps (`Record<string, string | number>`). Always coalesce nullable values (e.g., `?? ''` for strings, `?? 0` for numbers) or strip `null` entries from dynamic parameter records before binding.
 - **Security & Secret Hygiene**:
   - Never commit credentials, passwords, secrets, or API keys.
