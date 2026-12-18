@@ -783,7 +783,7 @@ const PROBLEM_FIELDS = ['who', 'what', 'where', 'when', 'why', 'how', 'how_many'
           [nzTotal]="store.meta()?.total ?? 0"
           [nzPageIndex]="store.meta()?.current_page ?? 1"
           [nzPageSize]="25"
-          (nzPageIndexChange)="store.applyFilters({ page: $event })"
+          (nzPageIndexChange)="onPageChange($event)"
         >
           <thead>
             <tr>
@@ -926,6 +926,13 @@ export class QmcEightDComponent implements OnInit {
     if (id) {
       void this.openReport(id);
     }
+  }
+
+  onPageChange(page: number): void {
+    if (page === (this.store.meta()?.current_page ?? this.store.filters().page ?? 1)) {
+      return;
+    }
+    void this.store.applyFilters({ page });
   }
 
   statusColor(status: string): string {

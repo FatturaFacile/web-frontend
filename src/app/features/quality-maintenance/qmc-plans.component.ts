@@ -183,7 +183,7 @@ function checklistGroup(fb: NonNullableFormBuilder, title = '', required = true)
             [nzTotal]="meta()?.total ?? 0"
             [nzPageIndex]="meta()?.current_page ?? 1"
             [nzPageSize]="pageSize"
-            (nzPageIndexChange)="applyFilters({ page: $event })"
+            (nzPageIndexChange)="onPageChange($event)"
           >
             <thead>
               <tr>
@@ -885,6 +885,13 @@ export class QmcPlansComponent implements OnInit {
         this.error.set(qmcErrorText(error) ?? '');
       },
     });
+  }
+
+  onPageChange(page: number): void {
+    if (page === (this.meta()?.current_page ?? this.filters().page ?? 1)) {
+      return;
+    }
+    this.applyFilters({ page });
   }
 
   applyFilters(patch: QmcFilters): void {

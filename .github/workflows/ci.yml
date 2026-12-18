@@ -181,6 +181,7 @@ jobs:
   # Layout crawler on chromium (was in the ci-quality workflow, merged here so one push runs Playwright once)
   e2e-layout:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

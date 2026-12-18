@@ -228,6 +228,17 @@ describe('inspection plans', () => {
     expect(api.createInspectionPlan).toHaveBeenCalledWith(payload);
   });
 
+  it('ignores onPageChange for the current page and reloads on a new page', async () => {
+    const component = (await render(QmcInspectionPlansComponent)).componentInstance;
+    api.listInspectionPlans.mockClear();
+
+    component.onPageChange(1);
+    expect(api.listInspectionPlans).not.toHaveBeenCalled();
+
+    component.onPageChange(2);
+    expect(api.listInspectionPlans).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
+  });
+
   it('rejects inverted limits and a sampling method without its parameter', async () => {
     const component = (await render(QmcInspectionPlansComponent)).componentInstance;
     component.openCreate();
@@ -1305,5 +1316,16 @@ describe('work orders', () => {
 
     expect(component.workspaceError()).toBe('Required tasks are pending');
     expect(component.store.selected()?.status).toBe('in_progress');
+  });
+
+  it('ignores onPageChange for the current page and reloads on a new page', async () => {
+    const component = (await render(QmcWorkOrdersComponent)).componentInstance;
+    api.listWorkOrders.mockClear();
+
+    component.onPageChange(1);
+    expect(api.listWorkOrders).not.toHaveBeenCalled();
+
+    component.onPageChange(2);
+    expect(api.listWorkOrders).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
   });
 });
