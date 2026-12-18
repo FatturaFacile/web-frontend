@@ -18,7 +18,7 @@ function answer(request: TestRequest, calls: Call[]): void {
   const { method, url, body } = request.request;
   calls.push({ method, url, body });
 
-  if (url.includes('/i18n/bundles/')) {
+  if (url.includes('/translations/')) {
     request.flush({ translations: {} });
   } else if (method === 'GET' && url.includes('/gantt')) {
     request.flush({ data: ganttPayload() });

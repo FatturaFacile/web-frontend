@@ -31,7 +31,7 @@ function getInitialTenantId(): string {
 }
 
 /**
- * Body of GET /i18n/bundles/{locale} (inside the `{ success, message, data }` envelope): the whole bundle or, when the request carried
+ * Body of GET /translations/{locale} (inside the `{ success, message, data }` envelope): the whole bundle or, when the request carried
  * the version the client holds, the delta since it.
  */
 interface DictionaryData {
@@ -370,7 +370,7 @@ export class I18nService {
       return inFlight;
     }
 
-    const endpoint = `${this.apiUrl}/i18n/bundles/${encodeURIComponent(lang)}`;
+    const endpoint = `${this.apiUrl}/translations/${encodeURIComponent(lang)}`;
     let params = new HttpParams();
     let headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
     const memoryHash = this.hashes()[lang];

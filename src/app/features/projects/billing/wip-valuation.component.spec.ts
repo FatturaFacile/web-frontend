@@ -47,7 +47,7 @@ const RUNS: WipRun[] = [
 function answer(request: TestRequest, runs: WipRun[]): void {
   const url = request.request.url;
 
-  if (url.includes('/i18n/bundles/')) {
+  if (url.includes('/translations/')) {
     request.flush({ translations: {} });
   } else if (request.request.method === 'POST' && url.endsWith('/projects/wip-valuations')) {
     request.flush({

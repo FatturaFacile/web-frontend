@@ -156,12 +156,12 @@ async function authenticateAgainstLiveBackend(
     }
     if (
       req.method() === 'GET' &&
-      (url.includes('/api/v1/i18n/bundles/') ||
+      (url.includes('/api/v1/translations/') ||
         url.includes('/api/v1/translations/') ||
         url.includes('/api/v1/user/preferences') ||
         url.includes('/api/v1/tenant/branding'))
     ) {
-      const isI18n = url.includes('/api/v1/i18n/bundles/') || url.includes('/api/v1/translations/');
+      const isI18n = url.includes('/api/v1/translations/') || url.includes('/api/v1/translations/');
       const hit = cachedCrudGetResponses.get(url);
       if (hit) {
         await route.fulfill({

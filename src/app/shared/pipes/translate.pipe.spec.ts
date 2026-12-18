@@ -24,7 +24,7 @@ describe('TranslatePipe', () => {
   /** Answers every pending translations request with the dictionary of its language. */
   const answerApi = (): void =>
     http
-      .match((req) => req.url.includes('/i18n/bundles/'))
+      .match((req) => req.url.includes('/translations/'))
       .forEach((req) => {
         const language = req.request.url.split('/').pop()?.split('?')[0] ?? 'en';
         req.flush({ data: { locale: language, version_hash: `hash-${language}`, entries: API_DICTIONARIES[language] ?? {} } });

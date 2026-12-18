@@ -83,7 +83,7 @@ describe('PcAnalysisComponent', () => {
         request.flush('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>');
         continue;
       }
-      request.flush(request.request.url.includes('/i18n/bundles/') ? { translations: {} } : envelope([]));
+      request.flush(request.request.url.includes('/translations/') ? { translations: {} } : envelope([]));
     }
     fixture.detectChanges();
     await fixture.whenStable();
