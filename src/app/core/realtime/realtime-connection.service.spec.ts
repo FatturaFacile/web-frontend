@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { environment } from '@env';
 import { AuthStore } from '../auth/auth.store';
 import { TEST_API_BASE_URL } from '../../../testing/api';
@@ -56,9 +56,9 @@ interface FakeHub extends RealtimeHub {
   reconnecting(): void;
   reconnected(): void;
   close(): void;
-  start: ReturnType<typeof vi.fn>;
-  stop: ReturnType<typeof vi.fn>;
-  on: ReturnType<typeof vi.fn>;
+  start: Mock<RealtimeHub['start']>;
+  stop: Mock<RealtimeHub['stop']>;
+  on: Mock<RealtimeHub['on']>;
 }
 
 function createFakeHub(): FakeHub {
