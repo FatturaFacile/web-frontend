@@ -20,19 +20,19 @@ import {
   ContactFilterParams,
   ContactPayload,
   ContactResource,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PaginatedResponse,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
-type PaginatorBody = LaravelPaginationMeta & { data: ContactResource[] };
+type PaginatorBody = PaginationMeta & { data: ContactResource[] };
 
 @Service()
 export class ClientApiService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiBaseUrl}/crm/contacts`;
 
-  /** The API wraps the Laravel paginator in `data`; a plain array with optional `meta` is accepted too. */
+  /** The API wraps the paginator in `data`; a plain array with optional `meta` is accepted too. */
   list(filters: ContactFilterParams): Observable<PaginatedResponse<ContactResource>> {
     return this.http
       .get<ApiResponse<ContactResource[] | PaginatorBody> & Partial<Pick<PaginatedResponse<ContactResource>, 'meta'>>>(
@@ -43,7 +43,7 @@ export class ClientApiService {
         map((res) => {
           const body = res.data;
           const items = Array.isArray(body) ? body : body.data;
-          const meta: LaravelPaginationMeta =
+          const meta: PaginationMeta =
             res.meta ??
             (Array.isArray(body)
               ? {

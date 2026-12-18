@@ -25,7 +25,7 @@ import {
   applyServerErrors,
   AuthStore,
   I18nService,
-  LaravelPaginationMeta,
+  PaginationMeta,
   serverErrorMessage,
   TRAVEL_CURRENCIES,
   TRAVEL_JURISDICTIONS,
@@ -98,7 +98,7 @@ export class TravelComponent implements OnInit {
   readonly statusColors = TRAVEL_STATUS_COLORS;
 
   readonly trips = signal<TravelTrip[]>([]);
-  readonly meta = signal<LaravelPaginationMeta | null>(null);
+  readonly meta = signal<PaginationMeta | null>(null);
   readonly loading = signal<boolean>(false);
   readonly statusFilter = signal<TravelTripStatus | ''>('');
   readonly searchQuery = signal<string>('');

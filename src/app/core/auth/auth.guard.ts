@@ -12,7 +12,7 @@ export const TWO_FACTOR_SETUP_PATH = '/two-factor-setup';
 
 /**
  * Requires an authenticated session; otherwise redirects to `/login?returnUrl=<current url>`.
- * In cookie-based Laravel Sanctum authentication:
+ * In cookie-based authentication:
  * 1. Checks if the user is already authenticated in the client store.
  * 2. If not, queries `GET /auth/profile` with browser session cookies to verify if an active session exists.
  * 3. On success, populates the user in `AuthStore` and permits route activation.

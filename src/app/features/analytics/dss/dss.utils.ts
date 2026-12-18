@@ -60,7 +60,7 @@ export function isNeutralScenario(scenario: WhatIfScenario): boolean {
   return Object.values(scenario).every((value) => value === 0);
 }
 
-/** Filter parameters of a GET: arrays use the `name[]` form of Laravel. */
+/** Filter parameters of a GET: arrays use the `name[]` form of the API. */
 export function filterToParams(filter: DssFilterState): HttpParams {
   let params = new HttpParams()
     .set('currency', filter.reportingCurrency)

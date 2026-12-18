@@ -62,18 +62,7 @@ export interface NotificationSettings {
   telegram_linked?: boolean;
 }
 
-/** Connection parameters of the WebSocket server (GET /platform/notifications/realtime). */
-export interface NotificationRealtimeConfig {
-  enabled: boolean;
-  key: string | null;
-  host: string | null;
-  port: number | null;
-  scheme: 'http' | 'https' | null;
-  channel: string;
-  auth_endpoint: string;
-}
-
-/** Payload of the `notifications.changed` broadcast event. */
+/** Payload of the `NotificationsChanged` hub event. */
 export interface NotificationsChangedEvent {
   unread_count: number;
   notification: PlatformNotification | null;

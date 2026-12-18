@@ -15,7 +15,7 @@ import type {
   PlatformLimits,
   PlatformRow,
 } from '../models/platform-scale.model';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 interface TaskListEnvelope extends ApiResponse<BackgroundTask[]> {
   meta: BackgroundTaskListMeta;

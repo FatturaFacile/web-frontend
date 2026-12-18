@@ -176,7 +176,7 @@ export interface ExportFile {
   certified: boolean;
 }
 
-/** The problem details (RFC 7807) or Laravel validation body of a failed call, reduced to what the screen shows. */
+/** The problem details (RFC 7807) or validation body of a failed call, reduced to what the screen shows. */
 export interface ProblemInfo {
   status: number;
   detail: string | null;

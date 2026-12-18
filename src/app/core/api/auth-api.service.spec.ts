@@ -8,7 +8,7 @@ import { environment } from '@env';
 import { TEST_API_ORIGIN, TEST_API_BASE_URL } from '../../../testing/api';
 import { TEST_PASSWORD } from '../../../testing/credentials';
 
-describe('AuthApiService (Sanctum SPA Cookie Authentication)', () => {
+describe('AuthApiService (SPA Cookie Authentication)', () => {
   let service: AuthApiService;
   let httpTesting: HttpTestingController;
   const originalApiBaseUrl = environment.apiBaseUrl;

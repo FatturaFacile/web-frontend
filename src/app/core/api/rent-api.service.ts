@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PaginatedResponse,
   QueryFilterParams,
   CheckInInspectionPayload,
@@ -22,13 +22,13 @@ export class RentApiService {
   /** Grid list: paging, sorting, column filters and `grid_values` travel in the query. */
   getVehicles(params: QueryFilterParams = {}): Observable<PaginatedResponse<RentalVehicle>> {
     return this.http
-      .get<ApiResponse<RentalVehicle[]> & { meta?: LaravelPaginationMeta }>(`${this.base}/vehicles`, { params: toHttpParams(params) })
+      .get<ApiResponse<RentalVehicle[]> & { meta?: PaginationMeta }>(`${this.base}/vehicles`, { params: toHttpParams(params) })
       .pipe(map((res) => withMeta(res, params)));
   }
 
   getBookings(params: QueryFilterParams = {}): Observable<PaginatedResponse<RentalBooking>> {
     return this.http
-      .get<ApiResponse<RentalBooking[]> & { meta?: LaravelPaginationMeta }>(`${this.base}/bookings`, { params: toHttpParams(params) })
+      .get<ApiResponse<RentalBooking[]> & { meta?: PaginationMeta }>(`${this.base}/bookings`, { params: toHttpParams(params) })
       .pipe(map((res) => withMeta(res, params)));
   }
 
@@ -42,7 +42,7 @@ export class RentApiService {
 }
 
 /** The `grid_values` answer is a plain list without meta: give it one so every response is a PaginatedResponse. */
-function withMeta<T>(res: ApiResponse<T[]> & { meta?: LaravelPaginationMeta }, params: QueryFilterParams): PaginatedResponse<T> {
+function withMeta<T>(res: ApiResponse<T[]> & { meta?: PaginationMeta }, params: QueryFilterParams): PaginatedResponse<T> {
   const items = res.data ?? [];
   return {
     ...res,

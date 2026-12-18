@@ -364,7 +364,7 @@ export interface PwInstallationFilters {
   installation_type?: PwInstallationType | '';
   zone?: string;
   standard_profile?: PwStandardProfile | '';
-  /** 1 or 0: a query string boolean the API validates with the Laravel boolean rule. */
+  /** 1 or 0: a query string boolean the API validates with its boolean rule. */
   is_active?: 0 | 1 | '';
   per_page?: number;
   page?: number;
@@ -820,7 +820,7 @@ export interface PwRegisterFilters {
   standard_profile?: PwStandardProfile | '';
   compliance_status?: PwComplianceStatus | '';
   entry_type?: PwRegisterEntryType | '';
-  /** 1 or 0: a query string boolean the API validates with the Laravel boolean rule. */
+  /** 1 or 0: a query string boolean the API validates with its boolean rule. */
   out_of_spec_only?: 0 | 1 | '';
   per_page?: number;
   page?: number;

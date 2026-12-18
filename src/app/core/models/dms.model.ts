@@ -1,4 +1,4 @@
-import type { ApiResponse, LaravelPaginationMeta } from './api.models';
+import type { ApiResponse, PaginationMeta } from './api.models';
 
 export type DmsDocumentStatus = 'draft' | 'published' | 'archived';
 
@@ -388,7 +388,7 @@ export interface DmsSearchParams {
   per_page?: number;
 }
 
-export interface DmsSearchMeta extends LaravelPaginationMeta {
+export interface DmsSearchMeta extends PaginationMeta {
   /** Lowercase keywords of the query, used to highlight them. */
   terms?: string[];
 }

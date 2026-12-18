@@ -9,7 +9,7 @@ import { I18nService } from '@core/i18n';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-describe('Auth Guards (Cookie-Based Laravel Sanctum)', () => {
+describe('Auth Guards (Cookie-Based)', () => {
   let authStore: InstanceType<typeof AuthStore>;
   let authApiMock: { me: ReturnType<typeof vi.fn> };
   let dummyRoute: ActivatedRouteSnapshot;

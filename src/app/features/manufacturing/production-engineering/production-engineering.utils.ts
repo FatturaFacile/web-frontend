@@ -237,7 +237,7 @@ export function ganttBars(steps: readonly MfgRoutingStepResult[]): GanttBar[] {
 export const isoDate = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
-/** First validation message of a Laravel 422 body, or the message of the error, or null. */
+/** First validation message of a 422 body, or the message of the error, or null. */
 export function apiErrorText(error: unknown): string | null {
   const body = (error as { error?: { message?: unknown; errors?: Record<string, string[]> } } | null)?.error;
   const first = body?.errors ? Object.values(body.errors)[0]?.[0] : undefined;

@@ -311,7 +311,7 @@ export function errorCodeOf(error: unknown): string | null {
 
 type Translator = (key: string, params?: MessageValues) => string;
 
-/** The first message of a Laravel validation answer (`errors: { field: [message] }`), written by the API in the user's language. */
+/** The first message of a validation answer (`errors: { field: [message] }`), written by the API in the user's language. */
 export function validationMessageOf(error: unknown): string | null {
   const body = problemOf(error) as { errors?: unknown } | null;
   if (body === null || body.errors === null || typeof body.errors !== 'object') {

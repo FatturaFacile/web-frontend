@@ -15,6 +15,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { ensureDevCert } from './dev-cert.mjs';
 
 /** Configurations from -c/--configuration, falling back to the target's defaultConfiguration in angular.json. */
 function resolveConfigurations(target, ngArgs) {
@@ -133,10 +134,21 @@ const ngArgs = [
   '--define',
   `NG_APP_OTEL_SERVICE_NAME=${JSON.stringify(env.OTEL_SERVICE_NAME ?? 'fatturafacile-web')}`,
 ];
+if (command === 'serve') {
+  // Serve over HTTPS with the dotnet dev certificate (exported once, git-ignored).
+  const { sslCert, sslKey } = ensureDevCert(root);
+  ngArgs.push('--ssl', '--ssl-cert', sslCert, '--ssl-key', sslKey);
+}
 const existingNodeOptions = process.env.NODE_OPTIONS ?? '';
-const nodeOptions = existingNodeOptions.includes('--max-old-space-size')
-  ? existingNodeOptions
-  : [existingNodeOptions, '--max-old-space-size=8192'].filter(Boolean).join(' ');
+const nodeOptionFlags = [existingNodeOptions];
+if (!existingNodeOptions.includes('--max-old-space-size')) {
+  nodeOptionFlags.push('--max-old-space-size=8192');
+}
+// Trust the OS certificate store so the dev proxy verifies the API's `dotnet dev-certs` certificate (Node >= 22.15).
+if (!existingNodeOptions.includes('--use-system-ca')) {
+  nodeOptionFlags.push('--use-system-ca');
+}
+const nodeOptions = nodeOptionFlags.filter(Boolean).join(' ');
 
 const result = spawnSync(process.execPath, ngArgs, {
   cwd: root,

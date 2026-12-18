@@ -5,7 +5,7 @@ import { SupplierTranslator } from './supplier-translator.service';
 
 type ErrorParams = Record<string, string | number>;
 
-/** What the supplier API answered, whatever the shape of the error (RFC 7807, Laravel validation, plain). */
+/** What the supplier API answered, whatever the shape of the error (RFC 7807, validation, plain). */
 export interface SupplierApiError {
   status: number;
   /** Machine readable cause: `invalid_params[0].code` (qualification, lower case) or `code` (orders, upper case). */
@@ -13,7 +13,7 @@ export interface SupplierApiError {
   params: ErrorParams;
   /** Text the server wrote in the language of the request. */
   detail: string | null;
-  /** Laravel validation messages by field (`lines.0.quantity`). */
+  /** validation messages by field (`lines.0.quantity`). */
   fieldErrors: Record<string, string[]>;
 }
 

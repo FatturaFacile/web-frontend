@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../../../core/http/laravel-http.utils';
+import { toHttpParams } from '../../../core/http/http-params.utils';
 import {
   Envelope,
   FinancialSnapshot,

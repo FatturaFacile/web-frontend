@@ -37,7 +37,7 @@ import {
   QueryFilterParams,
   RunMrpPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 @Service()
 export class ManufacturingApiService {
@@ -134,7 +134,7 @@ export class ManufacturingApiService {
     return this.http.post<BomRevisionResult>(`${this.base}/boms/revisions`, payload);
   }
 
-  /** Booleans go out as 1/0: the Laravel `boolean` rule does not accept the strings "true"/"false". */
+  /** Booleans go out as 1/0: the `boolean` rule does not accept the strings "true"/"false". */
   getBomExplosion(id: string, params: BomExplosionParams = {}): Observable<ApiResponse<BomExplosion>> {
     const query = {
       quantity: params.quantity,

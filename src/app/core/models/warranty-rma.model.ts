@@ -1,4 +1,4 @@
-import { LaravelPaginationMeta } from './api.models';
+import { PaginationMeta } from './api.models';
 import { Jurisdiction } from './invoice.model';
 
 /**
@@ -14,7 +14,7 @@ export interface EsmEnvelope<T> {
 
 export interface EsmPaginated<T> {
   data: T[];
-  meta: LaravelPaginationMeta;
+  meta: PaginationMeta;
 }
 
 /** Error body of the ESM endpoints (`code` is the machine-readable reason). */

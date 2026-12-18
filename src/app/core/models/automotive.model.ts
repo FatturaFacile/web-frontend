@@ -24,7 +24,7 @@ export interface TireHotelRecord {
   vehicle_model?: string | null;
 }
 
-/** Laravel paginator nested in the success envelope, as returned by the seasonal switch plan. */
+/** the paginator nested in the success envelope, as returned by the seasonal switch plan. */
 export interface TireHotelRecordPage {
   current_page: number;
   data: TireHotelRecord[];
@@ -66,7 +66,7 @@ export interface AutomotiveVehiclePayload {
   mileage_km?: number;
 }
 
-/** Laravel paginator nested in the success envelope, as returned by the vehicle list. */
+/** the paginator nested in the success envelope, as returned by the vehicle list. */
 export interface AutomotiveVehiclePage {
   current_page: number;
   data: AutomotiveVehicle[];

@@ -735,7 +735,7 @@ export class InvoiceFormDrawerComponent {
       },
       error: (err: unknown) => {
         this.saving.set(false);
-        // Laravel keys the invoice date as `date`, matching the control name.
+        // The API keys the invoice date as `date`, matching the control name.
         const unmapped = applyServerErrors(this.form, err);
         if (hasExchangeRateError(err)) {
           // No rate of the currency for the invoice date: say so instead of the bare server text.

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/** First validation message of a Laravel 422 (or its summary message) so the user sees the real reason. */
+/** First validation message of a 422 (or its summary message) so the user sees the real reason. */
 export function apiErrorText(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

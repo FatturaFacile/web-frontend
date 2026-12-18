@@ -72,18 +72,18 @@ describe('mrp.utils', () => {
     });
   });
 
-  it('reads the detail of a problem or Laravel error', () => {
+  it('reads the detail of a problem or error', () => {
     const problem = new HttpErrorResponse({
       status: 422,
       error: { detail: 'Proposal is not eligible', message: 'x' },
     });
-    const laravel = new HttpErrorResponse({
+    const validationError = new HttpErrorResponse({
       status: 422,
       error: { message: 'The given data was invalid.' },
     });
 
     expect(errorDetail(problem)).toBe('Proposal is not eligible');
-    expect(errorDetail(laravel)).toBe('The given data was invalid.');
+    expect(errorDetail(validationError)).toBe('The given data was invalid.');
     expect(errorDetail(new Error('boom'))).toBeNull();
   });
 

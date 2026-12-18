@@ -34,7 +34,7 @@ describe('ProjectEvmApiService', () => {
     http.expectOne(`${base}/p1/evm/waterfall`).flush({ data: {} });
   });
 
-  it('asks the S-curve of a set of projects with the array notation Laravel expects', () => {
+  it('asks the S-curve of a set of projects with the array notation the API expects', () => {
     service.scurve({ granularity: 'week', projectIds: ['a', 'b'], from: '2027-01-01' }).subscribe();
     const request = http.expectOne((candidate) => candidate.url === `${base}/evm/scurve`);
 

@@ -2,10 +2,10 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
-  LaravelPaginationMeta,
+  PaginationMeta,
   LeaseActivateRequest,
   LeaseCancelRequest,
   LeaseContract,
@@ -31,7 +31,7 @@ export class LeaseAccountingApiService {
     params: QueryFilterParams & { status?: string; asset_class?: string; currency?: string; exemption?: string } = {},
   ): Observable<PaginatedResponse<LeaseContract>> {
     return this.http
-      .get<ApiResponse<LeaseContract[]> & { meta?: LaravelPaginationMeta }>(`${this.base}/contracts`, { params: toHttpParams(params) })
+      .get<ApiResponse<LeaseContract[]> & { meta?: PaginationMeta }>(`${this.base}/contracts`, { params: toHttpParams(params) })
       .pipe(map((res) => ({ ...res, meta: res.meta ?? plainListMeta(res.data, params) })));
   }
 
@@ -100,7 +100,7 @@ export class LeaseAccountingApiService {
 }
 
 /** The `grid_values` answer is a plain list without meta: give it one so every response is a PaginatedResponse. */
-function plainListMeta(items: unknown[] | undefined, params: QueryFilterParams): LaravelPaginationMeta {
+function plainListMeta(items: unknown[] | undefined, params: QueryFilterParams): PaginationMeta {
   const count = items?.length ?? 0;
   return { current_page: params.page ?? 1, from: null, to: null, last_page: 1, per_page: count, total: count };
 }

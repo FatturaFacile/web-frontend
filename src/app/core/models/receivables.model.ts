@@ -1,4 +1,4 @@
-import { LaravelPaginationMeta } from './api.models';
+import { PaginationMeta } from './api.models';
 
 /**
  * Accounts receivable and credit management (Mod 013, issue #165): `/api/v1/invoicing/receivables`.
@@ -58,11 +58,11 @@ export interface ArEnvelope<T> {
   data: T;
 }
 
-/** Laravel resource pagination. */
+/** Resource pagination. */
 export interface ArPage<T> {
   data: T[];
   links?: Record<string, string | null>;
-  meta: LaravelPaginationMeta;
+  meta: PaginationMeta;
 }
 
 /** One aging bucket as configured for the tenant: render the columns from this list, never hardcode them. */

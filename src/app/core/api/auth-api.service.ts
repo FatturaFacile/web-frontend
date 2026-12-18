@@ -174,7 +174,7 @@ export interface SwitchTenantPayload {
 }
 
 /**
- * Service for Laravel Sanctum SPA Cookie-based authentication.
+ * Service for the cookie-based SPA authentication of the .NET API.
  *
  * All requests use HTTP-only session cookies and CSRF tokens instead of client-side token storage,
  * providing superior security against XSS token exfiltration.

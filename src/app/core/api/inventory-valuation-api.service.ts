@@ -32,7 +32,7 @@ import {
   ValuationSummary,
   ValuationSummaryParams,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 const ENVELOPE_KEYS = new Set(['data', 'success', 'message', 'links', 'meta']);
 

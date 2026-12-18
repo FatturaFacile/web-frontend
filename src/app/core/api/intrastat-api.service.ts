@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
   IntrastatCodeList,
@@ -18,7 +18,7 @@ import {
   IntrastatProductProfileRequest,
   IntrastatSubmitRequest,
   IntrastatValidationResponse,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PaginatedResponse,
   QueryFilterParams,
 } from '../models';
@@ -37,7 +37,7 @@ export class IntrastatApiService {
     return this.http
       .get<
         ApiResponse<IntrastatDeclaration[]> & {
-          meta?: LaravelPaginationMeta;
+          meta?: PaginationMeta;
           summary?: IntrastatDeclarationSummary;
         }
       >(`${this.base}/declarations`, { params: toHttpParams(params) })
@@ -158,7 +158,7 @@ export class IntrastatApiService {
     params: QueryFilterParams = {},
   ): Observable<PaginatedResponse<IntrastatProductProfile>> {
     return this.http
-      .get<ApiResponse<IntrastatProductProfile[]> & { meta?: LaravelPaginationMeta }>(
+      .get<ApiResponse<IntrastatProductProfile[]> & { meta?: PaginationMeta }>(
         `${this.base}/product-profiles`,
         {
           params: toHttpParams(params),
@@ -186,7 +186,7 @@ export class IntrastatApiService {
 function plainListMeta(
   items: unknown[] | undefined,
   params: QueryFilterParams,
-): LaravelPaginationMeta {
+): PaginationMeta {
   const count = items?.length ?? 0;
   return {
     current_page: params.page ?? 1,

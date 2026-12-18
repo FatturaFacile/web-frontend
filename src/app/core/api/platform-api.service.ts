@@ -8,7 +8,6 @@ import {
   NotificationAlertRuleInput,
   NotificationDelivery,
   NotificationDevice,
-  NotificationRealtimeConfig,
   NotificationSettings,
   PlatformNotification,
   PlatformResponse,
@@ -127,10 +126,6 @@ export class PlatformApiService {
 
   updateNotificationSettings(body: Partial<NotificationSettings>): Observable<PlatformResponse<NotificationSettings>> {
     return this.http.put<PlatformResponse<NotificationSettings>>(`${this.base}/notifications/settings`, body);
-  }
-
-  getNotificationRealtime(): Observable<PlatformResponse<NotificationRealtimeConfig>> {
-    return this.http.get<PlatformResponse<NotificationRealtimeConfig>>(`${this.base}/notifications/realtime`);
   }
 
   getNotificationDeliveries(status?: string, page = 1): Observable<PlatformResponse<NotificationDelivery[]>> {

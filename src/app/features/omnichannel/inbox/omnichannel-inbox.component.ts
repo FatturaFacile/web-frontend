@@ -12,7 +12,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { AuthStore, TranslateService } from '@core';
+import { TranslateService } from '@core';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { OmnichannelMessageBubbleComponent } from '../components/omnichannel-message-bubble.component';
 import { OmnichannelApiService } from '../data-access/omnichannel-api.service';
@@ -310,7 +310,6 @@ export function buildThreadFilter(quick: InboxQuickFilter, channel: OmnichannelC
 export class OmnichannelInboxComponent implements OnInit {
   private readonly api = inject(OmnichannelApiService);
   protected readonly realtime = inject(OmnichannelRealtimeService);
-  private readonly auth = inject(AuthStore);
   private readonly toast = inject(NzMessageService);
   private readonly i18n = inject(TranslateService);
 
@@ -364,7 +363,7 @@ export class OmnichannelInboxComponent implements OnInit {
   ngOnInit(): void {
     this.loadThreads();
     this.api.getAssignees().subscribe({ next: (response) => this.assignees.set(response.data), error: () => undefined });
-    void this.realtime.start(this.auth.activeTenantId());
+    void this.realtime.start();
   }
 
   protected iconOf(thread: OmnichannelThread): string {

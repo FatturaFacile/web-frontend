@@ -26,7 +26,7 @@ import {
   UsageEvent,
   UsageEventPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 export interface SubscriptionContractFilterParams extends QueryFilterParams {
   customer_id?: string;

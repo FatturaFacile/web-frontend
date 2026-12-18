@@ -10,7 +10,7 @@ export const MARKETPLACE_CATEGORIES: readonly MarketplaceCategory[] = ['ecommerc
 export const MARKETPLACE_INSTALLATION_STATUSES: readonly MarketplaceInstallationStatus[] = ['pending_configuration', 'disabled', 'enabled'];
 export const MARKETPLACE_RUN_STATUSES: readonly MarketplaceRunStatus[] = ['running', 'succeeded', 'failed', 'rate_limited'];
 
-/** The API wraps every record or list in `data`; lists that paginate add the Laravel `meta`. */
+/** The API wraps every record or list in `data`; lists that paginate add the pagination `meta`. */
 export interface MarketplaceResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };

@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { ApiResponse, PaginatedResponse, QueryFilterParams } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Generic record used for manufacturing extension resources and payloads. */
 export type MfgRecord = Record<string, unknown>;

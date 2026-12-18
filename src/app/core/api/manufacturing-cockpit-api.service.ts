@@ -19,7 +19,7 @@ import {
   MfgShopFloorExecution,
 } from '../models';
 import { handleErrorsLocally } from '../http/error-handling.context';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { parseSse } from '../http/sse.utils';
 
 /** Cockpit, genealogy, cost report, capacity, operation confirmation, shop-floor and edge endpoints of the manufacturing API. */

@@ -27,7 +27,7 @@ describe('BusinessIntelligenceApiService', () => {
     request.flush({ data: { result: { columns: [], rows: [], meta: {} }, pivot: null } });
   });
 
-  it('writes the drill-down and the filters of a viewer as Laravel nested query keys', () => {
+  it('writes the drill-down and the filters of a viewer as nested query keys', () => {
     service
       .getWidgetData('w-1', {
         period: { preset: 'year_to_date' },

@@ -1,14 +1,15 @@
 # Fattura Facile Frontend (`web-frontend`) — AI Agent Instructions
 
-Single source of truth for all AI coding agents working on the Angular 22 enterprise ERP frontend for cross-border Italy (IT) & Switzerland (CH) fiscal compliance.
+Single source of truth for all AI coding agents working on the latest-Angular enterprise ERP frontend for cross-border Italy (IT) & Switzerland (CH) fiscal compliance.
 
 ---
 
 ## 1. Project & Stack Overview
 
-- **Core Framework & Compiler**: Angular `22.2.5`, Angular CLI/CDK/Build `22.2.6`, TypeScript `6.0.3` (strict mode, isolated modules).
-- **Package Manager**: `pnpm@12.18.0` strictly enforced via `only-allow pnpm` and `packageManager`. Do NOT use `npm` or `yarn`.
-- **UI Components & Icons**: NG-ZORRO (`ng-zorro-antd` `^22.2.0`), Ant Design Icons (`^22.1.1`), FontAwesome Free (`^7.3.1`).
+- **Core Framework & Compiler**: Latest Angular (CLI, CDK and Build in lockstep) and the latest TypeScript (strict mode, isolated modules). Exact versions live in `package.json`.
+- **Package Manager**: `pnpm` strictly enforced via `only-allow pnpm` and `packageManager`. Do NOT use `npm` or `yarn`.
+- **UI Components & Icons**: NG-ZORRO (`ng-zorro-antd`), Ant Design Icons, FontAwesome Free.
+- **Backend**: ASP.NET Core on .NET 11 (`web-api`), cookie-based SPA authentication, REST under `/api/v1` and a SignalR hub at `/api/v1/realtime` (`@microsoft/signalr`, one shared connection owned by `RealtimeConnectionService`).
 - **Styling & Preprocessors**: Component-scoped SCSS and Less theme bundles (`theme.less`, `theme-dark.less` for dynamic light/dark theming).
 - **Architectural Pattern**: Layered Clean Architecture / Domain-Driven Design (DDD) with 100% Standalone components:
   - `src/app/domain/` (`@domain`): Pure domain models, value objects, and abstract repository tokens/interfaces decoupled from Angular UI or wire DTOs.
@@ -27,10 +28,10 @@ Single source of truth for all AI coding agents working on the Angular 22 enterp
   - **Array Syntax (`@typescript-eslint/array-type`)**: Always use `T[]` / `readonly T[]` instead of `Array<T>` / `ReadonlyArray<T>`.
   - **Object Shapes (`@typescript-eslint/consistent-type-definitions`)**: Always use `interface` instead of `type` for object shapes and DTOs (reserve `type` strictly for unions, intersections, mapped types, or primitives).
   - **Unused Symbols (`@typescript-eslint/no-unused-vars`)**: Remove unused imports and variables (e.g., unused `vi` in `.spec.ts` files) or prefix intentionally unused parameters with `_`.
-- **Angular 22 Component Standards**:
+- **Angular Component Standards (latest Angular)**:
   - 100% Standalone components, directives, and pipes (`bootstrapApplication` in `src/main.ts`).
   - Do NOT set `standalone: true` (it is the default in Angular 20+).
-  - Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly (`OnPush` is the default in Angular 22+).
+  - Do NOT set `changeDetection: ChangeDetectionStrategy.OnPush` explicitly (`OnPush` is the default in current Angular).
   - Native control flow only (`@if`, `@for`, `@switch`). Never use `*ngIf`, `*ngFor`, or `*ngSwitch`.
   - Signal-based inputs and outputs: use `input()`, `output()`, and `model()`. Never use `@Input()`, `@Output()` decorators.
   - No `@HostBinding` or `@HostListener` decorators: configure host properties in the `host` object of `@Component` or `@Directive`.
@@ -52,7 +53,7 @@ Single source of truth for all AI coding agents working on the Angular 22 enterp
 - **Localization (i18n)**:
   - Quad-lingual architecture: Italian (`it`), English (`en`), German (`de`), French (`fr`).
   - All user-facing strings must use translation keys via `TranslatePipe` (`'KEY' | translate`) or `I18nService`.
-  - Every new key must be added across all four languages (`database/seeders/Translations/{Italian,English,German,French}FrontendTranslations.php` in backend).
+  - Every new key must be added across all four languages (seeded in the translation data of the .NET API, `web-api`).
   - **TranslatePipe Parameter Hygiene**: Never pass `null` or `undefined` values inside `TranslatePipe` interpolation maps (`Record<string, string | number>`). Always coalesce nullable values (e.g., `?? ''` for strings, `?? 0` for numbers) or strip `null` entries from dynamic parameter records before binding.
 - **Security & Secret Hygiene**:
   - Never commit credentials, passwords, secrets, or API keys.
@@ -67,7 +68,7 @@ Run with `pnpm` (`pnpm.cmd` on Windows). Never use `npm` or `yarn`.
 # Install dependencies (frozen lockfile)
 pnpm install --frozen-lockfile
 
-# Local HTTPS Development Server
+# Local HTTPS Development Server (one-time: dotnet dev-certs https --trust)
 pnpm start
 pnpm run start:local
 
@@ -97,7 +98,7 @@ pnpm exec vitest run -t "SCOR Reference"
 pnpm run e2e
 pnpm run e2e:a11y
 
-# Backend OpenAPI Contract Synchronization & Coverage
+# Backend OpenAPI Contract Synchronization & Coverage (reads ../web-api/docs/api/openapi.json; API_SPEC_FILE overrides)
 pnpm run api:contract
 pnpm run api:coverage
 pnpm run api:generate
@@ -110,10 +111,10 @@ pnpm run tokens:build
 
 ## 4. Database & Testing Policy (Backend Integration)
 
-- This repository is the Angular frontend (`web-frontend`). It pairs with the Laravel backend repository (`web-api`).
+- This repository is the Angular frontend (`web-frontend`). It pairs with the .NET 11 backend repository (`web-api`).
 - **Local & Automated Testing Database**:
-  - When running full-stack integration, backend services, or automated CI/local tests, always use a fresh SQLite database (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:` or isolated test SQLite database with foreign keys enabled). Never require or connect to PostgreSQL locally.
-  - In Laravel (`web-api`), tests run via `php artisan test` on SQLite `:memory:` with `RefreshDatabase` / `LazilyRefreshDatabase` and seeders enabled. Clean local reset uses `php artisan migrate:fresh --seed --env=testing`.
+  - Local development and tests use SQLite (fresh or isolated database with foreign keys enabled). Never require or connect to PostgreSQL locally.
+  - In `web-api`, tests run with `dotnet test` in CI (GitHub Actions); do not run the test suites locally.
 - **PostgreSQL vs SQLite Invariants**:
   - PostgreSQL is strictly reserved for CI pipelines and the Production environment.
   - All database schemas, migrations, seeders, and query interfaces must remain 100% compatible with both SQLite and PostgreSQL. Avoid driver-locked SQL syntax.

@@ -10,7 +10,7 @@ import {
   InventoryPeriodClosingFilterParams,
   PaginatedResponse,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { toInventoryPage, unwrapInventoryData } from './inventory-valuation-api.service';
 
 /** Monthly inventory closing: list, close a month, reopen with a reason. */

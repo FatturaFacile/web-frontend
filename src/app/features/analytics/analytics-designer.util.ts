@@ -43,7 +43,7 @@ export const COMPARE_MODES: AnalyticsCompareMode[] = ['none', 'previous_period',
 /** Operators that take no value. */
 const NO_VALUE_OPERATORS = ['is_null', 'not_null'];
 
-/** First validation message of a Laravel 422 (or its summary message) so the user sees the real reason. */
+/** First validation message of a 422 (or its summary message) so the user sees the real reason. */
 export function analyticsErrorText(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

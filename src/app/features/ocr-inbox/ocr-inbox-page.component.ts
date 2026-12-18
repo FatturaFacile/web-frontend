@@ -25,7 +25,7 @@ const STATUSES: InboxStatus[] = ['ready_for_review', 'queued', 'processing', 'fa
 /**
  * AI Inbox and document review workbench: the queue with its counters on the left and, for the selected document, the
  * side-by-side workbench: source document with bounding boxes next to the extraction form. New documents appear live
- * through the Reverb channel of the tenant, or by polling when realtime is not available.
+ * through the SignalR hub, or by polling when realtime is not available.
  */
 @Component({
   selector: 'app-ocr-inbox-page',

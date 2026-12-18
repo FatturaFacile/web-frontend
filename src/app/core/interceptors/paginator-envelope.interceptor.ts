@@ -1,7 +1,7 @@
 import { HttpEvent, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 
-interface LaravelPaginator {
+interface ApiPaginator {
   data: unknown[];
   current_page: number;
   from?: number | null;
@@ -11,8 +11,8 @@ interface LaravelPaginator {
   total: number;
 }
 
-function isPaginator(value: unknown): value is LaravelPaginator {
-  const v = value as Partial<LaravelPaginator> | null;
+function isPaginator(value: unknown): value is ApiPaginator {
+  const v = value as Partial<ApiPaginator> | null;
   return (
     !!v &&
     typeof v === 'object' &&
@@ -23,7 +23,7 @@ function isPaginator(value: unknown): value is LaravelPaginator {
 }
 
 /**
- * Normalises Laravel's `{ success, data: { current_page, data: [...], total, ... } }` (a paginator serialised
+ * Normalises the API's `{ success, data: { current_page, data: [...], total, ... } }` (a paginator serialised
  * inside the envelope) to the `{ success, data: [...], meta: {...} }` shape the list screens expect.
  * Bodies that are already flat arrays, or that carry their own `meta`, are left untouched.
  */

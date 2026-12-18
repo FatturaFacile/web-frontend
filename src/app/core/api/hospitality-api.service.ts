@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import {
   ApiResponse,
@@ -23,7 +23,7 @@ import {
   HospitalityTable,
   HospitalityTableRequest,
   HospitalityVoidRequest,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PaginatedResponse,
   QueryFilterParams,
   KitchenTicketStatus,
@@ -190,7 +190,7 @@ export class HospitalityApiService {
     params: QueryFilterParams & { date: string; room_id?: string; status?: string },
   ): Observable<PaginatedResponse<HospitalityReservation>> {
     return this.http
-      .get<ApiResponse<HospitalityReservation[]> & { meta?: LaravelPaginationMeta }>(`${this.base}/reservations`, {
+      .get<ApiResponse<HospitalityReservation[]> & { meta?: PaginationMeta }>(`${this.base}/reservations`, {
         params: toHttpParams(params),
       })
       .pipe(

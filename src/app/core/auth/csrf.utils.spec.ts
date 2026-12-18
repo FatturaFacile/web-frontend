@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   getXsrfCookie,
-  getSanctumBaseUrl,
+  getApiOrigin,
   getCsrfCookieUrl,
   isBackendApiRequest,
   isInsecureBackendRequest,
@@ -9,7 +9,7 @@ import {
 import { environment } from '@env';
 import { TEST_API_ORIGIN, TEST_API_BASE_URL } from '../../../testing/api';
 
-describe('CSRF and Sanctum Utilities', () => {
+describe('CSRF and API origin utilities', () => {
   const originalCookie = document.cookie;
   const originalApiBaseUrl = environment.apiBaseUrl;
 
@@ -44,15 +44,15 @@ describe('CSRF and Sanctum Utilities', () => {
     });
   });
 
-  describe('getSanctumBaseUrl', () => {
+  describe('getApiOrigin', () => {
     it('should extract the origin from an absolute apiBaseUrl', () => {
       environment.apiBaseUrl = TEST_API_BASE_URL;
-      expect(getSanctumBaseUrl()).toBe(`${TEST_API_ORIGIN}`);
+      expect(getApiOrigin()).toBe(`${TEST_API_ORIGIN}`);
     });
 
     it('should return empty string for relative apiBaseUrl', () => {
       environment.apiBaseUrl = '/api';
-      expect(getSanctumBaseUrl()).toBe('');
+      expect(getApiOrigin()).toBe('');
     });
   });
 

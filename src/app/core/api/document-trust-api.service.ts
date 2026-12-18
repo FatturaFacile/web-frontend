@@ -18,7 +18,7 @@ import {
   UpdateDocumentSigningSettingsRequest,
   VerifySignatureResult,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Query of the transmission grid: the toolbar filters plus the standard paging and grid parameters. */
 export interface TransmissionListParams extends QueryFilterParams {

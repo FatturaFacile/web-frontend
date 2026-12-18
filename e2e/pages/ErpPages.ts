@@ -36,7 +36,7 @@ export async function seedAuthenticatedSession(page: Page): Promise<void> {
     localStorage.setItem('ff_user_profile', JSON.stringify(user));
   }, mockUser);
 
-  await page.route('**/sanctum/**', async (route) => {
+  await page.route('**/auth/csrf-cookie', async (route) => {
     await route.fulfill({ status: 204, body: '' });
   });
 

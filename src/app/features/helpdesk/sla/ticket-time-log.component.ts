@@ -289,7 +289,7 @@ export class TicketTimeLogComponent {
   }
 }
 
-/** The message of a Laravel error body, when there is one. */
+/** The message of an error body, when there is one. */
 export function messageOf(err: unknown): string {
   if (
     err instanceof Object &&

@@ -169,7 +169,7 @@ export function summarizeAction(
   };
 }
 
-/** The server detail of a failed call (RFC 7807 `detail`, or the Laravel `message`), `null` when there is none. */
+/** The server detail of a failed call (RFC 7807 `detail`, or the `message`), `null` when there is none. */
 export function errorDetail(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

@@ -1,7 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 /**
- * Mirrors the Laravel `decimal:0,N` rule on a text control: digits with at most `scale` decimals.
+ * Mirrors the `decimal:0,N` rule on a text control: digits with at most `scale` decimals.
  * An empty value passes (combine with Validators.required where the field is mandatory).
  */
 export function decimalPattern(scale: number, maxIntegerDigits = 13): ValidatorFn {
@@ -15,7 +15,7 @@ export function decimalPattern(scale: number, maxIntegerDigits = 13): ValidatorF
   };
 }
 
-/** Mirrors the Laravel `gt:0` rule: the value, when filled, must be greater than zero. */
+/** Mirrors the `gt:0` rule: the value, when filled, must be greater than zero. */
 export function positiveNumber(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (value === null || value === undefined || value === '') {

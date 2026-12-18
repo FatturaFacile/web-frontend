@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { ApiResponse, PaginatedResponse, QueryFilterParams } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 export type MobileRecord = Record<string, unknown>;
 

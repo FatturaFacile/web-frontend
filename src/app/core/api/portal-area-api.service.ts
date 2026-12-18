@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { handleErrorsLocally } from '../http/error-handling.context';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   PortalBranding,
   PortalCheckout,

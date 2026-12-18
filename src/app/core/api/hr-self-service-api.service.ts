@@ -12,7 +12,7 @@ import {
   SelfServiceTraining,
   SubmitSelfServiceLeaveRequestPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Employee portal: every call is scoped by the server to the employee linked to the user (403 otherwise). */
 @Service()

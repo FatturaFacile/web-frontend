@@ -46,7 +46,7 @@ describe('inventory valuation utils', () => {
     expect(inventoryErrorKey(new Error('boom'))).toBe('INVENTORY.ERRORS.GENERIC');
   });
 
-  it('extracts Laravel messages and flattened validation errors', () => {
+  it('extracts messages and flattened validation errors', () => {
     const err = httpError(422, {
       message: 'The given data was invalid.',
       errors: { receipt_ids: ['Item SKU-1 has no weight_kg'], total_amount: ['Too small'] },

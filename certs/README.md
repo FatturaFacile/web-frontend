@@ -1,24 +1,27 @@
-# Local HTTPS certificates
+# Local HTTPS certificate
 
-`ng serve` runs over HTTPS and reads `certs/localhost.crt` and `certs/localhost.key`.
-Each developer generates their own pair with [mkcert](https://github.com/FiloSottile/mkcert); the files are git-ignored.
-Run the commands below from the repository root.
+`pnpm start` serves the app over HTTPS with the ASP.NET Core development certificate, the same one the .NET API
+uses, so browser and dev proxy trust both. mkcert is not used.
 
-## macOS
+## One-time setup (macOS, Windows, Linux)
 
 ```bash
-brew install mkcert
-brew install nss   # only if you use Firefox
-mkcert -install
-mkcert -cert-file certs/localhost.crt -key-file certs/localhost.key localhost 127.0.0.1
+dotnet dev-certs https --trust
 ```
 
-## Windows (PowerShell)
+Restart the browser afterwards, then open `https://localhost:4200`.
 
-```powershell
-winget install FiloSottile.mkcert
-mkcert -install
-mkcert -cert-file certs/localhost.crt -key-file certs/localhost.key localhost 127.0.0.1
+## What happens on `pnpm start`
+
+`scripts/ng-env.mjs` calls `scripts/dev-cert.mjs`, which runs the following when `certs/localhost.pem` is missing and
+passes the files to `ng serve` through `--ssl-cert` / `--ssl-key`:
+
+```bash
+dotnet dev-certs https --export-path certs/localhost.pem --format Pem --no-password
 ```
 
-Restart the browser after `mkcert -install`, then open `https://localhost:4200`.
+This writes `certs/localhost.pem` (certificate) and `certs/localhost.key` (private key). Both are git-ignored. Delete
+them to re-export, for example after `dotnet dev-certs https --clean`.
+
+The dev server runs Node with `--use-system-ca` (Node 22.15 or newer), so the dev proxy verifies the API certificate
+against the system store where `--trust` installed it. No TLS verification is disabled.

@@ -23,7 +23,7 @@ import {
   InventoryListEnvelope,
   PaginatedResponse,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { toInventoryPage, unwrapInventoryData } from './inventory-valuation-api.service';
 
 /** Physical inventory, ABC cycle counting and variance reconciliation (FatturaFacile#159, Mod 058). */

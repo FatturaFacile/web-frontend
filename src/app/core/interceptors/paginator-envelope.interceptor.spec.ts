@@ -20,7 +20,7 @@ describe('paginatorEnvelopeInterceptor', () => {
 
   afterEach(() => ctrl.verify());
 
-  it('flattens a Laravel paginator nested in the envelope and builds meta', () => {
+  it('flattens the paginator nested in the envelope and builds meta', () => {
     let body: { data: unknown; meta: unknown } | undefined;
     http.get<{ data: unknown; meta: unknown }>('/x').subscribe((b) => (body = b));
     ctrl.expectOne('/x').flush({

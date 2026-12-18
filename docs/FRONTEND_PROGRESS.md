@@ -24,7 +24,7 @@ Pages in the inventory, procurement, purchases and manufacturing areas run on a 
 - **Icons:** Only icons registered in `src/app/icons-provider.ts` are used across templates and tests.
 - **Amounts & Currency:** Kept as string/number representations without floating point arithmetic; formatted strictly using `MoneyPipe` and Angular currency/decimal formatters.
 - **QR Codes:** Implemented using `NzQRCodeComponent` (`nz-qrcode`) from `ng-zorro-antd/qr-code`.
-- **API Communication:** Relative URLs via proxy `/api/v1`, Sanctum cookie authentication, `withCredentials: true`, multi-tenant headers (`X-Tenant-Id`, `X-User-Id`, `X-Language-Code`), RFC 7807 problem+json error handling.
+- **API Communication:** Relative URLs via proxy `/api/v1`, cookie-based authentication, `withCredentials: true`, multi-tenant headers (`X-Tenant-Id`, `X-User-Id`, `X-Language-Code`), RFC 7807 problem+json error handling.
 
 ---
 

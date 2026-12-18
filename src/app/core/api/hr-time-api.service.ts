@@ -38,7 +38,7 @@ import {
   TimeTransferResult,
   UpdateTimeEventPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /**
  * Time tracking under `/hr/time/*`. Successor of the deprecated `/time-attendance/*`.

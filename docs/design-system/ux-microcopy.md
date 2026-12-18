@@ -85,8 +85,8 @@ Say **what is empty, why that is fine, and the next step.** One heading, one sen
 
 1. **No hard-coded text in templates or components.** Every visible string, `aria-label`, `title`, `alt`, placeholder and
    message is a translation key shown with the `translate` pipe or `I18nService.translate`.
-2. **Keys are seeded in the API**, in all four languages (`it`, `en`, `de`, `fr`), in
-   `database/seeders/Translations/{Italian,English,German,French}FrontendTranslations.php`. The frontend ships no
+2. **Keys are seeded in the API**, in all four languages (`it`, `en`, `de`, `fr`), in the translation seed data of the
+   .NET API (`web-api`). The frontend ships no
    dictionary. A key in one language only fails the parity spec.
 3. **Key format**: `AREA.NAME_IN_CAPITALS`, for example `DESIGN_SYSTEM.CONFIRM_TITLE`. The area is the feature.
 4. **Parameters, not concatenation**: `'Invoice {number} deleted.'` with `{ number }`. Word order differs between

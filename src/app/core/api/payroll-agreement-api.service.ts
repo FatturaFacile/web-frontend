@@ -10,7 +10,7 @@ import {
   PaginatedResponse,
   QueryFilterParams,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Collective agreements (CCNL) and their levels. Generic agreements are read-only on the server. */
 @Service()

@@ -28,10 +28,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "allowedCommonJsDependencies": [
-              "exceljs",
-              "pusher-js"
-            ],
+            "allowedCommonJsDependencies": ["exceljs"],
             "assets": [
               {
                 "glob": "**/*",
@@ -149,7 +146,7 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "ssl": true,
-            "sslCert": "certs/localhost.crt",
+            "sslCert": "certs/localhost.pem",
             "sslKey": "certs/localhost.key"
           },
           "configurations": {

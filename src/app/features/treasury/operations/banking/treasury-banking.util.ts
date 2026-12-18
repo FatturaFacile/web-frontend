@@ -166,7 +166,7 @@ export function kindLabelKey(kind: ProposalKind | null): string {
   return `tbk.kind.${kind ?? 'exact'}`;
 }
 
-/** The messages of a Laravel 422 response, flattened; a plain error gives its message. */
+/** The messages of a 422 response, flattened; a plain error gives its message. */
 export function apiErrorMessages(error: unknown): string[] {
   if (!(error instanceof HttpErrorResponse)) {
     return [];

@@ -156,13 +156,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # ng serve runs over HTTPS and reads certs/localhost.*, which are git-ignored (each developer uses mkcert):
+      # ng serve runs over HTTPS and reads certs/localhost.*, which are git-ignored (developers export the `dotnet dev-certs` certificate):
       # in CI a throwaway self-signed pair is enough, the Playwright config ignores certificate errors.
       - name: Generate local HTTPS certificate
         run: >-
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost"
           -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
-          -keyout certs/localhost.key -out certs/localhost.crt
+          -keyout certs/localhost.key -out certs/localhost.pem
 
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps
@@ -199,13 +199,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # ng serve runs over HTTPS and reads certs/localhost.*, which are git-ignored (each developer uses mkcert):
+      # ng serve runs over HTTPS and reads certs/localhost.*, which are git-ignored (developers export the `dotnet dev-certs` certificate):
       # in CI a throwaway self-signed pair is enough, the Playwright config ignores certificate errors.
       - name: Generate local HTTPS certificate
         run: >-
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost"
           -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
-          -keyout certs/localhost.key -out certs/localhost.crt
+          -keyout certs/localhost.key -out certs/localhost.pem
 
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
@@ -247,7 +247,7 @@ jobs:
         run: >-
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost"
           -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
-          -keyout certs/localhost.key -out certs/localhost.crt
+          -keyout certs/localhost.key -out certs/localhost.pem
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium

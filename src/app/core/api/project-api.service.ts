@@ -15,7 +15,7 @@ import {
   StoreProjectTimesheetPayload,
   UpdateProjectPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 export interface ProjectFilterParams extends QueryFilterParams {
   status?: string;

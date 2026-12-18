@@ -29,7 +29,7 @@ export function serverMessage(err: unknown): string | null {
   return null;
 }
 
-/** Laravel 422 field errors (`{ field: string[] }`), or `{}`. */
+/** 422 field errors (`{ field: string[] }`), or `{}`. */
 export function fieldErrors(err: unknown): Record<string, string> {
   if (!(err instanceof HttpErrorResponse) || err.status !== 422) {
     return {};

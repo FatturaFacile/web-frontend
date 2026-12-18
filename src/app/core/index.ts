@@ -23,7 +23,7 @@ export * from './interceptors/paginator-envelope.interceptor';
 export * from './state/app.store';
 export * from './i18n';
 export * from './models';
-export * from './http/laravel-http.utils';
+export * from './http/http-params.utils';
 export * from './api/client-api.service';
 export * from './api/customer-lifecycle-api.service';
 export * from './api/invoice-api.service';

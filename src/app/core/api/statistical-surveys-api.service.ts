@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/htt
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { catchError, from, map, Observable, switchMap, throwError } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { filenameFromDisposition } from './inventory-valuation-api.service';
 import {
   SvyCatalog,

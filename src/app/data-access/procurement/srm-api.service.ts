@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { toHttpParams } from '@core/http/laravel-http.utils';
+import { toHttpParams } from '@core/http/http-params.utils';
 import { ApiResponse } from '@core/models';
 import {
   DocumentFlow,

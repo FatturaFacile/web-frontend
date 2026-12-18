@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   EsigApiEnvelope,
   EsigChallenge,
@@ -33,7 +33,7 @@ import {
 
 type Envelope<T, M = Record<string, never>> = Observable<EsigApiEnvelope<T, M>>;
 
-/** Appends a value to a FormData the way Laravel reads nested arrays (`recipients[0][email]`). */
+/** Appends a value to a FormData the way the API reads nested arrays (`recipients[0][email]`). */
 export function appendFormValue(form: FormData, key: string, value: unknown): void {
   if (value === undefined || value === null) {
     return;

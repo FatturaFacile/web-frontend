@@ -19,7 +19,7 @@ import {
   SendDocumentEmailPayload,
   SwissQrBillData,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { TelemetryService } from '../telemetry/telemetry.service';
 
 export interface RecordPaymentPayload {
