@@ -9,9 +9,12 @@ if (!target) {
   );
 }
 
+// API_PROXY_INSECURE=true (env/local.env) disables TLS verification, e.g. for the untrusted ASP.NET Core dev certificate.
+const secure = process.env.API_PROXY_INSECURE !== 'true';
+
 const route = {
   target,
-  secure: true,
+  secure,
   changeOrigin: true,
   cookieDomainRewrite: '',
   cookiePathRewrite: '/',
