@@ -1,5 +1,14 @@
-import { computed, inject, InjectionToken, Service, signal } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  InjectionToken,
+  Service,
+  signal,
+  untracked,
+} from '@angular/core';
 import { environment } from '@env';
+import { AuthStore } from '../auth/auth.store';
 import { getXsrfCookie } from '../auth/csrf.utils';
 
 /** Names of the events the server pushes through the hub. */
@@ -57,9 +66,13 @@ export const REALTIME_HUB_FACTORY = new InjectionToken<RealtimeHubFactory>('REAL
   factory: () => defaultRealtimeHubFactory,
 });
 
-/** URL of the SignalR hub: `${apiBaseUrl}/realtime` (same-origin path, or absolute when the API base URL is). */
-export function realtimeHubUrl(): string {
-  return `${environment.apiBaseUrl.replace(/\/+$/, '')}/realtime`;
+/**
+ * URL of the SignalR hub: `${apiBaseUrl}/realtime?tenant_id=<id>` (same-origin path, or absolute when the API base URL
+ * is). The tenant travels in the query string because the WebSocket upgrade cannot carry the `X-Tenant-Id` header; the
+ * server aborts connections without a resolved tenant.
+ */
+export function realtimeHubUrl(tenantId: string): string {
+  return `${environment.apiBaseUrl.replace(/\/+$/, '')}/realtime?tenant_id=${encodeURIComponent(tenantId)}`;
 }
 
 function negotiateHeaders(): Record<string, string> {
@@ -67,10 +80,6 @@ function negotiateHeaders(): Record<string, string> {
   const xsrf = getXsrfCookie();
   if (xsrf) {
     headers['X-XSRF-TOKEN'] = xsrf;
-  }
-  const tenant = window.localStorage.getItem('ff_active_tenant_id');
-  if (tenant) {
-    headers['X-Tenant-Id'] = tenant;
   }
   return headers;
 }
@@ -84,17 +93,27 @@ function negotiateHeaders(): Record<string, string> {
 @Service()
 export class RealtimeConnectionService {
   private readonly createHub = inject(REALTIME_HUB_FACTORY);
+  private readonly auth = inject(AuthStore);
   private readonly handlers = new Map<string, Set<(payload: never) => void>>();
 
   private hub: RealtimeHub | null = null;
   private registered = new Set<string>();
   private opening: Promise<void> | null = null;
   private leases = 0;
+  private lastTenantId: string | null = null;
 
   /** Current state of the connection. */
   readonly state = signal<RealtimeState>('disconnected');
   /** True while events are being delivered. */
   readonly connected = computed(() => this.state() === 'connected');
+
+  constructor() {
+    // The hub belongs to one tenant: rebuild the connection when the active tenant changes.
+    effect(() => {
+      const tenantId = this.auth.activeTenantId();
+      untracked(() => this.onTenantChanged(tenantId));
+    });
+  }
 
   /** Subscribes to a hub event, also before the connection exists. Returns the function that unsubscribes. */
   on<T>(event: RealtimeEventName, handler: (payload: T) => void): () => void {
@@ -117,10 +136,7 @@ export class RealtimeConnectionService {
     if (this.hub !== null) {
       return Promise.resolve();
     }
-    this.opening ??= this.open().finally(() => {
-      this.opening = null;
-    });
-    return this.opening;
+    return this.ensureOpen();
   }
 
   /** Gives a lease back; the connection is closed when nobody needs it any more. */
@@ -134,14 +150,53 @@ export class RealtimeConnectionService {
     }
   }
 
+  private ensureOpen(): Promise<void> {
+    this.opening ??= this.open().finally(() => {
+      this.opening = null;
+    });
+    return this.opening;
+  }
+
+  private onTenantChanged(tenantId: string): void {
+    const previous = this.lastTenantId;
+    this.lastTenantId = tenantId;
+    if (previous === null || previous === tenantId) {
+      return;
+    }
+    if (this.hub === null && this.opening === null) {
+      // Not connected (never opened, or the last attempt failed): retry for the new tenant when somebody listens.
+      if (this.leases > 0) {
+        void this.ensureOpen();
+      }
+      return;
+    }
+    const wasOpening = this.opening !== null;
+    // An opening hub notices the change itself (see open); an established one is closed and rebuilt.
+    void this.close().then(() => {
+      if (!wasOpening && this.leases > 0) {
+        void this.ensureOpen();
+      }
+    });
+  }
+
   private async open(): Promise<void> {
+    const tenantId = this.auth.activeTenantId();
+    if (!tenantId) {
+      this.state.set('disconnected');
+      return;
+    }
     this.state.set('connecting');
     let hub: RealtimeHub | null = null;
     try {
-      hub = await this.createHub({ url: realtimeHubUrl(), headers: negotiateHeaders() });
+      hub = await this.createHub({ url: realtimeHubUrl(tenantId), headers: negotiateHeaders() });
       if (this.leases === 0) {
         // Released while the hub was being built: nothing was started, so there is nothing to stop.
         this.state.set('disconnected');
+        return;
+      }
+      if (tenantId !== this.auth.activeTenantId()) {
+        // The tenant changed while the hub was being built: it was built for the wrong one.
+        await this.open();
         return;
       }
       hub.onreconnecting(() => this.state.set('reconnecting'));
@@ -168,7 +223,7 @@ export class RealtimeConnectionService {
       return;
     }
     if (this.hub !== hub) {
-      // Released while opening: close() already stopped it. Leased again meanwhile: open a fresh one.
+      // Released or switched to another tenant while opening: close() already stopped it. Leased: open a fresh one.
       if (this.leases > 0) {
         await this.open();
       }

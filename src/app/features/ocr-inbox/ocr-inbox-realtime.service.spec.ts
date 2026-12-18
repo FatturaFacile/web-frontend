@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createFakeRealtimeHub, provideFakeRealtimeHub } from '../../../testing/realtime-hub';
-import { OcrInboxRealtimeService } from './ocr-inbox-realtime.service';
-import type { ReadyEvent } from './ocr-inbox.models';
+import { OcrInboxRealtimeService, type OcrInboxChangedPayload } from './ocr-inbox-realtime.service';
 
 describe('OcrInboxRealtimeService', () => {
   const setup = () => {
@@ -21,9 +20,19 @@ describe('OcrInboxRealtimeService', () => {
     expect(service.connected()).toBe(true);
     expect(service.event()).toBeNull();
 
-    const event = { document_id: 'd1' } as unknown as ReadyEvent;
-    hub.emit('OcrInboxChanged', event);
-    expect(service.event()).toBe(event);
+    const payload = {
+      jobId: 'j1',
+      status: 'ready_for_review',
+      documentCategory: 'vendor_invoice',
+      confidence: 0.93,
+    } satisfies OcrInboxChangedPayload;
+    hub.emit('OcrInboxChanged', payload);
+    expect(service.event()).toEqual({
+      job_id: 'j1',
+      status: 'ready_for_review',
+      document_category: 'vendor_invoice',
+      confidence: 0.93,
+    });
 
     service.stop();
     service.stop();

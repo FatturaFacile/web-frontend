@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createFakeRealtimeHub, provideFakeRealtimeHub } from '../../../testing/realtime-hub';
-import type { SalesBoardUpdatedEvent } from '../models/sales-pipeline.model';
+import type { SalesPipelineChangedPayload } from './realtime-events';
 import { SalesPipelineRealtimeService } from './sales-pipeline-realtime.service';
 
 describe('SalesPipelineRealtimeService', () => {
@@ -18,9 +18,20 @@ describe('SalesPipelineRealtimeService', () => {
     expect(service.connected()).toBe(true);
     expect(service.changes()).toBeNull();
 
-    const event = { pipeline_id: 'p1' } as unknown as SalesBoardUpdatedEvent;
-    hub.emit('SalesPipelineChanged', event);
-    expect(service.changes()).toBe(event);
+    hub.emit('SalesPipelineChanged', {
+      opportunityId: 'o1',
+      change: 'moved',
+      pipelineId: 'p1',
+      stageId: 's2',
+      actorUserId: null,
+    } satisfies SalesPipelineChangedPayload);
+    expect(service.changes()).toEqual({
+      opportunity_id: 'o1',
+      change: 'moved',
+      pipeline_id: 'p1',
+      stage_id: 's2',
+      actor_user_id: null,
+    });
   });
 
   it('stays disconnected, so the board keeps polling, when the hub cannot be opened', async () => {

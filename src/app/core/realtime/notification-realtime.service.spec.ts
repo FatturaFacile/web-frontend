@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { createFakeRealtimeHub, provideFakeRealtimeHub } from '../../../testing/realtime-hub';
-import type { NotificationsChangedEvent } from '../models/platform.model';
+import type { NotificationsChangedPayload } from './realtime-events';
 import { NotificationRealtimeService } from './notification-realtime.service';
 import { RealtimeConnectionService } from './realtime-connection.service';
 
@@ -24,9 +24,32 @@ describe('NotificationRealtimeService', () => {
     expect(service.connected()).toBe(true);
     expect(service.changes()).toBeNull();
 
-    const event: NotificationsChangedEvent = { unread_count: 3, notification: null };
-    hub.emit('NotificationsChanged', event);
-    expect(service.changes()).toBe(event);
+    hub.emit('NotificationsChanged', {
+      unreadCount: 3,
+      notification: null,
+    } satisfies NotificationsChangedPayload);
+    expect(service.changes()).toEqual({ unread_count: 3, notification: null });
+
+    hub.emit('NotificationsChanged', {
+      unreadCount: 4,
+      notification: {
+        id: 'n1',
+        type: 'invoice.paid',
+        data: { title: 'Paid' },
+        readAt: null,
+        createdAt: '2026-01-02T03:04:05Z',
+      },
+    } satisfies NotificationsChangedPayload);
+    expect(service.changes()).toEqual({
+      unread_count: 4,
+      notification: {
+        id: 'n1',
+        type: 'invoice.paid',
+        data: { title: 'Paid' },
+        read_at: null,
+        created_at: '2026-01-02T03:04:05Z',
+      },
+    });
   });
 
   it('starts only once and releases the connection on stop', async () => {

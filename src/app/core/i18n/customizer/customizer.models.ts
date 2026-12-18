@@ -9,7 +9,7 @@ export type ProtectionMode = 'BLOCK' | 'WARN';
 
 export type TextOrigin = 'system' | 'override' | 'preset' | 'legacy';
 
-/** Payload of the `translations.updated` event the API pushes on `tenant.{tenantId}.translations`. */
+/** Payload of the `TranslationsUpdated` hub event (group `tenant:{tenantId}`). */
 export interface TranslationsUpdatedEvent {
   readonly localeCodes: readonly string[];
   readonly updatedKeys: readonly string[];
