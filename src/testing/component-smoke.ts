@@ -60,7 +60,7 @@ export async function renderPageWithEmptyBackend(component: Type<unknown>, input
 
       if (request.request.url.endsWith('.svg')) {
         request.flush('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>');
-      } else if (request.request.url.includes('/i18n/bundles/') || request.request.url.includes('/translations/')) {
+      } else if (request.request.url.includes('/translations/') || request.request.url.includes('/translations/')) {
         request.flush({
           success: true,
           message: '',

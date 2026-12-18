@@ -33,7 +33,7 @@ describe('API endpoints', () => {
    */
   const flushInitialTranslations = () =>
     httpTesting
-      .match((r) => r.url.startsWith(`${base}/i18n/bundles/`))
+      .match((r) => r.url.startsWith(`${base}/translations/`))
       .forEach((r) => r.flush({ data: { locale: 'en', version_hash: 'h', entries: { 'NAV.DASHBOARD': 'Dashboard' } } }));
 
   afterEach(() => {
@@ -55,7 +55,7 @@ describe('API endpoints', () => {
     flushInitialTranslations();
     const loaded = i18n.loadDictionary('de');
 
-    const req = httpTesting.expectOne((r) => r.url === `${base}/i18n/bundles/de`);
+    const req = httpTesting.expectOne((r) => r.url === `${base}/translations/de`);
     expect(req.request.method).toBe('GET');
     req.flush({ data: { locale: 'de', version_hash: 'h', entries: { hello: 'Hallo' } } });
 
