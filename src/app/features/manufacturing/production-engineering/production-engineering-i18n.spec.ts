@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import { DAY_TYPES, LOSS_ORDER } from './production-engineering.utils';
 
 const DIR = __dirname;
@@ -57,7 +57,7 @@ describe('production engineering translations', () => {
     expect(allKeys().length).toBeGreaterThan(120);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = allKeys().filter((key) => (dictionary[key] ?? '').trim() === '');
@@ -66,7 +66,7 @@ describe('production engineering translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])

@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -78,7 +77,7 @@ describe('AI layer translations', () => {
     expect(keys).toContain('AI_COG.FIELD_P10_BALANCE');
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in Italian, English, German and French', () => {
+  it('has every key in Italian, English, German and French', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = keys.filter((key) => (dictionary[key] ?? '').trim() === '');
@@ -87,7 +86,7 @@ describe('AI layer translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('keeps the same AI keys in all the languages', () => {
+  it('keeps the same AI keys in all the languages', () => {
     const reference = Object.keys(seededDictionaries['it'] ?? {})
       .filter((key) => key.startsWith('AI_COG.'))
       .sort();
@@ -103,7 +102,7 @@ describe('AI layer translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'translates each language differently from the others where words differ',
     () => {
       const it = seededDictionaries['it'] ?? {};

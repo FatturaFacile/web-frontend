@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -139,7 +138,7 @@ describe('public administration dictionary keys', () => {
     expect(literalKeys().every((key) => /^(PA\.|NAV\.PA_|PAGE_TITLE\.PA_)/.test(key))).toBe(true);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'finds every key it uses in the seeded dictionaries of the four languages',
     () => {
       const missing: string[] = [];

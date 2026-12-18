@@ -29,7 +29,6 @@ import {
 } from '@domain/procurement/supplier-master.models';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -172,7 +171,7 @@ describe('Supplier master translations', () => {
     expect(keys.length).toBeGreaterThan(300);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with non-empty text', () => {
+  it('has every key in it, en, de and fr with non-empty text', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = collectedKeys().filter((key) => (dictionary[key] ?? '').trim() === '');

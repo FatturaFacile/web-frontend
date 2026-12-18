@@ -14,7 +14,7 @@ import {
   REJECTION_REASON_CODES,
   SIGNATURE_STATUSES,
 } from '@core';
-import { hasSeededDictionaries, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../../testing/seeded-dictionaries';
 
 type Dict = Record<string, unknown>;
 
@@ -28,7 +28,7 @@ const keysUnder = (dict: Dict, prefixes: string[]): string[] =>
 
 const LANGS = ['en', 'it', 'de', 'fr'];
 
-describe.skipIf(!hasSeededDictionaries)('recruiting & careers translations', () => {
+describe('recruiting & careers translations', () => {
   const en = load('en');
   const enKeys = keysUnder(en, ['hr.recruiting', 'careers']);
 

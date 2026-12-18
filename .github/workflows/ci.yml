@@ -73,7 +73,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The i18n specs read the UI dictionaries that the .NET API exports (web-api/docs/i18n/{it,en,de,fr}.json): a missing file fails them
+      - name: Checkout the i18n dictionaries of web-api
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FatturaFacile/web-api
+          ref: dev
+          # token: ${{ secrets.WEB_API_READ_TOKEN }} # Uncomment if web-api is private
+          path: web-api
+          sparse-checkout: docs/i18n
+
       - name: Run unit tests shard with coverage
+        env:
+          I18N_DICTIONARIES_DIR: ${{ github.workspace }}/web-api/docs/i18n
         run: pnpm run test:ci --shard-only=${{ matrix.shard }}
 
       - name: Upload shard coverage

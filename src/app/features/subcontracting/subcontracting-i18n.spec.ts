@@ -12,7 +12,6 @@ import {
   SCT_TYPES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -160,7 +159,7 @@ describe('subcontracting translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...literalKeys(), ...derivedKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',

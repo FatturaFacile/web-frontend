@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,15 +18,11 @@ import {
   RTI_UNIT_STATUSES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  seededTuple,
 } from '../../../testing/seeded-dictionaries';
-
-const SEEDERS = [
-  join('database', 'seeders', 'Translations', 'RtiUiTranslations.php'),
-  join('database', 'seeders', 'Translations', 'RtiTranslations.php'),
-];
 
 /** The sources of the feature (the specs carry no dictionary keys of their own). */
 function sources(): { file: string; text: string }[] {
@@ -47,7 +43,9 @@ function literalKeys(): string[] {
   ];
 
   for (const text of [...sources().map((source) => source.text), ...outside]) {
-    for (const match of text.matchAll(/['"]((?:RTI\.[A-Za-z0-9_.]*[A-Za-z0-9])|(?:(?:NAV|PAGE_TITLE)\.RTI[A-Z_]*))['"]/g)) {
+    for (const match of text.matchAll(
+      /['"]((?:RTI\.[A-Za-z0-9_.]*[A-Za-z0-9])|(?:(?:NAV|PAGE_TITLE)\.RTI[A-Z_]*))['"]/g,
+    )) {
       keys.add(match[1]);
     }
   }
@@ -74,7 +72,13 @@ function derivedKeys(): string[] {
     DEPOSIT_ENTRY: RTI_DEPOSIT_ENTRY_TYPES,
     VIA: ['internal', 'portal'],
     LINE_KIND: ['open', 'returned'],
-    SOURCE: ['counterparty_type_rule', 'counterparty_rule', 'tier_type_rule', 'tier_rule', 'container_type_default'],
+    SOURCE: [
+      'counterparty_type_rule',
+      'counterparty_rule',
+      'tier_type_rule',
+      'tier_rule',
+      'container_type_default',
+    ],
     BLOCK: [
       'returned_pending_sanitation',
       'in_sanitation',
@@ -91,7 +95,9 @@ function derivedKeys(): string[] {
   const consoleModes = ['dispatch', 'return', 'transfer', 'lost', 'adjust'];
 
   return [
-    ...Object.entries(families).flatMap(([family, values]) => values.map((value) => `RTI.V.${family}.${value}`)),
+    ...Object.entries(families).flatMap(([family, values]) =>
+      values.map((value) => `RTI.V.${family}.${value}`),
+    ),
     ...consoleModes.flatMap((mode) => [`RTI.UI.mode_${mode}`, `RTI.UI.submit_${mode}`]),
   ];
 }
@@ -117,7 +123,7 @@ describe('returnable transport items translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = requiredKeys().filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -127,32 +133,15 @@ describe('returnable transport items translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPaths = SEEDERS.map((seeder) => resolve(apiRoot, seeder));
+  it('has all four locales for every key of the feature', () => {
+    const incomplete = [...seededEntries('RTI.')]
+      .filter(([, texts]) => texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = requiredKeys().filter((key) =>
+      seededTuple(key).some((text) => text.trim() === ''),
+    );
 
-  it.skipIf(!seederPaths.every((path) => existsSync(path)))(
-    'has all four locales for every key in the seeder files',
-    () => {
-      const entries = new Map<string, string[]>();
-      for (const path of seederPaths) {
-        for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-          const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-          if (match) {
-            entries.set(
-              match[1],
-              match[2].split(/',\s*'/).map((entry) => entry.replace(/^'|'$/g, '')),
-            );
-          }
-        }
-      }
-
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((entry) => entry.trim() === ''))
-        .map(([key]) => key);
-      const missing = requiredKeys().filter((key) => !entries.has(key));
-
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-    },
-  );
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 });

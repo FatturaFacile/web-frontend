@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { INVENTORY_ROUTES } from './inventory.routes';
 
 const LANGS = ['en', 'it', 'de', 'fr'] as const;
@@ -22,7 +22,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe.skipIf(!hasSeededDictionaries)('inventory valuation i18n', () => {
+describe('inventory valuation i18n', () => {
   const dictionaries = Object.fromEntries(LANGS.map((l) => [l, load(l)]));
   const ownKeys = (lang: string) =>
     Object.keys(dictionaries[lang])

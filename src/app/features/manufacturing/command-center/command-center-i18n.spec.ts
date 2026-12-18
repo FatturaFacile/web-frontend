@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MFG_COST_ELEMENTS, MFG_MACHINE_STATES, MFG_STRATEGIES } from '@core';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import { SCRAP_REASONS } from './shop-floor-kiosk.page';
 
 const DIR = __dirname;
@@ -49,7 +49,7 @@ describe('manufacturing workspace translations', () => {
     expect(allKeys().length).toBeGreaterThan(100);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = allKeys().filter((key) => (dictionary[key] ?? '').trim() === '');
@@ -57,7 +57,7 @@ describe('manufacturing workspace translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('keeps the placeholders of every language identical', () => {
+  it('keeps the placeholders of every language identical', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{[a-z]+\}/g)]
         .map((m) => m[0])

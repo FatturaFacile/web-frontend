@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -24,15 +24,14 @@ import {
   NU_VISIT_TYPES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  type SeededTuple,
 } from '../../../testing/seeded-dictionaries';
 import { NU_MEASUREMENT_NUMERIC_FIELDS, NU_METRICS } from './nutrition.util';
 
-const SEEDER = join('database', 'seeders', 'Translations', 'NutritionUiFrontendTranslations.php');
-
-/** Families the backend catalog seeder owns (`NutritionCatalogTranslations`): the screens use them, the UI seeder must not define them. */
+/** Families of labels for the enumerations and the API codes (the catalog): the interface keys are every other `NUTRITION.` key. */
 const CATALOG_FAMILIES = /^NUTRITION\.(V|TARIFF|PAL|SKINFOLD|DAY|MSG|ERR|REPORT|FOOD)\./;
 
 /** The sources of the feature (the specs and the testing helper carry no dictionary keys of their own). */
@@ -83,7 +82,7 @@ function interfaceKeys(): string[] {
   return [...new Set([...literalKeys(), ...derivedKeys()])];
 }
 
-/** API error codes the screens show through `NUTRITION.ERR.<code>` (the ones of lang/en/nutrition_practice.php). */
+/** API error codes the screens show through `NUTRITION.ERR.<code>` (the codes of the nutrition practice module of the API). */
 const ERROR_CODES = [
   'record_not_found',
   'record_archived',
@@ -178,7 +177,7 @@ describe('nutrition translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = [...interfaceKeys(), ...catalogKeys()].filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -188,32 +187,31 @@ describe('nutrition translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPath = resolve(apiRoot, SEEDER);
+  it('has all four locales for every interface key of the nutrition dictionary', () => {
+    const entries = new Map<string, SeededTuple>([
+      ...[...seededEntries('NUTRITION.')].filter(([key]) => !CATALOG_FAMILIES.test(key)),
+      ...seededEntries('NAV.NUTRITION'),
+      ...seededEntries('PAGE_TITLE.NUTRITION'),
+    ]);
 
-  it.skipIf(!existsSync(seederPath))(
-    'has all four locales for every key in the nutrition seeder file',
-    () => {
-      const entries = new Map<string, string[]>();
-      for (const line of readFileSync(seederPath, 'utf8').split(/\r?\n/)) {
-        const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-        if (match) {
-          entries.set(
-            match[1],
-            match[2].split(/',\s*'/).map((text) => text.replace(/^'|'$/g, '')),
-          );
-        }
-      }
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = interfaceKeys().filter((key) => !entries.has(key));
 
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
-        .map(([key]) => key);
-      const missing = interfaceKeys().filter((key) => !entries.has(key));
-      const foreign = [...entries.keys()].filter((key) => CATALOG_FAMILIES.test(key));
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-      expect(foreign).toEqual([]);
-    },
-  );
+  it('has all four locales for every catalog key the screens use', () => {
+    const entries = seededEntries('NUTRITION.');
+
+    const missing = catalogKeys().filter((key) => !entries.has(key));
+    const incomplete = catalogKeys().filter((key) =>
+      (entries.get(key) ?? []).some((text) => text.trim() === ''),
+    );
+
+    expect(missing).toEqual([]);
+    expect(incomplete).toEqual([]);
+  });
 });

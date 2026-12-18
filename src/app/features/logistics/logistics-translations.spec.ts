@@ -6,7 +6,7 @@ import {
   CARRIAGE_TERMS,
   TRANSPORT_BY,
 } from '@core';
-import { hasSeededDictionaries, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { MOVEMENT_TYPE_FILTERS, STATUS_FILTERS, TRACKER_STEPS } from './logistics.rules';
 import {
   carriageKey,
@@ -35,7 +35,7 @@ const placeholders = (text: string): string =>
     .sort()
     .join();
 
-describe.skipIf(!hasSeededDictionaries)('logistics WMS translations', () => {
+describe('logistics WMS translations', () => {
   it('seeds every key in English, Italian, German and French', () => {
     const reference = logisticsKeys('en').sort();
     for (const locale of LOCALES) {

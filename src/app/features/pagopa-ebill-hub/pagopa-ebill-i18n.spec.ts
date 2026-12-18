@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -18,14 +18,13 @@ import {
   PAGOPA_TRANSPORTS,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  seededTuple,
 } from '../../../testing/seeded-dictionaries';
 
-const SEEDER = join('database', 'seeders', 'Translations', 'PagoPaEbillHubUiFrontendTranslations.php');
-
-/** Families the backend catalog owns: the screens use them, the UI seeder must not define them. */
+/** Families of the enumeration labels, errors and messages: the screens use them, the sources never write them in full. */
 const CATALOG_FAMILIES = /^(PAGOPA|EBILL_HUB)\.(V|MSG|ERR)\./;
 
 /** Keys that only start a family: the code completes them with a value at runtime. */
@@ -46,7 +45,10 @@ function literalKeys(): string[] {
   const outside = [
     readFileSync(resolve(__dirname, '../../layout/sidebar/menu-sections.ts'), 'utf8'),
     readFileSync(resolve(__dirname, '../../app.routes.ts'), 'utf8'),
-    readFileSync(resolve(__dirname, '../sales/components/invoices/invoice-detail-modal.component.ts'), 'utf8'),
+    readFileSync(
+      resolve(__dirname, '../sales/components/invoices/invoice-detail-modal.component.ts'),
+      'utf8',
+    ),
   ];
 
   for (const text of [...sources().map((source) => source.text), ...outside]) {
@@ -55,7 +57,9 @@ function literalKeys(): string[] {
         keys.add(match[0]);
       }
     }
-    for (const match of text.matchAll(/(?:NAV|PAGE_TITLE)\.(?:PAGOPA|EBILL|FISCAL_PAGOPA)[A-Z_]*/g)) {
+    for (const match of text.matchAll(
+      /(?:NAV|PAGE_TITLE)\.(?:PAGOPA|EBILL|FISCAL_PAGOPA)[A-Z_]*/g,
+    )) {
       keys.add(match[0]);
     }
   }
@@ -100,16 +104,6 @@ function catalogKeys(): string[] {
   );
 }
 
-/** The keys the UI seeder defines, read from the PHP source. */
-function seederKeys(): string[] {
-  const path = resolve(process.cwd(), '..', 'web-api', SEEDER);
-  const root = process.env['API_ROOT'];
-  const file = root ? resolve(root, SEEDER) : path;
-  return existsSync(file)
-    ? [...readFileSync(file, 'utf8').matchAll(/^\s*'([A-Z_]+(?:\.[A-Za-z0-9_]+)+)' =>/gm)].map((m) => m[1])
-    : [];
-}
-
 describe('pagopa ebill hub translations', () => {
   it('finds the keys of the feature', () => {
     expect(interfaceKeys().length).toBeGreaterThan(150);
@@ -129,23 +123,31 @@ describe('pagopa ebill hub translations', () => {
     expect(readdirSync(__dirname).filter((file) => file.endsWith('.json'))).toEqual([]);
   });
 
-  it('defines every interface key of the sources in the UI seeder', () => {
-    const defined = new Set(seederKeys());
-    if (defined.size === 0) {
-      return;
-    }
-    expect(interfaceKeys().filter((key) => !defined.has(key))).toEqual([]);
+  it('defines every interface key of the sources in the four languages', () => {
+    const missing = interfaceKeys().filter((key) =>
+      seededTuple(key).some((text) => text.trim() === ''),
+    );
+
+    expect(missing).toEqual([]);
   });
 
-  it('keeps the catalog families out of the UI seeder', () => {
-    expect(seederKeys().filter((key) => CATALOG_FAMILIES.test(key))).toEqual([]);
+  it('has all four locales for every key of the feature', () => {
+    const entries = new Map([...seededEntries('PAGOPA.'), ...seededEntries('EBILL_HUB.')]);
+    const incomplete = [...entries]
+      .filter(([, texts]) => texts.length !== 4 || texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+
+    expect(entries.size).toBeGreaterThan(150);
+    expect(incomplete).toEqual([]);
   });
 
-  describe.skipIf(!hasSeededDictionaries)('seeded dictionaries', () => {
+  describe('seeded dictionaries', () => {
     it('serves every interface and catalog key in the four languages', () => {
       for (const language of SEEDED_LANGUAGES) {
-        const dictionary = seededDictionaries[language] ?? {};
-        const missing = [...interfaceKeys(), ...catalogKeys()].filter((key) => !(key in dictionary));
+        const dictionary = seededDictionaries[language];
+        const missing = [...interfaceKeys(), ...catalogKeys()].filter(
+          (key) => !(key in dictionary),
+        );
         expect(missing, language).toEqual([]);
       }
     });

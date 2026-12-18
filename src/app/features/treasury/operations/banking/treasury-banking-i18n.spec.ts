@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../../testing/seeded-dictionaries';
@@ -90,7 +89,7 @@ describe('treasury banking translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with a non-empty text',
     () => {
       const keys = [...new Set([...literalKeys(), ...derivedKeys()])];
@@ -104,7 +103,7 @@ describe('treasury banking translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)('describes every seeded F24 code in all the languages', () => {
+  it('describes every seeded F24 code in all the languages', () => {
     const codes = Object.keys(seededDictionaries['it'] ?? {}).filter((key) =>
       key.startsWith('treasury.f24.code.'),
     );

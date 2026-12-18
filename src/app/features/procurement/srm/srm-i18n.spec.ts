@@ -7,7 +7,6 @@ import {
 } from '@domain/procurement/srm.models';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -104,7 +103,7 @@ describe('Purchasing and SRM translations', () => {
     expect(keys.length).toBeGreaterThan(100);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with non-empty text',
     () => {
       for (const language of SEEDED_LANGUAGES) {

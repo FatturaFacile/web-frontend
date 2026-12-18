@@ -1,6 +1,6 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../testing/seeded-dictionaries';
 import { AUTOMOTIVE_INSPECTIONS_PAGE } from './automotive/inspections.page';
 import { CHILDCARE_CARE_PAGE } from './childcare/back-office/care.page';
 import { CONSTRUCTION_TRADES_PAGE } from './construction/back-office/trades.page';
@@ -98,7 +98,7 @@ describe('back office resource page configs', () => {
         }
       });
 
-      it.skipIf(!hasSeededDictionaries)('has every label translated in it, en, de and fr', () => {
+      it('has every label translated in it, en, de and fr', () => {
         const missing: string[] = [];
         for (const key of keysOf(page)) {
           for (const [lang, dictionary] of Object.entries(dictionaries)) {
@@ -110,7 +110,7 @@ describe('back office resource page configs', () => {
     });
   }
 
-  it.skipIf(!hasSeededDictionaries)('translates the sidebar entries in it, en, de and fr', () => {
+  it('translates the sidebar entries in it, en, de and fr', () => {
     const missing = SIDEBAR_KEYS.flatMap((key) =>
       Object.entries(dictionaries)
         .filter(([, dictionary]) => typeof dictionary[key] !== 'string')

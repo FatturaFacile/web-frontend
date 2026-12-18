@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -14,15 +14,11 @@ import {
   CONSIGNMENT_TREATMENTS,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
+  seededTuple,
 } from '../../../testing/seeded-dictionaries';
-
-const SEEDERS = [
-  join('database', 'seeders', 'Translations', 'ConsignmentStockUiTranslations.php'),
-  join('database', 'seeders', 'Translations', 'ConsignmentStockTranslations.php'),
-];
 
 /** The sources of the feature (the specs carry no dictionary keys of their own). */
 function sources(): { file: string; text: string }[] {
@@ -43,7 +39,9 @@ function literalKeys(): string[] {
   ];
 
   for (const text of [...sources().map((source) => source.text), ...outside]) {
-    for (const match of text.matchAll(/['"]((?:CONSIGNMENT\.[A-Za-z0-9_.]*[A-Za-z0-9])|(?:(?:NAV|PAGE_TITLE)\.CONSIGNMENT[A-Z_]*))['"]/g)) {
+    for (const match of text.matchAll(
+      /['"]((?:CONSIGNMENT\.[A-Za-z0-9_.]*[A-Za-z0-9])|(?:(?:NAV|PAGE_TITLE)\.CONSIGNMENT[A-Z_]*))['"]/g,
+    )) {
       keys.add(match[1]);
     }
   }
@@ -67,7 +65,9 @@ function derivedKeys(): string[] {
     DOCUMENT: ['sales_invoice', 'purchase_order'],
   };
 
-  return Object.entries(families).flatMap(([family, values]) => values.map((value) => `CONSIGNMENT.V.${family}.${value}`));
+  return Object.entries(families).flatMap(([family, values]) =>
+    values.map((value) => `CONSIGNMENT.V.${family}.${value}`),
+  );
 }
 
 function requiredKeys(): string[] {
@@ -89,7 +89,7 @@ describe('consignment stock translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = requiredKeys().filter(
         (key) => !(key in dictionary) || dictionary[key].trim() === '',
@@ -99,32 +99,15 @@ describe('consignment stock translations', () => {
     });
   }
 
-  const apiRoot = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const seederPaths = SEEDERS.map((seeder) => resolve(apiRoot, seeder));
+  it('has all four locales for every key of the feature', () => {
+    const incomplete = [...seededEntries('CONSIGNMENT.')]
+      .filter(([, texts]) => texts.some((text) => text.trim() === ''))
+      .map(([key]) => key);
+    const missing = requiredKeys().filter((key) =>
+      seededTuple(key).some((text) => text.trim() === ''),
+    );
 
-  it.skipIf(!seederPaths.every((path) => existsSync(path)))(
-    'has all four locales for every key in the seeder files',
-    () => {
-      const entries = new Map<string, string[]>();
-      for (const path of seederPaths) {
-        for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
-          const match = /^\s*'([A-Za-z0-9_.]+)' => \[(.*)\],\s*$/.exec(line);
-          if (match) {
-            entries.set(
-              match[1],
-              match[2].split(/',\s*'/).map((entry) => entry.replace(/^'|'$/g, '')),
-            );
-          }
-        }
-      }
-
-      const incomplete = [...entries]
-        .filter(([, texts]) => texts.length !== 4 || texts.some((entry) => entry.trim() === ''))
-        .map(([key]) => key);
-      const missing = requiredKeys().filter((key) => !entries.has(key));
-
-      expect(incomplete).toEqual([]);
-      expect(missing).toEqual([]);
-    },
-  );
+    expect(incomplete).toEqual([]);
+    expect(missing).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -14,9 +14,9 @@ import {
   DOCK_TYPES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
+  seededEntries,
 } from '../../../testing/seeded-dictionaries';
 import { KIOSK_ERROR_CODES, PPE_ITEMS, SAFETY_RULE_KEYS } from './public/dock-kiosk.logic';
 import { WEEKDAY_KEYS } from './dock-scheduling.util';
@@ -41,8 +41,6 @@ const DYNAMIC_PREFIXES = [
   'DOCK_SCHEDULING.KIOSK.LANG.',
   'DOCK_SCHEDULING.KIOSK.SAFETY_RULE_',
 ];
-
-const PUBLIC_LANGUAGES = ['it', 'en', 'de', 'fr', 'pl', 'ro'] as const;
 
 /** Every source file of the feature (code and templates, not the specs or the testing helpers). */
 function sources(dir = __dirname): string[] {
@@ -125,24 +123,13 @@ function derivedPublicKeys(): string[] {
 const isPublic = (key: string): boolean =>
   key.startsWith('DOCK_SCHEDULING.PORTAL.') || key.startsWith('DOCK_SCHEDULING.KIOSK.');
 
-/** `'KEY' => ['it', 'en', ...]` entries of a seeder of the API, or `null` when the API project is not next to this one. */
-function seederEntries(file: string): Record<string, string[]> | null {
-  const root = process.env['API_ROOT'] ?? resolve(process.cwd(), '..', 'web-api');
-  const path = join(root, 'database', 'seeders', 'Translations', file);
-  if (!existsSync(path)) {
-    return null;
-  }
-  const entries: Record<string, string[]> = {};
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
-    const match = /^\s*'([^']+)' => \[(.*)\],\s*$/.exec(line);
-    if (match) {
-      entries[match[1]] = [...match[2].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((text) => text[1]);
-    }
-  }
-  return entries;
+/** The keys of the public pages (the booking portal and the kiosk) in the exported dictionaries. */
+function publicEntries(): ReturnType<typeof seededEntries> {
+  return new Map([
+    ...seededEntries('DOCK_SCHEDULING.PORTAL.'),
+    ...seededEntries('DOCK_SCHEDULING.KIOSK.'),
+  ]);
 }
-
-const publicEntries = seederEntries('DockSchedulingPublicTranslations.php');
 
 describe('dock scheduling translations', () => {
   it('finds the keys of the feature', () => {
@@ -167,76 +154,63 @@ describe('dock scheduling translations', () => {
     expect(PPE_ITEMS).toHaveLength(3);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
-    'has every key of the authenticated screens in it, en, de and fr',
-    () => {
-      const keys = [
-        ...new Set([...literalKeys().filter((key) => !isPublic(key)), ...derivedUiKeys()]),
-      ];
+  it('has every key of the authenticated screens in it, en, de and fr', () => {
+    const keys = [
+      ...new Set([...literalKeys().filter((key) => !isPublic(key)), ...derivedUiKeys()]),
+    ];
 
-      for (const language of SEEDED_LANGUAGES) {
-        const dictionary = seededDictionaries[language] ?? {};
-        const missing = keys.filter((key) => (dictionary[key] ?? '').trim() === '');
+    for (const language of SEEDED_LANGUAGES) {
+      const dictionary = seededDictionaries[language] ?? {};
+      const missing = keys.filter((key) => (dictionary[key] ?? '').trim() === '');
 
-        expect(missing, `${language} is missing: ${missing.join(', ')}`).toEqual([]);
+      expect(missing, `${language} is missing: ${missing.join(', ')}`).toEqual([]);
+    }
+  });
+
+  it('uses the same placeholders in every language of the authenticated screens', () => {
+    const placeholders = (text: string): string =>
+      [...text.matchAll(/\{(\w+)\}/g)]
+        .map((match) => match[1])
+        .sort()
+        .join(',');
+
+    for (const key of [
+      ...new Set([...literalKeys().filter((entry) => !isPublic(entry)), ...derivedUiKeys()]),
+    ]) {
+      const variants = new Set(
+        SEEDED_LANGUAGES.map((language) => placeholders(seededDictionaries[language]?.[key] ?? '')),
+      );
+
+      expect(variants.size, `${key} has different placeholders per language`).toBe(1);
+    }
+  });
+
+  it('has every key of the portal and the kiosk in it, en, de and fr', () => {
+    const entries = publicEntries();
+    const keys = [...new Set([...literalKeys().filter(isPublic), ...derivedPublicKeys()])];
+
+    for (const key of keys) {
+      const texts = entries.get(key);
+      expect(texts, `${key} is missing in the dictionaries`).toBeDefined();
+      expect(texts, key).toHaveLength(SEEDED_LANGUAGES.length);
+      for (const text of texts ?? []) {
+        expect(text.trim(), `${key} has an empty text`).not.toBe('');
       }
-    },
-  );
+    }
+  });
 
-  it.skipIf(!hasSeededDictionaries)(
-    'uses the same placeholders in every language of the authenticated screens',
-    () => {
-      const placeholders = (text: string): string =>
-        [...text.matchAll(/\{(\w+)\}/g)]
-          .map((match) => match[1])
-          .sort()
-          .join(',');
+  it('keeps the placeholders of the public texts in every language', () => {
+    const placeholders = (text: string): string =>
+      [...text.matchAll(/\{(\w+)\}/g)]
+        .map((match) => match[1])
+        .sort()
+        .join(',');
 
-      for (const key of [
-        ...new Set([...literalKeys().filter((entry) => !isPublic(entry)), ...derivedUiKeys()]),
-      ]) {
-        const variants = new Set(
-          SEEDED_LANGUAGES.map((language) =>
-            placeholders(seededDictionaries[language]?.[key] ?? ''),
-          ),
-        );
-
-        expect(variants.size, `${key} has different placeholders per language`).toBe(1);
-      }
-    },
-  );
-
-  it.skipIf(publicEntries === null)(
-    'has every key of the portal and the kiosk in the six languages of the public seeder',
-    () => {
-      const keys = [...new Set([...literalKeys().filter(isPublic), ...derivedPublicKeys()])];
-
-      for (const key of keys) {
-        const texts = publicEntries?.[key];
-        expect(texts, `${key} is missing in the public seeder`).toBeDefined();
-        expect(texts, key).toHaveLength(PUBLIC_LANGUAGES.length);
-        for (const text of texts ?? []) {
-          expect(text.trim(), `${key} has an empty text`).not.toBe('');
-        }
-      }
-    },
-  );
-
-  it.skipIf(publicEntries === null)(
-    'keeps the placeholders of the public texts in every language',
-    () => {
-      const placeholders = (text: string): string =>
-        [...text.matchAll(/\{(\w+)\}/g)]
-          .map((match) => match[1])
-          .sort()
-          .join(',');
-
-      for (const [key, texts] of Object.entries(publicEntries ?? {})) {
-        expect(
-          new Set(texts.map(placeholders)).size,
-          `${key} has different placeholders per language`,
-        ).toBe(1);
-      }
-    },
-  );
+    for (const [key, texts] of publicEntries()) {
+      expect(
+        new Set(texts.map(placeholders)).size,
+        `${key} has different placeholders per language`,
+      ).toBe(1);
+    }
+  });
 });

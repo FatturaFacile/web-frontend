@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { of } from 'rxjs';
 import { AuthApiService, I18nService } from '@core';
 import { SecuritySettingsComponent } from './security-settings.component';
-import { hasSeededDictionaries, seededDictionaries } from '../../../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../../../testing/seeded-dictionaries';
 
 const dictionary = (language: string): Record<string, string> =>
   seededDictionaries[language as keyof typeof seededDictionaries] ?? {};
@@ -72,7 +72,7 @@ describe('SecuritySettingsComponent', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
-  it.skipIf(!hasSeededDictionaries)('shows the page in the language of the user', async () => {
+  it('shows the page in the language of the user', async () => {
     const text = await render('de', false);
 
     expect(text).toContain('Zwei-Faktor-Authentifizierung (2FA)');
@@ -81,14 +81,14 @@ describe('SecuritySettingsComponent', () => {
     expect(text).not.toContain('Autenticazione');
   });
 
-  it.skipIf(!hasSeededDictionaries)('fills the date and the recovery codes into the sentences', async () => {
+  it('fills the date and the recovery codes into the sentences', async () => {
     const text = await render('it', true);
 
     expect(text).toContain('Codici di recupero rimanenti: 7');
     expect(text).toMatch(/attiva sul tuo account dal \d{2}\/11\/2026/);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key of the security pages in the four languages', () => {
+  it('has every key of the security pages in the four languages', () => {
     const prefixes = ['SECURITY.', 'TWO_FACTOR.', 'TENANT_SECURITY.', 'PROFILE.'];
     const keysOf = (entries: object) =>
       Object.keys(entries).filter((key) => prefixes.some((prefix) => key.startsWith(prefix))).sort();

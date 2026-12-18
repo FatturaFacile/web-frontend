@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -91,7 +90,7 @@ describe('Executive DSS translation keys', () => {
   });
 });
 
-describe.skipIf(!hasSeededDictionaries)('Executive DSS seeded translations', () => {
+describe('Executive DSS seeded translations', () => {
   for (const language of SEEDED_LANGUAGES) {
     it(`${language} has every key`, () => {
       const dictionary = seededDictionaries[language] ?? {};

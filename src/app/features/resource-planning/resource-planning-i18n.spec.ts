@@ -9,7 +9,6 @@ import {
   UTILIZATION_GROUP_BYS,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -123,7 +122,7 @@ describe('resource planning translations', () => {
     expect(literalKeys().length).toBeGreaterThan(100);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with a non-empty text',
     () => {
       const keys = [...new Set([...literalKeys(), ...derivedKeys()])];
@@ -137,7 +136,7 @@ describe('resource planning translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])
@@ -153,7 +152,7 @@ describe('resource planning translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('translates the warning codes with the name of the skill', () => {
+  it('translates the warning codes with the name of the skill', () => {
     for (const language of SEEDED_LANGUAGES) {
       for (const code of WARNING_CODES) {
         expect(seededDictionaries[language]?.[`resourcePlanning.warning.${code}`]).toContain(

@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -53,7 +52,7 @@ describe('MES operator board translations', () => {
     expect(literalKeys().length).toBeGreaterThan(40);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key and enum value in it, en, de and fr with a non-empty text',
     () => {
       for (const language of SEEDED_LANGUAGES) {

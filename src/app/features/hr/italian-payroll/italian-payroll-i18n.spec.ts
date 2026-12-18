@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CONSULTANT_FORMATS } from '@core';
-import { hasSeededDictionaries, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import { AMOUNT_FIELDS, CheckId, NetsParseError } from './accounting-reconciliation.util';
 import { CLOSING_STEPS } from './closing-workflow.util';
 
@@ -45,7 +45,7 @@ const F24_SECTIONS = ['erario', 'regioni', 'enti_locali'];
 const placeholders = (value: string): string[] =>
   [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe.skipIf(!hasSeededDictionaries)('Italian payroll closing translations', () => {
+describe('Italian payroll closing translations', () => {
   const dynamic = [
     ...CLOSING_STEPS.map((id) => `itPayroll.step.${id}`),
     ...STATUSES.map((status) => `itPayroll.status.${status}`),

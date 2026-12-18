@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -67,7 +66,7 @@ describe('Leave management translations', () => {
     expect(offenders).toEqual([]);
   });
 
-  it.skipIf(!hasSeededDictionaries)('has every key in it, en, de and fr with a non-empty text', () => {
+  it('has every key in it, en, de and fr with a non-empty text', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = keys().filter((key) => (dictionary[key] ?? '').trim() === '');
@@ -76,7 +75,7 @@ describe('Leave management translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('uses the same placeholders in every language', () => {
+  it('uses the same placeholders in every language', () => {
     for (const key of keys()) {
       const variants = new Set(SEEDED_LANGUAGES.map((language) => placeholders(seededDictionaries[language]?.[key] ?? '')));
 
@@ -84,7 +83,7 @@ describe('Leave management translations', () => {
     }
   });
 
-  it.skipIf(!hasSeededDictionaries)('translates the HCM hub texts that used to be hardcoded', () => {
+  it('translates the HCM hub texts that used to be hardcoded', () => {
     const hubKeys = literalKeys([readFileSync(HR_TEMPLATE, 'utf8')], /hcmQuality\.[A-Za-z0-9_.]+/g);
 
     expect(hubKeys.length).toBeGreaterThanOrEqual(8);

@@ -11,7 +11,6 @@ import {
   MDM_VAT_STATUSES,
 } from '@core';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../testing/seeded-dictionaries';
@@ -75,7 +74,7 @@ describe('master data translations', () => {
     expect(requiredKeys()).toContain('MDM.UI.field.company_name');
   });
 
-  it.skipIf(!hasSeededDictionaries)('seeds every key in the four languages', () => {
+  it('seeds every key in the four languages', () => {
     for (const language of SEEDED_LANGUAGES) {
       const dictionary = seededDictionaries[language] ?? {};
       const missing = requiredKeys().filter((key) => !(key in dictionary));

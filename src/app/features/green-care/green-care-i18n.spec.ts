@@ -16,7 +16,7 @@ import {
   GC_SERVICES,
   GC_WEATHER_ALERTS,
 } from '@core';
-import { hasSeededDictionaries, SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
+import { SEEDED_LANGUAGES, seededDictionaries } from '../../../testing/seeded-dictionaries';
 import { dosageUnitKey } from './green-care.util';
 
 /** Sources that carry keys of the feature: its own files and the menu. */
@@ -107,7 +107,7 @@ describe('green care translations', () => {
   });
 
   for (const language of SEEDED_LANGUAGES) {
-    it.skipIf(!hasSeededDictionaries)(`has every key in the seeded ${language} dictionary`, () => {
+    it(`has every key in the seeded ${language} dictionary`, () => {
       const dictionary = seededDictionaries[language] ?? {};
       const families = Object.keys(dictionary);
       // A literal that only starts a family (`greenCare.error` + code) is completed at runtime.

@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -37,7 +36,7 @@ describe('Mod 045 RFQ & Supplier Portal translations', () => {
     expect(keys.length).toBeGreaterThan(50);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every RFQ and navigation key in it, en, de and fr with non-empty text',
     () => {
       const keys = collectedFeatureKeys();
@@ -50,7 +49,7 @@ describe('Mod 045 RFQ & Supplier Portal translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)('preserves identical placeholders across all four languages', () => {
+  it('preserves identical placeholders across all four languages', () => {
     const placeholders = (text: string): string =>
       [...text.matchAll(/\{(\w+)\}/g)]
         .map((match) => match[1])

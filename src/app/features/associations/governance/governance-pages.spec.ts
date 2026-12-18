@@ -1,6 +1,6 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
 import { describe, expect, it } from 'vitest';
-import { hasSeededDictionaries, seededDictionaries } from '../../../../testing/seeded-dictionaries';
+import { seededDictionaries } from '../../../../testing/seeded-dictionaries';
 import {
   ASSOCIATIONS_CATALOGS_PAGE,
   ASSOCIATIONS_FUNDRAISING_CATALOGS_PAGE,
@@ -203,7 +203,7 @@ describe('associations governance page configs', () => {
         }
       });
 
-      it.skipIf(!hasSeededDictionaries)('has every label translated in it, en, de and fr', () => {
+      it('has every label translated in it, en, de and fr', () => {
         const missing: string[] = [];
         for (const key of keysOf(page)) {
           for (const [lang, dictionary] of Object.entries(dictionaries)) {

@@ -17,7 +17,6 @@ import {
 } from '@domain/procurement/invoice-matching.models';
 import { describe, expect, it } from 'vitest';
 import {
-  hasSeededDictionaries,
   SEEDED_LANGUAGES,
   seededDictionaries,
 } from '../../../../testing/seeded-dictionaries';
@@ -89,7 +88,7 @@ describe('Mod 048 invoice matching translations', () => {
     expect(keys.length).toBeGreaterThan(120);
   });
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'has every key in it, en, de and fr with non-empty text',
     () => {
       const keys = collectedKeys();
@@ -102,7 +101,7 @@ describe('Mod 048 invoice matching translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'preserves identical placeholders across all four languages',
     () => {
       const placeholders = (text: string): string =>
@@ -122,7 +121,7 @@ describe('Mod 048 invoice matching translations', () => {
     },
   );
 
-  it.skipIf(!hasSeededDictionaries)(
+  it(
     'keeps the backend notification texts and their placeholders',
     () => {
       for (const language of SEEDED_LANGUAGES) {
