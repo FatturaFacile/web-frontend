@@ -1,5 +1,6 @@
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { SalesBoardUpdatedEvent } from '../models/sales-pipeline.model';
+import { toSalesBoardUpdatedEvent, type SalesPipelineChangedPayload } from './realtime-events';
 import { RealtimeConnectionService } from './realtime-connection.service';
 
 /**
@@ -25,8 +26,8 @@ export class SalesPipelineRealtimeService {
     if (this.unsubscribe !== null) {
       return;
     }
-    this.unsubscribe = this.hub.on<SalesBoardUpdatedEvent>('SalesPipelineChanged', (event) =>
-      this.changes.set(event),
+    this.unsubscribe = this.hub.on<SalesPipelineChangedPayload>('SalesPipelineChanged', (payload) =>
+      this.changes.set(toSalesBoardUpdatedEvent(payload)),
     );
     await this.hub.acquire();
   }

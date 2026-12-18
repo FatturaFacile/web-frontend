@@ -1,5 +1,6 @@
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import type { NotificationsChangedEvent } from '../models/platform.model';
+import { toNotificationsChangedEvent, type NotificationsChangedPayload } from './realtime-events';
 import { RealtimeConnectionService } from './realtime-connection.service';
 
 /**
@@ -25,8 +26,8 @@ export class NotificationRealtimeService {
     if (this.unsubscribe !== null) {
       return;
     }
-    this.unsubscribe = this.hub.on<NotificationsChangedEvent>('NotificationsChanged', (event) =>
-      this.changes.set(event),
+    this.unsubscribe = this.hub.on<NotificationsChangedPayload>('NotificationsChanged', (payload) =>
+      this.changes.set(toNotificationsChangedEvent(payload)),
     );
     await this.hub.acquire();
   }

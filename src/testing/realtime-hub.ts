@@ -1,4 +1,6 @@
+import { signal, type WritableSignal } from '@angular/core';
 import { vi } from 'vitest';
+import { AuthStore } from '../app/core/auth/auth.store';
 import {
   REALTIME_HUB_FACTORY,
   type RealtimeHub,
@@ -27,6 +29,12 @@ export function createFakeRealtimeHub(): FakeRealtimeHub {
 }
 
 /** Providers that make the shared realtime connection use the given hub double. */
-export function provideFakeRealtimeHub(hub: RealtimeHub) {
-  return [{ provide: REALTIME_HUB_FACTORY, useValue: vi.fn(async () => hub) }];
+export function provideFakeRealtimeHub(
+  hub: RealtimeHub,
+  activeTenantId: WritableSignal<string> = signal('tenant-1'),
+) {
+  return [
+    { provide: REALTIME_HUB_FACTORY, useValue: vi.fn(async () => hub) },
+    { provide: AuthStore, useValue: { activeTenantId } },
+  ];
 }

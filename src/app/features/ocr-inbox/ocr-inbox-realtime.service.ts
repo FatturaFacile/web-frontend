@@ -1,6 +1,24 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { RealtimeConnectionService } from '../../core/realtime/realtime-connection.service';
-import { ReadyEvent } from './ocr-inbox.models';
+import { DocumentCategory, ExtractionStatus, ReadyEvent } from './ocr-inbox.models';
+
+/** `OcrInboxChanged` hub payload (camelCase, group `tenant:{tenantId}`). */
+export interface OcrInboxChangedPayload {
+  readonly jobId: string;
+  readonly status: ExtractionStatus;
+  readonly documentCategory: DocumentCategory;
+  readonly confidence: number;
+}
+
+/** Maps the hub payload to the internal model the page uses. */
+export function toReadyEvent(payload: OcrInboxChangedPayload): ReadyEvent {
+  return {
+    job_id: payload.jobId,
+    status: payload.status,
+    document_category: payload.documentCategory,
+    confidence: payload.confidence,
+  };
+}
 
 /**
  * Real-time notice that a document of the tenant is ready for review (or failed), received as the `OcrInboxChanged`
@@ -24,7 +42,9 @@ export class OcrInboxRealtimeService {
     if (this.unsubscribe !== null) {
       return;
     }
-    this.unsubscribe = this.hub.on<ReadyEvent>('OcrInboxChanged', (event) => this.event.set(event));
+    this.unsubscribe = this.hub.on<OcrInboxChangedPayload>('OcrInboxChanged', (payload) =>
+      this.event.set(toReadyEvent(payload)),
+    );
     await this.hub.acquire();
   }
 

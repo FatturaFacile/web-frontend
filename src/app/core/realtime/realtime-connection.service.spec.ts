@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '@env';
+import { AuthStore } from '../auth/auth.store';
 import { TEST_API_BASE_URL } from '../../../testing/api';
 import {
   defaultRealtimeHubFactory,
@@ -91,13 +93,18 @@ describe('RealtimeConnectionService', () => {
   let hub: FakeHub;
   let factory: ReturnType<typeof vi.fn<(options: RealtimeHubOptions) => Promise<RealtimeHub>>>;
   let service: RealtimeConnectionService;
+  let tenant: ReturnType<typeof signal<string>>;
 
   beforeEach(() => {
     environment.apiBaseUrl = TEST_API_BASE_URL;
     hub = createFakeHub();
     factory = vi.fn(async () => hub);
+    tenant = signal('tenant-1');
     TestBed.configureTestingModule({
-      providers: [{ provide: REALTIME_HUB_FACTORY, useValue: factory }],
+      providers: [
+        { provide: REALTIME_HUB_FACTORY, useValue: factory },
+        { provide: AuthStore, useValue: { activeTenantId: tenant } },
+      ],
     });
     service = TestBed.inject(RealtimeConnectionService);
   });
@@ -105,13 +112,12 @@ describe('RealtimeConnectionService', () => {
   afterEach(() => {
     environment.apiBaseUrl = originalApiBaseUrl;
     document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
-    window.localStorage.removeItem('ff_active_tenant_id');
   });
 
   it('builds the hub URL from the API base URL', () => {
-    expect(realtimeHubUrl()).toBe(`${TEST_API_BASE_URL}/realtime`);
+    expect(realtimeHubUrl('tenant-1')).toBe(`${TEST_API_BASE_URL}/realtime?tenant_id=tenant-1`);
     environment.apiBaseUrl = '/api/v1/';
-    expect(realtimeHubUrl()).toBe('/api/v1/realtime');
+    expect(realtimeHubUrl('a b/c')).toBe('/api/v1/realtime?tenant_id=a%20b%2Fc');
   });
 
   it('computes a capped exponential retry delay', () => {
@@ -120,24 +126,122 @@ describe('RealtimeConnectionService', () => {
     ]);
   });
 
-  it('opens the hub with the CSRF token and tenant headers and reports connected', async () => {
+  it('opens the hub with the tenant in the URL and the CSRF token header and reports connected', async () => {
     document.cookie = 'XSRF-TOKEN=csrf-value; path=/';
-    window.localStorage.setItem('ff_active_tenant_id', 'tenant-1');
 
     await service.acquire();
 
     expect(factory).toHaveBeenCalledWith({
-      url: `${TEST_API_BASE_URL}/realtime`,
-      headers: { 'X-XSRF-TOKEN': 'csrf-value', 'X-Tenant-Id': 'tenant-1' },
+      url: `${TEST_API_BASE_URL}/realtime?tenant_id=tenant-1`,
+      headers: { 'X-XSRF-TOKEN': 'csrf-value' },
     });
     expect(hub.start).toHaveBeenCalledOnce();
     expect(service.state()).toBe('connected');
     expect(service.connected()).toBe(true);
   });
 
-  it('sends no headers when there is neither a CSRF cookie nor a tenant', async () => {
+  it('sends no headers when there is no CSRF cookie', async () => {
     await service.acquire();
-    expect(factory).toHaveBeenCalledWith({ url: `${TEST_API_BASE_URL}/realtime`, headers: {} });
+    expect(factory).toHaveBeenCalledWith({
+      url: `${TEST_API_BASE_URL}/realtime?tenant_id=tenant-1`,
+      headers: {},
+    });
+  });
+
+  it('does not open a connection without an active tenant', async () => {
+    tenant.set('');
+    await service.acquire();
+
+    expect(factory).not.toHaveBeenCalled();
+    expect(service.state()).toBe('disconnected');
+  });
+
+  describe('tenant switch', () => {
+    it('rebuilds an established connection for the new tenant', async () => {
+      const second = createFakeHub();
+      factory.mockResolvedValueOnce(hub).mockResolvedValueOnce(second);
+      const handler = vi.fn();
+      service.on<string>('SalesPipelineChanged', handler);
+      TestBed.tick();
+      await service.acquire();
+
+      tenant.set('tenant-2');
+      TestBed.tick();
+      await vi.waitFor(() => expect(second.start).toHaveBeenCalled());
+
+      expect(hub.stop).toHaveBeenCalledOnce();
+      expect(factory).toHaveBeenLastCalledWith({
+        url: `${TEST_API_BASE_URL}/realtime?tenant_id=tenant-2`,
+        headers: {},
+      });
+      second.emit('SalesPipelineChanged', 'x');
+      expect(handler).toHaveBeenCalledWith('x');
+      expect(service.connected()).toBe(true);
+    });
+
+    it('ignores a tenant change while nobody listens', async () => {
+      TestBed.tick();
+      tenant.set('tenant-2');
+      TestBed.tick();
+
+      expect(factory).not.toHaveBeenCalled();
+    });
+
+    it('retries for the new tenant after a failed attempt', async () => {
+      hub.start.mockRejectedValueOnce(new Error('offline'));
+      TestBed.tick();
+      await service.acquire();
+      expect(service.connected()).toBe(false);
+
+      const second = createFakeHub();
+      factory.mockResolvedValueOnce(second);
+      tenant.set('tenant-2');
+      TestBed.tick();
+
+      await vi.waitFor(() => expect(service.connected()).toBe(true));
+      expect(second.start).toHaveBeenCalled();
+    });
+
+    it('discards a hub that was built for the previous tenant', async () => {
+      const second = createFakeHub();
+      let release: (value: RealtimeHub) => void = () => undefined;
+      factory.mockImplementationOnce(
+        () => new Promise<RealtimeHub>((resolve) => (release = resolve)),
+      );
+      factory.mockResolvedValueOnce(second);
+      TestBed.tick();
+
+      const opening = service.acquire();
+      tenant.set('tenant-2');
+      TestBed.tick();
+      release(hub);
+      await opening;
+
+      expect(hub.start).not.toHaveBeenCalled();
+      expect(second.start).toHaveBeenCalled();
+      expect(service.connected()).toBe(true);
+    });
+
+    it('rebuilds a hub that was switched to another tenant while it was starting', async () => {
+      const second = createFakeHub();
+      factory.mockResolvedValueOnce(hub).mockResolvedValueOnce(second);
+      let finishStart: () => void = () => undefined;
+      hub.start.mockImplementationOnce(
+        () => new Promise<void>((resolve) => (finishStart = resolve)),
+      );
+      TestBed.tick();
+
+      const opening = service.acquire();
+      await vi.waitFor(() => expect(hub.start).toHaveBeenCalled());
+      tenant.set('tenant-2');
+      TestBed.tick();
+      finishStart();
+      await opening;
+
+      expect(hub.stop).toHaveBeenCalled();
+      expect(second.start).toHaveBeenCalled();
+      expect(service.connected()).toBe(true);
+    });
   });
 
   it('shares one connection between leases and closes it with the last release', async () => {
