@@ -472,18 +472,22 @@ async function navigateInSpa(page: Page, targetRoute: string): Promise<void> {
 }
 
 async function auditCurrentPage(page: Page, route: string, viewportName: string): Promise<RouteAuditResult> {
-  const metrics = await page.evaluate(() => {
-    const html = document.documentElement;
-    const content = document.querySelector('.ant-layout-content, app-root') as HTMLElement | null;
-    const text = (content?.innerText || document.body.innerText || '').trim();
-    return {
-      finalUrl: window.location.pathname,
-      domHeight: content ? Math.max(content.scrollHeight, content.offsetHeight, html.scrollHeight) : html.scrollHeight,
-      scrollWidth: html.scrollWidth,
-      clientWidth: html.clientWidth,
-      textSample: text.slice(0, 6000),
-    };
-  });
+  const metrics = await withRouteTimeout(
+    route,
+    'auditCurrentPage',
+    page.evaluate(() => {
+      const html = document.documentElement;
+      const content = document.querySelector('.ant-layout-content, app-root') as HTMLElement | null;
+      const text = (content?.innerText || document.body.innerText || '').trim();
+      return {
+        finalUrl: window.location.pathname,
+        domHeight: content ? Math.max(content.scrollHeight, content.offsetHeight, html.scrollHeight) : html.scrollHeight,
+        scrollWidth: html.scrollWidth,
+        clientWidth: html.clientWidth,
+        textSample: text.slice(0, 6000),
+      };
+    }),
+  );
 
   const forbiddenTextMatches: string[] = [];
   for (const pattern of FORBIDDEN_TEXT_PATTERNS) {
@@ -517,6 +521,7 @@ async function auditCurrentPage(page: Page, route: string, viewportName: string)
 }
 
 test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler', () => {
+  test.use({ trace: 'off' });
   test.setTimeout(300_000);
 
   test('verifies all 17 placeholder routes are excluded from TESTED_MENU_ROUTES and blocked by menuEnabledGuard', async ({ page }) => {

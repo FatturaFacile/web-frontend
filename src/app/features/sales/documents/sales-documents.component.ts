@@ -45,7 +45,7 @@ import { DOCUMENT_KINDS, SalesDocumentsStore } from './sales-documents.store';
           [nzTotal]="store.meta()?.total ?? 0"
           [nzPageSize]="store.meta()?.per_page ?? 25"
           [nzPageIndex]="store.meta()?.current_page ?? 1"
-          (nzPageIndexChange)="store.goToPage($event)"
+          (nzPageIndexChange)="onPageChange($event)"
           nzSize="middle"
         >
           <thead>
@@ -97,6 +97,13 @@ export class SalesDocumentsComponent implements OnInit {
 
   ngOnInit(): void {
     void this.store.show('proforma');
+  }
+
+  protected onPageChange(page: number): void {
+    if (page === (this.store.meta()?.current_page ?? 1)) {
+      return;
+    }
+    void this.store.goToPage(page);
   }
 
   protected select(index: number): void {

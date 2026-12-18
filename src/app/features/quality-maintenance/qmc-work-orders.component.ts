@@ -234,7 +234,7 @@ type Mode = 'create' | 'edit';
           [nzTotal]="store.meta()?.total ?? 0"
           [nzPageIndex]="store.meta()?.current_page ?? 1"
           [nzPageSize]="pageSize"
-          (nzPageIndexChange)="store.applyFilters({ page: $event })"
+          (nzPageIndexChange)="onPageChange($event)"
         >
           <thead>
             <tr>
@@ -876,6 +876,13 @@ export class QmcWorkOrdersComponent implements OnInit {
     if (intent) {
       this.openCreate(intent === 'breakdown' ? 'breakdown' : 'corrective');
     }
+  }
+
+  onPageChange(page: number): void {
+    if (page === (this.store.meta()?.current_page ?? this.store.filters().page ?? 1)) {
+      return;
+    }
+    void this.store.applyFilters({ page });
   }
 
   statusColor(status: string): string {

@@ -308,9 +308,19 @@ export class DataExplorerComponent implements OnInit {
     }
     const sort = nextSortState(params.sort);
     const changedSize = params.pageSize !== this.pageSize();
+    const nextPage = changedSize ? 1 : params.pageIndex;
+    const currentSort = this.sort();
+    if (
+      !changedSize &&
+      nextPage === this.pageIndex() &&
+      sort.key === currentSort.key &&
+      sort.direction === currentSort.direction
+    ) {
+      return;
+    }
     this.sort.set(sort);
     this.pageSize.set(params.pageSize);
-    this.pageIndex.set(changedSize ? 1 : params.pageIndex);
+    this.pageIndex.set(nextPage);
     if (this.resource() !== '') {
       this.request$.next();
     }
