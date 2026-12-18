@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { ApiResponse } from '../models';
 
 export type ExportDataset = 'invoices' | 'purchases' | 'payments' | 'contacts';

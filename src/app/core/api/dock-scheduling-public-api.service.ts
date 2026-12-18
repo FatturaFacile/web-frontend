@@ -4,7 +4,7 @@ import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { handleErrorsLocally } from '../http/error-handling.context';
 import { HANDLED_ERROR_STATUSES } from '../interceptors/error.interceptor';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   DockAccessPass,
   DockEnvelope,

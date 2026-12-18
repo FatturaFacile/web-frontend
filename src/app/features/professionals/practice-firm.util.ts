@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ContactResource, CrmApiService, LegalCase, PracticeClientRef, ProfessionalsApiService } from '@core';
 import { catchError, map, Observable, of } from 'rxjs';
 
-/** First validation message of a Laravel 422 (or its detail) so the user sees the real reason. */
+/** First validation message of a 422 (or its detail) so the user sees the real reason. */
 export function apiErrorText(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

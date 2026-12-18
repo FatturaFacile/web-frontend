@@ -72,7 +72,7 @@ export function httpStatus(err: unknown): number | null {
   return err instanceof HttpErrorResponse ? err.status : null;
 }
 
-/** Laravel `message` of an error body, when it is JSON. */
+/** `message` of an error body, when it is JSON. */
 export function serverMessage(err: unknown): string | null {
   if (!(err instanceof HttpErrorResponse)) {
     return null;
@@ -85,7 +85,7 @@ export function serverMessage(err: unknown): string | null {
   return null;
 }
 
-/** Flattened Laravel 422 messages (`errors.*[]`), falling back to `message`. */
+/** Flattened 422 messages (`errors.*[]`), falling back to `message`. */
 export function validationMessages(err: unknown): string[] {
   if (!(err instanceof HttpErrorResponse)) {
     return [];

@@ -115,7 +115,7 @@ export interface WsPageMeta {
   total: number;
 }
 
-/** A Laravel resource collection: `{data, links, meta}`. */
+/** A resource collection: `{data, links, meta}`. */
 export interface WsPage<T> {
   data: T[];
   links?: Record<string, string | null>;

@@ -74,9 +74,6 @@ describe('PlatformApiService', () => {
     const put = httpTesting.expectOne({ method: 'PUT', url: `${base}/notifications/settings` });
     expect(put.request.body).toEqual({ quiet_hours_enabled: true, quiet_start: '22:00' });
     put.flush({ data: {} });
-
-    service.getNotificationRealtime().subscribe();
-    httpTesting.expectOne({ method: 'GET', url: `${base}/notifications/realtime` }).flush({ data: { enabled: false } });
   });
 
   it('calls the delivery, device, Telegram and alert rule endpoints', () => {

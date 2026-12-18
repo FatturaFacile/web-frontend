@@ -1,5 +1,5 @@
 import { computed, inject } from '@angular/core';
-import { LaravelPaginationMeta } from '@core/models';
+import { PaginationMeta } from '@core/models';
 import { InvoiceMatchingApiService } from '@data-access/procurement/invoice-matching-api.service';
 import {
   BatchRunPayload,
@@ -23,7 +23,7 @@ export interface InvoiceMatchingState {
   summary: InvoiceMatchSummary | null;
   filters: InvoiceMatchFilters;
   runs: InvoiceMatchRun[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   detail: InvoiceMatchRun | null;
   grIr: InvoiceMatchGrIr | null;
   history: InvoiceMatchRun[];

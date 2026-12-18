@@ -2,15 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
-import { ApiResponse, LaravelPaginationMeta } from '../models';
+import { toHttpParams } from '../http/http-params.utils';
+import { ApiResponse, PaginationMeta } from '../models';
 
 type Filters = Record<string, string | number | boolean | null | undefined | string[]>;
-/** Request body: field names mirror the Laravel FormRequest of the route. */
+/** Request body: field names mirror the request validator of the route. */
 type Payload = Record<string, unknown>;
 /** Generic resource returned by the API. */
 type Row = Record<string, unknown>;
-type ListResponse<T> = ApiResponse<T[]> & { meta?: LaravelPaginationMeta };
+type ListResponse<T> = ApiResponse<T[]> & { meta?: PaginationMeta };
 
 /** Additional endpoints of the facility API not covered by the dedicated typed services. */
 @Service()

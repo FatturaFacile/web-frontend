@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { handleErrorsLocally } from '@core/http/error-handling.context';
-import { toHttpParams } from '@core/http/laravel-http.utils';
+import { toHttpParams } from '@core/http/http-params.utils';
 import { Page } from '@domain/supplier-portal/common.models';
 import {
   RatingDashboardQuery,

@@ -37,7 +37,7 @@ import {
   ChildcareStaffShiftRequest,
   PaginatedResponse,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 @Service()
 export class ChildcareApiService {

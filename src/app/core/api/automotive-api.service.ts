@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
   AutomotiveVehicle,
@@ -25,7 +25,7 @@ export class AutomotiveApiService {
     return this.http.get<ApiResponse<AutomotiveVehiclePage>>(`${this.base}/vehicles`);
   }
 
-  /** Grid list of the vehicle registry (the API wraps the Laravel paginator in `data`; `grid_values` answers a plain list). */
+  /** Grid list of the vehicle registry (the API wraps the paginator in `data`; `grid_values` answers a plain list). */
   listVehicles(params: QueryFilterParams = {}): Observable<PaginatedResponse<AutomotiveVehicle>> {
     return this.http
       .get<ApiResponse<AutomotiveVehiclePage | AutomotiveVehicle[]>>(`${this.base}/vehicles`, { params: toHttpParams(params) })
@@ -66,7 +66,7 @@ export class AutomotiveApiService {
     return this.http.delete<ApiResponse<void>>(`${this.base}/vehicles/${id}`);
   }
 
-  /** Grid list of the stored tire sets (the API wraps the Laravel paginator in `data`; `grid_values` answers a plain list). */
+  /** Grid list of the stored tire sets (the API wraps the paginator in `data`; `grid_values` answers a plain list). */
   listSeasonalSwitchPlan(params: QueryFilterParams = {}): Observable<PaginatedResponse<TireHotelRecord>> {
     return this.http
       .get<ApiResponse<TireHotelRecordPage | TireHotelRecord[]>>(`${this.base}/tire-hotel/seasonal-switch-plan`, {

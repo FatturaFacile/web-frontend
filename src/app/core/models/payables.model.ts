@@ -1,4 +1,4 @@
-import { LaravelPaginationMeta } from './api.models';
+import { PaginationMeta } from './api.models';
 
 /**
  * Accounts payable and supplier ledger (Mod 015, issue #333): `/api/v1/accounting/payables`.
@@ -45,11 +45,11 @@ export interface ApEnvelope<T> {
   data: T;
 }
 
-/** Laravel resource pagination. */
+/** Resource pagination. */
 export interface ApPage<T> {
   data: T[];
   links?: Record<string, string | null>;
-  meta: LaravelPaginationMeta;
+  meta: PaginationMeta;
 }
 
 /** Cash-discount (Skonto / Escompte) terms and the opportunity computed by the API as of today. */

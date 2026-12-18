@@ -2,14 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { InvoiceDocumentKind, InvoiceDocumentRow, InvoicingExtraApiService, LaravelPaginationMeta } from '@core';
+import { InvoiceDocumentKind, InvoiceDocumentRow, InvoicingExtraApiService, PaginationMeta } from '@core';
 
 export const DOCUMENT_KINDS: readonly InvoiceDocumentKind[] = ['proforma', 'credit_note', 'self_invoice'];
 
 export interface SalesDocumentsState {
   kind: InvoiceDocumentKind;
   rows: InvoiceDocumentRow[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   loading: boolean;
   /** A translation key or the message sent by the API. */
   error: string | null;

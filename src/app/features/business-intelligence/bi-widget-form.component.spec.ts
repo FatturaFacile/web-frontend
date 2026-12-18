@@ -414,7 +414,7 @@ describe('BiWidgetFormComponent', () => {
     expect(emitted).toEqual([updated]);
   });
 
-  it('handles Laravel 422 validation errors, HTTP summary errors, and generic errors on save', () => {
+  it('handles 422 validation errors, HTTP summary errors, and generic errors on save', () => {
     const emitted: BiWidget[] = [];
     component.saved.subscribe((w) => emitted.push(w));
 

@@ -16,7 +16,7 @@ describe('normalizeListResponse', () => {
     expect(result.total).toBe(7);
   });
 
-  it('reads a Laravel paginator wrapped in the envelope', () => {
+  it('reads the paginator wrapped in the envelope', () => {
     const result = normalizeListResponse({ success: true, data: { data: [{ id: '1' }, { id: '2' }], total: 2 } });
     expect(result.rows).toHaveLength(2);
     expect(result.total).toBe(2);

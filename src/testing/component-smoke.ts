@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
 
-/** An empty, successful Laravel envelope that satisfies list, detail and report consumers alike. */
+/** An empty, successful API envelope that satisfies list, detail and report consumers alike. */
 const EMPTY_ENVELOPE = {
   success: true,
   message: '',

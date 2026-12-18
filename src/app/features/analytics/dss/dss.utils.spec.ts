@@ -51,7 +51,7 @@ describe('filter transport', () => {
     expect(params.has('legal_entity_ids[]')).toBe(false);
   });
 
-  it('sends arrays in the Laravel form and the custom range only for a custom period', () => {
+  it('sends arrays in the `name[]` form and the custom range only for a custom period', () => {
     const custom = filterToParams(
       filter({
         periodPreset: 'CUSTOM',

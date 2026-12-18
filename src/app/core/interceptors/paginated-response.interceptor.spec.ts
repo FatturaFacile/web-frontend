@@ -18,7 +18,7 @@ describe('paginatedResponseInterceptor', () => {
 
   afterEach(() => httpTesting.verify());
 
-  it('moves the items of a Laravel paginator to data and its counters to meta', () => {
+  it('moves the items of the paginator to data and its counters to meta', () => {
     let body: unknown;
     http.get('/api/v1/crm/contacts').subscribe((b) => (body = b));
 

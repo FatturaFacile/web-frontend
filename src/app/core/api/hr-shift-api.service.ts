@@ -20,7 +20,7 @@ import {
   ShiftTypeRecord,
   StaffingNeedPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Shift planning: shift types, rotation sequences, staffing needs, the board and published shifts. */
 @Service()

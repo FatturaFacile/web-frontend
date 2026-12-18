@@ -19,9 +19,9 @@ const tid = (page: Page, id: string) => page.locator(`[data-test="${id}"]`);
 
 const json = (data: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify({ success: true, message: 'ok', data }) });
 
-/** The app waits for its translations before it starts: serve multi-locale dictionaries and stub Sanctum. */
+/** The app waits for its translations before it starts: serve multi-locale dictionaries and stub the CSRF cookie request. */
 async function mockTranslations(page: Page): Promise<void> {
-  await page.route('**/sanctum/**', (route) => route.fulfill({ status: 204, body: '' }));
+  await page.route('**/auth/csrf-cookie', (route) => route.fulfill({ status: 204, body: '' }));
   await mockI18nRoutes(page);
 }
 

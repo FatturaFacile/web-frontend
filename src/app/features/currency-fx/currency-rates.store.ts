@@ -6,7 +6,7 @@ import {
   CurrencyExportFormat,
   CurrencyRate,
   CurrencyRateFilters,
-  LaravelPaginationMeta,
+  PaginationMeta,
 } from '@core';
 import { currencyProblemText, downloadBlob } from '@shared';
 import { trendPoints } from './currency-fx.util';
@@ -14,7 +14,7 @@ import { trendPoints } from './currency-fx.util';
 export interface CurrencyRatesState {
   filters: CurrencyRateFilters;
   rates: CurrencyRate[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   /** Rates of the filtered pair (both currencies chosen) for the trend line. */
   trendRates: CurrencyRate[];
   loading: boolean;

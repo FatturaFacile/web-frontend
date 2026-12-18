@@ -1,86 +1,47 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
+import { createFakeRealtimeHub, provideFakeRealtimeHub } from '../../../../testing/realtime-hub';
 import { I18nService } from '../i18n.service';
 import type { TranslationsUpdatedEvent } from './customizer.models';
-import {
-  TRANSLATION_ECHO_FACTORY,
-  TranslationEchoLike,
-  TranslationLiveSyncService,
-} from './translation-live-sync.service';
+import { TranslationLiveSyncService } from './translation-live-sync.service';
 
 describe('TranslationLiveSyncService', () => {
   const setup = () => {
-    let listener: ((event: TranslationsUpdatedEvent) => void) | null = null;
-    const echo: TranslationEchoLike = {
-      private: vi.fn(() => ({
-        listen: (_event: string, callback: (event: TranslationsUpdatedEvent) => void) => {
-          listener = callback;
-        },
-      })),
-      leave: vi.fn(),
-      disconnect: vi.fn(),
-    };
+    const hub = createFakeRealtimeHub();
     const i18n = { applyRemoteUpdate: vi.fn().mockResolvedValue(undefined) };
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: I18nService, useValue: i18n },
-        { provide: TRANSLATION_ECHO_FACTORY, useValue: vi.fn().mockResolvedValue(echo) },
-      ],
+      providers: [{ provide: I18nService, useValue: i18n }, ...provideFakeRealtimeHub(hub)],
     });
-    return {
-      echo,
-      i18n,
-      http: TestBed.inject(HttpTestingController),
-      service: TestBed.inject(TranslationLiveSyncService),
-      emit: (event: TranslationsUpdatedEvent) => listener?.(event),
-    };
+    return { hub, i18n, service: TestBed.inject(TranslationLiveSyncService) };
   };
 
-  it('stays disconnected when broadcasting is not configured', async () => {
-    const { service, http } = setup();
-    const started = service.start();
-    http
-      .expectOne((req) => req.url.endsWith('/i18n/realtime'))
-      .flush({ data: { enabled: false, key: null, host: null } });
-    await started;
+  it('stays disconnected when the hub cannot be opened', async () => {
+    const { hub, service } = setup();
+    hub.start.mockRejectedValueOnce(new Error('offline'));
+
+    await service.start();
+
     expect(service.connected()).toBe(false);
   });
 
-  it('joins the tenant channel and patches the dictionaries on every event', async () => {
-    const { service, http, echo, i18n, emit } = setup();
-    const started = service.start();
-    http
-      .expectOne((req) => req.url.endsWith('/i18n/realtime'))
-      .flush({
-        data: {
-          enabled: true,
-          key: 'k',
-          host: 'ws.test',
-          port: 443,
-          scheme: 'https',
-          channel: 'tenant.t1.translations',
-          event: 'translations.updated',
-          auth_endpoint: '/broadcasting/auth',
-        },
-      });
-    await started;
+  it('patches the dictionaries on every TranslationsUpdated event and releases the hub on stop', async () => {
+    const { hub, i18n, service } = setup();
+    await service.start();
+    await service.start();
     expect(service.connected()).toBe(true);
-    expect(echo.private).toHaveBeenCalledWith('tenant.t1.translations');
 
     const event: TranslationsUpdatedEvent = {
       localeCodes: ['it-CH'],
       updatedKeys: ['INVOICES.SAVE'],
     };
-    emit(event);
+    hub.emit('TranslationsUpdated', event);
     expect(i18n.applyRemoteUpdate).toHaveBeenCalledWith(event);
     expect(service.lastEvent()).toBe(event);
 
     service.stop();
-    expect(echo.leave).toHaveBeenCalledWith('tenant.t1.translations');
+    service.stop();
+    expect(hub.start).toHaveBeenCalledOnce();
+    expect(hub.stop).toHaveBeenCalledOnce();
     expect(service.connected()).toBe(false);
   });
 });

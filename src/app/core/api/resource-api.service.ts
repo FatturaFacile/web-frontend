@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import { ResourceHttpMethod, ResourceListResult, ResourceRow } from '../models/resource.model';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -15,7 +15,7 @@ function toRows(value: unknown): ResourceRow[] {
 
 /**
  * Normalises the list shapes of the API: a bare array, `{data: []}`, a resource collection
- * `{data: [], meta: {total}}`, a Laravel paginator `{data: {data: [], total}}` and `{data: {data: []}, meta}`.
+ * `{data: [], meta: {total}}`, the paginator `{data: {data: [], total}}` and `{data: {data: []}, meta}`.
  */
 export function normalizeListResponse(raw: unknown): ResourceListResult {
   if (Array.isArray(raw)) {

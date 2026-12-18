@@ -22,7 +22,7 @@ import {
   TrainingCourseResource,
   TrainingRecordResource,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Performance reviews, training, certifications and recruiting. */
 @Service()

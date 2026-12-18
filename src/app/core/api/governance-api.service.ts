@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   GovAction,
   GovActionRequest,
@@ -33,13 +33,13 @@ import {
   GovSodScanResult,
   GovSodViolation,
   GovTransitionRequest,
-  LaravelPaginationMeta,
+  PaginationMeta,
 } from '../models';
 
 /** A resource collection of the governance API: `{ data: T[] }`, with `meta` when paginated. */
 export interface GovList<T> {
   data: T[];
-  meta?: LaravelPaginationMeta;
+  meta?: PaginationMeta;
 }
 
 /** A single governance resource: `{ data: T }`. */

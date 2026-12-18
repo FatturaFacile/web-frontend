@@ -179,7 +179,7 @@ export class BusinessIntelligenceApiService {
     return this.http.delete<void>(`${this.base}/snapshots/${id}`);
   }
 
-  /** Query string of the filters of a viewer (Laravel nested keys: `period[from]`, `filters[0][field]`, `drill[0][dimension]`). */
+  /** Query string of the filters of a viewer (nested keys: `period[from]`, `filters[0][field]`, `drill[0][dimension]`). */
   private viewParams(view?: BiWidgetDataFilters): HttpParams {
     let params = new HttpParams();
     if (view?.period) {

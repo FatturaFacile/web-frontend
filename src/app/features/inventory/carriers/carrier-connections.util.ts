@@ -164,7 +164,7 @@ export function buildRateRequest(form: CarrierRateForm): CarrierRateRequest {
   };
 }
 
-/** The message of a failed call: the one the API sent (Laravel `message`), or null. */
+/** The message of a failed call: the one the API sent (`message`), or null. */
 export function errorMessageOf(error: unknown): string | null {
   const body = (error as { error?: { message?: unknown } } | null)?.error;
 

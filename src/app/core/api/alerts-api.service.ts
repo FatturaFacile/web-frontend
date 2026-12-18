@@ -10,7 +10,7 @@ import {
   QueryFilterParams,
   UpdateAlertPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 export interface AlertFilterParams extends QueryFilterParams {
   alertable_type?: string;

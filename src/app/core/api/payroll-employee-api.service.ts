@@ -15,7 +15,7 @@ import {
   PayrollInputRecord,
   PayrollRecordFilterParams,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Payroll data of an employee: profile, variable inputs, absences and children. */
 @Service()

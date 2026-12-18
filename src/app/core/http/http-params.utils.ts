@@ -41,7 +41,7 @@ export function isValidationError(err: unknown): err is HttpErrorResponse & {
 }
 
 /**
- * Binds an RFC 9457 / Laravel 422 ValidationProblemDetails response to the matching form controls via
+ * Binds an RFC 9457 / 422 ValidationProblemDetails response to the matching form controls via
  * `setErrors({ serverError: message })`. Dotted keys (`address.city`,
  * `items.0.quantity`) resolve through `FormGroup.get`.
  * Returns the messages of fields that could not be mapped to a control.

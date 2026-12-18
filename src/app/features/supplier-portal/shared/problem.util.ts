@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { hasTranslation, SpParams, SpTranslator, translateWith } from './sp-i18n';
 
-/** What a failed call of the supplier portal API says: the RFC 7807 problem or the Laravel validation body. */
+/** What a failed call of the supplier portal API says: the RFC 7807 problem or the validation body. */
 export interface SpProblem {
   status: number;
   /** Stable machine-readable code (`ASN_NOT_RECEIVABLE`, `weights_must_sum_to_100`...), when the API sends one. */

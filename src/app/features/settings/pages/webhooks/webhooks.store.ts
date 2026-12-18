@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { LaravelPaginationMeta, WebhookDeliveryParams, WebhookEndpointRequest, WebhooksApiService } from '@core';
+import { PaginationMeta, WebhookDeliveryParams, WebhookEndpointRequest, WebhooksApiService } from '@core';
 import {
   asDelivery,
   asDeliveryDetail,
@@ -19,7 +19,7 @@ export interface WebhooksState {
   endpoints: WebhookEndpoint[];
   catalog: WebhookCatalog | null;
   deliveries: WebhookDelivery[];
-  deliveriesMeta: LaravelPaginationMeta | null;
+  deliveriesMeta: PaginationMeta | null;
   filters: WebhookDeliveryParams;
   /** Detail (JSON sent and attempt log) of the deliveries opened so far, by id. */
   details: Record<string, WebhookDeliveryDetail>;

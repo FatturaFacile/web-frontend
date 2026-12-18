@@ -14,7 +14,7 @@ import {
   PaginatedResponse,
   QueryFilterParams,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Leave types, accrual policies, balances and the leave calendar. */
 @Service()

@@ -24,7 +24,7 @@ export function getXsrfCookie(name = 'XSRF-TOKEN'): string | null {
  * For absolute URLs (e.g. `https://api.example.com/api/v1`), returns origin `https://api.example.com`.
  * For relative URLs, returns an empty string so paths remain relative.
  */
-export function getSanctumBaseUrl(): string {
+export function getApiOrigin(): string {
   const base = environment.apiBaseUrl ?? '';
   if (base.startsWith('http://') || base.startsWith('https://')) {
     try {
@@ -56,7 +56,7 @@ export function isBackendApiRequest(url: string): boolean {
 
   // 1. If absolute URL, only the configured backend origin counts as the API
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    const backendOrigin = getSanctumBaseUrl();
+    const backendOrigin = getApiOrigin();
     // Any other absolute URL is considered a third-party request
     return Boolean(backendOrigin) && url.startsWith(backendOrigin);
   }

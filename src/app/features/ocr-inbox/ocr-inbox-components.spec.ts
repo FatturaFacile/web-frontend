@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
@@ -8,7 +9,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CrmApiService } from '../../core/api/crm-api.service';
-import { PlatformApiService } from '../../core/api/platform-api.service';
+import { RealtimeConnectionService } from '../../core/realtime/realtime-connection.service';
 import { icons } from '../../icons-provider';
 import { DocumentBoundingBoxViewerComponent } from './document-bounding-box-viewer.component';
 import { DocumentPageRenderer } from './document-page-renderer.service';
@@ -748,12 +749,7 @@ describe('AI Inbox page', () => {
         OcrInboxRealtimeService,
         { provide: OcrInboxApiService, useValue: api },
         { provide: CrmApiService, useValue: { getSuppliers: vi.fn(() => of({ data: [] })) } },
-        {
-          provide: PlatformApiService,
-          useValue: {
-            getNotificationRealtime: vi.fn(() => ok({ enabled: false, key: null, host: null })),
-          },
-        },
+        { provide: RealtimeConnectionService, useValue: { connected: signal(false), on: vi.fn(() => vi.fn()), acquire: vi.fn(async () => undefined), release: vi.fn() } },
         {
           provide: DocumentPageRenderer,
           useValue: {

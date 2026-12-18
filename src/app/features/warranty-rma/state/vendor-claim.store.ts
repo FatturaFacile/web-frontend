@@ -4,7 +4,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, Observable, pipe, switchMap, tap } from 'rxjs';
 import {
   EsmEnvelope,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PatchVendorClaimPayload,
   VendorClaim,
   VendorClaimStatus,
@@ -21,7 +21,7 @@ export interface VendorClaimFilters {
 
 export interface VendorClaimState {
   items: VendorClaim[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   filters: VendorClaimFilters;
   page: number;
   isLoading: boolean;

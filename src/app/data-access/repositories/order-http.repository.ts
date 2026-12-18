@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '@env';
-import { toHttpParams } from '@core/http/laravel-http.utils';
+import { toHttpParams } from '@core/http/http-params.utils';
 import { Order } from '@domain/models/order.model';
 import { OrderColumnValue, OrderPage, OrderRepository } from '@domain/repositories/order.repository';
 import { SalesOrderApiDto } from '../dtos/sales-order.dto';

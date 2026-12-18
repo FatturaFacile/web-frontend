@@ -1,5 +1,5 @@
-/** Laravel-style pagination block (matches `PaginationMeta` in the OpenAPI spec). */
-export interface LaravelPaginationMeta {
+/** Standard pagination block (matches `PaginationMeta` in the OpenAPI spec). */
+export interface PaginationMeta {
   current_page: number;
   from: number | null;
   last_page: number;
@@ -17,7 +17,7 @@ export interface ApiResponse<T> {
 
 /** Generic paginated envelope: `{ success, message, data: T[], meta }`. */
 export interface PaginatedResponse<T> extends ApiResponse<T[]> {
-  meta: LaravelPaginationMeta;
+  meta: PaginationMeta;
 }
 
 /** Standard error envelope (`ApiErrorResponse`). */

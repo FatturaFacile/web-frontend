@@ -1,6 +1,6 @@
 import { Page, PageMeta, toNumber } from '@domain/supplier-portal/common.models';
 
-/** Pagination block of the supplier portal lists (the Laravel paginator, possibly without `from` and `to`). */
+/** Pagination block of the supplier portal lists (the paginator, possibly without `from` and `to`). */
 export interface WireMeta {
   current_page?: number;
   per_page?: number;

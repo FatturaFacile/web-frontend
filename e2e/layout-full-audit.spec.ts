@@ -107,7 +107,7 @@ async function setupLiveAuthenticatedSession(
   if (shouldUseLiveBackend() && !liveBackendChecked) {
     liveBackendChecked = true;
     try {
-      const csrfRes = await page.request.get('/sanctum/csrf-cookie', { timeout: 5_000 });
+      const csrfRes = await page.request.get('/api/v1/auth/csrf-cookie', { timeout: 5_000 });
       const setCookies = csrfRes.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
       let xsrf = '';
       for (const sc of setCookies) {
@@ -217,7 +217,7 @@ async function setupLiveAuthenticatedSession(
     }
   }, adminUser);
 
-  await page.route('**/sanctum/**', async (route) => {
+  await page.route('**/auth/csrf-cookie', async (route) => {
     if (!liveBackendAvailable) {
       await route.fulfill({ status: 204, body: '' });
       return;
@@ -226,7 +226,7 @@ async function setupLiveAuthenticatedSession(
   });
 
   // Mock all backend API requests immediately when no live local backend is running (CI e2e-layout),
-  // or serialize and cache live GET responses against single-threaded `php artisan serve` when liveBackendAvailable is true.
+  // or serialize and cache live GET responses against the single-threaded local backend when liveBackendAvailable is true.
   await page.route('**/api/v1/**', async (route) => {
     const req = route.request();
     const url = req.url();

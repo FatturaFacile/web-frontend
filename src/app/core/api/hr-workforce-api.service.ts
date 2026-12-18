@@ -32,7 +32,7 @@ import {
   TurnoverAnalytics,
   UpcomingExpiriesAnalytics,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Goals and OKR, offboarding with exit interviews, and workforce analytics. */
 @Service()

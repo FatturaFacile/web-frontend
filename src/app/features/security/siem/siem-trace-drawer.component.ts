@@ -12,7 +12,7 @@ import { componentKey, severityColor, severityKey } from './siem.util';
 
 /**
  * OpenTelemetry trace inspector: the end-to-end timeline of one W3C trace across the components that reported an error (Angular, WPF, Flutter,
- * Laravel API, .NET microservices, queue workers) with the sanitized stack traces. The secrets and personal identifiers were removed when the
+ * Core API, .NET microservices, queue workers) with the sanitized stack traces. The secrets and personal identifiers were removed when the
  * error was stored.
  */
 @Component({

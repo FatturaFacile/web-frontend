@@ -6,7 +6,7 @@ import { authInterceptor } from '@core/auth/auth.interceptor';
 import { environment } from '@env';
 import { TEST_API_ORIGIN, TEST_API_BASE_URL } from '../../../testing/api';
 
-describe('authInterceptor (Laravel Sanctum SPA Cookie-Based Authentication)', () => {
+describe('authInterceptor (SPA Cookie-Based Authentication)', () => {
   let http: HttpClient;
   let httpTesting: HttpTestingController;
   const originalApiBaseUrl = environment.apiBaseUrl;
@@ -57,13 +57,13 @@ describe('authInterceptor (Laravel Sanctum SPA Cookie-Based Authentication)', ()
   });
 
   it('should attach X-XSRF-TOKEN header on mutating requests (POST) when CSRF cookie exists', () => {
-    document.cookie = 'XSRF-TOKEN=sanctum-csrf-secret%3D123; path=/';
+    document.cookie = 'XSRF-TOKEN=csrf-secret%3D123; path=/';
 
     http.post(`${TEST_API_ORIGIN}/api/v1/auth/login`, { email: 'test@example.com' }).subscribe();
 
     const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/login`);
     expect(req.request.withCredentials).toBe(true);
-    expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('sanctum-csrf-secret=123');
+    expect(req.request.headers.get('X-XSRF-TOKEN')).toBe('csrf-secret=123');
     expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({ data: { message: 'ok' } });
   });

@@ -19,7 +19,7 @@ export const RETURNS_CLAIM_STATUSES: readonly ReturnsClaimStatus[] = ['open', 'a
 export const RETURNS_SUPPLIER_RETURN_STATUSES: readonly ReturnsSupplierReturnStatus[] = ['draft', 'shipped', 'credited', 'closed', 'cancelled'];
 export const RETURNS_AGEING_BUCKETS: readonly ReturnsAgeingBucket[] = ['0_7', '8_30', '31_60', 'over_60'];
 
-/** The API wraps every record or list in `data`; lists that paginate add the Laravel `meta`. */
+/** The API wraps every record or list in `data`; lists that paginate add the pagination `meta`. */
 export interface ReturnsResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };

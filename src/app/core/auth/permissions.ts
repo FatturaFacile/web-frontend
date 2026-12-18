@@ -1,5 +1,5 @@
 /**
- * Module access map, mirrored from `config/permissions.php` of the Laravel API (web-api).
+ * Module access map, mirrored from `config/permissions.php` of the API (web-api).
  * Keep it in sync with that file: the API is the authority, this map only decides what the UI shows.
  */
 

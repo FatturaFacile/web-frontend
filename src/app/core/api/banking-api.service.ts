@@ -24,7 +24,7 @@ import {
   ReconciliationTransaction,
   ReconciliationTransactionFilters,
 } from '../models/iso20022.model';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 export interface BankStatementFilterParams extends QueryFilterParams {
   status?: string;

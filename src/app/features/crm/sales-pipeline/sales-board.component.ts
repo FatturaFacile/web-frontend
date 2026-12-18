@@ -475,7 +475,7 @@ export class SalesBoardComponent implements OnInit {
 
   ngOnInit(): void {
     void this.store.init();
-    void this.realtime.start(this.auth.activeTenantId());
+    void this.realtime.start();
 
     // Polling fallback while the socket is not connected.
     const timer = setInterval(() => {

@@ -22,7 +22,7 @@ export interface CfOutcome {
 
 const SUCCESS: CfOutcome = { ok: true, errors: {}, message: null };
 
-/** Reads the answer of a refused request (Laravel 422 with `errors` / `message`). */
+/** Reads the answer of a refused request (422 with `errors` / `message`). */
 export function failureOf(error: unknown): CfOutcome {
   const body = (error as { error?: { message?: string; errors?: Record<string, string[]> } })
     ?.error;

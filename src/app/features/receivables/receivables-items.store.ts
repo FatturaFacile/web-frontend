@@ -5,7 +5,7 @@ import {
   ArDisputePayload,
   ArItem,
   ArItemFilters,
-  LaravelPaginationMeta,
+  PaginationMeta,
   ReceivablesApiService,
 } from '@core';
 import { AR_OK, arFailure, ArOutcome, apiErrorMessage, isOpenItem, sumAmounts } from './receivables.util';
@@ -13,7 +13,7 @@ import { AR_OK, arFailure, ArOutcome, apiErrorMessage, isOpenItem, sumAmounts } 
 export interface ItemsState {
   filters: ArItemFilters;
   items: ArItem[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   /** Ids of the rows ticked for a reconciliation. */
   selectedIds: string[];
   /** The item whose allocations are shown (with the allocations of the API). */

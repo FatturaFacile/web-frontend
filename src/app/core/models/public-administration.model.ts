@@ -1,4 +1,4 @@
-import { ApiResponse, LaravelPaginationMeta } from './api.models';
+import { ApiResponse, PaginationMeta } from './api.models';
 import { InvoiceDetailResource } from './invoice.model';
 
 /**
@@ -16,7 +16,7 @@ export type NsoMatchStatus = 'matched' | 'partial' | 'unmatched';
 export type NsoResponseAction = 'accept' | 'reject' | 'change' | 'cancel';
 
 /** Pagination block of the list endpoints. */
-export type PaPageMeta = LaravelPaginationMeta;
+export type PaPageMeta = PaginationMeta;
 
 /** Patterns the backend validates the codes with (`catalogs.patterns` of the dictionary). */
 export interface PaPatterns {

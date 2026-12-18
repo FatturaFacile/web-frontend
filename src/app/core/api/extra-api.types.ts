@@ -1,4 +1,4 @@
-import { ApiResponse, LaravelPaginationMeta } from '../models';
+import { ApiResponse, PaginationMeta } from '../models';
 
 /**
  * Shared loose types for the "extra" API services that cover backend endpoints
@@ -29,7 +29,7 @@ export interface DataListEnvelope<T> extends DataEnvelope<T[]> {
 export type ExtraObject = Record<string, unknown>;
 
 /** List answer that may or may not be paginated (`meta` is present only when it is). */
-export type ExtraListResponse = ApiResponse<ExtraRecord[]> & { meta?: LaravelPaginationMeta };
+export type ExtraListResponse = ApiResponse<ExtraRecord[]> & { meta?: PaginationMeta };
 
 /** Optional text fields sent next to an uploaded file (null / undefined are skipped). */
 export type ExtraUploadFields = Record<string, string | number | boolean | null | undefined>;

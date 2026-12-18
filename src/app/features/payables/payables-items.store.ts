@@ -6,7 +6,7 @@ import {
   ApItem,
   ApItemFilters,
   ApItemSummary,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PayablesApiService,
 } from '@core';
 import {
@@ -21,7 +21,7 @@ import {
 export interface PayablesItemsState {
   filters: ApItemFilters;
   items: ApItem[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   summary: ApItemSummary | null;
   /** The item shown in the detail drawer (with its block history). */
   detail: ApItem | null;

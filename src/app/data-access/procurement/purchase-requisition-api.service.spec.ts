@@ -180,7 +180,7 @@ describe('PurchaseRequisitionApiService', () => {
     });
   });
 
-  it('normalizes Laravel Mod 044 wire resources into domain models', () => {
+  it('normalizes Mod 044 wire resources into domain models', () => {
     let detailResult: unknown;
     api.getById('pr-wire-1').subscribe((res) => {
       detailResult = res.data;

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/** What a failed call of the goods receipt API says: the RFC 7807 problem or the Laravel validation body. */
+/** What a failed call of the goods receipt API says: the RFC 7807 problem or the validation body. */
 export interface GrProblem {
   status: number;
   /** Stable machine-readable code (`po_not_receivable`, `tolerance_self_approval`...), when the API sends one. */

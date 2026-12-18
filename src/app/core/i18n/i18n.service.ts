@@ -101,7 +101,7 @@ export class I18nService {
   private readonly storage = inject(TRANSLATION_BUNDLE_STORAGE);
   private readonly renderRegistry = inject(TranslationRenderRegistry);
 
-  private readonly apiUrl = environment.apiBaseUrl; // URL base del backend Laravel (versionata)
+  private readonly apiUrl = environment.apiBaseUrl; // URL base del backend (versionata)
 
   readonly languages = SUPPORTED_LANGUAGES;
   readonly currentLanguage = signal<SupportedLanguage>(resolveInitialLanguage());

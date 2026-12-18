@@ -13,7 +13,7 @@ export const BI_SNAPSHOT_FREQUENCIES: readonly BiSnapshotFrequency[] = ['daily',
 export const BI_PERIOD_PRESETS: readonly string[] = ['month_to_date', 'last_month', 'quarter_to_date', 'year_to_date', 'last_30_days', 'last_12_months'];
 export const BI_GRID_COLUMNS = 12;
 
-/** The API wraps every record or list in `data`; lists that paginate add the Laravel `meta`. */
+/** The API wraps every record or list in `data`; lists that paginate add the pagination `meta`. */
 export interface BiResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };

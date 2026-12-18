@@ -64,7 +64,7 @@ export function lines(text: string): string[] {
     .filter((line) => line !== '');
 }
 
-/** The first validation message of a Laravel error response, or null. */
+/** The first validation message of an error response, or null. */
 export function firstError(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

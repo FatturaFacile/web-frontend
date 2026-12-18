@@ -3,7 +3,7 @@
 /** Key of a record type registered by the API (contact, invoice, quote, product, project, supplier, employee, ...). */
 export type CollaborationRecordTypeKey = string;
 
-/** The API wraps every record or list in `data`; lists that paginate add the Laravel `meta`. */
+/** The API wraps every record or list in `data`; lists that paginate add the pagination `meta`. */
 export interface CollaborationResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };

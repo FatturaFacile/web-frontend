@@ -24,7 +24,7 @@ async function authenticateAgainstLiveBackend(
   targetCountry: 'IT' | 'CH' = 'IT',
 ): Promise<void> {
   if (!cachedCrudCookies) {
-    const csrfRes = await page.request.get('/sanctum/csrf-cookie');
+    const csrfRes = await page.request.get('/api/v1/auth/csrf-cookie');
     const setCookies = csrfRes.headersArray().filter((h) => h.name.toLowerCase() === 'set-cookie');
     let xsrf = '';
     for (const sc of setCookies) {

@@ -11,7 +11,7 @@ import {
   TaxPreviewResult,
   WithholdingReport,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 const FISCAL_ERROR_CODES: readonly FiscalErrorCode[] = [
   'forfettario_incompatible',

@@ -5,7 +5,7 @@ import { ACTIVE_BRANCH_STORAGE_KEY, ALL_BRANCHES } from '../state/active-branch.
 /** Header that tells the API which branch the request works on (Mod 185). Absent (or `all`) means the consolidated view. */
 export const ACTIVE_BRANCH_HEADER = 'X-Active-Branch-Id';
 
-const UNSCOPED_PATHS = ['/public/', '/portal/', '/auth/', '/sanctum/', '/multi-branch/context'];
+const UNSCOPED_PATHS = ['/public/', '/portal/', '/auth/', '/multi-branch/context'];
 
 /**
  * Adds `X-Active-Branch-Id` to the calls to the backend API from the branch chosen in the header selector. The consolidated view sends no header. The context

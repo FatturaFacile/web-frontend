@@ -8,7 +8,7 @@ import {
   ApBatchStatus,
   ApEnvelope,
   ApProposalParams,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PayablesApiService,
 } from '@core';
 import { AP_OK, apFailure, ApOutcome, apiErrorMessage, todayIso } from './payables.util';
@@ -16,7 +16,7 @@ import { AP_OK, apFailure, ApOutcome, apiErrorMessage, todayIso } from './payabl
 export interface PayablesBatchesState {
   filters: ApBatchFilters;
   batches: ApBatch[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   /** The batch shown on the detail page. */
   detail: ApBatch | null;
   // --- Wizard ---

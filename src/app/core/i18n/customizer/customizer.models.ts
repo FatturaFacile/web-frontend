@@ -20,18 +20,6 @@ export interface TranslationsUpdatedEvent {
   readonly versionHashes?: Readonly<Record<string, string>>;
 }
 
-/** Connection settings of the live channel (GET /i18n/realtime). */
-export interface TranslationRealtimeConfig {
-  readonly enabled: boolean;
-  readonly key: string | null;
-  readonly host: string | null;
-  readonly port: number | null;
-  readonly scheme: string | null;
-  readonly channel: string;
-  readonly event: string;
-  readonly auth_endpoint: string;
-}
-
 /** One locale of a dictionary entry in the explorer and the editor. */
 export interface EntryLocale {
   readonly system: string | null;

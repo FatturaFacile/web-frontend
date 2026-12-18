@@ -22,7 +22,7 @@ import {
   UpdateContractPayload,
   UploadEmployeeDocumentPayload,
 } from '../models';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 
 /** Personnel file (contracts, salary components, documents, transfer) and org chart (departments, positions). */
 @Service()

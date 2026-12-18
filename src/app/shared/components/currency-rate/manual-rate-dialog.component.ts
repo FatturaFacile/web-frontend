@@ -8,7 +8,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { CurrencyApiService } from '@core/api/currency-api.service';
-import { applyServerErrors } from '@core/http/laravel-http.utils';
+import { applyServerErrors } from '@core/http/http-params.utils';
 import { I18nService } from '@core/i18n/i18n.service';
 import {
   CurrencyRate,

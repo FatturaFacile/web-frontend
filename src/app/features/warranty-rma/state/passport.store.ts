@@ -6,7 +6,7 @@ import {
   AddExtensionPayload,
   EquipmentPassport,
   Jurisdiction,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PassportGenealogy,
   UpdatePassportPayload,
   WarrantyRmaApiService,
@@ -22,7 +22,7 @@ export interface PassportFilters {
 
 export interface PassportState {
   items: EquipmentPassport[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   filters: PassportFilters;
   page: number;
   isLoading: boolean;

@@ -21,7 +21,7 @@ describe('parseApiError', () => {
     expect(parsed.status).toBe(422);
   });
 
-  it('reads the order shape (code) and Laravel field errors', () => {
+  it('reads the order shape (code) and field errors', () => {
     const parsed = parseApiError(
       httpError(422, { code: 'ASN_SSCC_INVALID', errors: { 'lines.0.quantity': ['Too big'] } }),
     );

@@ -36,7 +36,7 @@ describe('ClientApiService', () => {
     req.flush({ success: true, message: 'OK', data: [{ id: 'c-1', display_name: 'Mario Rossi' }] });
   });
 
-  it('unwraps the Laravel paginator that the API returns inside data', () => {
+  it('unwraps the paginator that the API returns inside data', () => {
     service.list({ page: 2 }).subscribe((res) => {
       expect(res.data).toEqual([{ id: 'c-1', display_name: 'Mario Rossi' }]);
       expect(res.meta).toEqual({ current_page: 2, from: 26, to: 26, last_page: 2, per_page: 25, total: 26 });

@@ -60,7 +60,7 @@ export interface RetailPosSession {
   cash_difference: string | null;
 }
 
-/** Laravel paginator nested in the success envelope, as returned by the POS session list. */
+/** the paginator nested in the success envelope, as returned by the POS session list. */
 export interface RetailPosSessionPage {
   current_page: number;
   data: RetailPosSession[];

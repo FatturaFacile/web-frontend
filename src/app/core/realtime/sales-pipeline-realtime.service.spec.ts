@@ -1,55 +1,48 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PlatformApiService } from '../api/platform-api.service';
+import { describe, expect, it } from 'vitest';
+import { createFakeRealtimeHub, provideFakeRealtimeHub } from '../../../testing/realtime-hub';
+import type { SalesBoardUpdatedEvent } from '../models/sales-pipeline.model';
 import { SalesPipelineRealtimeService } from './sales-pipeline-realtime.service';
 
 describe('SalesPipelineRealtimeService', () => {
-  let platform: { getNotificationRealtime: ReturnType<typeof vi.fn> };
-  let service: SalesPipelineRealtimeService;
+  const setup = () => {
+    const hub = createFakeRealtimeHub();
+    TestBed.configureTestingModule({ providers: provideFakeRealtimeHub(hub) });
+    return { hub, service: TestBed.inject(SalesPipelineRealtimeService) };
+  };
 
-  beforeEach(() => {
-    platform = { getNotificationRealtime: vi.fn() };
-    TestBed.configureTestingModule({
-      providers: [
-        SalesPipelineRealtimeService,
-        { provide: PlatformApiService, useValue: platform },
-      ],
-    });
-    service = TestBed.inject(SalesPipelineRealtimeService);
+  it('publishes the SalesPipelineChanged events once connected', async () => {
+    const { hub, service } = setup();
+
+    await service.start();
+    expect(service.connected()).toBe(true);
+    expect(service.changes()).toBeNull();
+
+    const event = { pipeline_id: 'p1' } as unknown as SalesBoardUpdatedEvent;
+    hub.emit('SalesPipelineChanged', event);
+    expect(service.changes()).toBe(event);
   });
 
-  it('stays disconnected, so the board keeps polling, when the backend advertises no WebSocket server', async () => {
-    platform.getNotificationRealtime.mockReturnValue(
-      of({
-        data: {
-          enabled: false,
-          key: null,
-          host: null,
-          port: null,
-          scheme: null,
-          channel: '',
-          auth_endpoint: '',
-        },
-      }),
-    );
+  it('stays disconnected, so the board keeps polling, when the hub cannot be opened', async () => {
+    const { hub, service } = setup();
+    hub.start.mockRejectedValueOnce(new Error('offline'));
 
-    await service.start('t1');
+    await expect(service.start()).resolves.toBeUndefined();
 
     expect(service.connected()).toBe(false);
     expect(service.changes()).toBeNull();
   });
 
-  it('stays disconnected when the configuration cannot be read', async () => {
-    platform.getNotificationRealtime.mockReturnValue(throwError(() => new Error('offline')));
-
-    await expect(service.start('t1')).resolves.toBeUndefined();
-
-    expect(service.connected()).toBe(false);
-  });
-
-  it('stop is safe when nothing was started', () => {
+  it('starts only once; stop is safe when nothing was started', async () => {
+    const { hub, service } = setup();
     expect(() => service.stop()).not.toThrow();
+
+    await service.start();
+    await service.start();
+    service.stop();
+
+    expect(hub.start).toHaveBeenCalledOnce();
+    expect(hub.stop).toHaveBeenCalledOnce();
     expect(service.connected()).toBe(false);
   });
 });

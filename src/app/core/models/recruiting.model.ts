@@ -1,4 +1,4 @@
-import { LaravelPaginationMeta } from './api.models';
+import { PaginationMeta } from './api.models';
 
 /*
  * Recruiting & ATS (Mod 070, FatturaFacile/FatturaFacile#273).
@@ -15,8 +15,8 @@ export interface RecruitingEnvelope<T> {
 
 export interface RecruitingPaginated<T> {
   data: T[];
-  meta: Pick<LaravelPaginationMeta, 'current_page' | 'last_page' | 'per_page' | 'total'> &
-    Partial<LaravelPaginationMeta>;
+  meta: Pick<PaginationMeta, 'current_page' | 'last_page' | 'per_page' | 'total'> &
+    Partial<PaginationMeta>;
 }
 
 /** 409 business-rule violation body. */

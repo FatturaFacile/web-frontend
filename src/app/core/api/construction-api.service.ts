@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
-  LaravelPaginationMeta,
+  PaginationMeta,
   PaginatedResponse,
   QueryFilterParams,
   ConstructionProgressBilling,
@@ -246,16 +246,16 @@ export class ConstructionApiService {
     );
   }
 
-  /** A list endpoint: the rows may sit in `data` or in a Laravel paginator wrapped in `data`. */
+  /** A list endpoint: the rows may sit in `data` or in the paginator wrapped in `data`. */
   private listPage<T>(url: string, params: object): Observable<PaginatedResponse<T>> {
-    type PaginatorBody = LaravelPaginationMeta & { data: T[] };
+    type PaginatorBody = PaginationMeta & { data: T[] };
     return this.http
-      .get<ApiResponse<T[] | PaginatorBody> & { meta?: LaravelPaginationMeta }>(url, { params: toHttpParams(params) })
+      .get<ApiResponse<T[] | PaginatorBody> & { meta?: PaginationMeta }>(url, { params: toHttpParams(params) })
       .pipe(
         map((res) => {
           const body = res.data;
           const items = Array.isArray(body) ? body : (body?.data ?? []);
-          const meta: LaravelPaginationMeta =
+          const meta: PaginationMeta =
             res.meta ??
             (Array.isArray(body) || !body
               ? { current_page: 1, from: null, to: null, last_page: 1, per_page: items.length, total: items.length }

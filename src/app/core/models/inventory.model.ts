@@ -2,7 +2,7 @@ import { QueryFilterParams } from './api.models';
 import { CustomsOriginType } from './customs-codes.model';
 
 /** A catalog product as the API returns it (Product model: the money fields arrive as decimal strings). */
-import { LaravelPaginationMeta } from './api.models';
+import { PaginationMeta } from './api.models';
 
 export interface ProductItem {
   id: string;
@@ -410,7 +410,7 @@ export interface InventoryListEnvelope<T> {
   message?: string;
   data: T[];
   links?: Record<string, string | null>;
-  meta?: Partial<LaravelPaginationMeta> & Record<string, unknown>;
+  meta?: Partial<PaginationMeta> & Record<string, unknown>;
 }
 
 export interface ValuationConfigRow {

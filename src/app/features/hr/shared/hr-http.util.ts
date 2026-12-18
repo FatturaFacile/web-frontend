@@ -12,7 +12,7 @@ export function saveBlob(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** Server message of an RFC 7807 / Laravel error, if any. */
+/** Server message of an RFC 7807 / error, if any. */
 export function serverMessage(err: unknown): string | null {
   if (!(err instanceof HttpErrorResponse)) {
     return null;

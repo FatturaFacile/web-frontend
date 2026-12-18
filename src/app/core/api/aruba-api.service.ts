@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
-import { toHttpParams } from '../http/laravel-http.utils';
+import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
   ArubaConfiguration,
@@ -110,7 +110,7 @@ export class ArubaApiService {
     direction: ArubaDirection,
     query?: ArubaTransmissionQuery,
   ): Observable<PaginatedResponse<ArubaTransmission>> {
-    // Laravel reads a boolean filter as 1 / 0: the string "false" would not pass its boolean rule.
+    // The API reads a boolean filter as 1 / 0: the string "false" would not pass its boolean rule.
     const params = query
       ? { ...query, imported: query.imported === undefined ? undefined : query.imported ? 1 : 0 }
       : undefined;
@@ -367,7 +367,7 @@ export class ArubaApiService {
   }
 }
 
-/** Multipart body of an upload: the file and the options as `1` / `0` flags, which Laravel reads as booleans. */
+/** Multipart body of an upload: the file and the options as `1` / `0` flags, which the API reads as booleans. */
 export function uploadForm(file: File, options: ArubaUploadOptions = {}): FormData {
   const form = new FormData();
   form.append('file', file, file.name);

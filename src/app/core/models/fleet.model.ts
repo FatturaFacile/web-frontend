@@ -375,7 +375,7 @@ export interface FleetDashboard {
   unpaid_incidents: { count: number; amount: string };
 }
 
-/** The API wraps every record or list in `data`; lists that paginate add the Laravel `meta`. */
+/** The API wraps every record or list in `data`; lists that paginate add the pagination `meta`. */
 export interface FleetResponse<T> {
   data: T;
   meta?: { current_page: number; last_page: number; per_page: number; total: number };

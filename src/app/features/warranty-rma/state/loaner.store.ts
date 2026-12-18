@@ -3,7 +3,7 @@ import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { catchError, EMPTY, pipe, switchMap, tap } from 'rxjs';
 import {
-  LaravelPaginationMeta,
+  PaginationMeta,
   Loaner,
   LoanerRegisterType,
   LoanerStatus,
@@ -20,7 +20,7 @@ export interface LoanerFilters {
 
 export interface LoanerState {
   items: Loaner[];
-  meta: LaravelPaginationMeta | null;
+  meta: PaginationMeta | null;
   filters: LoanerFilters;
   page: number;
   isLoading: boolean;

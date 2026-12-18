@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import {
-  LaravelPaginationMeta,
+  PaginationMeta,
   McpApiService,
   McpCatalog,
   McpConnection,
@@ -17,7 +17,7 @@ export interface McpState {
   connections: McpConnection[];
   catalog: McpCatalog | null;
   calls: McpToolCall[];
-  callsMeta: LaravelPaginationMeta | null;
+  callsMeta: PaginationMeta | null;
   callsFilters: McpToolCallFilters;
   /** Connection just created or rotated: the only place the token and the snippets exist. */
   issued: McpIssuedConnection | null;
