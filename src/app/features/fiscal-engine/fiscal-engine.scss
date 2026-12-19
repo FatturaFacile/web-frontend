@@ -1,0 +1,56 @@
+.fiscal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.fiscal-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.fiscal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.fiscal-field label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fiscal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.fiscal-alert {
+  margin-bottom: 16px;
+}
+
+.fiscal-error-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.fiscal-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fiscal-xml-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.fiscal-result {
+  margin-top: 16px;
+}

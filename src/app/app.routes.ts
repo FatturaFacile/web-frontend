@@ -738,6 +738,13 @@ export const routes: Routes = [
       import('./features/swiss-vat/swiss-vat.routes').then((m) => m.SWISS_VAT_ROUTES),
   },
   {
+    path: 'fiscal-engine',
+    canActivate: [authGuard, menuEnabledGuard, moduleGuard('fiscal_engine')],
+    data: { breadcrumb: 'NAV.FISCAL_ENGINE', title: 'FISCAL_ENGINE.TITLE' },
+    loadChildren: () =>
+      import('./features/fiscal-engine/fiscal-engine.routes').then((m) => m.FISCAL_ENGINE_ROUTES),
+  },
+  {
     path: 'leave-management',
     canActivate: [
       authGuard,
