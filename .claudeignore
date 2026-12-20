@@ -1,5 +1,9 @@
-# Universal VCS & Environment
+# Universal VCS, Worktrees & Environment
 .git/
+.worktrees/
+.claude/worktrees/
+wt-*/
+*-wt*/
 *.log
 *.sqlite
 *.sqlite3
