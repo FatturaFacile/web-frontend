@@ -1,34 +1,34 @@
 @AGENTS.md
 
-# Claude Code Agent Guidelines
+# CLAUDE.md — FatturaFacile Frontend (`web-frontend`)
 
-Follow `AGENTS.md` in the repository root as the canonical source of truth for Angular architecture, coding standards, commands, and cross-border ERP rules.
+Shared engineering and workflow rules for **Claude Code** on **FatturaFacile** (`web-frontend` and `web-api`). Follow [AGENTS.md](AGENTS.md) for repository-specific Angular, NG-ZORRO-AntD, Signals, ESLint, and accessibility details.
 
-## Claude Workflow & Execution Rules
-- **Quality Gates First**: Run `pnpm run lint`, `pnpm exec tsc --noEmit -p tsconfig.app.json`, and `pnpm test` to verify changes before finishing.
-- **Package Manager**: Use `pnpm` exclusively (never `npm` or `yarn`).
-- **Worktree Discipline**: Perform complex explorations and edits in clean, isolated git worktrees. Clean up temporary worktrees and branches upon task completion.
-- **Angular 22 Standards**:
-  - Keep components standalone, lean, and default to `OnPush`.
-  - Use native control flow (`@if`, `@for`, `@switch`) and signal primitives (`input()`, `output()`, `model()`, `computed()`, `linkedSignal()`).
-  - Use `@ngrx/signals` for feature/global state stores.
-- **TypeScript & Lint Standards (`@typescript-eslint` + `@angular-eslint`)**:
-  - Use `T[]` / `readonly T[]` instead of `Array<T>` / `ReadonlyArray<T>` (`@typescript-eslint/array-type`).
-  - Use `interface` instead of `type` for object shapes and DTOs; reserve `type` for unions, intersections, or mapped types (`@typescript-eslint/consistent-type-definitions`).
-  - Remove unused imports/variables (such as unused `vi` in `.spec.ts` files) or prefix intentionally unused parameters with `_` (`@typescript-eslint/no-unused-vars`).
-- **Accessibility & i18n**:
-  - Verify WCAG AA accessibility compliance and AXE rules.
-  - **Form Label Association (`@angular-eslint/template/label-has-associated-control`)**: Every `<label>` must explicitly link to a form control via `for="unique-id"`. Pair with `id="unique-id"` on native controls (`<input>`, `<select>`, `<textarea>`) or `nzId="unique-id"` (and `id="unique-id"` if unsupported) on NG-ZORRO controls (`nz-select`, `nz-date-picker`, `nz-input-number`, `nz-switch`, `nz-time-picker`, `nz-cascader`, `nz-tree-select`, etc.), keeping custom selectors registered under `controlComponents` in `eslint.config.js`. Never use `<label>` for read-only captions or static values—use `<span>` or `<div>`.
-  - Never hardcode user-facing strings; use quad-lingual translation keys (it, en, de, fr).
-- **Credentials & Security**:
-  - Never hardcode secrets or test passwords in specs; use `TEST_PASSWORD` from `src/testing/credentials.ts`.
+## 1. Architecture & Patterns (`web-api` — .NET latest)
+- **Principles:** Clean Architecture (`Domain <- Application <- Infrastructure / Api`), Clean Code, SOLID principles.
+- **Core Stack:** CQRS with MediatR, Repository pattern, FluentValidation, AutoMapper, Serilog, RFC `ProblemDetails`, `HealthChecks`, API Versioning, Entity Framework Core.
+- **No DDD:** Never introduce Aggregates (`AggregateRoot`), Domain Events, Outbox workers, `ValueObject` base classes, or DDD boilerplate.
+- **Database:** **SQLite** for local offline development and tests; **PostgreSQL** for CI, Docker, and production.
 
-## Git Workflow & Direct Merge Policy (STRICT)
-- **Target Branch (`dev`):** Integrate all work directly into `dev` via local merge. **NEVER commit, merge, or push directly to `main`**, and **NEVER create Pull Requests (`gh pr create` / `gh pr`).**
-- **Worktree Handling:** If running inside a linked git worktree, finish commits and tests on the feature branch, then run the merge on `dev` from the primary repository root (`git checkout dev && git pull --rebase origin dev && git merge --no-ff <branch>`).
-- **Conflict Resolution:** Resolve any merge conflict markers autonomously, preserving Standalone Components, Signals, strict TypeScript types, and all 4 i18n JSON files (`it`, `de`, `fr`, `en`).
-- **Pre-Push Quality Gate:** Before `git push origin dev`, execute and ensure zero errors on:
-  - `pnpm run lint`
-  - `pnpm run build`
-  - `pnpm test -- --watch=false`
-- **Cleanup:** Delete merged local/remote feature branches and remove temporary worktrees (`git worktree remove` + `git branch -D <branch>`).
+## 2. Frontend Standards (`web-frontend` — Angular latest)
+- **Stack & State:** Angular latest (standalone components, native control flow `@if`/`@for`/`@switch`, default `OnPush`) with **NG-ZORRO-AntD** (`ng-zorro-antd`) and **Signals** (`signal()`, `computed()`, `linkedSignal()`, `input()`, `output()`, `model()`, `@ngrx/signals`).
+- **Package Manager & Hosting:** Use **`pnpm`** exclusively (never `npm` or `yarn`). Deployed on **GitHub Pages**.
+- **Strict i18n Rule:** **Zero static frontend `i18n` JSON files.** All UI and domain texts must come exclusively from **backend API database seeders** across the 5 supported locales: `it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`.
+
+## 3. Language & Code Quality
+- **100% English:** Mandatory for all source code, identifiers, doc comments, inline comments, technical docs, branch names, and commit messages.
+- **Static Analysis Gates (Zero Warnings):** `pnpm run lint` (ESLint / `@angular-eslint` / `@typescript-eslint`), `pnpm run build`, `pnpm exec tsc --noEmit -p tsconfig.app.json`, `pnpm exec tsc --noEmit -p tsconfig.spec.json`, `dotnet format` (`web-api`), and **Qodana Community**.
+- **Code Coverage Target:** **>= 90% (targeting 100%)** across unit, component, and E2E tests.
+
+## 4. Git, Worktrees & CI Workflow (Parallel Multi-Agent Safety)
+- **Worktree Isolation:** Always work in an isolated **`git worktree`** branched from **`dev`** (`git worktree add ../wt-<slice> -b feat/<slice> dev`). Never work directly on `main` or `dev`.
+- **Local Merge, Zero PRs:** Never open Pull Requests; merge locally back into **`dev`** (`git merge --no-ff <branch>`), then remove the worktree and local feature branch.
+- **Never Run `git push`:** Never push automatically; the developer reviews and pushes manually.
+- **Never Execute Tests Locally:** Write thorough, compile-verified tests (`tsc --noEmit -p tsconfig.spec.json`), but **never run `pnpm test`, `ng test`, `vitest`, `playwright`, or `dotnet test` locally** — delegate all test execution to **GitHub Actions CI**.
+- **Issue Closure:** Close completed GitHub issues via `gh issue close <number>`.
+
+## 5. Parallel Execution Protocol (Claude Code & Gemini CLI)
+- Operate in a dedicated `git worktree` and modify only the assigned vertical slice/module.
+- Follow existing reference implementations in the repository rather than inventing new patterns or folder structures.
+- Keep diffs minimal and strictly scoped to the assigned task.
+- Update `.claude/session-state.md` or `AI_HANDOFF.md` **only if explicitly asked**, noting ready contracts, DTOs, and translation seeders for downstream agents.

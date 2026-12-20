@@ -1,16 +1,6 @@
 ---
-description: Project architecture, coding standards, and quality gate commands
+description: FatturaFacile Frontend AI governance pointer
 globs: **/*
 alwaysApply: true
 ---
-
-# Cursor AI Rules
-
-Refer to `AGENTS.md` at repository root as the canonical source of truth for all coding standards, architecture, commands, and project conventions.
-
-## Key Rules
-- Angular 22 standalone architecture (`bootstrapApplication`).
-- Native control flow (`@if`, `@for`, `@switch`) and Angular signals (`input()`, `output()`, `model()`, `computed()`).
-- `@ngrx/signals` for feature state stores.
-- Strict WCAG AA accessibility compliance.
-- Run `pnpm run lint` and `pnpm test` before finalizing tasks.
+- Refer to [AGENTS.md](../../AGENTS.md) at repository root as the canonical source of truth for **Angular latest** standalone architecture (no DDD), **NG-ZORRO-AntD**, **Signals** (`@ngrx/signals`), `pnpm`, GitHub Pages deployment, strict backend-seeded 5-locale i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), zero-warning `pnpm run lint` / `pnpm run build` / `tsc --noEmit` gates, CI-only test execution (never run `pnpm test` locally), and `dev` worktree git rules.
