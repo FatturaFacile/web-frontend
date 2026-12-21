@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '@env';
 import { formatMessage, MessageParams } from './icu-message';
 import {
+  apiLocaleOf,
   dictionaryLocale,
   localeLanguage,
   localeRegion,
@@ -370,7 +371,7 @@ export class I18nService {
       return inFlight;
     }
 
-    const endpoint = `${this.apiUrl}/translations/${encodeURIComponent(lang)}`;
+    const endpoint = `${this.apiUrl}/translations/${encodeURIComponent(apiLocaleOf(lang))}`;
     let params = new HttpParams();
     let headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
     const memoryHash = this.hashes()[lang];

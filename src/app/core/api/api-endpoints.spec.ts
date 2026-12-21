@@ -55,7 +55,7 @@ describe('API endpoints', () => {
     flushInitialTranslations();
     const loaded = i18n.loadDictionary('de');
 
-    const req = httpTesting.expectOne((r) => r.url === `${base}/translations/de`);
+    const req = httpTesting.expectOne((r) => r.url === `${base}/translations/de-CH`);
     expect(req.request.method).toBe('GET');
     req.flush({ data: { locale: 'de', version_hash: 'h', entries: { hello: 'Hallo' } } });
 

@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@a
 import { NzI18nService } from 'ng-zorro-antd/i18n';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
+import { apiLocaleOf } from '@core/i18n/i18n.types';
 
 /** What GET /translations/{locale} answers: the envelope with the entries and their version hash. */
 const dictionary = (locale: string, entries: Record<string, unknown>, hash = 'h1') => ({
@@ -17,9 +18,9 @@ describe('I18nService', () => {
   let httpTesting: HttpTestingController;
 
   const dictionaryRequests = (locale: string): TestRequest[] =>
-    httpTesting.match((req) => req.url.endsWith(`/translations/${locale}`));
+    httpTesting.match((req) => req.url.endsWith(`/translations/${apiLocaleOf(locale)}`));
   const expectDictionary = (locale: string): TestRequest =>
-    httpTesting.expectOne((req) => req.url.endsWith(`/translations/${locale}`));
+    httpTesting.expectOne((req) => req.url.endsWith(`/translations/${apiLocaleOf(locale)}`));
 
   beforeEach(() => {
     localStorage.setItem('lang', 'it');
