@@ -64,7 +64,7 @@ export async function renderPageWithEmptyBackend(component: Type<unknown>, input
         request.flush({
           success: true,
           message: '',
-          data: { locale: 'en', version_hash: 'test', entries: { __test__: '1' } },
+          data: { locale: 'en', translations: { __test__: '1' } },
         });
       } else {
         request.flush(EMPTY_ENVELOPE);

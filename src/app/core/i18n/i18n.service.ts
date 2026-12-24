@@ -1,5 +1,5 @@
 import { registerLocaleData } from '@angular/common';
-import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { de_DE, en_US, fr_FR, it_IT, NzI18nService } from 'ng-zorro-antd/i18n';
 import type { NzI18nInterface } from 'ng-zorro-antd/i18n';
@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '@env';
 import { formatMessage, MessageParams } from './icu-message';
 import {
+  apiLocaleOf,
   dictionaryLocale,
   localeLanguage,
   localeRegion,
@@ -19,7 +20,6 @@ import {
   TranslationDictionary,
 } from './i18n.types';
 import { RegionalFormatOverrides } from './regional-format';
-import { TRANSLATION_BUNDLE_STORAGE } from './customizer/bundle-storage';
 import { dictionaryKeyOfLocaleCode, TranslationsUpdatedEvent } from './customizer/customizer.models';
 import { TranslationRenderRegistry } from './customizer/translation-render-registry';
 
@@ -30,19 +30,10 @@ function getInitialTenantId(): string {
   return '';
 }
 
-/**
- * Body of GET /translations/{locale} (inside the `{ success, message, data }` envelope): the whole bundle or, when the request carried
- * the version the client holds, the delta since it.
- */
+/** Body of GET /translations/{locale} (inside the `{ success, message, data }` envelope). */
 interface DictionaryData {
   locale: string;
-  version_hash?: string;
-  mode?: 'full' | 'delta';
-  entries?: TranslationDictionary;
   translations?: TranslationDictionary;
-  added?: TranslationDictionary;
-  updated?: TranslationDictionary;
-  deleted?: string[];
 }
 
 /** Answer of the dictionary endpoint: the envelope, or the bare `{ translations }` of the legacy endpoint. */
@@ -98,7 +89,6 @@ function nzLocaleOf(language: SupportedLanguage): NzI18nInterface {
 export class I18nService {
   private readonly http = inject(HttpClient);
   private readonly nzI18n = inject(NzI18nService, { optional: true });
-  private readonly storage = inject(TRANSLATION_BUNDLE_STORAGE);
   private readonly renderRegistry = inject(TranslationRenderRegistry);
 
   private readonly apiUrl = environment.apiBaseUrl; // URL base del backend (versionata)
@@ -118,8 +108,6 @@ export class I18nService {
 
   // Cache in memoria dei dizionari per lingua
   private readonly dictionaries = signal<Record<string, TranslationDictionary>>({});
-  /** ETag (version hash) of every cached dictionary, sent back as If-None-Match when it is revalidated. */
-  private readonly hashes = signal<Record<string, string>>({});
 
   // Tracciamento chiavi di traduzione mancanti e catena di fallback configurabile
   readonly missingKeys = new Set<string>();
@@ -145,12 +133,6 @@ export class I18nService {
 
   /** The dictionary being displayed (alias of {@link currentDictionary}). */
   readonly dictionary = this.currentDictionary;
-
-  /** Version hash of the displayed dictionary, null until it is loaded. */
-  readonly versionHash = computed<string | null>(() => {
-    const hashes = this.hashes();
-    return hashes[this.dictionaryLocale()] ?? hashes[this.currentLanguage()] ?? null;
-  });
 
   constructor() {
     const initialLang = this.currentLanguage();
@@ -227,7 +209,6 @@ export class I18nService {
     // Invalida la cache in memoria e le richieste in sospeso per il nuovo tenant
     this.inFlightRequests.clear();
     this.dictionaries.set({});
-    this.hashes.set({});
     void this.loadInitialTranslations().then(() => this.loadRegional());
   }
 
@@ -250,7 +231,7 @@ export class I18nService {
 
   /**
    * Switches the interface to a locale at runtime, without reloading the page: the dictionary (cached ones are
-   * revalidated with If-None-Match), the NG-ZORRO locale and the Angular locale data follow, and for a signed-in user
+   * requested again), the NG-ZORRO locale and the Angular locale data follow, and for a signed-in user
    * the choice is saved on the profile.
    */
   async switchLocale(locale: SupportedLocale, options: { persist?: boolean } = {}): Promise<TranslationDictionary> {
@@ -304,7 +285,7 @@ export class I18nService {
     return this.requestDictionary(lang);
   }
 
-  /** Asks the API again for a cached dictionary with its ETag: a 304 keeps the cache, a 200 replaces it. */
+  /** Asks the API again for a cached dictionary: the answer replaces the cached one. */
   revalidate(lang: string): Promise<TranslationDictionary> {
     if (!this.dictionaries()[lang]) {
       return this.loadDictionary(lang);
@@ -314,8 +295,7 @@ export class I18nService {
 
   /**
    * Applies a change pushed by the server (the `translations.updated` event of the tenant channel): every loaded dictionary of the
-   * changed locales is patched in memory from the delta since the version it holds, so the open pages re-render at once without a
-   * reload. A version the event announces and the client already holds is skipped (the save was made from this very session).
+   * changed locales is requested again, so the open pages re-render at once without a reload.
    */
   async applyRemoteUpdate(event: TranslationsUpdatedEvent): Promise<void> {
     const tasks: Promise<unknown>[] = [];
@@ -323,11 +303,6 @@ export class I18nService {
     for (const code of event.localeCodes) {
       const lang = dictionaryKeyOfLocaleCode(code);
       if (!this.dictionaries()[lang]) {
-        continue;
-      }
-
-      const announced = event.versionHashes?.[code] ?? (event.localeCodes.length === 1 ? event.versionHash : null);
-      if (announced && announced === this.hashes()[lang]) {
         continue;
       }
 
@@ -358,10 +333,6 @@ export class I18nService {
     return this.requestDictionary(lang);
   }
 
-  private storageKey(lang: string): string {
-    return `${this.currentTenantId() || 'guest'}:${lang}`;
-  }
-
   private requestDictionary(lang: string): Promise<TranslationDictionary> {
     const tenantId = this.currentTenantId();
     const flightKey = `${lang}:${tenantId}`;
@@ -370,32 +341,15 @@ export class I18nService {
       return inFlight;
     }
 
-    const endpoint = `${this.apiUrl}/translations/${encodeURIComponent(lang)}`;
-    let params = new HttpParams();
-    let headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
-    const memoryHash = this.hashes()[lang];
+    const endpoint = `${this.apiUrl}/translations/${encodeURIComponent(apiLocaleOf(lang))}`;
+    const headers = new HttpHeaders({ 'X-Tenant-ID': tenantId });
     const cached = this.dictionaries()[lang];
-    // The ETag of a bundle kept from an earlier visit is known synchronously: even the first request of this visit can be a 304.
-    const knownHash = (cached ? memoryHash : undefined) ?? this.storage.peekHash(this.storageKey(lang));
-    if (knownHash) {
-      headers = headers.set('If-None-Match', `"${knownHash}"`);
-    }
-    if (cached && memoryHash) {
-      // The version held by the client: the API answers with what changed since, not with the whole dictionary.
-      params = params.set('since_version', memoryHash);
-    }
 
     const requestPromise = (async (): Promise<TranslationDictionary> => {
       try {
-        const res = await firstValueFrom(
-          this.http.get<DictionaryResponse>(endpoint, { params, headers, observe: 'response' })
-        );
+        const res = await firstValueFrom(this.http.get<DictionaryResponse>(endpoint, { headers }));
         return this.storeDictionary(lang, res);
       } catch (error) {
-        // 304: the dictionary did not change since the hash we sent
-        if (error instanceof HttpErrorResponse && error.status === 304) {
-          return cached ?? (await this.restoreStored(lang));
-        }
         // Il dizionario non viene memorizzato: la prossima richiesta riprova
         console.error(`Impossibile caricare le traduzioni per la lingua ${lang} e tenant ${tenantId}`, error);
         return cached ?? {};
@@ -408,61 +362,15 @@ export class I18nService {
     return requestPromise;
   }
 
-  /**
-   * The API said 304 to the hash of a bundle kept from an earlier visit: the entries come from the storage. When they are gone
-   * (storage cleared meanwhile) the stored hash is dropped and the whole dictionary is downloaded.
-   */
-  private async restoreStored(lang: string): Promise<TranslationDictionary> {
-    const stored = await this.storage.read(this.storageKey(lang));
-    if (stored && Object.keys(stored.entries).length > 0) {
-      this.dictionaries.update((curr) => ({ ...curr, [lang]: stored.entries }));
-      this.hashes.update((curr) => ({ ...curr, [lang]: stored.hash }));
-      return stored.entries;
-    }
-
-    await this.storage.clear(this.storageKey(lang));
-    this.inFlightRequests.delete(`${lang}:${this.currentTenantId()}`);
-    return this.requestDictionary(lang);
-  }
-
-  private storeDictionary(lang: string, res: HttpResponse<DictionaryResponse>): TranslationDictionary {
-    const cached = this.dictionaries()[lang];
-    if (res.status === 304 && cached) {
-      return cached;
-    }
-
-    const body = res.body;
-    const hash = body?.data?.version_hash ?? res.headers.get('ETag')?.replace(/^W\//, '').replaceAll('"', '') ?? null;
-
-    // Delta: the texts added, changed and removed since the version this client holds.
-    if (body?.data?.mode === 'delta') {
-      if (!cached) {
-        throw new Error('Delta traduzioni senza dizionario di partenza');
-      }
-      const merged: TranslationDictionary = { ...cached, ...body.data.added, ...body.data.updated };
-      for (const key of body.data.deleted ?? []) {
-        delete merged[key];
-      }
-      this.keepDictionary(lang, merged, hash);
-      return merged;
-    }
-
+  private storeDictionary(lang: string, body: DictionaryResponse | null): TranslationDictionary {
     // Le traduzioni arrivano solo dall'API (seeders + eventuali override del tenant): il frontend non ne ha una copia
-    const dict = body?.data?.entries ?? body?.data?.translations ?? body?.translations;
+    const dict = body?.data?.translations ?? body?.translations;
     if (!dict || typeof dict !== 'object' || Object.keys(dict).length === 0) {
       throw new Error('Risposta traduzioni vuota o non valida');
     }
 
-    this.keepDictionary(lang, dict, hash);
-    return dict;
-  }
-
-  private keepDictionary(lang: string, dict: TranslationDictionary, hash: string | null): void {
     this.dictionaries.update((curr) => ({ ...curr, [lang]: dict }));
-    if (hash) {
-      this.hashes.update((curr) => ({ ...curr, [lang]: hash }));
-      void this.storage.write(this.storageKey(lang), { hash, entries: dict });
-    }
+    return dict;
   }
 
   async saveTranslation(key: string, value: string): Promise<void> {

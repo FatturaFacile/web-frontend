@@ -55,6 +55,18 @@ export function toSupportedLocale(language: SupportedLanguage, region: Translati
 }
 
 /**
+ * The locale code the API knows for a dictionary key: a full locale is kept, a bare language (`it`) becomes the default
+ * locale of that language (`it-IT`), as the API accepts only the codes of {@link SUPPORTED_LOCALES}.
+ */
+export function apiLocaleOf(dictionaryKey: string): string {
+  if (isSupportedLocale(dictionaryKey)) {
+    return dictionaryKey;
+  }
+  const language = asSupportedLanguage(dictionaryKey);
+  return language ? toSupportedLocale(language, null) : dictionaryKey;
+}
+
+/**
  * The document locale a contact's language stands for: a full locale is kept, a bare language (`de`) takes the region of
  * the contact's country. Null when the contact has no document language (the company default applies).
  */
