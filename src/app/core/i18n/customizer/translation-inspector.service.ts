@@ -133,7 +133,7 @@ export class TranslationInspectorService {
     }
   }
 
-  /** After a save or a reset: the dictionaries in memory are revalidated by ETag (delta or 304), so the open page re-renders. */
+  /** After a save or a reset: the dictionaries in memory are requested again, so the open page re-renders. */
   async revalidateLoadedDictionaries(): Promise<void> {
     const loaded = this.i18n.loadedLanguages();
     await Promise.all(loaded.map((lang) => this.i18n.revalidate(lang)));

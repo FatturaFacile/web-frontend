@@ -483,7 +483,7 @@ export class TranslationEditorDrawerComponent {
   }
 
   private async applyLive(key: string): Promise<void> {
-    // The loaded dictionaries are revalidated by ETag: a delta (or a 304) answers, and the open page re-renders from the signal.
+    // The loaded dictionaries are requested again, and the open page re-renders from the signal.
     await this.inspector.revalidateLoadedDictionaries();
     void this.inspector.refreshMetadata();
     await this.load(key);

@@ -5,9 +5,9 @@ import type { TranslationsUpdatedEvent } from './customizer.models';
 
 /**
  * Live translations: subscribes to the `TranslationsUpdated` hub event of the tenant and, whenever an administrator
- * saves or resets a text (in this or in any other browser tab, WPF or mobile session), patches the dictionaries in
- * memory so the open pages re-render without a reload. When the hub cannot be reached, `connected` stays false and the
- * next page load revalidates the bundle by ETag as always.
+ * saves or resets a text (in this or in any other browser tab, WPF or mobile session), requests the loaded dictionaries
+ * again so the open pages re-render without a reload. When the hub cannot be reached, `connected` stays false and the
+ * next page load fetches the bundle as always.
  */
 @Service()
 export class TranslationLiveSyncService {

@@ -27,7 +27,7 @@ describe('TranslatePipe', () => {
       .match((req) => req.url.includes('/translations/'))
       .forEach((req) => {
         const language = req.request.url.split('/').pop()?.split('?')[0] ?? 'en';
-        req.flush({ data: { locale: language, version_hash: `hash-${language}`, entries: API_DICTIONARIES[language] ?? {} } });
+        req.flush({ data: { locale: language, translations: API_DICTIONARIES[language] ?? {} } });
       });
 
   const switchTo = async (language: 'en' | 'it' | 'de' | 'fr'): Promise<void> => {
