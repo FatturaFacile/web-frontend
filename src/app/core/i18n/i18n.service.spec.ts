@@ -6,11 +6,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
 import { apiLocaleOf } from '@core/i18n/i18n.types';
 
-/** What GET /translations/{locale} answers: the envelope with the entries and their version hash. */
-const dictionary = (locale: string, entries: Record<string, unknown>, hash = 'h1') => ({
+/** What GET /translations/{locale} answers: the envelope with the translations. */
+const dictionary = (locale: string, translations: Record<string, unknown>) => ({
   success: true,
   message: 'ok',
-  data: { locale, version_hash: hash, entries },
+  data: { locale, translations },
 });
 
 describe('I18nService', () => {
@@ -37,10 +37,9 @@ describe('I18nService', () => {
   });
 
   it('uses the API dictionary when the dictionary call succeeds', async () => {
-    expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard API' }, 'abc'));
+    expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard API' }));
 
     await vi.waitFor(() => expect(service.translate('NAV.DASHBOARD')).toBe('Dashboard API'));
-    expect(service.versionHash()).toBe('abc');
     expect(service.dictionary()).toEqual({ 'NAV.DASHBOARD': 'Dashboard API' });
     expect(httpTesting.match('/assets/i18n/it.json')).toHaveLength(0);
   });
@@ -177,33 +176,17 @@ describe('I18nService', () => {
     });
   });
 
-  describe('version hash and ETag caching', () => {
-    it('revalidates a cached dictionary with If-None-Match and keeps it on 304', async () => {
-      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard' }, 'v1'));
-      await vi.waitFor(() => expect(service.versionHash()).toBe('v1'));
+  describe('caching and revalidation', () => {
+    it('replaces the dictionary when it is requested again', async () => {
+      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard' }));
+      await vi.waitFor(() => expect(service.translate('NAV.DASHBOARD')).toBe('Dashboard'));
       httpTesting.match(() => true);
 
       const revalidation = service.revalidate('it');
-      const request = expectDictionary('it');
-      expect(request.request.headers.get('If-None-Match')).toBe('"v1"');
-      request.flush(null, { status: 304, statusText: 'Not Modified' });
-
-      await expect(revalidation).resolves.toEqual({ 'NAV.DASHBOARD': 'Dashboard' });
-      expect(service.translate('NAV.DASHBOARD')).toBe('Dashboard');
-      expect(service.versionHash()).toBe('v1');
-    });
-
-    it('replaces the dictionary and the hash when the API answers 200 with a new version', async () => {
-      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Dashboard' }, 'v1'));
-      await vi.waitFor(() => expect(service.versionHash()).toBe('v1'));
-      httpTesting.match(() => true);
-
-      const revalidation = service.revalidate('it');
-      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Cruscotto' }, 'v2'));
+      expectDictionary('it').flush(dictionary('it', { 'NAV.DASHBOARD': 'Cruscotto' }));
 
       await revalidation;
       expect(service.translate('NAV.DASHBOARD')).toBe('Cruscotto');
-      expect(service.versionHash()).toBe('v2');
     });
 
     it('does not call the API again for a dictionary that is already cached', async () => {
@@ -213,6 +196,24 @@ describe('I18nService', () => {
 
       await service.loadDictionary('it');
       expect(dictionaryRequests('it')).toHaveLength(0);
+    });
+
+    it('accepts the bare translations body of the legacy endpoint', async () => {
+      expectDictionary('it').flush({ translations: { a: 'legacy' } });
+      await vi.waitFor(() => expect(service.dictionary()).toEqual({ a: 'legacy' }));
+    });
+
+    it('re-requests every loaded locale of a remote update and counts it', async () => {
+      expectDictionary('it').flush(dictionary('it', { a: 'old' }));
+      await vi.waitFor(() => expect(service.dictionary()).toEqual({ a: 'old' }));
+      httpTesting.match(() => true);
+
+      const applying = service.applyRemoteUpdate({ localeCodes: ['it'] } as unknown as Parameters<I18nService['applyRemoteUpdate']>[0]);
+      expectDictionary('it').flush(dictionary('it', { a: 'new' }));
+      await applying;
+
+      expect(service.dictionary()).toEqual({ a: 'new' });
+      expect(service.remoteUpdates()).toBe(1);
     });
   });
 
