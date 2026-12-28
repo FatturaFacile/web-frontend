@@ -4,7 +4,13 @@ import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { toHttpParams } from '../http/http-params.utils';
 import { ApiResponse } from '../models/api.models';
-import { SelfInvoiceRule, CreateRuleRequest } from '../models/self-invoice-rules-resource.models';
+import {
+  SelfInvoiceRule,
+  CreateRuleRequest,
+  SelfInvoicesQuery,
+  SelfInvoice,
+  RecordSelfInvoiceSdiNotificationRequest,
+} from '../models/self-invoice-rules-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
 
@@ -26,6 +32,18 @@ export class SelfInvoiceRulesResourceService extends ResourceGateway {
     ),
     resourceRoute('DELETE', '/esterometro/rules/{id}', ({ params }) =>
       this.deleteRule(params['id']),
+    ),
+    resourceRoute('GET', '/esterometro/self-invoices', ({ query }) =>
+      this.listSelfInvoices(query as SelfInvoicesQuery),
+    ),
+    resourceRoute('GET', '/esterometro/self-invoices/{id}', ({ params }) =>
+      this.getSelfInvoice(params['id']),
+    ),
+    resourceRoute('POST', '/esterometro/self-invoices/{id}/sdi-notification', ({ params, body }) =>
+      this.recordSelfInvoiceSdiNotification(
+        params['id'],
+        body as RecordSelfInvoiceSdiNotificationRequest,
+      ),
     ),
   ];
 
@@ -53,6 +71,31 @@ export class SelfInvoiceRulesResourceService extends ResourceGateway {
   deleteRule(id: string): Observable<ApiResponse<unknown>> {
     return this.http.delete<ApiResponse<unknown>>(
       `${this.base}/esterometro/rules/${encodeURIComponent(id)}`,
+    );
+  }
+
+  /** Lists the self-invoices, newest first; "search" matches the number, the supplier and the original invoice. */
+  listSelfInvoices(query: SelfInvoicesQuery = {}): Observable<ApiResponse<SelfInvoice[]>> {
+    return this.http.get<ApiResponse<SelfInvoice[]>>(`${this.base}/esterometro/self-invoices`, {
+      params: toHttpParams(query),
+    });
+  }
+
+  /** Shows a self-invoice with its file, its lines and its history. */
+  getSelfInvoice(id: string): Observable<ApiResponse<SelfInvoice>> {
+    return this.http.get<ApiResponse<SelfInvoice>>(
+      `${this.base}/esterometro/self-invoices/${encodeURIComponent(id)}`,
+    );
+  }
+
+  /** Records a receipt of SDI about a self-invoice. */
+  recordSelfInvoiceSdiNotification(
+    id: string,
+    body: RecordSelfInvoiceSdiNotificationRequest,
+  ): Observable<ApiResponse<SelfInvoice>> {
+    return this.http.post<ApiResponse<SelfInvoice>>(
+      `${this.base}/esterometro/self-invoices/${encodeURIComponent(id)}/sdi-notification`,
+      body,
     );
   }
 }

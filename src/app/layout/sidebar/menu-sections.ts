@@ -1008,6 +1008,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'industrial_costing',
           },
           {
+            key: 'NAV.INDUSTRIAL_DRIVERS',
+            route: '/industrial-accounting/drivers',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'industrial_costing',
+          },
+          {
             key: 'ica.nav.wip',
             route: '/industrial-accounting/wip-valuation',
             icon: 'fa-solid fa-boxes-stacked',
@@ -1507,6 +1513,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/swiss-vat/adjustments',
             icon: 'fa-solid fa-scale-balanced',
             module: 'swiss_vat',
+          },
+          {
+            key: 'NAV.SWISS_FISCAL_TOOLS',
+            route: '/swiss-vat/fiscal-tools',
+            icon: 'fa-solid fa-qrcode',
+            module: 'swiss_fiscal',
           },
         ],
       },
@@ -3904,6 +3916,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-percent',
             module: 'tax_engine',
           },
+          {
+            key: 'NAV.TAX_ENGINE_SETUP',
+            route: '/tax-engine/setup',
+            icon: 'fa-solid fa-sliders',
+            module: 'tax_engine',
+          },
         ],
       },
       {
@@ -4679,6 +4697,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.ANALYTICS_SNAPSHOTS',
             route: '/analytics/snapshots',
             icon: 'fa-solid fa-camera',
+            module: 'analytics',
+          },
+          {
+            key: 'NAV.ANALYTICS_ADMIN',
+            route: '/analytics/admin',
+            icon: 'fa-solid fa-gears',
             module: 'analytics',
           },
           {

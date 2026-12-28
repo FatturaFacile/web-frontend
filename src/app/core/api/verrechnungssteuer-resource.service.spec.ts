@@ -62,4 +62,5 @@ describeResourceGateway('VerrechnungssteuerResourceService', VerrechnungssteuerR
     '/tax-payments/swiss/verrechnungssteuer/deadlines',
     '/tax-payments/swiss/verrechnungssteuer/deadlines',
   ],
+  ['POST', '/tax-payments/swiss/late-payment-cost', '/tax-payments/swiss/late-payment-cost'],
 ]);

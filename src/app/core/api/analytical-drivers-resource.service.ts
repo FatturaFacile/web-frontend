@@ -9,6 +9,8 @@ import {
   CreateDriverRequest,
   DriverValue,
   UpdateDriverValuesRequest,
+  Center,
+  CenterRow,
 } from '../models/analytical-drivers-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -20,6 +22,15 @@ export class AnalyticalDriversResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/analytical/centers', ({ query }) =>
+      this.listCenters(query as ResourcePageQuery),
+    ),
+    resourceRoute('GET', '/analytical/centers/{id}/ancestors', ({ params }) =>
+      this.listCenterAncestors(params['id']),
+    ),
+    resourceRoute('GET', '/analytical/centers/{id}/descendants', ({ params }) =>
+      this.listCenterDescendants(params['id']),
+    ),
     resourceRoute('GET', '/analytical/drivers', ({ query }) =>
       this.listDrivers(query as ResourcePageQuery),
     ),
@@ -81,5 +92,26 @@ export class AnalyticalDriversResourceService extends ResourceGateway {
   /** Deletes an allocation driver (soft delete); a system driver cannot be deleted. */
   deleteDriver(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/analytical/drivers/${encodeURIComponent(id)}`);
+  }
+
+  /** Lists the centers by code, a page at a time; filters "center_type", "category" and "is_active". */
+  listCenters(query: ResourcePageQuery = {}): Observable<ApiResponse<Center[]>> {
+    return this.http.get<ApiResponse<Center[]>>(`${this.base}/analytical/centers`, {
+      params: toHttpParams(query),
+    });
+  }
+
+  /** Gets the ancestors of a center, by code. */
+  listCenterAncestors(id: string): Observable<ApiResponse<CenterRow[]>> {
+    return this.http.get<ApiResponse<CenterRow[]>>(
+      `${this.base}/analytical/centers/${encodeURIComponent(id)}/ancestors`,
+    );
+  }
+
+  /** Gets the descendants of a center, by code. */
+  listCenterDescendants(id: string): Observable<ApiResponse<CenterRow[]>> {
+    return this.http.get<ApiResponse<CenterRow[]>>(
+      `${this.base}/analytical/centers/${encodeURIComponent(id)}/descendants`,
+    );
   }
 }

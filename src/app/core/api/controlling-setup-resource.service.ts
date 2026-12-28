@@ -6,11 +6,15 @@ import { toHttpParams } from '../http/http-params.utils';
 import { ApiResponse } from '../models/api.models';
 import {
   CostCenter,
-  CreateCostCenterRequest,
+  CreateControllingCostCenterRequest,
   Job,
-  CreateJobRequest,
+  CreateControllingJobRequest,
   AllocationRule,
-  CreateAllocationRuleRequest,
+  CreateControllingAllocationRuleRequest,
+  AnalyticsFinancialKpisQuery,
+  FinancialKpis,
+  CreateAnalyticsFinancialKpisSnapshotRequest,
+  ControllingKpisFinancialSnapshot,
 } from '../models/controlling-setup-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -22,56 +26,74 @@ export class ControllingSetupResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/analytics/financial-kpis', ({ query }) =>
+      this.getAnalyticsFinancialKpis(query as AnalyticsFinancialKpisQuery),
+    ),
+    resourceRoute('POST', '/analytics/financial-kpis/snapshots', ({ body }) =>
+      this.createAnalyticsFinancialKpisSnapshot(
+        body as CreateAnalyticsFinancialKpisSnapshotRequest,
+      ),
+    ),
     resourceRoute('GET', '/controlling/allocation-rules', ({ query }) =>
-      this.listAllocationRules(query as ResourcePageQuery),
+      this.listControllingAllocationRules(query as ResourcePageQuery),
     ),
     resourceRoute('POST', '/controlling/allocation-rules', ({ body }) =>
-      this.createAllocationRule(body as CreateAllocationRuleRequest),
+      this.createControllingAllocationRule(body as CreateControllingAllocationRuleRequest),
     ),
     resourceRoute('PUT', '/controlling/allocation-rules/{id}', ({ params, body }) =>
-      this.updateAllocationRule(params['id'], body as CreateAllocationRuleRequest),
+      this.updateControllingAllocationRule(
+        params['id'],
+        body as CreateControllingAllocationRuleRequest,
+      ),
     ),
     resourceRoute('DELETE', '/controlling/allocation-rules/{id}', ({ params }) =>
-      this.deleteAllocationRule(params['id']),
+      this.deleteControllingAllocationRule(params['id']),
     ),
     resourceRoute('GET', '/controlling/cost-centers', ({ query }) =>
-      this.listCostCenters(query as ResourcePageQuery),
+      this.listControllingCostCenters(query as ResourcePageQuery),
     ),
     resourceRoute('POST', '/controlling/cost-centers', ({ body }) =>
-      this.createCostCenter(body as CreateCostCenterRequest),
+      this.createControllingCostCenter(body as CreateControllingCostCenterRequest),
     ),
     resourceRoute('PUT', '/controlling/cost-centers/{id}', ({ params, body }) =>
-      this.updateCostCenter(params['id'], body as CreateCostCenterRequest),
+      this.updateControllingCostCenter(params['id'], body as CreateControllingCostCenterRequest),
     ),
     resourceRoute('DELETE', '/controlling/cost-centers/{id}', ({ params }) =>
-      this.deleteCostCenter(params['id']),
+      this.deleteControllingCostCenter(params['id']),
     ),
     resourceRoute('GET', '/controlling/jobs', ({ query }) =>
-      this.listJobs(query as ResourcePageQuery),
+      this.listControllingJobs(query as ResourcePageQuery),
     ),
     resourceRoute('POST', '/controlling/jobs', ({ body }) =>
-      this.createJob(body as CreateJobRequest),
+      this.createControllingJob(body as CreateControllingJobRequest),
     ),
     resourceRoute('PUT', '/controlling/jobs/{id}', ({ params, body }) =>
-      this.updateJob(params['id'], body as CreateJobRequest),
+      this.updateControllingJob(params['id'], body as CreateControllingJobRequest),
     ),
-    resourceRoute('DELETE', '/controlling/jobs/{id}', ({ params }) => this.deleteJob(params['id'])),
+    resourceRoute('DELETE', '/controlling/jobs/{id}', ({ params }) =>
+      this.deleteControllingJob(params['id']),
+    ),
   ];
 
   /** Lists the cost centers by code, a page at a time; with "view=tree", "fiscal_year", "from_month" and "to_month" it returns the nested tree with the results of the period. */
-  listCostCenters(query: ResourcePageQuery = {}): Observable<ApiResponse<CostCenter[]>> {
+  listControllingCostCenters(query: ResourcePageQuery = {}): Observable<ApiResponse<CostCenter[]>> {
     return this.http.get<ApiResponse<CostCenter[]>>(`${this.base}/controlling/cost-centers`, {
       params: toHttpParams(query),
     });
   }
 
   /** Creates a cost center. Send an "Idempotency-Key" header to make retries safe. */
-  createCostCenter(body: CreateCostCenterRequest): Observable<ApiResponse<CostCenter>> {
+  createControllingCostCenter(
+    body: CreateControllingCostCenterRequest,
+  ): Observable<ApiResponse<CostCenter>> {
     return this.http.post<ApiResponse<CostCenter>>(`${this.base}/controlling/cost-centers`, body);
   }
 
   /** Changes a cost center. */
-  updateCostCenter(id: string, body: CreateCostCenterRequest): Observable<ApiResponse<CostCenter>> {
+  updateControllingCostCenter(
+    id: string,
+    body: CreateControllingCostCenterRequest,
+  ): Observable<ApiResponse<CostCenter>> {
     return this.http.put<ApiResponse<CostCenter>>(
       `${this.base}/controlling/cost-centers/${encodeURIComponent(id)}`,
       body,
@@ -79,26 +101,29 @@ export class ControllingSetupResourceService extends ResourceGateway {
   }
 
   /** Deletes a cost center that has no children (soft delete). */
-  deleteCostCenter(id: string): Observable<void> {
+  deleteControllingCostCenter(id: string): Observable<void> {
     return this.http.delete<void>(
       `${this.base}/controlling/cost-centers/${encodeURIComponent(id)}`,
     );
   }
 
   /** Lists the jobs by code, a page at a time; filters "status" and "cost_center_id". */
-  listJobs(query: ResourcePageQuery = {}): Observable<ApiResponse<Job[]>> {
+  listControllingJobs(query: ResourcePageQuery = {}): Observable<ApiResponse<Job[]>> {
     return this.http.get<ApiResponse<Job[]>>(`${this.base}/controlling/jobs`, {
       params: toHttpParams(query),
     });
   }
 
   /** Creates a job. Send an "Idempotency-Key" header to make retries safe. */
-  createJob(body: CreateJobRequest): Observable<ApiResponse<Job>> {
+  createControllingJob(body: CreateControllingJobRequest): Observable<ApiResponse<Job>> {
     return this.http.post<ApiResponse<Job>>(`${this.base}/controlling/jobs`, body);
   }
 
   /** Changes a job. */
-  updateJob(id: string, body: CreateJobRequest): Observable<ApiResponse<Job>> {
+  updateControllingJob(
+    id: string,
+    body: CreateControllingJobRequest,
+  ): Observable<ApiResponse<Job>> {
     return this.http.put<ApiResponse<Job>>(
       `${this.base}/controlling/jobs/${encodeURIComponent(id)}`,
       body,
@@ -106,12 +131,14 @@ export class ControllingSetupResourceService extends ResourceGateway {
   }
 
   /** Deletes a job (soft delete). */
-  deleteJob(id: string): Observable<void> {
+  deleteControllingJob(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/controlling/jobs/${encodeURIComponent(id)}`);
   }
 
   /** Lists the rules in the order they run, a page at a time. */
-  listAllocationRules(query: ResourcePageQuery = {}): Observable<ApiResponse<AllocationRule[]>> {
+  listControllingAllocationRules(
+    query: ResourcePageQuery = {},
+  ): Observable<ApiResponse<AllocationRule[]>> {
     return this.http.get<ApiResponse<AllocationRule[]>>(
       `${this.base}/controlling/allocation-rules`,
       { params: toHttpParams(query) },
@@ -119,7 +146,9 @@ export class ControllingSetupResourceService extends ResourceGateway {
   }
 
   /** Creates a rule. Send an "Idempotency-Key" header to make retries safe. */
-  createAllocationRule(body: CreateAllocationRuleRequest): Observable<ApiResponse<AllocationRule>> {
+  createControllingAllocationRule(
+    body: CreateControllingAllocationRuleRequest,
+  ): Observable<ApiResponse<AllocationRule>> {
     return this.http.post<ApiResponse<AllocationRule>>(
       `${this.base}/controlling/allocation-rules`,
       body,
@@ -127,9 +156,9 @@ export class ControllingSetupResourceService extends ResourceGateway {
   }
 
   /** Changes a rule. */
-  updateAllocationRule(
+  updateControllingAllocationRule(
     id: string,
-    body: CreateAllocationRuleRequest,
+    body: CreateControllingAllocationRuleRequest,
   ): Observable<ApiResponse<AllocationRule>> {
     return this.http.put<ApiResponse<AllocationRule>>(
       `${this.base}/controlling/allocation-rules/${encodeURIComponent(id)}`,
@@ -138,9 +167,28 @@ export class ControllingSetupResourceService extends ResourceGateway {
   }
 
   /** Deletes a rule (soft delete). */
-  deleteAllocationRule(id: string): Observable<void> {
+  deleteControllingAllocationRule(id: string): Observable<void> {
     return this.http.delete<void>(
       `${this.base}/controlling/allocation-rules/${encodeURIComponent(id)}`,
+    );
+  }
+
+  /** Gets the ratios with their history; "as_of" is the last date to consider and "months" the length of the history (1 to 36, 12 by default). */
+  getAnalyticsFinancialKpis(
+    query: AnalyticsFinancialKpisQuery = {},
+  ): Observable<ApiResponse<FinancialKpis>> {
+    return this.http.get<ApiResponse<FinancialKpis>>(`${this.base}/analytics/financial-kpis`, {
+      params: toHttpParams(query),
+    });
+  }
+
+  /** Stores the snapshot of a date, computed from the books ("mode" compute, the default) or entered by hand (manual). Send an "Idempotency-Key" header to make retries safe. */
+  createAnalyticsFinancialKpisSnapshot(
+    body: CreateAnalyticsFinancialKpisSnapshotRequest,
+  ): Observable<ApiResponse<ControllingKpisFinancialSnapshot>> {
+    return this.http.post<ApiResponse<ControllingKpisFinancialSnapshot>>(
+      `${this.base}/analytics/financial-kpis/snapshots`,
+      body,
     );
   }
 }

@@ -1,3 +1,4 @@
+import { TaxEngineSetupResourceService } from '@core/api/tax-engine-setup-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'tax_engine';
@@ -120,6 +121,7 @@ const PEPPOL_FIELDS = [
 /** Setup of the tax engine: jurisdictions with the rates of the company, exchange rates, decision matrix and cross-border ledger entries. */
 export const TAX_ENGINE_SETUP_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.TAX_ENGINE_SETUP',
+  api: TaxEngineSetupResourceService,
   tabs: [
     {
       id: 'jurisdictions',

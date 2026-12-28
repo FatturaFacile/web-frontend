@@ -1932,6 +1932,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     read: ANY_MEMBER,
     write: ANY_MEMBER,
   },
+  swiss_fiscal: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
+  },
+  bi_dss_admin: {
+    read: ['owner', 'admin'],
+    write: ['owner', 'admin'],
+    grants: { read: ['bi.dss.admin', 'bi.dss.*'], write: ['bi.dss.admin', 'bi.dss.*'] },
+  },
 };
 
 /** Members with these roles can never write, on any route. */

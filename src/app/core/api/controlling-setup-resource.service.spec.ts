@@ -14,4 +14,6 @@ describeResourceGateway('ControllingSetupResourceService', ControllingSetupResou
   ['POST', '/controlling/allocation-rules', '/controlling/allocation-rules'],
   ['PUT', '/controlling/allocation-rules/{id}', '/controlling/allocation-rules/p1'],
   ['DELETE', '/controlling/allocation-rules/{id}', '/controlling/allocation-rules/p1'],
+  ['GET', '/analytics/financial-kpis', '/analytics/financial-kpis'],
+  ['POST', '/analytics/financial-kpis/snapshots', '/analytics/financial-kpis/snapshots'],
 ]);

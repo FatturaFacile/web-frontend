@@ -16,6 +16,8 @@ import {
   CreatePaymentRunRequest,
   CancelPaymentRunRequest,
   PaymentRunPlan,
+  AgingQuery,
+  LedgerAging,
   SupplierTerm,
   CreateSupplierTermRequest,
   ParseSupplierTermsRequest,
@@ -31,6 +33,9 @@ export class PayablesLedgerResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/accounts-payable/aging', ({ query }) =>
+      this.getAging(query as AgingQuery),
+    ),
     resourceRoute('GET', '/accounts-payable/open-items', ({ query }) =>
       this.listOpenItems(query as OpenItemsQuery),
     ),
@@ -75,6 +80,9 @@ export class PayablesLedgerResourceService extends ResourceGateway {
     ),
     resourceRoute('POST', '/accounts-payable/payment-runs/{id}/execute', ({ params }) =>
       this.executePaymentRun(params['id']),
+    ),
+    resourceRoute('DELETE', '/accounts-payable/payment-runs/{id}/items/{itemId}', ({ params }) =>
+      this.deletePaymentRunItem(params['id'], params['itemId']),
     ),
     resourceRoute('POST', '/accounts-payable/payment-runs/{id}/recall', ({ params }) =>
       this.recallPaymentRun(params['id']),
@@ -201,6 +209,13 @@ export class PayablesLedgerResourceService extends ResourceGateway {
     );
   }
 
+  /** Takes an invoice out of a draft run: the credit notes, the cash discount and the transfers are worked out again. */
+  deletePaymentRunItem(id: string, itemId: string): Observable<ApiResponse<PaymentRun>> {
+    return this.http.delete<ApiResponse<PaymentRun>>(
+      `${this.base}/accounts-payable/payment-runs/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}`,
+    );
+  }
+
   /** Cancels a run that was not executed. */
   cancelPaymentRun(id: string, body: CancelPaymentRunRequest): Observable<ApiResponse<PaymentRun>> {
     return this.http.post<ApiResponse<PaymentRun>>(
@@ -239,6 +254,13 @@ export class PayablesLedgerResourceService extends ResourceGateway {
       `${this.base}/accounts-payable/payment-runs/${encodeURIComponent(id)}/execute`,
       {},
     );
+  }
+
+  /** The aging report of the open supplier invoices, with the detail lines of each supplier unless "detail" is off. */
+  getAging(query: AgingQuery = {}): Observable<ApiResponse<LedgerAging>> {
+    return this.http.get<ApiResponse<LedgerAging>>(`${this.base}/accounts-payable/aging`, {
+      params: toHttpParams(query),
+    });
   }
 
   /** Lists the cash-discount agreements, optionally of one supplier. */

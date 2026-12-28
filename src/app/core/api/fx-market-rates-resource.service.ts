@@ -8,6 +8,12 @@ import {
   MarketRate,
   CreateMarketRateRequest,
   ImportMarketRatesRequest,
+  CashPool,
+  CashPoolDetail,
+  Participant,
+  Liquidation,
+  UpdateCashPoolRequest,
+  UpdateCashPoolParticipantRequest,
 } from '../models/fx-market-rates-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -19,6 +25,28 @@ export class FxMarketRatesResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/fx-hedging/cash-pools', ({ query }) =>
+      this.listCashPools(query as ResourcePageQuery),
+    ),
+    resourceRoute('GET', '/fx-hedging/cash-pools/{id}', ({ params }) =>
+      this.getCashPool(params['id']),
+    ),
+    resourceRoute('PUT', '/fx-hedging/cash-pools/{id}', ({ params, body }) =>
+      this.updateCashPool(params['id'], body as UpdateCashPoolRequest),
+    ),
+    resourceRoute('GET', '/fx-hedging/cash-pools/{id}/liquidations', ({ params }) =>
+      this.listCashPoolLiquidations(params['id']),
+    ),
+    resourceRoute(
+      'PUT',
+      '/fx-hedging/cash-pools/{id}/participants/{participantId}',
+      ({ params, body }) =>
+        this.updateCashPoolParticipant(
+          params['id'],
+          params['participantId'],
+          body as UpdateCashPoolParticipantRequest,
+        ),
+    ),
     resourceRoute('GET', '/fx-hedging/market-rates', ({ query }) =>
       this.listMarketRates(query as ResourcePageQuery),
     ),
@@ -54,6 +82,47 @@ export class FxMarketRatesResourceService extends ResourceGateway {
   importMarketRates(body: ImportMarketRatesRequest): Observable<ApiResponse<MarketRate[]>> {
     return this.http.post<ApiResponse<MarketRate[]>>(
       `${this.base}/fx-hedging/market-rates/import`,
+      body,
+    );
+  }
+
+  /** Lists the group cash pool structures by name. Query filters: status and pooling_type. */
+  listCashPools(query: ResourcePageQuery = {}): Observable<ApiResponse<CashPool[]>> {
+    return this.http.get<ApiResponse<CashPool[]>>(`${this.base}/fx-hedging/cash-pools`, {
+      params: toHttpParams(query),
+    });
+  }
+
+  /** Shows a cash pool with its participants. */
+  getCashPool(id: string): Observable<ApiResponse<CashPoolDetail>> {
+    return this.http.get<ApiResponse<CashPoolDetail>>(
+      `${this.base}/fx-hedging/cash-pools/${encodeURIComponent(id)}`,
+    );
+  }
+
+  /** Lists the posted quarterly liquidations of the pool with their notes. */
+  listCashPoolLiquidations(id: string): Observable<ApiResponse<Liquidation[]>> {
+    return this.http.get<ApiResponse<Liquidation[]>>(
+      `${this.base}/fx-hedging/cash-pools/${encodeURIComponent(id)}/liquidations`,
+    );
+  }
+
+  /** Changes a cash pool that is not closed; the fields that are not sent keep their value. Send an "Idempotency-Key" header to make retries safe. */
+  updateCashPool(id: string, body: UpdateCashPoolRequest): Observable<ApiResponse<CashPool>> {
+    return this.http.put<ApiResponse<CashPool>>(
+      `${this.base}/fx-hedging/cash-pools/${encodeURIComponent(id)}`,
+      body,
+    );
+  }
+
+  /** Changes a participant (band, intercompany account, jurisdiction, active flag); the fields that are not sent keep their value. Send an "Idempotency-Key" header to make retries safe. */
+  updateCashPoolParticipant(
+    id: string,
+    participantId: string,
+    body: UpdateCashPoolParticipantRequest,
+  ): Observable<ApiResponse<Participant>> {
+    return this.http.put<ApiResponse<Participant>>(
+      `${this.base}/fx-hedging/cash-pools/${encodeURIComponent(id)}/participants/${encodeURIComponent(participantId)}`,
       body,
     );
   }

@@ -62,6 +62,10 @@ import { PRINT_LOGOS_PAGE } from './print-designer/print-logos.page';
 import { PLATFORM_FIGURES_PAGE } from './platform-data/platform-figures.page';
 import { EXPENSE_POLICIES_PAGE } from './expense-management/expense-policies.page';
 import { ACCESS_REVIEW_PAGE } from './settings/pages/access/access-review.page';
+import { ANALYTICS_ADMIN_PAGE } from './analytics/analytics-admin.page';
+import { INDUSTRIAL_DRIVERS_PAGE } from './industrial-accounting/industrial-drivers.page';
+import { SWISS_FISCAL_TOOLS_PAGE } from './swiss-vat/swiss-fiscal-tools.page';
+import { TAX_ENGINE_SETUP_PAGE } from './tax-engine/tax-engine-setup.page';
 
 const PAGES: Record<string, ResourcePageConfig> = {
   WAREHOUSE_PAGE,
@@ -124,6 +128,10 @@ const PAGES: Record<string, ResourcePageConfig> = {
   PLATFORM_FIGURES_PAGE,
   EXPENSE_POLICIES_PAGE,
   ACCESS_REVIEW_PAGE,
+  ANALYTICS_ADMIN_PAGE,
+  INDUSTRIAL_DRIVERS_PAGE,
+  SWISS_FISCAL_TOOLS_PAGE,
+  TAX_ENGINE_SETUP_PAGE,
 };
 
 const dictionaries = seededDictionaries;

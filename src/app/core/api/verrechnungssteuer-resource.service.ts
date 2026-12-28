@@ -5,16 +5,18 @@ import { Observable } from 'rxjs';
 import { toHttpParams } from '../http/http-params.utils';
 import { ApiResponse } from '../models/api.models';
 import {
-  DeclarationsQuery,
+  VerrechnungssteuerDeclarationsQuery,
   TaxVstDeclaration,
-  CreateDeclarationRequest,
-  RecordDeclarationPaymentRequest,
-  PreviewRequest,
+  CreateVerrechnungssteuerDeclarationRequest,
+  RecordVerrechnungssteuerDeclarationPaymentRequest,
+  PreviewVerrechnungssteuerRequest,
   TaxVstPreview,
-  RefundClaimsQuery,
+  VerrechnungssteuerRefundClaimsQuery,
   TaxVstRefundClaim,
-  CreateRefundClaimRequest,
+  CreateVerrechnungssteuerRefundClaimRequest,
   TaxVstDeadline,
+  ComputeLatePaymentCostRequest,
+  TaxSwissLateCost,
 } from '../models/verrechnungssteuer-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -26,58 +28,69 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('POST', '/tax-payments/swiss/late-payment-cost', ({ body }) =>
+      this.computeLatePaymentCost(body as ComputeLatePaymentCostRequest),
+    ),
     resourceRoute('GET', '/tax-payments/swiss/verrechnungssteuer/deadlines', ({ query }) =>
-      this.listDeadlines(query as ResourcePageQuery),
+      this.listVerrechnungssteuerDeadlines(query as ResourcePageQuery),
     ),
     resourceRoute('GET', '/tax-payments/swiss/verrechnungssteuer/declarations', ({ query }) =>
-      this.listDeclarations(query as DeclarationsQuery),
+      this.listVerrechnungssteuerDeclarations(query as VerrechnungssteuerDeclarationsQuery),
     ),
     resourceRoute('POST', '/tax-payments/swiss/verrechnungssteuer/declarations', ({ body }) =>
-      this.createDeclaration(body as CreateDeclarationRequest),
+      this.createVerrechnungssteuerDeclaration(body as CreateVerrechnungssteuerDeclarationRequest),
     ),
     resourceRoute('GET', '/tax-payments/swiss/verrechnungssteuer/declarations/{id}', ({ params }) =>
-      this.getDeclaration(params['id']),
+      this.getVerrechnungssteuerDeclaration(params['id']),
     ),
     resourceRoute(
       'POST',
       '/tax-payments/swiss/verrechnungssteuer/declarations/{id}/declare',
-      ({ params }) => this.declareDeclaration(params['id']),
+      ({ params }) => this.declareVerrechnungssteuerDeclaration(params['id']),
     ),
     resourceRoute(
       'POST',
       '/tax-payments/swiss/verrechnungssteuer/declarations/{id}/payment',
       ({ params, body }) =>
-        this.recordDeclarationPayment(params['id'], body as RecordDeclarationPaymentRequest),
+        this.recordVerrechnungssteuerDeclarationPayment(
+          params['id'],
+          body as RecordVerrechnungssteuerDeclarationPaymentRequest,
+        ),
     ),
     resourceRoute('POST', '/tax-payments/swiss/verrechnungssteuer/preview', ({ body }) =>
-      this.preview(body as PreviewRequest),
+      this.previewVerrechnungssteuer(body as PreviewVerrechnungssteuerRequest),
     ),
     resourceRoute('GET', '/tax-payments/swiss/verrechnungssteuer/refund-claims', ({ query }) =>
-      this.listRefundClaims(query as RefundClaimsQuery),
+      this.listVerrechnungssteuerRefundClaims(query as VerrechnungssteuerRefundClaimsQuery),
     ),
     resourceRoute('POST', '/tax-payments/swiss/verrechnungssteuer/refund-claims', ({ body }) =>
-      this.createRefundClaim(body as CreateRefundClaimRequest),
+      this.createVerrechnungssteuerRefundClaim(body as CreateVerrechnungssteuerRefundClaimRequest),
     ),
     resourceRoute(
       'GET',
       '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}',
-      ({ params }) => this.getRefundClaim(params['id']),
+      ({ params }) => this.getVerrechnungssteuerRefundClaim(params['id']),
     ),
     resourceRoute(
       'POST',
       '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/file',
-      ({ params }) => this.fileRefundClaim(params['id']),
+      ({ params }) => this.fileVerrechnungssteuerRefundClaim(params['id']),
     ),
     resourceRoute(
       'POST',
       '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/refund',
       ({ params, body }) =>
-        this.refundRefundClaim(params['id'], body as RecordDeclarationPaymentRequest),
+        this.refundVerrechnungssteuerRefundClaim(
+          params['id'],
+          body as RecordVerrechnungssteuerDeclarationPaymentRequest,
+        ),
     ),
   ];
 
   /** Lists the declarations. */
-  listDeclarations(query: DeclarationsQuery = {}): Observable<ApiResponse<TaxVstDeclaration[]>> {
+  listVerrechnungssteuerDeclarations(
+    query: VerrechnungssteuerDeclarationsQuery = {},
+  ): Observable<ApiResponse<TaxVstDeclaration[]>> {
     return this.http.get<ApiResponse<TaxVstDeclaration[]>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/declarations`,
       { params: toHttpParams(query) },
@@ -85,14 +98,16 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Shows a declaration. */
-  getDeclaration(id: string): Observable<ApiResponse<TaxVstDeclaration>> {
+  getVerrechnungssteuerDeclaration(id: string): Observable<ApiResponse<TaxVstDeclaration>> {
     return this.http.get<ApiResponse<TaxVstDeclaration>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/declarations/${encodeURIComponent(id)}`,
     );
   }
 
   /** Declares a taxable benefit (form 103 or 102). Send an "Idempotency-Key" header to make retries safe. */
-  createDeclaration(body: CreateDeclarationRequest): Observable<ApiResponse<TaxVstDeclaration>> {
+  createVerrechnungssteuerDeclaration(
+    body: CreateVerrechnungssteuerDeclarationRequest,
+  ): Observable<ApiResponse<TaxVstDeclaration>> {
     return this.http.post<ApiResponse<TaxVstDeclaration>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/declarations`,
       body,
@@ -100,7 +115,7 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Marks a declaration as filed with the ESTV. */
-  declareDeclaration(id: string): Observable<ApiResponse<TaxVstDeclaration>> {
+  declareVerrechnungssteuerDeclaration(id: string): Observable<ApiResponse<TaxVstDeclaration>> {
     return this.http.post<ApiResponse<TaxVstDeclaration>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/declarations/${encodeURIComponent(id)}/declare`,
       {},
@@ -108,9 +123,9 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Records the payment of the tax to the ESTV. */
-  recordDeclarationPayment(
+  recordVerrechnungssteuerDeclarationPayment(
     id: string,
-    body: RecordDeclarationPaymentRequest,
+    body: RecordVerrechnungssteuerDeclarationPaymentRequest,
   ): Observable<ApiResponse<TaxVstDeclaration>> {
     return this.http.post<ApiResponse<TaxVstDeclaration>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/declarations/${encodeURIComponent(id)}/payment`,
@@ -119,7 +134,9 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Computes the tax and the deadlines of a benefit without storing anything. */
-  preview(body: PreviewRequest): Observable<ApiResponse<TaxVstPreview>> {
+  previewVerrechnungssteuer(
+    body: PreviewVerrechnungssteuerRequest,
+  ): Observable<ApiResponse<TaxVstPreview>> {
     return this.http.post<ApiResponse<TaxVstPreview>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/preview`,
       body,
@@ -127,7 +144,9 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Lists the refund claims (form 25). */
-  listRefundClaims(query: RefundClaimsQuery = {}): Observable<ApiResponse<TaxVstRefundClaim[]>> {
+  listVerrechnungssteuerRefundClaims(
+    query: VerrechnungssteuerRefundClaimsQuery = {},
+  ): Observable<ApiResponse<TaxVstRefundClaim[]>> {
     return this.http.get<ApiResponse<TaxVstRefundClaim[]>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/refund-claims`,
       { params: toHttpParams(query) },
@@ -135,14 +154,16 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Shows a refund claim. */
-  getRefundClaim(id: string): Observable<ApiResponse<TaxVstRefundClaim>> {
+  getVerrechnungssteuerRefundClaim(id: string): Observable<ApiResponse<TaxVstRefundClaim>> {
     return this.http.get<ApiResponse<TaxVstRefundClaim>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/refund-claims/${encodeURIComponent(id)}`,
     );
   }
 
   /** Prepares a refund claim. Send an "Idempotency-Key" header to make retries safe. */
-  createRefundClaim(body: CreateRefundClaimRequest): Observable<ApiResponse<TaxVstRefundClaim>> {
+  createVerrechnungssteuerRefundClaim(
+    body: CreateVerrechnungssteuerRefundClaimRequest,
+  ): Observable<ApiResponse<TaxVstRefundClaim>> {
     return this.http.post<ApiResponse<TaxVstRefundClaim>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/refund-claims`,
       body,
@@ -150,7 +171,7 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Files a refund claim; refused once it has expired. */
-  fileRefundClaim(id: string): Observable<ApiResponse<TaxVstRefundClaim>> {
+  fileVerrechnungssteuerRefundClaim(id: string): Observable<ApiResponse<TaxVstRefundClaim>> {
     return this.http.post<ApiResponse<TaxVstRefundClaim>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/refund-claims/${encodeURIComponent(id)}/file`,
       {},
@@ -158,9 +179,9 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Records the refund received from the ESTV. */
-  refundRefundClaim(
+  refundVerrechnungssteuerRefundClaim(
     id: string,
-    body: RecordDeclarationPaymentRequest,
+    body: RecordVerrechnungssteuerDeclarationPaymentRequest,
   ): Observable<ApiResponse<TaxVstRefundClaim>> {
     return this.http.post<ApiResponse<TaxVstRefundClaim>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/refund-claims/${encodeURIComponent(id)}/refund`,
@@ -169,10 +190,22 @@ export class VerrechnungssteuerResourceService extends ResourceGateway {
   }
 
   /** Lists the open payment and refund claim deadlines, nearest first. */
-  listDeadlines(query: ResourcePageQuery = {}): Observable<ApiResponse<TaxVstDeadline[]>> {
+  listVerrechnungssteuerDeadlines(
+    query: ResourcePageQuery = {},
+  ): Observable<ApiResponse<TaxVstDeadline[]>> {
     return this.http.get<ApiResponse<TaxVstDeadline[]>>(
       `${this.base}/tax-payments/swiss/verrechnungssteuer/deadlines`,
       { params: toHttpParams(query) },
+    );
+  }
+
+  /** Computes the interest of a late payment. */
+  computeLatePaymentCost(
+    body: ComputeLatePaymentCostRequest,
+  ): Observable<ApiResponse<TaxSwissLateCost>> {
+    return this.http.post<ApiResponse<TaxSwissLateCost>>(
+      `${this.base}/tax-payments/swiss/late-payment-cost`,
+      body,
     );
   }
 }

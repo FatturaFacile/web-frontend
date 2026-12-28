@@ -28,6 +28,11 @@ describeResourceGateway('PayablesLedgerResourceService', PayablesLedgerResourceS
     '/accounts-payable/payment-runs/p1/recall',
   ],
   [
+    'DELETE',
+    '/accounts-payable/payment-runs/{id}/items/{itemId}',
+    '/accounts-payable/payment-runs/p1/items/p2',
+  ],
+  [
     'POST',
     '/accounts-payable/payment-runs/{id}/cancel',
     '/accounts-payable/payment-runs/p1/cancel',
@@ -48,6 +53,7 @@ describeResourceGateway('PayablesLedgerResourceService', PayablesLedgerResourceS
     '/accounts-payable/payment-runs/{id}/execute',
     '/accounts-payable/payment-runs/p1/execute',
   ],
+  ['GET', '/accounts-payable/aging', '/accounts-payable/aging'],
   ['GET', '/accounts-payable/supplier-terms', '/accounts-payable/supplier-terms'],
   ['POST', '/accounts-payable/supplier-terms', '/accounts-payable/supplier-terms'],
   ['PUT', '/accounts-payable/supplier-terms/{id}', '/accounts-payable/supplier-terms/p1'],

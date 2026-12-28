@@ -1,3 +1,4 @@
+import { IndustrialDriversResourceService } from '@core/api/industrial-drivers-resource.service';
 import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol } from '@shared';
 
 const SOURCE_MODULES = [
@@ -20,6 +21,7 @@ const DRIVER_FIELDS = [
 /** Allocation drivers of the industrial accounting: the shared ones (`is_global`) are read-only. */
 export const INDUSTRIAL_DRIVERS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.INDUSTRIAL_DRIVERS',
+  api: IndustrialDriversResourceService,
   tabs: [
     {
       id: 'drivers',

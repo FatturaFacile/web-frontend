@@ -1,8 +1,10 @@
+import { AnalyticsAdminResourceService } from '@core/api/analytics-admin-resource.service';
 import { act, col, cols, ResourcePageConfig, tagCol } from '@shared';
 
 /** Pivot of the saved reports and administration of the analytical figures: reconciliation with the ledger and consolidation. */
 export const ANALYTICS_ADMIN_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ANALYTICS_ADMIN',
+  api: AnalyticsAdminResourceService,
   tabs: [
     {
       id: 'saved-reports',

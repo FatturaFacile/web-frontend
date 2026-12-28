@@ -230,6 +230,67 @@ export interface PaymentRunPlanTransfer {
   document_numbers: string[];
 }
 
+export interface AgingQuery {
+  as_of?: string;
+  supplier_id?: string;
+  currency?: string;
+}
+
+export interface LedgerAging {
+  as_of: string;
+  currency: string;
+  available_currencies: string[];
+  buckets: PayablesAgingBucket[];
+  summary: LedgerAgingSummary;
+  suppliers: LedgerAgingSupplier[];
+}
+
+export interface PayablesAgingBucket {
+  key: string;
+  from: number;
+  to: number | null;
+}
+
+export interface LedgerAgingSummary {
+  buckets: Record<string, string>;
+  total_open: string;
+  total_overdue: string;
+  credit_notes: string;
+  held_total: string;
+  items_count: number;
+  net_total: string;
+  over90: string;
+  suppliers_count: number;
+}
+
+export interface LedgerAgingSupplier {
+  supplier_id: string;
+  supplier_name: string | null;
+  tax_id: string | null;
+  buckets: Record<string, string>;
+  total_open: string;
+  total_overdue: string;
+  credit_notes: string;
+  held_total: string;
+  items_count: number;
+  items: LedgerAgingLine[];
+  net_total: string;
+  over90: string;
+}
+
+export interface LedgerAgingLine {
+  open_item_id: string;
+  document_number: string;
+  kind: string;
+  document_date: string;
+  due_date: string;
+  days_past_due: number;
+  bucket: string;
+  amount: string;
+  status: string;
+  on_hold: boolean;
+}
+
 export interface SupplierTerm {
   id: string;
   supplier_id: string;

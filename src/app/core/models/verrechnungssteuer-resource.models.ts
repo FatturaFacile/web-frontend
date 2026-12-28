@@ -2,7 +2,7 @@ import { ResourcePageQuery } from './resource.model';
 
 /** DTOs of the `VERRECHNUNGSSTEUER_PAGE` screen: responses follow the API contract, requests the fields the API accepts. */
 
-export interface DeclarationsQuery extends ResourcePageQuery {
+export interface VerrechnungssteuerDeclarationsQuery extends ResourcePageQuery {
   status?: 'draft' | 'declared' | 'paid';
   tax_year?: number;
 }
@@ -33,7 +33,7 @@ export interface TaxVstDeclaration {
   notes?: string | null;
 }
 
-export interface CreateDeclarationRequest {
+export interface CreateVerrechnungssteuerDeclarationRequest {
   form_code: '103' | '102';
   tax_year?: number;
   benefit_type?: 'dividend' | 'liquidation_surplus' | 'hidden_distribution' | 'interest' | 'other';
@@ -45,13 +45,13 @@ export interface CreateDeclarationRequest {
   notes?: string;
 }
 
-export interface RecordDeclarationPaymentRequest {
+export interface RecordVerrechnungssteuerDeclarationPaymentRequest {
   paid_on: string;
   amount: number | string;
   payment_reference?: string;
 }
 
-export interface PreviewRequest {
+export interface PreviewVerrechnungssteuerRequest {
   gross_amount: number | string;
   due_date: string;
 }
@@ -66,7 +66,7 @@ export interface TaxVstPreview {
   claim_deadline?: string;
 }
 
-export interface RefundClaimsQuery extends ResourcePageQuery {
+export interface VerrechnungssteuerRefundClaimsQuery extends ResourcePageQuery {
   status?: 'draft' | 'filed' | 'refunded';
 }
 
@@ -91,7 +91,7 @@ export interface TaxVstRefundClaim {
   notes?: string | null;
 }
 
-export interface CreateRefundClaimRequest {
+export interface CreateVerrechnungssteuerRefundClaimRequest {
   declaration_id?: string;
   due_date?: string;
   gross_income?: number | string;
@@ -109,4 +109,34 @@ export interface TaxVstDeadline {
   status?: string;
   days_remaining?: number;
   overdue?: boolean;
+}
+
+export interface ComputeLatePaymentCostRequest {
+  tax_year: number;
+  authority_level:
+    | 'federal_direct_tax_ifd'
+    | 'cantonal_and_municipal_tax'
+    | 'estv_mwst'
+    | 'withholding_tax_verrechnungssteuer_35';
+  canton_code?: string;
+  vat_method?: 'effective_quarterly' | 'saldo_net_tax_rate_semi_annual' | 'not_applicable';
+  amount: number | string;
+  due_date: string;
+  payment_date: string;
+}
+
+export interface TaxSwissLateCost {
+  default_interest_rate: number;
+  remunerative_interest_rate: number;
+  day_basis: number;
+  default_interest: number;
+  remunerative_interest: number;
+  lines: TaxSwissInterestLine[];
+}
+
+export interface TaxSwissInterestLine {
+  due_date: string;
+  kind: string;
+  days: number;
+  amount: number;
 }

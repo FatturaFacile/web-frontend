@@ -1,3 +1,4 @@
+import { SwissFiscalToolsResourceService } from '@core/api/swiss-fiscal-tools-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req } from '@shared';
 
 /** Address of the creditor and of the debtor of a QR-bill: name, postal code, town and country are mandatory. */
@@ -25,6 +26,7 @@ const QR_BILL_FIELDS = [
 /** Swiss fiscal tools: official VAT rates, QR-bill payment slips, camt.054 reading and fiscal documents of the invoices. */
 export const SWISS_FISCAL_TOOLS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.SWISS_FISCAL_TOOLS',
+  api: SwissFiscalToolsResourceService,
   tabs: [
     {
       id: 'vat-rates',
