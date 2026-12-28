@@ -27,7 +27,7 @@ import { TranslatePipe } from '@shared';
         <label for="document-email-to">{{ 'LOGISTICS.DOCUMENT_EMAILS.TO' | translate }}</label>
         <input id="document-email-to" nz-input type="email" maxlength="190" [ngModel]="to()" (ngModelChange)="to.set($event)" />
         <label for="document-email-message">{{ 'LOGISTICS.DOCUMENT_EMAILS.MESSAGE' | translate }}</label>
-        <textarea id="document-email-message" nz-input rows="3" maxlength="2000" [ngModel]="body()" (ngModelChange)="body.set($event)"></textarea>
+        <textarea id="document-email-message" nz-input rows="3" maxlength="1000" [ngModel]="body()" (ngModelChange)="body.set($event)"></textarea>
         <p>
           <button nz-button nzType="primary" type="button" [nzLoading]="sending()" (click)="send()">
             {{ 'LOGISTICS.DOCUMENT_EMAILS.SEND' | translate }}
@@ -47,10 +47,12 @@ import { TranslatePipe } from '@shared';
             @for (row of table.data; track row.id) {
               <tr>
                 <td>{{ row.recipient }}</td>
-                <td>{{ row.subject || row.attachment_name || '-' }}</td>
-                <td>{{ row.sent_at ? (row.sent_at | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
+                <td>{{ row.subject || '-' }}</td>
+                <td>{{ row.created_at ? (row.created_at | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
                 <td>
-                  <nz-tag [nzColor]="row.error ? 'red' : 'green'" [title]="row.error ?? ''">{{ row.status }}</nz-tag>
+                  <nz-tag [nzColor]="row.status === 'sent' ? 'green' : row.status === 'failed' ? 'red' : 'default'" [title]="row.error ?? ''">
+                    {{ 'COMMUNICATION.STATUS_' + row.status.toUpperCase() | translate }}
+                  </nz-tag>
                 </td>
               </tr>
             }
@@ -91,9 +93,13 @@ export class DocumentEmailsDialogComponent {
     if (id === null) return;
     this.sending.set(true);
     this.api.sendByEmail(this.type(), id, { to: this.to().trim() || null, message: this.body().trim() || null }).subscribe({
-      next: () => {
+      next: ({ data }) => {
         this.sending.set(false);
-        this.message.success(this.i18n.translate('LOGISTICS.DOCUMENT_EMAILS.SENT'));
+        if (data.status === 'simulated') {
+          this.message.warning(this.i18n.translate('LOGISTICS.DOCUMENT_EMAILS.SIMULATED'));
+        } else {
+          this.message.success(this.i18n.translate('LOGISTICS.DOCUMENT_EMAILS.SENT'));
+        }
         this.load();
       },
       error: () => {

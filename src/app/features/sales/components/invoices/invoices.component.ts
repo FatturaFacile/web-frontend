@@ -365,7 +365,13 @@ export class InvoicesComponent {
 
   protected confirmEmail(inv: InvoiceResource): void {
     this.confirm('SALES.INVOICES.ACTIONS.CONFIRM_EMAIL', () =>
-      this.run(inv, this.api.sendByEmail(inv.id), 'SALES.INVOICES.MESSAGES.EMAIL_SENT'),
+      this.run(inv, this.api.sendByEmail(inv.id), null, ({ data }) => {
+        if (data.status === 'simulated') {
+          this.message.warning(this.i18n.translate('LOGISTICS.DOCUMENT_EMAILS.SIMULATED'));
+        } else {
+          this.message.success(this.i18n.translate('SALES.INVOICES.MESSAGES.EMAIL_SENT'));
+        }
+      }),
     );
   }
 

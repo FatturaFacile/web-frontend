@@ -7,6 +7,7 @@ import { environment } from '@env';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
+import { Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { icons } from '../../../icons-provider';
 import { act, col, cols, progressCol, rf, req } from './resource-config.helpers';
@@ -211,6 +212,41 @@ describe('ResourcePanelComponent', () => {
     expect(panel.cellValue(row, { key: 'meta_obj' })).toEqual({ x: 1 });
     expect(panel.linkOf(row)).toBe('/items/i1');
     expect(panel.rowKey(3, {})).toBe('3');
+  });
+
+  it('asks for the confirmation of an action with a form before sending it', () => {
+    flushList();
+    const confirmSpy = vi
+      .spyOn(NzModalService.prototype, 'confirm')
+      .mockImplementation(() => ({}) as never);
+    const panel = fixture.componentInstance as unknown as {
+      run: (a: ResourceAction, r?: Record<string, unknown> | null) => void;
+      saveFn: () => (body: Record<string, unknown>) => Observable<unknown>;
+    };
+    const next = vi.fn();
+    const complete = vi.fn();
+    panel.run(
+      act('POST', 'RES.ACTION.CANCEL', '/inventory/waves/{id}/cancel', {
+        confirm: true,
+        fields: [req(rf.text('reason'))],
+      }),
+      { id: 'w1' },
+    );
+    expect(confirmSpy).not.toHaveBeenCalled();
+
+    panel.saveFn()({ reason: 'late' }).subscribe({ next, complete });
+    (confirmSpy.mock.calls[0][0]?.nzOnCancel as () => void)();
+    http.expectNone(`${base}/inventory/waves/w1/cancel`);
+    expect(next).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledTimes(1);
+
+    panel.saveFn()({ reason: 'late' }).subscribe({ next });
+    (confirmSpy.mock.calls[1][0]?.nzOnOk as () => void)();
+    const sent = http.expectOne(`${base}/inventory/waves/w1/cancel`);
+    expect(sent.request.body).toEqual({ reason: 'late' });
+    sent.flush({ data: {} });
+    expect(next).toHaveBeenCalledTimes(1);
+    confirmSpy.mockRestore();
   });
 
   it('handles confirm actions, signable actions, downloads, printLabel, and form save', () => {

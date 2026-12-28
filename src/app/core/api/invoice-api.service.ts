@@ -65,8 +65,8 @@ export class InvoiceApiService {
     );
   }
 
-  sendByEmail(id: string, payload: SendDocumentEmailPayload = {}): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/documents/invoice/${id}/email`, payload);
+  sendByEmail(id: string, payload: SendDocumentEmailPayload = {}): Observable<ApiResponse<DocumentEmailRecord>> {
+    return this.http.post<ApiResponse<DocumentEmailRecord>>(`${this.base}/documents/invoice/${id}/email`, payload);
   }
 
   /** E-mails sent for a document, newest first. */

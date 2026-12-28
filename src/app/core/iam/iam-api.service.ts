@@ -81,15 +81,17 @@ export class IamApiService {
   }
 
   /**
-   * Opens an audited, time-limited impersonation of a member (owners only). The answer also carries a bearer token: it is
-   * dropped here on purpose, so that no component can show, log or store it.
+   * Opens an audited, time-limited impersonation of a member (owners only). The browser switches to the member through an
+   * HttpOnly cookie; the answer carries no token, and only the expiry is handed on.
    */
   startImpersonation(
     userId: string,
     payload: { consent_reference: string; ttl_minutes: number },
   ): Observable<{ expires_at: string }> {
     return this.http
-      .post<ApiResponse<{ expires_at: string }>>(`${this.settings}/users/${userId}/impersonate`, payload)
+      .post<ApiResponse<{ expires_at: string }>>(`${this.settings}/users/${userId}/impersonate`, payload, {
+        params: { useCookies: true },
+      })
       .pipe(map((res) => ({ expires_at: res.data.expires_at })));
   }
 

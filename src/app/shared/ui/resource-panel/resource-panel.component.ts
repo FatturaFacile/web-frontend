@@ -18,7 +18,7 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { Observable, of } from 'rxjs';
+import { Observable, of, switchMap } from 'rxjs';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { IconActionDirective, ModalActionsDirective } from '../action-icon';
 import { ResourceDetailComponent } from './resource-detail.component';
@@ -230,18 +230,28 @@ export class ResourcePanelComponent implements OnInit {
       this.form.set({ action, row: row ?? (action.prefill ? this.reportRecord() : null) });
       return;
     }
-    const execute = () => this.execute(action, row, action.body ?? {});
-    if (action.confirmKey) {
+    this.confirmed(action).subscribe(() => this.execute(action, row, action.body ?? {}));
+  }
+
+  /** Emits once the action may run; completes without a value when the user cancels the confirmation. */
+  private confirmed(action: ResourceAction): Observable<void> {
+    const { confirmKey } = action;
+    if (!confirmKey) {
+      return of(undefined);
+    }
+    return new Observable<void>((observer) => {
       this.modal.confirm({
-        nzTitle: this.labels.text(action.confirmKey),
+        nzTitle: this.labels.text(confirmKey),
         nzOkDanger: action.danger === true,
         nzOkText: this.labels.text('RES.ACTION.CONFIRM'),
         nzCancelText: this.labels.text('RES.ACTION.CANCEL'),
-        nzOnOk: execute,
+        nzOnOk: () => {
+          observer.next();
+          observer.complete();
+        },
+        nzOnCancel: () => observer.complete(),
       });
-      return;
-    }
-    execute();
+    });
   }
 
   private requestSignature(action: ResourceAction, row: ResourceRow): void {
@@ -287,7 +297,12 @@ export class ResourcePanelComponent implements OnInit {
 
   protected saveFn(): (body: Record<string, unknown>) => Observable<unknown> {
     const active = this.form();
-    return (body) => (active ? this.request(active.action, active.row, body) : of(null));
+    return (body) =>
+      active
+        ? this.confirmed(active.action).pipe(
+            switchMap(() => this.request(active.action, active.row, body)),
+          )
+        : of(null);
   }
 
   protected onSaved(result: unknown): void {

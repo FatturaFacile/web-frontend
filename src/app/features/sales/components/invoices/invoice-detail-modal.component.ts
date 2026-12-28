@@ -175,13 +175,13 @@ import { EntityDossierComponent } from '../../../dms/dossier/entity-dossier.comp
                   <td>{{ mail.recipient }}</td>
                   <td>
                     <nz-tag [nzColor]="mail.status === 'sent' ? 'green' : mail.status === 'failed' ? 'red' : 'default'">
-                      {{ mail.status }}
+                      {{ 'COMMUNICATION.STATUS_' + mail.status.toUpperCase() | translate }}
                     </nz-tag>
                     @if (mail.error) {
                       <div class="hint">{{ mail.error }}</div>
                     }
                   </td>
-                  <td>{{ mail.sent_at ? (mail.sent_at | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
+                  <td>{{ mail.created_at ? (mail.created_at | date: 'dd.MM.yyyy HH:mm') : '-' }}</td>
                 </tr>
               }
             </tbody>

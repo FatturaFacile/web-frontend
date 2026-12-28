@@ -211,6 +211,8 @@ export class ResourceFormComponent implements OnInit {
           this.message.error(this.labels.text('RES.ERR.REQUEST_FAILED'));
         }
       },
+      // A cancelled confirmation ends without a result: the form stays open and can be sent again.
+      complete: () => this.saving.set(false),
     });
   }
 

@@ -3,12 +3,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { Envelope } from './digital-preservation-api.service';
-import {
-  SwissDossierList,
-  SwissIntegrityReport,
-  SwissPeriodicCheck,
-  SwissProcedureDossier,
-} from './swiss-integrity.models';
+import { SwissIntegrityReport, SwissPeriodicCheck, SwissProcedureDossier } from './swiss-integrity.models';
 
 /** HTTP access to the Swiss GeBüV endpoints of `/api/v1/preservation` (procedure dossiers, periodic checks, audit report). */
 @Service()
@@ -35,8 +30,9 @@ export class SwissIntegrityApiService {
     );
   }
 
-  dossiers(): Observable<Envelope<SwissDossierList>> {
-    return this.http.get<Envelope<SwissDossierList>>(`${this.base}/gebuev/dossiers`);
+  /** Every version of the procedure documentation. */
+  dossiers(): Observable<Envelope<SwissProcedureDossier[]>> {
+    return this.http.get<Envelope<SwissProcedureDossier[]>>(`${this.base}/gebuev/dossiers`);
   }
 
   approveDossier(id: string): Observable<Envelope<SwissProcedureDossier>> {

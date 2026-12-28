@@ -22,6 +22,11 @@ import {
   PortalVerifyResult,
 } from '../models/portal-area.models';
 
+export type PortalFileKind = 'invoices' | 'quotes' | 'delivery-notes';
+
+/** The electronic XML exists for invoices only. */
+export type PortalFileFormat<K extends PortalFileKind> = K extends 'invoices' ? 'pdf' | 'xml' : 'pdf';
+
 /**
  * The portal screens render every error themselves (no global toast, no redirect to the staff `/login`): the
  * session interceptor handles 401 by sending the customer back to `/portal/login`.
@@ -115,11 +120,11 @@ export class PortalAreaApiService {
     );
   }
 
-  /** Files are fetched with the bearer header (an `<a href>` could not carry it), then saved from a blob. */
-  download(
-    kind: 'invoices' | 'quotes' | 'delivery-notes',
+  /** Files are fetched with the bearer header (an `<a href>` could not carry it), then saved from a blob. The API has the XML of invoices only. */
+  download<K extends PortalFileKind>(
+    kind: K,
     id: string,
-    format: 'pdf' | 'xml',
+    format: PortalFileFormat<K>,
   ): Observable<HttpResponse<Blob>> {
     return this.http.get(`${this.base}/${kind}/${id}/${format}`, {
       observe: 'response',

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { I18nService, IamApiService, UserResource } from '@core';
+import { I18nService, IamApiService, SessionRestartService, UserResource } from '@core';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalService } from 'ng-zorro-antd/modal';
 import { of, throwError } from 'rxjs';
@@ -11,7 +11,6 @@ interface Dialog {
   form: { patchValue(value: object): void; getRawValue(): { consent: string; minutes: number } };
   confirmStart(): void;
   confirmEnd(): void;
-  expiresAt(): string | null;
 }
 
 interface ConfirmOptions {
@@ -29,6 +28,7 @@ const member: UserResource = {
 
 describe('ImpersonationDialogComponent', () => {
   const iam = { startImpersonation: vi.fn(), endImpersonation: vi.fn() };
+  const session = { restart: vi.fn() };
   const message = { success: vi.fn(), error: vi.fn() };
   const confirm = vi.fn<(options: ConfirmOptions) => void>();
 
@@ -43,6 +43,7 @@ describe('ImpersonationDialogComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: IamApiService, useValue: iam },
+        { provide: SessionRestartService, useValue: session },
         { provide: NzMessageService, useValue: message },
         { provide: I18nService, useValue: { translate: (key: string) => key } },
       ],
@@ -74,7 +75,7 @@ describe('ImpersonationDialogComponent', () => {
     expect(iam.startImpersonation).not.toHaveBeenCalled();
   });
 
-  it('starts only after the confirmation and shows when the grant expires', async () => {
+  it('starts only after the confirmation and restarts the app as the member', async () => {
     iam.startImpersonation.mockReturnValue(of({ expires_at: '2026-01-01T10:15:00Z' }));
     const { dialog, select } = setup();
     dialog.form.patchValue({ consent: ' TICKET-1 ', minutes: 15 });
@@ -89,11 +90,24 @@ describe('ImpersonationDialogComponent', () => {
       consent_reference: 'TICKET-1',
       ttl_minutes: 15,
     });
-    expect(dialog.expiresAt()).toBe('2026-01-01T10:15:00Z');
+    expect(session.restart).toHaveBeenCalledTimes(1);
 
     select({ ...member, id: 'u3' });
-    expect(dialog.expiresAt()).toBeNull();
     expect(dialog.form.getRawValue()).toEqual({ consent: '', minutes: 30 });
+  });
+
+  it('stays with the owner when the start is refused', async () => {
+    iam.startImpersonation.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: 'Refused' } })),
+    );
+    const { dialog } = setup();
+    dialog.form.patchValue({ consent: 'TICKET-1' });
+
+    dialog.confirmStart();
+    await confirm.mock.calls[0][0].nzOnOk();
+
+    expect(session.restart).not.toHaveBeenCalled();
+    expect(message.error).toHaveBeenCalledWith('Refused');
   });
 
   it('ends the sessions after the confirmation and reports a refusal', async () => {

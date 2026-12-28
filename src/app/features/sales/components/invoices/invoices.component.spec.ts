@@ -142,7 +142,7 @@ describe('InvoicesComponent', () => {
         } as CreditNoteResource,
       })),
       downloadPdf: vi.fn().mockReturnValue(of(new Blob(['pdf'], { type: 'application/pdf' }))),
-      sendByEmail: vi.fn().mockReturnValue(of(void 0)),
+      sendByEmail: vi.fn().mockReturnValue(of({ data: { status: 'sent' } })),
       convertProforma: vi.fn().mockReturnValue(of({ data: mockInvoiceIT })),
     };
 
@@ -163,6 +163,7 @@ describe('InvoicesComponent', () => {
       success: vi.fn(),
       error: vi.fn(),
       info: vi.fn(),
+      warning: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -216,6 +217,20 @@ describe('InvoicesComponent', () => {
     expect(apiMock.getSdiLogs).toHaveBeenCalledWith('inv-it-1');
     expect(component.sdiLogsModalVisible()).toBe(true);
     expect(component.currentSdiLogs()).toEqual(mockSdiLogs);
+  });
+
+  it.each([
+    { status: 'sent', shown: 'success' },
+    { status: 'simulated', shown: 'warning' },
+  ] as const)('tells the user when the e-mail of an invoice is $status', ({ status, shown }) => {
+    vi.mocked(apiMock.sendByEmail!).mockReturnValue(
+      of({ success: true, message: '', data: { id: 'm1', recipient: 'a@b.test', subject: null, status, error: null, created_at: null } }),
+    );
+
+    component['confirmEmail'](mockInvoiceIT);
+
+    expect(apiMock.sendByEmail).toHaveBeenCalledWith('inv-it-1');
+    expect(messageMock[shown]).toHaveBeenCalledTimes(1);
   });
 
   it('fetches installments and opens installments modal', () => {

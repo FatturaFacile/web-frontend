@@ -682,6 +682,15 @@ export class AuthApiService {
       .pipe(map((res) => res ?? { success: true, message: '', data: null }));
   }
 
+  /** Ends the support impersonation of this browser; the owner who started it stays signed in. */
+  leaveImpersonation(): Observable<void> {
+    return this.http.post<void>(
+      `${this.base}/auth/logout`,
+      {},
+      { params: { impersonation_only: true }, withCredentials: true },
+    );
+  }
+
   /**
    * Retrieves the currently authenticated user profile from the backend session.
    * Validates whether the browser cookie session is active.
