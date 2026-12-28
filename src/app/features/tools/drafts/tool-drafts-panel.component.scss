@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  margin-top: var(--ff-space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-space-2);
+}
+
+.title {
+  flex: 1 1 14rem;
+}
+
+.status {
+  margin: var(--ff-space-2) 0 0;
+  color: var(--ff-color-text-secondary);
+}
+
+.error {
+  color: var(--ff-color-danger);
+}
+
+.list {
+  margin: var(--ff-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ff-space-2);
+  }
+}

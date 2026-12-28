@@ -1,129 +1,165 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { of, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToolCalculatorsApiService } from '@core/api/tool-calculators-api.service';
+import { ToolDraftsApiService } from '@core/api/tool-drafts-api.service';
+import { toolDraftsApiMock } from '../../../../testing/tool-drafts';
+import { TOOL_CALCULATION_DELAY_MS } from '../tool-calculation';
 import { VatCalculatorComponent } from './vat-calculator.component';
+
+const rates = {
+  on_date: '2026-03-02',
+  countries: [
+    { country: 'CH', currency: 'CHF', cash_rounding: true, rates: [8.1, 2.6, 0] },
+    { country: 'IT', currency: 'EUR', cash_rounding: false, rates: [22, 10, 0] },
+  ],
+};
+
+const calculation = {
+  currency: 'CHF',
+  rows: [{ rate: 8.1, net: 100, vat: 8.1, gross: 108.1 }],
+  groups: [{ rate: 8.1, taxable: 100, vat: 8.1 }],
+  subtotal: 100,
+  vat_total: 8.1,
+  rounding: 0.02,
+  total: 108.12,
+};
 
 describe('VatCalculatorComponent', () => {
   let fixture: ComponentFixture<VatCalculatorComponent>;
   let component: VatCalculatorComponent;
+  let api: { vatRates: ReturnType<typeof vi.fn>; calculateVat: ReturnType<typeof vi.fn> };
 
-  /** Protected members are reached through bracket access to keep the component API untouched. */
-  const form = () => component['form'];
-  const result = () => component['result']();
+  const rest = async () => {
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(TOOL_CALCULATION_DELAY_MS);
+    fixture.detectChanges();
+  };
 
-  beforeEach(async () => {
+  const create = async () => {
     await TestBed.configureTestingModule({
       imports: [VatCalculatorComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ToolCalculatorsApiService, useValue: api },
+        { provide: ToolDraftsApiService, useValue: toolDraftsApiMock() },
+      ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(VatCalculatorComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await rest();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    api = {
+      vatRates: vi.fn(() => of({ data: rates })),
+      calculateVat: vi.fn(() => of({ data: calculation })),
+    };
   });
 
-  describe('initialization', () => {
-    it('should create the component', () => {
-      expect(component).toBeTruthy();
-    });
+  afterEach(() => vi.useRealTimers());
 
-    it('should initialize the form with the default values', () => {
-      expect(form().getRawValue()).toEqual({ amount: 100, rate: 22, mode: 'net-to-gross' });
-    });
+  const element = () => fixture.nativeElement as HTMLElement;
 
-    it('should expose the Italian VAT rates and both calculation modes', () => {
-      expect(component['rates']).toEqual([22, 10, 5, 4, 0]);
-      expect(component['modes'].map((m) => m.value)).toEqual(['net-to-gross', 'gross-to-net']);
-    });
+  it('takes the rates from the API and calculates nothing without an amount', async () => {
+    await create();
 
-    it('should compute the default result (100 net + 22% VAT)', () => {
-      expect(result().net).toBeCloseTo(100, 2);
-      expect(result().vat).toBeCloseTo(22, 2);
-      expect(result().gross).toBeCloseTo(122, 2);
-    });
+    expect(api.vatRates).toHaveBeenCalledWith(undefined);
+    expect(component['rateOptions']()).toEqual([8.1, 2.6, 0]);
+    expect(api.calculateVat).not.toHaveBeenCalled();
+    expect(element().querySelector('[data-testid="vat-result"]')).toBeNull();
   });
 
-  describe('form behaviour', () => {
-    it('should be valid by default (no validators are defined)', () => {
-      expect(form().valid).toBe(true);
-    });
+  it('sends the parsed amounts with the standard rate unless another is chosen', async () => {
+    await create();
 
-    it('should treat an empty (null) amount as zero', () => {
-      form().controls.amount.setValue(null as unknown as number);
-      expect(result()).toEqual({ net: 0, vat: 0, gross: 0 });
-    });
+    component['patchRow'](0, { amount: "1'234.50" });
+    component['addRow']();
+    component['patchRow'](1, { amount: '10', rate: 2.6 });
+    component['addRow']();
+    component['patchRow'](2, { amount: '-1' });
+    component['patch']({ cashRounding: true });
+    await rest();
 
-    it('should not produce NaN when the rate is cleared', () => {
-      form().controls.rate.setValue(null as unknown as number);
-      expect(result().gross).toBeCloseTo(100, 2);
-      expect(result().vat).toBeCloseTo(0, 2);
+    expect(api.calculateVat).toHaveBeenLastCalledWith({
+      country: 'CH',
+      mode: 'net',
+      cash_rounding: true,
+      rows: [
+        { amount: 1234.5, rate: 8.1 },
+        { amount: 10, rate: 2.6 },
+      ],
     });
+    expect(component['rows']()[2].invalid).toBe(true);
+    expect(element().querySelector('[data-testid="vat-result"]')).not.toBeNull();
 
-    it('should propagate negative amounts without breaking (the UI input enforces min 0)', () => {
-      form().controls.amount.setValue(-50);
-      expect(result().net).toBeCloseTo(-50, 2);
-      expect(result().gross).toBeCloseTo(-61, 2);
-    });
+    component['removeRow'](2);
+    expect(component['state']().rows).toHaveLength(2);
   });
 
-  describe('net to gross calculation', () => {
-    it.each([
-      { amount: 100, rate: 22, vat: 22, gross: 122 },
-      { amount: 200, rate: 10, vat: 20, gross: 220 },
-      { amount: 80, rate: 5, vat: 4, gross: 84 },
-      { amount: 50, rate: 4, vat: 2, gross: 52 },
-      { amount: 123.45, rate: 0, vat: 0, gross: 123.45 },
-    ])('should add $rate% VAT to a net of $amount', ({ amount, rate, vat, gross }) => {
-      form().patchValue({ amount, rate });
-      expect(result().net).toBeCloseTo(amount, 2);
-      expect(result().vat).toBeCloseTo(vat, 2);
-      expect(result().gross).toBeCloseTo(gross, 2);
-    });
+  it('forgets chosen rates and the rounding when the country changes', async () => {
+    await create();
+    component['patch']({ cashRounding: true, rows: [{ amount: '5', rate: 2.6 }] });
 
-    it('should update the result instantly when the rate changes', () => {
-      form().controls.rate.setValue(10);
-      expect(result().gross).toBeCloseTo(110, 2);
-      form().controls.rate.setValue(4);
-      expect(result().gross).toBeCloseTo(104, 2);
-    });
+    component['chooseCountry']('IT');
+    await rest();
+
+    expect(api.calculateVat).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        country: 'IT',
+        cash_rounding: false,
+        rows: [{ amount: 5, rate: 22 }],
+      }),
+    );
   });
 
-  describe('gross to net calculation', () => {
-    beforeEach(() => form().controls.mode.setValue('gross-to-net'));
+  it('asks for the rates of the chosen day and reports a failure', async () => {
+    await create();
+    api.vatRates.mockReturnValue(throwError(() => new Error('down')));
 
-    it('should extract the VAT from a gross amount at 22%', () => {
-      form().controls.amount.setValue(122);
-      expect(result().gross).toBeCloseTo(122, 2);
-      expect(result().net).toBeCloseTo(100, 2);
-      expect(result().vat).toBeCloseTo(22, 2);
-    });
+    component['patch']({ onDate: '2023-06-01' });
+    await rest();
 
-    it('should extract the VAT from a gross amount at 10%', () => {
-      form().patchValue({ amount: 110, rate: 10 });
-      expect(result().net).toBeCloseTo(100, 2);
-      expect(result().vat).toBeCloseTo(10, 2);
-    });
-
-    it('should return the gross untouched at 0% VAT', () => {
-      form().patchValue({ amount: 75, rate: 0 });
-      expect(result()).toEqual({ net: 75, vat: 0, gross: 75 });
-    });
-
-    it('should switch back to net-to-gross instantly', () => {
-      form().controls.mode.setValue('net-to-gross');
-      expect(result().gross).toBeCloseTo(122, 2);
-    });
+    expect(api.vatRates).toHaveBeenLastCalledWith('2023-06-01');
+    expect(component['ratesFailed']()).toBe(true);
+    expect(element().querySelector('nz-alert')).not.toBeNull();
   });
 
-  describe('template', () => {
-    it('should render the three result statistics', () => {
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelectorAll('nz-statistic').length).toBe(3);
+  it('copies the totals as text', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await create();
+    await component['copy']();
+    expect(writeText).not.toHaveBeenCalled();
+
+    component['patchRow'](0, { amount: '100' });
+    await rest();
+    await component['copy']();
+
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('CHF 108.12'));
+    expect(component['copied']()).toBe(true);
+  });
+
+  it('refills from a draft and drops what does not fit', async () => {
+    await create();
+
+    component['restore']({
+      country: 'IT',
+      mode: 'gross',
+      rows: [{ amount: 3, rate: 'x' }],
+      onDate: 5,
     });
 
-    it('should render the VAT rate select', () => {
-      expect((fixture.nativeElement as HTMLElement).querySelector('nz-select')).not.toBeNull();
+    expect(component['state']()).toEqual({
+      country: 'IT',
+      mode: 'gross',
+      cashRounding: false,
+      onDate: '',
+      rows: [{ amount: '', rate: null }],
     });
   });
 });

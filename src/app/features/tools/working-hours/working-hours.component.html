@@ -1,0 +1,394 @@
+<app-page-header
+  [title]="'NAV.TOOL_HOURS' | translate"
+  [subtitle]="'TOOLS.WORKING_HOURS.SUBTITLE' | translate"
+/>
+
+<nz-card>
+  <form nz-form nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-period">{{
+            'TOOLS.WORKING_HOURS.PERIOD' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="hours-period"
+              name="period"
+              [ngModel]="state().period"
+              (ngModelChange)="patch({ period: $event })"
+            >
+              @for (period of periods; track period) {
+                <nz-option
+                  [nzValue]="period"
+                  [nzLabel]="'TOOLS.WORKING_HOURS.PERIOD_' + period.toUpperCase() | translate"
+                />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-anchor">{{
+            'TOOLS.WORKING_HOURS.DATE' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-anchor"
+              name="anchor"
+              type="date"
+              [ngModel]="state().anchor"
+              (ngModelChange)="patch({ anchor: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-canton">{{
+            'TOOLS.WORKING_HOURS.CANTON' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="hours-canton"
+              name="canton"
+              nzShowSearch
+              [ngModel]="state().canton"
+              (ngModelChange)="patch({ canton: $event })"
+            >
+              @for (canton of cantons; track canton) {
+                <nz-option [nzValue]="canton" [nzLabel]="canton" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <label
+          nz-checkbox
+          nzId="tool-excludeHolidays"
+          for="tool-excludeHolidays"
+          name="excludeHolidays"
+          [ngModel]="state().excludeHolidays"
+          (ngModelChange)="patch({ excludeHolidays: $event })"
+        >
+          {{ 'TOOLS.WORKING_HOURS.EXCLUDE_HOLIDAYS' | translate }}
+        </label>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-contract">{{
+            'TOOLS.WORKING_HOURS.CONTRACT_HOURS' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-contract"
+              name="contractHours"
+              inputmode="decimal"
+              [ngModel]="state().contractHours"
+              (ngModelChange)="patch({ contractHours: $event })"
+            />
+            @if (invalid().contract) {
+              <span class="error" role="alert">{{
+                'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+              }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-rate">{{
+            'TOOLS.WORKING_HOURS.RATE' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-rate"
+              name="rate"
+              inputmode="decimal"
+              [ngModel]="state().rate"
+              (ngModelChange)="patch({ rate: $event })"
+            />
+            @if (invalid().rate) {
+              <span class="error" role="alert">{{
+                'TOOLS.CALCULATION.INVALID_AMOUNT' | translate
+              }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="4">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-vacation">{{
+            'TOOLS.WORKING_HOURS.VACATION_WEEKS' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="hours-vacation"
+              name="vacationWeeks"
+              [ngModel]="state().vacationWeeks"
+              (ngModelChange)="patch({ vacationWeeks: $event })"
+            >
+              @for (weeks of [4, 5, 6]; track weeks) {
+                <nz-option [nzValue]="weeks" [nzLabel]="'' + weeks" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="4">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-holiday">{{
+            'TOOLS.WORKING_HOURS.HOLIDAY_PERCENT' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-holiday"
+              name="holidayPercent"
+              inputmode="decimal"
+              [ngModel]="state().holidayPercent"
+              (ngModelChange)="patch({ holidayPercent: $event })"
+            />
+            @if (invalid().holiday) {
+              <span class="error" role="alert">{{
+                'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+              }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="4">
+        <label
+          nz-checkbox
+          nzId="tool-thirteenth"
+          for="tool-thirteenth"
+          name="thirteenth"
+          [ngModel]="state().thirteenth"
+          (ngModelChange)="patch({ thirteenth: $event })"
+        >
+          {{ 'TOOLS.WORKING_HOURS.THIRTEENTH' | translate }}
+        </label>
+      </div>
+      <div nz-col nzXs="24" nzSm="12">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-name">{{
+            'TOOLS.WORKING_HOURS.NAME' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-name"
+              name="name"
+              maxlength="120"
+              [ngModel]="state().name"
+              (ngModelChange)="patch({ name: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12">
+        <nz-form-item>
+          <nz-form-label nzFor="hours-employer">{{
+            'TOOLS.WORKING_HOURS.EMPLOYER' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="hours-employer"
+              name="employer"
+              maxlength="120"
+              [ngModel]="state().employer"
+              (ngModelChange)="patch({ employer: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button nz-button type="button" data-testid="hours-previous" (click)="move(-1)">
+        {{ 'TOOLS.WORKING_HOURS.PREVIOUS' | translate }}
+      </button>
+      <button nz-button type="button" data-testid="hours-next" (click)="move(1)">
+        {{ 'TOOLS.WORKING_HOURS.NEXT' | translate }}
+      </button>
+      <button nz-button type="button" data-testid="hours-fill" (click)="fillWeekdays()">
+        {{ 'TOOLS.WORKING_HOURS.FILL' | translate }}
+      </button>
+      <button nz-button type="button" data-testid="hours-clear" (click)="clearPeriod()">
+        {{ 'TOOLS.WORKING_HOURS.CLEAR' | translate }}
+      </button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'TOOLS.WORKING_HOURS.DAY' | translate }}</th>
+            <th scope="col">{{ 'TOOLS.WORKING_HOURS.START' | translate }}</th>
+            <th scope="col">{{ 'TOOLS.WORKING_HOURS.END' | translate }}</th>
+            <th scope="col">{{ 'TOOLS.WORKING_HOURS.PAUSE' | translate }}</th>
+            <th scope="col" class="number">{{ 'TOOLS.WORKING_HOURS.HOURS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (day of days(); track day.date) {
+            <tr [attr.data-date]="day.date">
+              <td>
+                {{ day.label }}
+                @if (day.holiday) {
+                  <small>{{ 'TOOLS.WORKING_HOURS.PUBLIC_HOLIDAY' | translate }}</small>
+                }
+              </td>
+              <td>
+                <input
+                  nz-input
+                  type="time"
+                  [name]="'start' + day.date"
+                  [attr.aria-label]="('TOOLS.WORKING_HOURS.START' | translate) + ' ' + day.label"
+                  [ngModel]="day.entry.start"
+                  (ngModelChange)="patchDay(day.date, { start: $event })"
+                />
+              </td>
+              <td>
+                <input
+                  nz-input
+                  type="time"
+                  [name]="'end' + day.date"
+                  [attr.aria-label]="('TOOLS.WORKING_HOURS.END' | translate) + ' ' + day.label"
+                  [ngModel]="day.entry.end"
+                  (ngModelChange)="patchDay(day.date, { end: $event })"
+                />
+              </td>
+              <td>
+                <input
+                  nz-input
+                  placeholder="0:00"
+                  [name]="'pause' + day.date"
+                  [attr.aria-label]="('TOOLS.WORKING_HOURS.PAUSE' | translate) + ' ' + day.label"
+                  [attr.aria-invalid]="day.invalidPause"
+                  [ngModel]="day.entry.pause"
+                  (ngModelChange)="patchDay(day.date, { pause: $event })"
+                />
+                @if (day.invalidPause) {
+                  <span class="error" role="alert">{{
+                    'TOOLS.WORKING_HOURS.INVALID_PAUSE' | translate
+                  }}</span>
+                }
+              </td>
+              <td class="number">
+                @if (day.minutes !== null) {
+                  {{ duration(day.minutes) }}
+                } @else if (day.status !== 'empty') {
+                  <span class="error">
+                    {{ 'TOOLS.WORKING_HOURS.STATUS_' + day.status.toUpperCase() | translate }}
+                  </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </form>
+</nz-card>
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="hours-result">
+    <div nz-row [nzGutter]="[16, 16]" class="actions">
+      <div nz-col nzXs="24" nzSm="8">
+        <app-kpi-card
+          labelKey="TOOLS.WORKING_HOURS.TOTAL"
+          [value]="duration(result.total_minutes)"
+          hintKey="TOOLS.WORKING_HOURS.TOTAL_HINT"
+          [hintParams]="{ hours: result.total_decimal_hours, days: result.days_worked }"
+        />
+      </div>
+      @if (result.target_minutes !== null && result.balance_minutes !== null) {
+        <div nz-col nzXs="24" nzSm="8">
+          <app-kpi-card
+            labelKey="TOOLS.WORKING_HOURS.TARGET"
+            [value]="duration(result.target_minutes)"
+          />
+        </div>
+        <div nz-col nzXs="24" nzSm="8">
+          <app-kpi-card
+            [labelKey]="
+              result.balance_minutes >= 0
+                ? 'TOOLS.WORKING_HOURS.OVERTIME'
+                : 'TOOLS.WORKING_HOURS.MISSING'
+            "
+            [value]="duration(result.balance_minutes)"
+            [tone]="result.balance_minutes >= 0 ? 'success' : 'warning'"
+          />
+        </div>
+      }
+    </div>
+
+    @if (result.wage; as wage) {
+      <nz-card [nzTitle]="'TOOLS.WORKING_HOURS.WAGE' | translate">
+        <table>
+          <tbody>
+            <tr>
+              <th scope="row">{{ 'TOOLS.WORKING_HOURS.BASE' | translate }}</th>
+              <td class="number">{{ wage.base | appMoney: 'CHF' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                {{ 'TOOLS.WORKING_HOURS.VACATION' | translate }} ({{ wage.vacation_percent }}%)
+              </th>
+              <td class="number">{{ wage.vacation | appMoney: 'CHF' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                {{ 'TOOLS.WORKING_HOURS.HOLIDAY' | translate }} ({{ wage.holiday_percent }}%)
+              </th>
+              <td class="number">{{ wage.holiday | appMoney: 'CHF' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                {{ 'TOOLS.WORKING_HOURS.THIRTEENTH' | translate }} ({{ wage.thirteenth_percent }}%)
+              </th>
+              <td class="number">{{ wage.thirteenth | appMoney: 'CHF' }}</td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'TOOLS.WORKING_HOURS.GROSS' | translate }}</th>
+              <td class="number">
+                <strong>{{ wage.gross | appMoney: 'CHF' }}</strong>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">{{ 'TOOLS.WORKING_HOURS.EFFECTIVE_RATE' | translate }}</th>
+              <td class="number">{{ wage.effective_hourly_rate | appMoney: 'CHF' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </nz-card>
+    }
+
+    <div class="actions">
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        [disabled]="result.total_minutes === 0"
+        (exportRequested)="exportPdf()"
+      />
+    </div>
+    @if (exportFailed()) {
+      <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+    }
+  </div>
+}
+
+<p class="note">{{ 'TOOLS.WORKING_HOURS.DISCLAIMER' | translate }}</p>
+
+<app-tool-drafts-panel tool="working-hours" [value]="state()" (restore)="restore($event)" />

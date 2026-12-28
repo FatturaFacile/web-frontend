@@ -1,0 +1,68 @@
+.weekday {
+  min-width: 8rem;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--ff-space-4);
+  margin-top: var(--ff-space-3);
+}
+
+h3 {
+  text-transform: capitalize;
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.head {
+  text-align: center;
+  font-size: 11px;
+  color: var(--ff-color-text-secondary);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 2px;
+  border: 1px solid var(--ff-color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  small {
+    font-size: 10px;
+  }
+}
+
+.kind-home {
+  background: color-mix(in srgb, var(--ff-color-success) 35%, transparent);
+}
+
+.kind-half {
+  background: color-mix(in srgb, var(--ff-color-success) 18%, transparent);
+}
+
+.kind-trip {
+  background: color-mix(in srgb, var(--ff-color-warning) 30%, transparent);
+}
+
+.kind-off {
+  background: color-mix(in srgb, var(--ff-color-danger) 18%, transparent);
+}
+
+.kind-none {
+  opacity: 0.55;
+}
+
+.holiday {
+  border-style: dashed;
+  border-width: 2px;
+}

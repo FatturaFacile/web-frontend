@@ -10,17 +10,28 @@ const SOURCES = [
   '../../shared/components/pdf-preview/pdf-preview.component.ts',
   '../../shared/components/qr-code/qr-code.component.ts',
   './drafts/tool-drafts.store.ts',
+  './drafts/tool-drafts-panel.component.html',
+  './tool-calculation.ts',
+  './vat-calculator/vat-calculator.component.ts',
+  './vat-calculator/vat-calculator.component.html',
+  './margin-calculator/margin-calculator.component.ts',
+  './margin-calculator/margin-calculator.component.html',
+  './working-hours/working-hours.component.html',
+  './telework/telework.component.html',
   './tools.routes.ts',
 ];
 
 const keys = [
   ...new Set(
     SOURCES.flatMap((source) =>
+      // A key that ends in "_" is completed at run time and cannot be checked from the text.
       [
         ...readFileSync(resolve(__dirname, source), 'utf8').matchAll(
-          /'((?:TOOLS\.COMMON|NAV\.TOOL)[A-Z_.]*)'/g,
+          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK)|NAV\.TOOL)[A-Z_.]*)['"]/g,
         ),
-      ].map((match) => match[1]),
+      ]
+        .map((match) => match[1])
+        .filter((key) => !key.endsWith('_')),
     ),
   ),
 ];

@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.field {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-space-2);
+  margin-top: var(--ff-space-3);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: var(--ff-space-2);
+    text-align: left;
+    border-bottom: 1px solid var(--ff-color-border);
+  }
+
+  .number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.error {
+  color: var(--ff-color-danger);
+}
+
+.note {
+  margin-top: var(--ff-space-3);
+  color: var(--ff-color-text-secondary);
+  font-size: 12px;
+}
