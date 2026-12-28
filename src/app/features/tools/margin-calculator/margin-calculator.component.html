@@ -1,87 +1,223 @@
-﻿<app-page-header [title]="'NAV.TOOL_MARGIN' | translate" [subtitle]="'TOOLS.MARGIN_SUBTITLE' | translate" />
+<app-page-header
+  [title]="'NAV.TOOL_MARGIN' | translate"
+  [subtitle]="'TOOLS.MARGIN_CALCULATOR.SUBTITLE' | translate"
+/>
 
-<div nz-row [nzGutter]="[16, 16]">
-  <div nz-col nzXs="24" nzLg="12">
-    <nz-card [nzTitle]="'TOOLS.INPUT_DATA' | translate">
-      <form nz-form nzLayout="vertical" [formGroup]="form">
+<nz-card>
+  <form nz-form nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
         <nz-form-item>
-          <nz-form-label nzFor="margin-mode">{{ 'TOOLS.MARGIN_MODE' | translate }}</nz-form-label>
+          <nz-form-label nzFor="margin-country">{{
+            'TOOLS.MARGIN_CALCULATOR.COUNTRY' | translate
+          }}</nz-form-label>
           <nz-form-control>
-            <nz-select nzId="margin-mode" formControlName="mode">
-              @for (mode of modes; track mode.value) {
-                <nz-option [nzValue]="mode.value" [nzLabel]="mode.labelKey | translate" />
+            <nz-select
+              nzId="margin-country"
+              name="country"
+              [ngModel]="state().country"
+              (ngModelChange)="patch({ country: $event, vatRate: null })"
+            >
+              @for (option of countries(); track option.country) {
+                <nz-option
+                  [nzValue]="option.country"
+                  [nzLabel]="'TOOLS.VAT_CALCULATOR.COUNTRY_' + option.country | translate"
+                />
               }
             </nz-select>
           </nz-form-control>
         </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
         <nz-form-item>
-          <nz-form-label nzFor="margin-cost">{{ 'TOOLS.COST' | translate }}</nz-form-label>
+          <nz-form-label nzFor="margin-rate">{{
+            'TOOLS.MARGIN_CALCULATOR.VAT_RATE' | translate
+          }}</nz-form-label>
           <nz-form-control>
-            <nz-input-number
-              nzId="margin-cost"
-              formControlName="cost"
-              [nzMin]="0"
-              [nzStep]="1"
-              [nzPrecision]="2"
-            />
+            <nz-select
+              nzId="margin-rate"
+              name="vatRate"
+              [ngModel]="vatRate()"
+              (ngModelChange)="patch({ vatRate: $event })"
+            >
+              @for (rate of rateOptions(); track rate) {
+                <nz-option [nzValue]="rate" [nzLabel]="rate + '%'" />
+              }
+            </nz-select>
           </nz-form-control>
         </nz-form-item>
-        @if (isFromPrice()) {
-          <nz-form-item>
-            <nz-form-label nzFor="margin-price">{{ 'TOOLS.SELLING_PRICE' | translate }}</nz-form-label>
-            <nz-form-control>
-              <nz-input-number
-                nzId="margin-price" data-testid="margin-price"
-                formControlName="price"
-                [nzMin]="0"
-                [nzStep]="1"
-                [nzPrecision]="2"
-              />
-            </nz-form-control>
-          </nz-form-item>
-        } @else {
-          <nz-form-item>
-            <nz-form-label nzFor="margin-percent">{{ 'TOOLS.TARGET_MARGIN' | translate }}</nz-form-label>
-            <nz-form-control>
-              <nz-input-number
-                nzId="margin-percent" data-testid="margin-percent"
-                formControlName="marginPercent"
-                [nzMin]="0"
-                [nzMax]="99.99"
-                [nzStep]="1"
-                [nzPrecision]="2"
-              />
-            </nz-form-control>
-          </nz-form-item>
-        }
-      </form>
-    </nz-card>
-  </div>
-
-  <div nz-col nzXs="24" nzLg="12">
-    <nz-card [nzTitle]="'TOOLS.RESULT' | translate" aria-live="polite">
-      <div nz-row [nzGutter]="[16, 16]">
-        <div nz-col nzXs="24" nzSm="12">
-          <nz-statistic [nzTitle]="'TOOLS.SELLING_PRICE' | translate" [nzValue]="result().price | appCurrency" />
-        </div>
-        <div nz-col nzXs="24" nzSm="12">
-          <nz-statistic [nzTitle]="'TOOLS.MARGIN_AMOUNT' | translate" [nzValue]="result().margin | appCurrency" />
-        </div>
-        <div nz-col nzXs="24" nzSm="12">
-          <nz-statistic
-            [nzTitle]="'TOOLS.MARGIN_PERCENT' | translate"
-            [nzValue]="result().marginPercent.toFixed(2)"
-            nzSuffix="%"
-          />
-        </div>
-        <div nz-col nzXs="24" nzSm="12">
-          <nz-statistic
-            [nzTitle]="'TOOLS.MARKUP_PERCENT' | translate"
-            [nzValue]="result().markupPercent.toFixed(2)"
-            nzSuffix="%"
-          />
-        </div>
       </div>
-    </nz-card>
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
+        <nz-form-item>
+          <nz-form-label nzFor="margin-cost">{{
+            'TOOLS.MARGIN_CALCULATOR.COST' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="margin-cost"
+              name="cost"
+              inputmode="decimal"
+              data-testid="margin-cost"
+              [ngModel]="state().cost"
+              (ngModelChange)="patch({ cost: $event })"
+            />
+            @if (errors().cost; as error) {
+              <span class="error" role="alert">{{ error | translate }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
+        <nz-form-item>
+          <nz-form-label nzFor="margin-mode">{{
+            'TOOLS.MARGIN_CALCULATOR.MODE' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="margin-mode"
+              name="mode"
+              [ngModel]="state().mode"
+              (ngModelChange)="patch({ mode: $event, value: '' })"
+            >
+              @for (mode of modes; track mode) {
+                <nz-option
+                  [nzValue]="mode"
+                  [nzLabel]="'TOOLS.MARGIN_CALCULATOR.MODE_' + mode.toUpperCase() | translate"
+                />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
+        <nz-form-item>
+          <nz-form-label nzFor="margin-value">
+            {{ 'TOOLS.MARGIN_CALCULATOR.VALUE_' + state().mode.toUpperCase() | translate }}
+          </nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="margin-value"
+              name="value"
+              inputmode="decimal"
+              data-testid="margin-value"
+              [ngModel]="state().value"
+              (ngModelChange)="patch({ value: $event })"
+            />
+            @if (errors().value; as error) {
+              <span class="error" role="alert">{{ error | translate }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="8">
+        <nz-form-item>
+          <nz-form-label nzFor="margin-discount">{{
+            'TOOLS.MARGIN_CALCULATOR.DISCOUNT' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="margin-discount"
+              name="discount"
+              inputmode="decimal"
+              data-testid="margin-discount"
+              [ngModel]="state().discount"
+              (ngModelChange)="patch({ discount: $event })"
+            />
+            @if (errors().discount; as error) {
+              <span class="error" role="alert">{{ error | translate }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+    <div class="actions">
+      <button
+        nz-button
+        type="button"
+        data-testid="margin-copy"
+        [disabled]="!calculation.result()"
+        (click)="copy()"
+      >
+        {{ (copied() ? 'TOOLS.CALCULATION.COPIED' : 'TOOLS.CALCULATION.COPY') | translate }}
+      </button>
+    </div>
+  </form>
+</nz-card>
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="margin-result">
+    @if (result.list.profit < 0 || (result.discounted?.profit ?? 0) < 0) {
+      <nz-alert nzType="warning" [nzMessage]="'TOOLS.MARGIN_CALCULATOR.BELOW_COST' | translate" />
+    }
+
+    @for (
+      block of [
+        { key: 'TOOLS.MARGIN_CALCULATOR.LIST_PRICE', figures: result.list },
+        { key: 'TOOLS.MARGIN_CALCULATOR.AFTER_DISCOUNT', figures: result.discounted },
+      ];
+      track block.key
+    ) {
+      @if (block.figures; as figures) {
+        <nz-card [nzTitle]="block.key | translate" class="actions">
+          <div nz-row [nzGutter]="[16, 16]">
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.PRICE"
+                [value]="figures.price | appMoney: result.currency"
+              />
+            </div>
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.PROFIT"
+                [value]="figures.profit | appMoney: result.currency"
+                [tone]="figures.profit < 0 ? 'danger' : 'success'"
+              />
+            </div>
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.MARKUP"
+                [value]="figures.markup_percent === null ? null : figures.markup_percent + '%'"
+              />
+            </div>
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.MARGIN"
+                [value]="figures.margin_percent === null ? null : figures.margin_percent + '%'"
+              />
+            </div>
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.VAT"
+                [value]="figures.vat | appMoney: result.currency"
+              />
+            </div>
+            <div nz-col nzXs="24" nzSm="8">
+              <app-kpi-card
+                labelKey="TOOLS.MARGIN_CALCULATOR.GROSS"
+                [value]="figures.gross | appMoney: result.currency"
+              />
+            </div>
+          </div>
+        </nz-card>
+      }
+    }
+
+    @if (result.maximum_discount_percent !== null) {
+      <p data-testid="margin-max-discount">
+        {{
+          'TOOLS.MARGIN_CALCULATOR.MAX_DISCOUNT'
+            | translate: { percent: result.maximum_discount_percent }
+        }}
+      </p>
+    }
   </div>
-</div>
+}
+
+<app-tool-drafts-panel tool="margin-calculator" [value]="state()" (restore)="restore($event)" />

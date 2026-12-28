@@ -1,58 +1,245 @@
-﻿<app-page-header [title]="'NAV.TOOL_VAT' | translate" [subtitle]="'TOOLS.VAT_SUBTITLE' | translate" />
+<app-page-header
+  [title]="'NAV.TOOL_VAT' | translate"
+  [subtitle]="'TOOLS.VAT_CALCULATOR.SUBTITLE' | translate"
+/>
 
-<div nz-row [nzGutter]="[16, 16]">
-  <div nz-col nzXs="24" nzLg="12">
-    <nz-card [nzTitle]="'TOOLS.INPUT_DATA' | translate">
-      <form nz-form nzLayout="vertical" [formGroup]="form">
+@if (ratesFailed()) {
+  <nz-alert nzType="error" [nzMessage]="'TOOLS.VAT_CALCULATOR.RATES_ERROR' | translate" />
+}
+
+<nz-card>
+  <form nz-form nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
         <nz-form-item>
-          <nz-form-label nzFor="vat-mode">{{ 'TOOLS.VAT_MODE' | translate }}</nz-form-label>
+          <nz-form-label nzFor="vat-country">{{
+            'TOOLS.VAT_CALCULATOR.COUNTRY' | translate
+          }}</nz-form-label>
           <nz-form-control>
-            <nz-select nzId="vat-mode" data-testid="vat-mode" formControlName="mode">
-              @for (mode of modes; track mode.value) {
-                <nz-option [nzValue]="mode.value" [nzLabel]="mode.labelKey | translate" />
+            <nz-select
+              nzId="vat-country"
+              name="country"
+              data-testid="vat-country"
+              [ngModel]="state().country"
+              (ngModelChange)="chooseCountry($event)"
+            >
+              @for (option of countries(); track option.country) {
+                <nz-option
+                  [nzValue]="option.country"
+                  [nzLabel]="'TOOLS.VAT_CALCULATOR.COUNTRY_' + option.country | translate"
+                />
               }
             </nz-select>
           </nz-form-control>
         </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
         <nz-form-item>
-          <nz-form-label nzFor="vat-amount">{{ 'TOOLS.AMOUNT' | translate }}</nz-form-label>
+          <nz-form-label nzFor="vat-mode">{{
+            'TOOLS.VAT_CALCULATOR.MODE' | translate
+          }}</nz-form-label>
           <nz-form-control>
-            <nz-input-number
-              nzId="vat-amount" data-testid="vat-amount"
-              formControlName="amount"
-              [nzMin]="0"
-              [nzStep]="1"
-              [nzPrecision]="2"
+            <nz-select
+              nzId="vat-mode"
+              name="mode"
+              data-testid="vat-mode"
+              [ngModel]="state().mode"
+              (ngModelChange)="patch({ mode: $event })"
+            >
+              <nz-option nzValue="net" [nzLabel]="'TOOLS.VAT_CALCULATOR.MODE_NET' | translate" />
+              <nz-option
+                nzValue="gross"
+                [nzLabel]="'TOOLS.VAT_CALCULATOR.MODE_GROSS' | translate"
+              />
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="vat-date">{{
+            'TOOLS.VAT_CALCULATOR.ON_DATE' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="vat-date"
+              name="onDate"
+              type="date"
+              [ngModel]="state().onDate"
+              (ngModelChange)="patch({ onDate: $event })"
             />
           </nz-form-control>
         </nz-form-item>
-        <nz-form-item>
-          <nz-form-label nzFor="vat-rate">{{ 'TOOLS.VAT_RATE' | translate }}</nz-form-label>
-          <nz-form-control>
-            <nz-select nzId="vat-rate" data-testid="vat-rate" formControlName="rate">
-              @for (rate of rates; track rate) {
-                <nz-option [nzValue]="rate" [nzLabel]="rate + '%'" />
-              }
-            </nz-select>
-          </nz-form-control>
-        </nz-form-item>
-      </form>
-    </nz-card>
-  </div>
-
-  <div nz-col nzXs="24" nzLg="12">
-    <nz-card [nzTitle]="'TOOLS.RESULT' | translate" aria-live="polite">
-      <div nz-row [nzGutter]="[16, 16]">
-        <div nz-col nzXs="24" nzSm="8">
-          <nz-statistic data-testid="vat-net" [nzTitle]="'TOOLS.NET' | translate" [nzValue]="result().net | appCurrency" />
-        </div>
-        <div nz-col nzXs="24" nzSm="8">
-          <nz-statistic data-testid="vat-vat" [nzTitle]="'TOOLS.VAT' | translate" [nzValue]="result().vat | appCurrency" />
-        </div>
-        <div nz-col nzXs="24" nzSm="8">
-          <nz-statistic data-testid="vat-gross" [nzTitle]="'TOOLS.GROSS' | translate" [nzValue]="result().gross | appCurrency" />
-        </div>
       </div>
+      @if (country()?.cash_rounding) {
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <label
+            nz-checkbox
+            nzId="tool-cashRounding"
+            for="tool-cashRounding"
+            name="cashRounding"
+            data-testid="vat-rounding"
+            [ngModel]="state().cashRounding"
+            (ngModelChange)="patch({ cashRounding: $event })"
+          >
+            {{ 'TOOLS.VAT_CALCULATOR.CASH_ROUNDING' | translate }}
+          </label>
+        </div>
+      }
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              {{
+                (state().mode === 'net'
+                  ? 'TOOLS.VAT_CALCULATOR.AMOUNT_NET'
+                  : 'TOOLS.VAT_CALCULATOR.AMOUNT_GROSS'
+                ) | translate
+              }}
+            </th>
+            <th scope="col">{{ 'TOOLS.VAT_CALCULATOR.RATE' | translate }}</th>
+            <th scope="col" class="number">{{ 'TOOLS.VAT_CALCULATOR.NET' | translate }}</th>
+            <th scope="col" class="number">{{ 'TOOLS.VAT_CALCULATOR.VAT' | translate }}</th>
+            <th scope="col" class="number">{{ 'TOOLS.VAT_CALCULATOR.GROSS' | translate }}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track $index) {
+            @let figures =
+              row.position === null ? null : calculation.result()?.rows[row.position];
+            <tr>
+              <td>
+                <input
+                  nz-input
+                  inputmode="decimal"
+                  [name]="'amount' + $index"
+                  [attr.data-testid]="'vat-amount-' + $index"
+                  [attr.aria-label]="'TOOLS.VAT_CALCULATOR.AMOUNT' | translate"
+                  [attr.aria-invalid]="row.invalid"
+                  [ngModel]="row.text"
+                  (ngModelChange)="patchRow($index, { amount: $event })"
+                />
+                @if (row.invalid) {
+                  <span class="error" role="alert">{{
+                    'TOOLS.CALCULATION.INVALID_AMOUNT' | translate
+                  }}</span>
+                }
+              </td>
+              <td>
+                <nz-select
+                  class="field"
+                  [name]="'rate' + $index"
+                  [attr.aria-label]="'TOOLS.VAT_CALCULATOR.RATE' | translate"
+                  [ngModel]="row.rate"
+                  (ngModelChange)="patchRow($index, { rate: $event })"
+                >
+                  @for (rate of rateOptions(); track rate) {
+                    <nz-option [nzValue]="rate" [nzLabel]="rate + '%'" />
+                  }
+                </nz-select>
+              </td>
+              <td class="number">{{ figures?.net | appMoney: country()?.currency }}</td>
+              <td class="number">{{ figures?.vat | appMoney: country()?.currency }}</td>
+              <td class="number">{{ figures?.gross | appMoney: country()?.currency }}</td>
+              <td>
+                <button
+                  nz-button
+                  nzType="link"
+                  nzDanger
+                  type="button"
+                  [disabled]="rows().length === 1"
+                  (click)="removeRow($index)"
+                >
+                  {{ 'TOOLS.VAT_CALCULATOR.REMOVE_ROW' | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button
+        nz-button
+        type="button"
+        data-testid="vat-add"
+        [disabled]="rows().length >= 200"
+        (click)="addRow()"
+      >
+        {{ 'TOOLS.VAT_CALCULATOR.ADD_ROW' | translate }}
+      </button>
+      <button
+        nz-button
+        type="button"
+        data-testid="vat-copy"
+        [disabled]="!calculation.result()"
+        (click)="copy()"
+      >
+        {{ (copied() ? 'TOOLS.CALCULATION.COPIED' : 'TOOLS.CALCULATION.COPY') | translate }}
+      </button>
+    </div>
+  </form>
+</nz-card>
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="vat-result">
+    <div nz-row [nzGutter]="[16, 16]" class="actions">
+      <div nz-col nzXs="24" nzSm="8">
+        <app-kpi-card
+          labelKey="TOOLS.VAT_CALCULATOR.SUBTOTAL"
+          [value]="result.subtotal | appMoney: result.currency"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="8">
+        <app-kpi-card
+          labelKey="TOOLS.VAT_CALCULATOR.VAT_TOTAL"
+          [value]="result.vat_total | appMoney: result.currency"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="8">
+        <app-kpi-card
+          labelKey="TOOLS.VAT_CALCULATOR.TOTAL"
+          [value]="result.total | appMoney: result.currency"
+          [hintKey]="result.rounding === 0 ? null : 'TOOLS.VAT_CALCULATOR.ROUNDING_HINT'"
+          [hintParams]="{ amount: result.rounding | appMoney: result.currency }"
+        />
+      </div>
+    </div>
+
+    <nz-card [nzTitle]="'TOOLS.VAT_CALCULATOR.BY_RATE' | translate">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'TOOLS.VAT_CALCULATOR.RATE' | translate }}</th>
+              <th scope="col" class="number">{{ 'TOOLS.VAT_CALCULATOR.TAXABLE' | translate }}</th>
+              <th scope="col" class="number">{{ 'TOOLS.VAT_CALCULATOR.VAT' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (group of result.groups; track group.rate) {
+              <tr>
+                <td>{{ group.rate }}%</td>
+                <td class="number">{{ group.taxable | appMoney: result.currency }}</td>
+                <td class="number">{{ group.vat | appMoney: result.currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note">{{ 'TOOLS.VAT_CALCULATOR.ROUNDING_NOTE' | translate }}</p>
     </nz-card>
   </div>
-</div>
+}
+
+<app-tool-drafts-panel tool="vat-calculator" [value]="state()" (restore)="restore($event)" />

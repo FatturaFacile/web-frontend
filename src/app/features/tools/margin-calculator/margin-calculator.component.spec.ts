@@ -1,154 +1,137 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { of } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToolCalculatorsApiService } from '@core/api/tool-calculators-api.service';
+import { ToolDraftsApiService } from '@core/api/tool-drafts-api.service';
+import { toolDraftsApiMock } from '../../../../testing/tool-drafts';
+import { TOOL_CALCULATION_DELAY_MS } from '../tool-calculation';
 import { MarginCalculatorComponent } from './margin-calculator.component';
+
+const block = {
+  price: 100,
+  profit: -5,
+  markup_percent: null,
+  margin_percent: 40,
+  vat: 8.1,
+  gross: 108.1,
+};
 
 describe('MarginCalculatorComponent', () => {
   let fixture: ComponentFixture<MarginCalculatorComponent>;
   let component: MarginCalculatorComponent;
+  let api: { vatRates: ReturnType<typeof vi.fn>; calculateMargin: ReturnType<typeof vi.fn> };
 
-  const form = () => component['form'];
-  const result = () => component['result']();
+  const rest = async () => {
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(TOOL_CALCULATION_DELAY_MS);
+    fixture.detectChanges();
+  };
+
+  const element = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(async () => {
+    vi.useFakeTimers();
+    api = {
+      vatRates: vi.fn(() =>
+        of({
+          data: {
+            on_date: '2026-03-02',
+            countries: [{ country: 'CH', currency: 'CHF', cash_rounding: true, rates: [8.1, 0] }],
+          },
+        }),
+      ),
+      calculateMargin: vi.fn(() =>
+        of({
+          data: { currency: 'CHF', list: block, discounted: block, maximum_discount_percent: 40 },
+        }),
+      ),
+    };
     await TestBed.configureTestingModule({
       imports: [MarginCalculatorComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ToolCalculatorsApiService, useValue: api },
+        { provide: ToolDraftsApiService, useValue: toolDraftsApiMock() },
+      ],
     }).compileComponents();
-
     fixture = TestBed.createComponent(MarginCalculatorComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
+    await rest();
   });
 
-  describe('initialization', () => {
-    it('should create the component', () => {
-      expect(component).toBeTruthy();
-    });
+  afterEach(() => vi.useRealTimers());
 
-    it('should initialize the form with the default values', () => {
-      expect(form().getRawValue()).toEqual({
-        mode: 'from-price',
-        cost: 60,
-        price: 100,
-        marginPercent: 40,
-      });
-    });
+  it('waits for the cost and the known value', async () => {
+    component['patch']({ cost: '60' });
+    await rest();
 
-    it('should start in "from price" mode', () => {
-      expect(component['isFromPrice']()).toBe(true);
-    });
-
-    it('should compute the default result (cost 60, price 100)', () => {
-      expect(result().price).toBeCloseTo(100, 2);
-      expect(result().margin).toBeCloseTo(40, 2);
-      expect(result().marginPercent).toBeCloseTo(40, 2);
-      expect(result().markupPercent).toBeCloseTo(66.67, 2);
-    });
+    expect(api.calculateMargin).not.toHaveBeenCalled();
   });
 
-  describe('form behaviour', () => {
-    it('should be valid by default (no validators are defined)', () => {
-      expect(form().valid).toBe(true);
-    });
+  it('sends the parsed input with the standard rate', async () => {
+    component['patch']({ cost: '60', mode: 'margin', value: '40', discount: '10' });
+    await rest();
 
-    it('should treat empty (null) cost and price as zero', () => {
-      form().patchValue({ cost: null as unknown as number, price: null as unknown as number });
-      expect(result()).toEqual({ price: 0, margin: 0, marginPercent: 0, markupPercent: 0 });
+    expect(api.calculateMargin).toHaveBeenLastCalledWith({
+      country: 'CH',
+      vat_rate: 8.1,
+      cost: 60,
+      mode: 'margin',
+      value: 40,
+      discount_percent: 10,
     });
-
-    it('should return a zero margin percentage when the price is zero', () => {
-      form().patchValue({ cost: 10, price: 0 });
-      expect(result().margin).toBeCloseTo(-10, 2);
-      expect(result().marginPercent).toBe(0);
-    });
-
-    it('should return a zero markup when the cost is zero', () => {
-      form().patchValue({ cost: 0, price: 50 });
-      expect(result().markupPercent).toBe(0);
-      expect(result().marginPercent).toBeCloseTo(100, 2);
-    });
-
-    it('should report a negative margin when selling below cost', () => {
-      form().patchValue({ cost: 100, price: 80 });
-      expect(result().margin).toBeCloseTo(-20, 2);
-      expect(result().marginPercent).toBeCloseTo(-25, 2);
-      expect(result().markupPercent).toBeCloseTo(-20, 2);
-    });
+    expect(
+      element().querySelectorAll('nz-card nz-card').length +
+        element().querySelectorAll('app-kpi-card').length,
+    ).toBeGreaterThanOrEqual(12);
+    expect(element().querySelector('[data-testid="margin-max-discount"]')).not.toBeNull();
+    expect(element().querySelector('[data-testid="margin-result"] nz-alert')).not.toBeNull();
   });
 
-  describe('"from price" mode', () => {
-    it('should update the result instantly when the price changes', () => {
-      form().controls.price.setValue(120);
-      expect(result().margin).toBeCloseTo(60, 2);
-      expect(result().marginPercent).toBeCloseTo(50, 2);
-      expect(result().markupPercent).toBeCloseTo(100, 2);
-    });
+  it.each([
+    [{ cost: '-1', value: '2' }, 'cost'],
+    [{ cost: '1', value: '-2' }, 'value'],
+    [{ cost: '1', mode: 'margin' as const, value: '100' }, 'value'],
+    [{ cost: '1', mode: 'markup' as const, value: '-101' }, 'value'],
+    [{ cost: '1', mode: 'markup' as const, value: 'abc' }, 'value'],
+  ])('refuses %o', async (change, field) => {
+    component['patch'](change);
+    await rest();
 
-    it('should ignore the target margin field', () => {
-      form().controls.marginPercent.setValue(90);
-      expect(result().price).toBeCloseTo(100, 2);
-    });
+    expect(component['errors']()[field as 'cost' | 'value']).not.toBeNull();
+    expect(api.calculateMargin).not.toHaveBeenCalled();
   });
 
-  describe('"from margin" mode', () => {
-    beforeEach(() => form().controls.mode.setValue('from-margin'));
+  it('leaves out a discount above 100', async () => {
+    component['patch']({ cost: '1', value: '2', discount: '101' });
+    await rest();
 
-    it('should expose isFromPrice as false', () => {
-      expect(component['isFromPrice']()).toBe(false);
-    });
-
-    it('should derive the selling price from the target margin', () => {
-      form().patchValue({ cost: 60, marginPercent: 40 });
-      expect(result().price).toBeCloseTo(100, 2);
-      expect(result().margin).toBeCloseTo(40, 2);
-      expect(result().marginPercent).toBeCloseTo(40, 2);
-    });
-
-    it('should update the price instantly when the cost changes', () => {
-      form().patchValue({ cost: 30, marginPercent: 50 });
-      expect(result().price).toBeCloseTo(60, 2);
-    });
-
-    it('should return the cost as price at 0% margin', () => {
-      form().patchValue({ cost: 80, marginPercent: 0 });
-      expect(result().price).toBeCloseTo(80, 2);
-      expect(result().margin).toBeCloseTo(0, 2);
-    });
-
-    it('should clamp the target margin to 99.99% to avoid division by zero', () => {
-      form().patchValue({ cost: 10, marginPercent: 100 });
-      expect(Number.isFinite(result().price)).toBe(true);
-      expect(result().marginPercent).toBeCloseTo(99.99, 2);
-    });
-
-    it('should clamp a negative target margin to 0%', () => {
-      form().patchValue({ cost: 50, marginPercent: -20 });
-      expect(result().price).toBeCloseTo(50, 2);
-    });
-
-    it('should ignore the selling price field', () => {
-      form().patchValue({ cost: 60, marginPercent: 40, price: 999 });
-      expect(result().price).toBeCloseTo(100, 2);
-    });
+    expect(component['errors']().discount).toBe('TOOLS.MARGIN_CALCULATOR.DISCOUNT_LIMIT');
+    expect(api.calculateMargin).toHaveBeenLastCalledWith(
+      expect.objectContaining({ discount_percent: null }),
+    );
   });
 
-  describe('template', () => {
-    it('should switch between the selling price and target margin fields depending on the mode', () => {
-      const el = fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('[data-testid="margin-price"]')).not.toBeNull();
-      expect(el.querySelector('[data-testid="margin-percent"]')).toBeNull();
+  it('copies the list price figures', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await component['copy']();
+    component['patch']({ cost: '60', value: '100' });
+    await rest();
 
-      form().controls.mode.setValue('from-margin');
-      fixture.detectChanges();
+    await component['copy']();
 
-      expect(el.querySelector('[data-testid="margin-price"]')).toBeNull();
-      expect(el.querySelector('[data-testid="margin-percent"]')).not.toBeNull();
-    });
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('CHF 108.10'));
+  });
 
-    it('should render the four result statistics', () => {
-      expect((fixture.nativeElement as HTMLElement).querySelectorAll('nz-statistic').length).toBe(4);
-    });
+  it('refills from a draft', () => {
+    component['restore']({ country: 'CH', cost: '12', mode: 'markup', value: '5', vatRate: 0 });
+
+    expect(component['vatRate']()).toBe(0);
+    expect(component['state']().cost).toBe('12');
   });
 });
