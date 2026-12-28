@@ -10,4 +10,7 @@ describeResourceGateway('AdventureParksSetupResourceService', AdventureParksSetu
   ['POST', '/adventure-parks/workshops', '/adventure-parks/workshops'],
   ['PUT', '/adventure-parks/workshops/{id}', '/adventure-parks/workshops/p1'],
   ['DELETE', '/adventure-parks/workshops/{id}', '/adventure-parks/workshops/p1'],
+  ['GET', '/adventure-parks/ppe', '/adventure-parks/ppe'],
+  ['PUT', '/adventure-parks/ppe/{id}', '/adventure-parks/ppe/p1'],
+  ['DELETE', '/adventure-parks/ppe/{id}', '/adventure-parks/ppe/p1'],
 ]);

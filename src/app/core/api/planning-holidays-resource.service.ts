@@ -12,6 +12,9 @@ import {
   RpSnapshot,
   RecalculateCapacitySnapshotsRequest,
   RpRecalculation,
+  AllocationsQuery,
+  RpAllocation,
+  RpActuals,
 } from '../models/planning-holidays-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -23,6 +26,12 @@ export class PlanningHolidaysResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/resource-planning/allocations', ({ query }) =>
+      this.listAllocations(query as AllocationsQuery),
+    ),
+    resourceRoute('GET', '/resource-planning/allocations/{id}/actuals', ({ params }) =>
+      this.getAllocationActuals(params['id']),
+    ),
     resourceRoute('GET', '/resource-planning/capacity/snapshots', ({ query }) =>
       this.listCapacitySnapshots(query as ResourcePageQuery),
     ),
@@ -88,6 +97,21 @@ export class PlanningHolidaysResourceService extends ResourceGateway {
     return this.http.post<ApiResponse<RpRecalculation>>(
       `${this.base}/resource-planning/capacity/snapshots/recalculate`,
       body,
+    );
+  }
+
+  /** Lists the allocations that overlap a window. */
+  listAllocations(query: AllocationsQuery = {}): Observable<ApiResponse<RpAllocation[]>> {
+    return this.http.get<ApiResponse<RpAllocation[]>>(
+      `${this.base}/resource-planning/allocations`,
+      { params: toHttpParams(query) },
+    );
+  }
+
+  /** Planned against actual hours of an allocation. */
+  getAllocationActuals(id: string): Observable<ApiResponse<RpActuals>> {
+    return this.http.get<ApiResponse<RpActuals>>(
+      `${this.base}/resource-planning/allocations/${encodeURIComponent(id)}/actuals`,
     );
   }
 }

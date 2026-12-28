@@ -12,4 +12,10 @@ describeResourceGateway('PlanningHolidaysResourceService', PlanningHolidaysResou
     '/resource-planning/capacity/snapshots/recalculate',
     '/resource-planning/capacity/snapshots/recalculate',
   ],
+  ['GET', '/resource-planning/allocations', '/resource-planning/allocations'],
+  [
+    'GET',
+    '/resource-planning/allocations/{id}/actuals',
+    '/resource-planning/allocations/p1/actuals',
+  ],
 ]);

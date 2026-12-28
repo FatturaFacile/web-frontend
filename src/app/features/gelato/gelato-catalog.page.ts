@@ -1,3 +1,4 @@
+import { GelatoCatalogResourceService } from '@core/api/gelato-catalog-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'artisanal_gelato';
@@ -72,6 +73,7 @@ const INGREDIENT_FIELDS = [
 /** Master data of the gelato laboratory: ingredients, recipes, traceability of the lots, scale readings and reference values. */
 export const GELATO_CATALOG_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.GELATO_CATALOG',
+  api: GelatoCatalogResourceService,
   tabs: [
     {
       id: 'ingredients',

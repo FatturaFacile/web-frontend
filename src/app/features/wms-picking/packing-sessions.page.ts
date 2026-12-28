@@ -1,8 +1,10 @@
+import { PackingSessionsResourceService } from '@core/api/packing-sessions-resource.service';
 import { col, cols, ResourcePageConfig, rf, tagCol } from '@shared';
 
 /** Packing sessions of every station with their order, delivery note and parcels. */
 export const WMS_PACKING_SESSIONS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.WMS_PACKING_SESSIONS',
+  api: PackingSessionsResourceService,
   tabs: [
     {
       id: 'sessions',

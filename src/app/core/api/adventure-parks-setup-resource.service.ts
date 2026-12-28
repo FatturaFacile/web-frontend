@@ -10,6 +10,9 @@ import {
   Workshop,
   CreateWorkshopRequest,
   UpdateWorkshopRequest,
+  PpeQuery,
+  Ppe,
+  UpdatePpeRequest,
 } from '../models/adventure-parks-setup-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -21,6 +24,13 @@ export class AdventureParksSetupResourceService extends ResourceGateway {
   private readonly base = environment.apiBaseUrl;
 
   readonly routes = [
+    resourceRoute('GET', '/adventure-parks/ppe', ({ query }) => this.listPpe(query as PpeQuery)),
+    resourceRoute('PUT', '/adventure-parks/ppe/{id}', ({ params, body }) =>
+      this.updatePpe(params['id'], body as UpdatePpeRequest),
+    ),
+    resourceRoute('DELETE', '/adventure-parks/ppe/{id}', ({ params }) =>
+      this.deletePpe(params['id']),
+    ),
     resourceRoute('GET', '/adventure-parks/slots', ({ query }) =>
       this.listSlots(query as ResourcePageQuery),
     ),
@@ -98,6 +108,28 @@ export class AdventureParksSetupResourceService extends ResourceGateway {
   deleteWorkshop(id: string): Observable<ApiResponse<unknown>> {
     return this.http.delete<ApiResponse<unknown>>(
       `${this.base}/adventure-parks/workshops/${encodeURIComponent(id)}`,
+    );
+  }
+
+  /** Lists the items. */
+  listPpe(query: PpeQuery = {}): Observable<ApiResponse<Ppe[]>> {
+    return this.http.get<ApiResponse<Ppe[]>>(`${this.base}/adventure-parks/ppe`, {
+      params: toHttpParams(query),
+    });
+  }
+
+  /** Changes an item. */
+  updatePpe(id: string, body: UpdatePpeRequest): Observable<ApiResponse<Ppe>> {
+    return this.http.put<ApiResponse<Ppe>>(
+      `${this.base}/adventure-parks/ppe/${encodeURIComponent(id)}`,
+      body,
+    );
+  }
+
+  /** Deletes an item that is not out with a visitor. */
+  deletePpe(id: string): Observable<ApiResponse<unknown>> {
+    return this.http.delete<ApiResponse<unknown>>(
+      `${this.base}/adventure-parks/ppe/${encodeURIComponent(id)}`,
     );
   }
 }
