@@ -210,6 +210,8 @@ export interface BlanketAgreement {
   over_release_tolerance_percent: string;
   pricing_lock_mode: 'fixed_contract_price' | 'spot_price_with_discount';
   payment_terms: string | null;
+  incoterms?: string | null;
+  notes?: string | null;
   lines?: BlanketAgreementLine[];
 }
 
@@ -230,6 +232,14 @@ export interface BlanketAgreementPayload {
     tax_rate: number;
   }[];
 }
+
+/** Terms of a draft agreement; the fields left out keep their value, `lines` replaces every line. */
+export type BlanketAgreementUpdatePayload = Partial<BlanketAgreementPayload> & {
+  pricing_lock_mode?: BlanketAgreement['pricing_lock_mode'];
+  payment_terms?: string | null;
+  incoterms?: string | null;
+  notes?: string | null;
+};
 
 export interface CallOffPayload {
   lines: { blanket_agreement_line_id: string; quantity?: number; amount?: number }[];

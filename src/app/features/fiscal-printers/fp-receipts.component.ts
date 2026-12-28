@@ -147,6 +147,17 @@ import { FpPayloadInspectorComponent, FpVatTableComponent } from './fp-shared.co
                 <button nz-button nzSize="small" type="button" (click)="inspect(receipt)">
                   {{ 'FISCAL_PRINTERS.BTN.inspect' | translate }}
                 </button>
+                @if (receipt.transmission_status === 'Pending') {
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    [attr.data-test]="'confirm-' + receipt.id"
+                    (click)="askConfirm(receipt)"
+                  >
+                    {{ 'FISCAL_PRINTERS.BTN.confirm_receipt' | translate }}
+                  </button>
+                }
                 @if (reversible(receipt)) {
                   <button
                     nz-button
@@ -184,6 +195,31 @@ import { FpPayloadInspectorComponent, FpVatTableComponent } from './fp-shared.co
       (closed)="reversing.set(null)"
       (done)="onReversed()"
     />
+
+    <nz-modal
+      [nzVisible]="confirming() !== null"
+      [nzTitle]="'FISCAL_PRINTERS.BTN.confirm_receipt' | translate"
+      [nzOkText]="'FISCAL_PRINTERS.BTN.confirm_receipt' | translate"
+      [nzCancelText]="'FISCAL_PRINTERS.BTN.cancel' | translate"
+      [nzOkDisabled]="deviceResponse().trim() === ''"
+      [nzOkLoading]="saving()"
+      (nzOnOk)="confirmReceipt()"
+      (nzOnCancel)="confirming.set(null)"
+    >
+      <ng-container *nzModalContent>
+        <label for="fp-device-response">{{
+          'FISCAL_PRINTERS.F.raw_device_response' | translate
+        }}</label>
+        <textarea
+          id="fp-device-response"
+          nz-input
+          rows="6"
+          maxlength="65535"
+          [ngModel]="deviceResponse()"
+          (ngModelChange)="deviceResponse.set($event)"
+        ></textarea>
+      </ng-container>
+    </nz-modal>
 
     <nz-modal
       [nzVisible]="detail() !== null"
@@ -279,6 +315,10 @@ export class FpReceiptsComponent implements OnInit {
   readonly to = signal('');
   readonly detail = signal<FpReceipt | null>(null);
   readonly reversing = signal<FpReceipt | null>(null);
+  /** The pending receipt whose device answer is being recorded. */
+  readonly confirming = signal<FpReceipt | null>(null);
+  readonly deviceResponse = signal('');
+  readonly saving = signal(false);
   readonly kind = signal<FpReversalKind>('void');
 
   private readonly devicesById = computed(
@@ -349,6 +389,28 @@ export class FpReceiptsComponent implements OnInit {
   reverse(receipt: FpReceipt, kind: FpReversalKind): void {
     this.kind.set(kind);
     this.reversing.set(receipt);
+  }
+
+  askConfirm(receipt: FpReceipt): void {
+    this.deviceResponse.set('');
+    this.confirming.set(receipt);
+  }
+
+  confirmReceipt(): void {
+    const receipt = this.confirming();
+    const response = this.deviceResponse().trim();
+    if (receipt === null || response === '') {
+      return;
+    }
+    this.saving.set(true);
+    this.api.confirmReceipt(receipt.id, response).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.confirming.set(null);
+        this.load();
+      },
+      error: () => this.saving.set(false),
+    });
   }
 
   onReversed(): void {

@@ -62,6 +62,7 @@ export const WAREHOUSE_PAGE: ResourcePageConfig = {
           col('occupancy.quantity', undefined, 'RES.F.occupancy_quantity'),
           col('occupancy.items', undefined, 'RES.F.occupancy_items'),
           col('max_quantity'),
+          col('id', undefined, 'RES.F.bin_id'),
         ],
       },
       toolbar: [
@@ -80,6 +81,15 @@ export const WAREHOUSE_PAGE: ResourcePageConfig = {
             rf.decimal('max_quantity'),
             rf.select('bin_type', BIN_TYPES),
           ],
+        }),
+        // ZPL file for the label printer; the bin ids are shown in the list.
+        act('POST', 'RES.A.print_location_labels', '/inventory/labels/locations', {
+          fields: [
+            req(rf.tags('bin_ids')),
+            req(rf.select('format', ['zpl'], { defaultValue: 'zpl' })),
+            rf.select('size', ['100x50', '50x25'], { defaultValue: '100x50' }),
+          ],
+          download: true,
         }),
       ],
       rowActions: [
@@ -121,6 +131,30 @@ export const WAREHOUSE_PAGE: ResourcePageConfig = {
         act('POST', 'RES.A.suggest_putaway', '/inventory/putaway/suggest', { fields: SUGGEST_FIELDS, showResult: true }),
         act('POST', 'RES.A.execute_putaway', '/inventory/putaway', { fields: SUGGEST_FIELDS, showResult: true }),
       ],
+    },
+    {
+      id: 'capacity',
+      titleKey: 'RES.P.warehouse_capacity',
+      module: 'inventory',
+      list: {
+        path: '/inventory/warehouses/{warehouse_id}/capacity-summary',
+        scope: WAREHOUSE_SCOPE,
+        columns: [
+          ...cols('zone_code', 'bins', 'occupied_bins', 'blocked_bins'),
+          col('weight_kg', 'decimal'),
+          col('max_weight_kg', 'decimal'),
+          col('weight_utilization_pct', 'decimal'),
+          col('volume_m3', 'decimal'),
+          col('max_volume_m3', 'decimal'),
+          col('volume_utilization_pct', 'decimal'),
+        ],
+      },
+    },
+    {
+      id: 'tree',
+      titleKey: 'RES.P.warehouse_tree',
+      module: 'inventory',
+      list: { path: '/inventory/warehouses/{warehouse_id}/tree', scope: WAREHOUSE_SCOPE, columns: [], report: true },
     },
   ],
 };

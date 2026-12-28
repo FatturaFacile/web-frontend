@@ -78,6 +78,7 @@ describe('FiscalPrintersApiService', () => {
       'receipts/r1/void',
       () => service.voidReceipt('r1', { reason: 'typo' }),
     ],
+    ['confirmReceipt', 'POST', 'receipts/r1/confirm', () => service.confirmReceipt('r1', '<ok/>')],
     ['returnReceipt', 'POST', 'receipts/r1/return', () => service.returnReceipt('r1')],
     [
       'listClosures',

@@ -9,9 +9,10 @@ import { icons } from '../../../icons-provider';
 import { ReturnsLookupsService } from '../returns-lookups.service';
 import { RmaApiService } from './rma-api.service';
 import { RmaAnalyticsComponent } from './rma-analytics.component';
+import { RmaInspectionPanelComponent } from './rma-inspection-panel.component';
 import { RmaSettlementPanelComponent } from './rma-settlement-panel.component';
 import { RmaWorkbenchComponent } from './rma-workbench.component';
-import { RmaAnalytics, RmaAuthorization, RmaSettlementPlan, RmaSummary } from './rma.models';
+import { RmaAnalytics, RmaAuthorization, RmaLine, RmaSettlementPlan, RmaSummary } from './rma.models';
 
 const summary: RmaSummary = {
   pending_approval: { count: 3, overdue: 1 },
@@ -136,6 +137,31 @@ function configure(api: Record<string, unknown>, component: unknown): void {
     ],
   });
 }
+
+describe('RmaInspectionPanelComponent', () => {
+  it('opens a photo of an inspected line', () => {
+    const revoke = vi.fn();
+    URL.createObjectURL = vi.fn(() => 'blob:photo');
+    URL.revokeObjectURL = revoke;
+    const api = { getPhoto: vi.fn(() => of(new Blob(['x'], { type: 'image/jpeg' }))) };
+    configure(api, RmaInspectionPanelComponent);
+    const line = rma.lines?.[0] as RmaLine;
+    const fixture = TestBed.createComponent(RmaInspectionPanelComponent);
+    fixture.componentRef.setInput('rma', {
+      ...rma,
+      lines: [{ ...line, photo_attachments: [{ path: 'rma/t1/a.jpg', name: 'a.jpg' }] }],
+    });
+    fixture.detectChanges();
+
+    const button = (fixture.nativeElement as HTMLElement).querySelector('[data-test="rma-photo"]') as HTMLButtonElement;
+    expect(button.textContent).toContain('a.jpg');
+    button.click();
+
+    expect(api.getPhoto).toHaveBeenCalledWith('rma/t1/a.jpg');
+    fixture.destroy();
+    expect(revoke).toHaveBeenCalledWith('blob:photo');
+  });
+});
 
 describe('RmaWorkbenchComponent', () => {
   const api = { getQueue: vi.fn(), getSummary: vi.fn(), getRma: vi.fn(), getSources: vi.fn() };

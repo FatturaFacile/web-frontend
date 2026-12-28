@@ -1,9 +1,10 @@
-import { act, col, cols, ResourcePageConfig, rf, req } from '@shared';
+import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'resource_planning';
 const COUNTRIES = ['CH', 'IT'] as const;
+const BOOKING_TYPES = ['SoftTentative', 'HardCommitted'] as const;
 
-/** Public and local holidays that reduce the planned capacity, and the weekly capacity snapshots computed from them. */
+/** Public and local holidays that reduce the planned capacity, the weekly capacity snapshots and the actuals of the allocations. */
 export const PLANNING_HOLIDAYS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PLANNING_HOLIDAYS',
   tabs: [
@@ -86,6 +87,34 @@ export const PLANNING_HOLIDAYS_PAGE: ResourcePageConfig = {
             showResult: true,
           },
         ),
+      ],
+    },
+    {
+      id: 'allocation-actuals',
+      titleKey: 'RES.P.allocation_actuals',
+      module: MODULE,
+      list: {
+        path: '/resource-planning/allocations',
+        columns: [
+          ...cols('employee_name', 'project_name', 'wbs_node_title'),
+          tagCol('booking_type'),
+          col('start_date', 'date'),
+          col('end_date', 'date'),
+          col('total_allocated_hours', 'decimal'),
+        ],
+        filters: [
+          req(rf.date('from')),
+          req(rf.date('to', { notBefore: 'from' })),
+          rf.lookup('employee_id', 'employees'),
+          rf.uuid('project_id'),
+          rf.select('booking_type', BOOKING_TYPES),
+        ],
+        manual: true,
+      },
+      rowActions: [
+        act('GET', 'RES.A.view_actuals', '/resource-planning/allocations/{id}/actuals', {
+          showResult: true,
+        }),
       ],
     },
   ],
