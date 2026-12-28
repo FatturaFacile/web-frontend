@@ -33,7 +33,7 @@ export function isValidationError(err: unknown): err is HttpErrorResponse & {
 } {
   return (
     err instanceof HttpErrorResponse &&
-    err.status === 422 &&
+    (err.status === 400 || err.status === 422) &&
     typeof err.error === 'object' &&
     err.error !== null &&
     !!(err.error as Partial<ApiValidationErrorResponse>).errors
@@ -41,9 +41,10 @@ export function isValidationError(err: unknown): err is HttpErrorResponse & {
 }
 
 /**
- * Binds an RFC 9457 / 422 ValidationProblemDetails response to the matching form controls via
+ * Binds an RFC 9457 ValidationProblemDetails response (400 or 422) to the matching form controls via
  * `setErrors({ serverError: message })`. Dotted keys (`address.city`,
- * `items.0.quantity`) resolve through `FormGroup.get`.
+ * `items.0.quantity`) resolve through `FormGroup.get`. The API names fields in snake_case, so a
+ * camelCase control (`paymentTerms` for `payment_terms`) is matched as well.
  * Returns the messages of fields that could not be mapped to a control.
  */
 export function applyServerErrors(form: FormGroup, err: unknown): string[] {
@@ -53,7 +54,7 @@ export function applyServerErrors(form: FormGroup, err: unknown): string[] {
   const unmapped: string[] = [];
   const fallback = err.error.message ?? err.error.detail ?? err.error.title ?? '';
   for (const [field, messages] of Object.entries(err.error.errors)) {
-    const control = form.get(field);
+    const control = form.get(field) ?? form.get(toCamelCase(field));
     const message = (messages as string[])[0] ?? fallback;
     if (control) {
       control.setErrors({ serverError: message });
@@ -63,6 +64,10 @@ export function applyServerErrors(form: FormGroup, err: unknown): string[] {
     }
   }
   return unmapped;
+}
+
+function toCamelCase(field: string): string {
+  return field.replace(/_([a-z0-9])/g, (_, char: string) => char.toUpperCase());
 }
 
 /** Message to display in `nzErrorTip` for a control (server error first). */

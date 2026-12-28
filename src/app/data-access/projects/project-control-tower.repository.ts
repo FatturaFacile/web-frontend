@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@env';
 import { Observable, map } from 'rxjs';
 import {
   EarnedValueSCurvePoint,
@@ -19,19 +20,19 @@ export class ProjectControlTowerRepository {
 
   getControlTower(projectId: string): Observable<ProjectControlTowerData> {
     return this.http
-      .get<ApiEnvelope<ProjectControlTowerData>>(`/api/v1/projects/${projectId}/control-tower`)
+      .get<ApiEnvelope<ProjectControlTowerData>>(`${environment.apiBaseUrl}/projects/${projectId}/control-tower`)
       .pipe(map((res) => res.data));
   }
 
   getSCurve(projectId: string): Observable<EarnedValueSCurvePoint[]> {
     return this.http
-      .get<ApiEnvelope<EarnedValueSCurvePoint[]>>(`/api/v1/projects/${projectId}/evm/s-curve`)
+      .get<ApiEnvelope<EarnedValueSCurvePoint[]>>(`${environment.apiBaseUrl}/projects/${projectId}/evm/s-curve`)
       .pipe(map((res) => res.data));
   }
 
   updateWbsEtc(projectId: string, lineId: string, manualEtcOverride: number | null): Observable<void> {
     return this.http
-      .patch<ApiEnvelope<unknown>>(`/api/v1/projects/${projectId}/wbs-lines/${lineId}/etc`, {
+      .patch<ApiEnvelope<unknown>>(`${environment.apiBaseUrl}/projects/${projectId}/wbs-lines/${lineId}/etc`, {
         manual_etc_override: manualEtcOverride,
       })
       .pipe(map(() => undefined));
@@ -39,7 +40,7 @@ export class ProjectControlTowerRepository {
 
   approveDerogation(projectId: string, derogationId: string, notes?: string): Observable<void> {
     return this.http
-      .post<ApiEnvelope<unknown>>(`/api/v1/projects/${projectId}/derogations/${derogationId}/approve`, {
+      .post<ApiEnvelope<unknown>>(`${environment.apiBaseUrl}/projects/${projectId}/derogations/${derogationId}/approve`, {
         decision_notes: notes ?? null,
       })
       .pipe(map(() => undefined));
@@ -48,7 +49,7 @@ export class ProjectControlTowerRepository {
   convertDerogationToChangeOrder(projectId: string, derogationId: string): Observable<void> {
     return this.http
       .post<ApiEnvelope<unknown>>(
-        `/api/v1/projects/${projectId}/derogations/${derogationId}/convert-change-order`,
+        `${environment.apiBaseUrl}/projects/${projectId}/derogations/${derogationId}/convert-change-order`,
         {},
       )
       .pipe(map(() => undefined));
@@ -66,7 +67,7 @@ export class ProjectControlTowerRepository {
     },
   ): Observable<WipValuationResult> {
     return this.http
-      .post<ApiEnvelope<WipValuationResult>>(`/api/v1/projects/${projectId}/evm/wip-valuation`, payload)
+      .post<ApiEnvelope<WipValuationResult>>(`${environment.apiBaseUrl}/projects/${projectId}/evm/wip-valuation`, payload)
       .pipe(map((res) => res.data));
   }
 }

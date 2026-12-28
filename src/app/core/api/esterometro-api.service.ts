@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@env';
 import { Observable } from 'rxjs';
 import {
   ClassificationPreviewResult,
@@ -13,7 +14,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class EsterometroApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/esterometro';
+  private readonly baseUrl = `${environment.apiBaseUrl}/esterometro`;
 
   getDashboard(): Observable<{ data: EsterometroDashboard }> {
     return this.http.get<{ data: EsterometroDashboard }>(`${this.baseUrl}/dashboard`);

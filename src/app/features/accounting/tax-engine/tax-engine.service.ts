@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@env';
 import { Observable, map } from 'rxjs';
 import {
   PeriodicTaxSummary,
@@ -19,7 +20,7 @@ interface ApiResponse<T> {
 @Injectable({ providedIn: 'root' })
 export class TaxEngineService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/tax-engine';
+  private readonly baseUrl = `${environment.apiBaseUrl}/tax-engine`;
 
   getJurisdictions(): Observable<TaxJurisdiction[]> {
     return this.http

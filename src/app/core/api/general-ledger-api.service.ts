@@ -202,7 +202,7 @@ export class GeneralLedgerApiService {
   }
 
   getVatCodesLookup(): Observable<ApiResponse<import('../models/general-ledger.model').VatCodeOption[]>> {
-    return this.http.get<ApiResponse<import('../models/general-ledger.model').VatCodeOption[]>>('/api/v1/tax/vat-codes');
+    return this.http.get<ApiResponse<import('../models/general-ledger.model').VatCodeOption[]>>(`${environment.apiBaseUrl}/tax/vat-codes`);
   }
 
   // --- Journals: four-eyes workflow ---
