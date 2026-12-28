@@ -731,6 +731,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
   // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr', '/tools/working-hours'
+  // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/qr-payment-slip', '/tools/quote', '/tools/telework'
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
@@ -746,9 +747,15 @@ export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
   '/sectors/sme',
   '/tools/camt-statement',
   '/tools/commercial-letter',
+  '/tools/employer-cost',
+  '/tools/mail-merge',
+  '/tools/net-salary',
   '/tools/pdf-editor',
   '/tools/qr-generator',
   '/tools/qr-invoice',
+  '/tools/qr-payment-slip',
+  '/tools/quote',
+  '/tools/telework',
   '/tools/vcard-qr',
   '/tools/working-hours',
 ];

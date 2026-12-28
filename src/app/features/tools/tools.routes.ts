@@ -24,4 +24,10 @@ export const TOOLS_ROUTES: Routes = [
   placeholderRoute('camt-statement', 'NAV.TOOL_CAMT'),
   placeholderRoute('qr-invoice', 'NAV.TOOL_QR_INVOICE'),
   placeholderRoute('pdf-editor', 'NAV.TOOL_PDF'),
+  placeholderRoute('qr-payment-slip', 'NAV.TOOL_PAYMENT_SLIP'),
+  placeholderRoute('quote', 'NAV.TOOL_QUOTE'),
+  placeholderRoute('mail-merge', 'NAV.TOOL_MAIL_MERGE'),
+  placeholderRoute('net-salary', 'NAV.TOOL_NET_SALARY'),
+  placeholderRoute('employer-cost', 'NAV.TOOL_EMPLOYER_COST'),
+  placeholderRoute('telework', 'NAV.TOOL_TELEWORK'),
 ];
