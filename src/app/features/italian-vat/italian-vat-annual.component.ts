@@ -8,8 +8,9 @@ import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { AuthStore, I18nService } from '@core';
+import { AuthStore, I18nService, ItalianVatApiService } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { downloadBlob } from '../general-ledger/shared/gl-dates';
 import { reportProblem } from './italian-vat-feedback';
 import { ItalianVatStore } from './italian-vat.store';
 import { annualNetPosition, currentYear, diagnosticKey } from './italian-vat.util';
@@ -75,6 +76,18 @@ import { annualNetPosition, currentYear, diagnosticKey } from './italian-vat.uti
         >
           {{ 'italianVat.annual.finalize' | translate }}
         </button>
+        @if (store.annual()) {
+          @for (format of exportFormats; track format) {
+            <button
+              nz-button
+              type="button"
+              [attr.data-testid]="'annual-export-' + format"
+              (click)="export(format)"
+            >
+              {{ 'RES.A.export_' + format | translate }}
+            </button>
+          }
+        }
       </div>
 
       @if (store.annual(); as annual) {
@@ -148,10 +161,12 @@ import { annualNetPosition, currentYear, diagnosticKey } from './italian-vat.uti
 })
 export class ItalianVatAnnualComponent implements OnInit {
   protected readonly store = inject(ItalianVatStore);
+  private readonly api = inject(ItalianVatApiService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   protected readonly currency = inject(AuthStore).activeCurrency;
   protected readonly year = signal(currentYear() - 1);
+  protected readonly exportFormats = ['xml', 'pdf', 'json'] as const;
   protected readonly diagnosticKey = diagnosticKey;
   protected readonly netPosition = annualNetPosition;
 
@@ -161,6 +176,14 @@ export class ItalianVatAnnualComponent implements OnInit {
 
   protected load(): Promise<void> {
     return this.store.loadAnnual(this.year());
+  }
+
+  protected export(format: 'xml' | 'pdf' | 'json'): void {
+    const year = this.year();
+    this.api.exportAnnual(year, format).subscribe({
+      next: (blob) => downloadBlob(blob, `annual-vat-${year}.${format}`),
+      error: () => this.message.error(this.i18n.translate('RES.ERR.REQUEST_FAILED')),
+    });
   }
 
   protected async calculate(): Promise<void> {

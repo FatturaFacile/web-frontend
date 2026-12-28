@@ -3,7 +3,24 @@ import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const REGISTER_TYPES = ['sales', 'purchases'] as const;
 
-/** Sectionals (sezionali) that number the documents of the Italian VAT registers. */
+const RECEIPTS_FIELDS = [
+  req(rf.date('entry_date')),
+  rf.uuid('section_id'),
+  req(
+    rf.lines('lines', [
+      req(rf.decimal('rate', { min: 0, max: 100 })),
+      req(rf.decimal('gross', { positive: true })),
+      rf.text('nature', { maxLength: 6 }),
+    ]),
+  ),
+];
+
+const EXPORTER_PLAFOND_FIELDS = [
+  rf.select('mode', ['calendar_year', 'mobile_12_months']),
+  rf.date('as_of'),
+];
+
+/** Sectionals (sezionali) of the Italian VAT registers, the takings recorded in them and the plafond of the habitual exporter. */
 export const ITALIAN_VAT_SECTIONS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ITALIAN_VAT_SECTIONS',
   api: ItalianVatSectionsResourceService,
@@ -25,6 +42,16 @@ export const ITALIAN_VAT_SECTIONS_PAGE: ResourcePageConfig = {
           rf.bool('is_active', { defaultValue: true }),
         ],
       }),
+      toolbar: [
+        act('POST', 'RES.A.register_receipts_by_rate', '/italian-vat/receipts/by-rate', {
+          fields: RECEIPTS_FIELDS,
+          showResult: true,
+        }),
+        act('POST', 'RES.A.import_daily_takings', '/italian-vat/register-bridge/corrispettivi', {
+          fields: [req(rf.date('from')), req(rf.date('to', { notBefore: 'from' }))],
+          showResult: true,
+        }),
+      ],
       rowActions: [
         act('PUT', 'RES.ACTION.EDIT', '/italian-vat/sections/{id}', {
           fields: [
@@ -32,6 +59,23 @@ export const ITALIAN_VAT_SECTIONS_PAGE: ResourcePageConfig = {
             rf.bool('is_active', { defaultValue: true }),
           ],
           prefill: true,
+        }),
+      ],
+    },
+    {
+      id: 'exporter-plafond',
+      titleKey: 'RES.P.exporter_plafond',
+      module: 'italian_vat',
+      list: {
+        path: '/italian-vat/plafond/exporter',
+        columns: [],
+        filters: EXPORTER_PLAFOND_FIELDS,
+        report: true,
+      },
+      toolbar: [
+        act('POST', 'RES.A.evaluate_exporter_plafond', '/italian-vat/plafond/exporter/evaluate', {
+          fields: EXPORTER_PLAFOND_FIELDS,
+          showResult: true,
         }),
       ],
     },

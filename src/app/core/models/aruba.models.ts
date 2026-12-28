@@ -304,6 +304,11 @@ export interface ArubaSimulatedInvoiceInput {
   fiscalcode_receiver?: string;
 }
 
+/** Notifications the simulator of the server can produce. */
+export interface ArubaSimulatorTypes {
+  notification_types: ArubaSimulatedNotification[];
+}
+
 export interface ArubaSimulatedNotificationResult {
   answer: Record<string, unknown>;
   notifications_synced: number;

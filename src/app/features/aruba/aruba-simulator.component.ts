@@ -154,7 +154,7 @@ import { reportHttpError } from '../hr/shared/hr-http.util';
               [ngModel]="type()"
               (ngModelChange)="type.set($event)"
             >
-              @for (value of types; track value) {
+              @for (value of types(); track value) {
                 <nz-option
                   [nzValue]="value"
                   [nzLabel]="'ARUBA.SIMULATOR.TYPE.' + value | translate"
@@ -185,7 +185,10 @@ export class ArubaSimulatorComponent implements OnInit {
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
 
-  protected readonly types = ARUBA_SIMULATED_NOTIFICATIONS;
+  /** The server owns the list; the known one is shown until it answers. */
+  protected readonly types = signal<readonly ArubaSimulatedNotification[]>(
+    ARUBA_SIMULATED_NOTIFICATIONS,
+  );
   protected readonly loaded = signal(false);
   protected readonly available = signal(false);
   protected readonly invoices = signal<ArubaTransmission[]>([]);
@@ -208,6 +211,7 @@ export class ArubaSimulatorComponent implements OnInit {
 
         if (this.available()) {
           this.loadInvoices();
+          this.loadTypes();
         }
       },
       error: (error: unknown) => {
@@ -254,6 +258,13 @@ export class ArubaSimulatorComponent implements OnInit {
         this.simulatingNotification.set(false);
         reportHttpError(error, this.message, this.i18n);
       },
+    });
+  }
+
+  private loadTypes(): void {
+    this.api.simulatorTypes().subscribe({
+      next: (response) => this.types.set(response.data.notification_types),
+      error: (error: unknown) => reportHttpError(error, this.message, this.i18n),
     });
   }
 

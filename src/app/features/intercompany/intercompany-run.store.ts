@@ -16,6 +16,8 @@ import { attempt, IcOutcome, isClosedRun, stepIndexOf } from './intercompany.uti
 export interface IntercompanyRunState {
   workflow: IcRunWorkflow | null;
   scope: IcScopeValidation | null;
+  /** Checks of the group for the period chosen for a new run. */
+  precheck: IcScopeValidation | null;
   ledger: IcEliminationLedger | null;
   nci: IcNciSchedule | null;
   ledgerType: string;
@@ -29,6 +31,7 @@ export interface IntercompanyRunState {
 const initialState: IntercompanyRunState = {
   workflow: null,
   scope: null,
+  precheck: null,
   ledger: null,
   nci: null,
   ledgerType: '',
@@ -110,6 +113,17 @@ export const IntercompanyRunStore = signalStore(
           if (value !== null) {
             patchState(store, { scope: value.data });
           }
+        },
+        async checkScope(groupId: string, fiscalPeriodId: string): Promise<IcOutcome> {
+          patchState(store, { busy: true, precheck: null });
+          const { outcome, value } = await attempt(() =>
+            firstValueFrom(api.getGroupScopeValidation(groupId, fiscalPeriodId)),
+          );
+          patchState(store, { busy: false, precheck: value?.data ?? null });
+          return outcome;
+        },
+        clearPrecheck(): void {
+          patchState(store, { precheck: null });
         },
         /** Moves the run to the next status; the version the screen holds guards against a stale view (409). */
         advance(runId: string, to: Exclude<IcRunStatus, 'draft'>): Promise<IcOutcome> {

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { moduleGuard } from '@core';
+import { ANALYTICS_ADMIN_PAGE } from './analytics-admin.page';
 
 export const ANALYTICS_ROUTES: Routes = [
   {
@@ -48,6 +49,16 @@ export const ANALYTICS_ROUTES: Routes = [
     canActivate: [moduleGuard('analytics', 'read')],
     data: { breadcrumb: 'NAV.ANALYTICS_SNAPSHOTS', title: 'NAV.ANALYTICS_SNAPSHOTS' },
     loadComponent: () => import('./kpi-snapshots.component').then((m) => m.KpiSnapshotsComponent),
+  },
+  {
+    path: 'admin',
+    canActivate: [moduleGuard('analytics', 'read')],
+    data: {
+      breadcrumb: 'NAV.ANALYTICS_ADMIN',
+      title: 'PAGE_TITLE.ANALYTICS_ADMIN',
+      page: ANALYTICS_ADMIN_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'executive-dss',

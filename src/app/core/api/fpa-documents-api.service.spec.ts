@@ -37,6 +37,14 @@ describe('FpaDocumentsApiService', () => {
     req.flush({ data: {} });
   });
 
+  it('resubmits and sends a rejected envelope', () => {
+    service.resubmitAndSend('doc-1').subscribe();
+    const req = httpMock.expectOne(`${base}/fpa-documents/doc-1/resubmit-and-send`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush({ data: {} });
+  });
+
   it('runs the pre-flight of an invoice', () => {
     service.preflight('inv-1').subscribe();
     const req = httpMock.expectOne(`${base}/sdi/invoices/inv-1/preflight`);

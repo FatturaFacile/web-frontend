@@ -317,6 +317,15 @@ const ESITO_COLORS: Record<string, string> = {
             }
 
             <h4>{{ 'ARUBA.SENT.timeline' | translate }}</h4>
+            <button
+              nz-button
+              nzSize="small"
+              type="button"
+              (click)="reloadTimeline(row)"
+              data-test="aruba-reload-timeline"
+            >
+              {{ 'RES.ACTION.REFRESH' | translate }}
+            </button>
             <app-aruba-timeline [transmission]="row" />
           </div>
         }
@@ -454,6 +463,14 @@ export class ArubaReceivedComponent implements OnInit {
   protected closeDetail(): void {
     this.detail.set(null);
     this.preview.set(null);
+  }
+
+  /** Reads the notifications already stored for the invoice, without asking Aruba for new ones. */
+  protected reloadTimeline(row: ArubaTransmission): void {
+    this.api.invoiceNotifications('in', row.id).subscribe({
+      next: (response) => this.detail.set({ ...row, notifications: response.data }),
+      error: (error: unknown) => reportHttpError(error, this.message, this.i18n),
+    });
   }
 
   protected loadPreview(row: ArubaTransmission): void {

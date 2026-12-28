@@ -30,7 +30,7 @@ const VALUES_FIELDS = [
 
 const isOwnDriver = (row: ResourceRow): boolean => row['is_system'] !== true;
 
-/** Statistical drivers (square metres, headcount...) that apportion the shared costs, with their monthly values. */
+/** Statistical drivers (square metres, headcount...) that apportion the shared costs, with their monthly values, and the tree position of the centers. */
 export const ANALYTICAL_DRIVERS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ANALYTICAL_DRIVERS',
   api: AnalyticalDriversResourceService,
@@ -66,6 +66,29 @@ export const ANALYTICAL_DRIVERS_PAGE: ResourcePageConfig = {
           confirm: true,
           danger: true,
           visible: isOwnDriver,
+        }),
+      ],
+    },
+    {
+      id: 'centers',
+      titleKey: 'RES.P.analytical_centers',
+      module: 'analytical_accounting',
+      list: {
+        path: '/analytical/centers',
+        columns: [
+          ...cols('code', 'name'),
+          tagCol('center_type'),
+          tagCol('category'),
+          ...cols('depth', 'manager_name'),
+          col('is_active', 'bool'),
+        ],
+      },
+      rowActions: [
+        act('GET', 'RES.A.center_ancestors', '/analytical/centers/{id}/ancestors', {
+          showResult: true,
+        }),
+        act('GET', 'RES.A.center_descendants', '/analytical/centers/{id}/descendants', {
+          showResult: true,
         }),
       ],
     },

@@ -60,7 +60,23 @@ const ALLOCATION_RULE_FIELDS = [
   rf.bool('is_active', { defaultValue: true }),
 ];
 
-/** Master data of the controlling cockpit: cost centers, analytical jobs and overhead allocation rules. */
+/** The balances are typed in when the snapshot is manual and computed from the books otherwise. */
+const MANUAL_BALANCE = { min: 0, requiredIf: { field: 'mode', value: 'manual' } } as const;
+
+const KPI_SNAPSHOT_FIELDS = [
+  req(rf.date('snapshot_date')),
+  req(rf.select('mode', ['compute', 'manual'], { defaultValue: 'compute' })),
+  rf.decimal('accounts_receivable_balance', MANUAL_BALANCE),
+  rf.decimal('accounts_payable_balance', MANUAL_BALANCE),
+  rf.decimal('inventory_valuation_balance', MANUAL_BALANCE),
+  rf.decimal('overdue_receivables_balance', { min: 0 }),
+  rf.decimal('cash_and_bank_balance'),
+  rf.decimal('credit_sales_period', { min: 0 }),
+  rf.decimal('credit_purchases_period', { min: 0 }),
+  rf.decimal('cogs_period', { min: 0 }),
+];
+
+/** Master data of the controlling cockpit (cost centers, analytical jobs, overhead allocation rules) and the working capital snapshots. */
 export const CONTROLLING_SETUP_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.CONTROLLING_SETUP',
   api: ControllingSetupResourceService,
@@ -139,6 +155,23 @@ export const CONTROLLING_SETUP_PAGE: ResourcePageConfig = {
         act('DELETE', 'RES.ACTION.DELETE', '/controlling/allocation-rules/{id}', {
           confirm: true,
           danger: true,
+        }),
+      ],
+    },
+    {
+      id: 'financial-kpis',
+      titleKey: 'RES.P.financial_kpis',
+      module: MODULE,
+      list: {
+        path: '/analytics/financial-kpis',
+        columns: [],
+        filters: [rf.date('as_of')],
+        report: true,
+      },
+      toolbar: [
+        act('POST', 'RES.A.new_kpi_snapshot', '/analytics/financial-kpis/snapshots', {
+          fields: KPI_SNAPSHOT_FIELDS,
+          showResult: true,
         }),
       ],
     },

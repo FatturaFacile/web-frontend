@@ -1,13 +1,16 @@
-import { Component, inject, OnInit, viewChild } from '@angular/core';
+import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { SwissVatReturn } from '@core';
+import { SwissVatFlow, SwissVatReturn, TranslateService } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { ResourceDetailComponent } from '@shared/ui/resource-panel/resource-detail.component';
 import { SwissVatStore } from './swiss-vat.store';
 import { RETURN_STATUS_COLORS } from './swiss-vat.util';
 import { SwissVatReturnWizardComponent } from './swiss-vat-return-wizard.component';
@@ -20,11 +23,13 @@ import { SwissVatReturnWizardComponent } from './swiss-vat-return-wizard.compone
     NzAlertModule,
     NzButtonModule,
     NzCardModule,
+    NzModalModule,
     NzStatisticModule,
     NzTableModule,
     NzTagModule,
     MoneyPipe,
     PageHeaderComponent,
+    ResourceDetailComponent,
     SwissVatReturnWizardComponent,
     TranslatePipe,
   ],
@@ -120,6 +125,9 @@ import { SwissVatReturnWizardComponent } from './swiss-vat-return-wizard.compone
                 >
                   {{ 'swissVat.action.openReconciliation' | translate }}
                 </button>
+                <button nz-button nzSize="small" type="button" data-testid="ch-vat-flow-btn" (click)="openFlow(row)">
+                  {{ 'RES.A.filing_flow' | translate }}
+                </button>
                 @if (row.status !== 'submitted') {
                   <button nz-button nzSize="small" type="button" data-testid="ch-vat-continue-btn" (click)="continueInWizard(row)">
                     {{ 'swissVat.wizard.continue' | translate }}
@@ -131,12 +139,28 @@ import { SwissVatReturnWizardComponent } from './swiss-vat-return-wizard.compone
         </tbody>
       </nz-table>
     </nz-card>
+
+    <nz-modal
+      [nzVisible]="flow() !== null"
+      [nzTitle]="'RES.A.filing_flow' | translate"
+      [nzFooter]="null"
+      [nzWidth]="720"
+      (nzOnCancel)="flow.set(null)"
+    >
+      <ng-container *nzModalContent>
+        <app-resource-detail [value]="flow()" />
+      </ng-container>
+    </nz-modal>
   `,
 })
 export class SwissVatReturnsComponent implements OnInit {
   readonly store = inject(SwissVatStore);
   private readonly router = inject(Router);
 
+  private readonly message = inject(NzMessageService);
+  private readonly translate = inject(TranslateService);
+
+  readonly flow = signal<SwissVatFlow | null>(null);
   readonly statusColors = RETURN_STATUS_COLORS;
   private readonly wizard = viewChild.required<SwissVatReturnWizardComponent>('wizard');
 
@@ -150,6 +174,13 @@ export class SwissVatReturnsComponent implements OnInit {
 
   openReconciliation(row: SwissVatReturn): void {
     void this.router.navigate(['/swiss-vat/reconciliation', row.id]);
+  }
+
+  openFlow(row: SwissVatReturn): void {
+    this.store.getReturnFlow(row.id).subscribe({
+      next: (flow) => this.flow.set(flow),
+      error: () => this.message.error(this.translate.instant('RES.ERR.REQUEST_FAILED')),
+    });
   }
 
   async continueInWizard(row: SwissVatReturn): Promise<void> {

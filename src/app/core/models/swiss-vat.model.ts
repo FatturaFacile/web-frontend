@@ -182,6 +182,17 @@ export interface InputTaxAdjustment {
   notes: string | null;
 }
 
+/** Where a return stands in the filing flow and what comes next. */
+export interface SwissVatFlow {
+  return_id: string;
+  period_label: string;
+  form: string | null;
+  status: string;
+  current_step: string | null;
+  next_action: string | null;
+  steps: Record<string, unknown>[];
+}
+
 export interface StoreInputTaxAdjustmentPayload {
   adjustment_type: InputTaxAdjustmentType;
   effective_date: string;

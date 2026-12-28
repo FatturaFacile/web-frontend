@@ -51,6 +51,19 @@ describe('SwissVatApiService', () => {
     expect(http.expectOne(`${base}/bezugsteuer/b1/confirm`).request.method).toBe('POST');
   });
 
+  it('changes a draft adjustment and reads the filing flow of a return', () => {
+    api.updateAdjustment('a1', { description: 'Company car' }).subscribe();
+    const change = http.expectOne(`${base}/adjustments/a1`);
+    expect(change.request.method).toBe('PUT');
+    expect(change.request.body).toEqual({ description: 'Company car' });
+    change.flush({ success: true, message: '', data: { id: 'a1' } });
+
+    api.getReturnFlow('r1').subscribe();
+    const flow = http.expectOne(`${base}/returns/r1/flow`);
+    expect(flow.request.method).toBe('GET');
+    flow.flush({ success: true, message: '', data: { return_id: 'r1', steps: [] } });
+  });
+
   it('calculates, reconciles, validates XSD, and exports SuisseTax XML', () => {
     api.calculateReturn({ fiscal_year: 2026, period_type: 'quarterly', period_number: 1 }).subscribe();
     http.expectOne(`${base}/returns/calculate`).flush({ success: true, message: '', data: { id: 'r1' } });

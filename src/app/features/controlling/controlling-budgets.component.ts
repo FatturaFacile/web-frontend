@@ -6,11 +6,15 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { BudgetPlan, ControllingBudgetLine, ControllingApiService, TranslateService } from '@core';
-import { TranslatePipe } from '@shared';
+import { ResourceRow, TranslatePipe } from '@shared';
+import { ResourceFormComponent } from '@shared/ui/resource-panel/resource-form.component';
+import { Observable } from 'rxjs';
+import { BUDGET_FIELDS } from './budget-form';
 import { ControllingFilters } from './controlling-filters.service';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -36,9 +40,11 @@ function errorText(error: unknown): string | null {
     NzCardModule,
     NzEmptyModule,
     NzInputModule,
+    NzModalModule,
     NzPopconfirmModule,
     NzTableModule,
     NzTagModule,
+    ResourceFormComponent,
   ],
   template: `
     <nz-card [nzTitle]="'CONTROLLING.PLAN_MANAGER' | translate" class="main-card">
@@ -107,6 +113,9 @@ function errorText(error: unknown): string | null {
               <td class="num">{{ plan.lines_count }}</td>
               <td>
                 @if (plan.status === 'draft') {
+                  <button nz-button data-testid="budget-edit" (click)="editing.set(plan)">
+                    {{ 'RES.ACTION.EDIT' | translate }}
+                  </button>
                   <button nz-button (click)="transition(plan, 'submit')">
                     {{ 'CONTROLLING.SUBMIT' | translate }}
                   </button>
@@ -119,6 +128,18 @@ function errorText(error: unknown): string | null {
                 @if (plan.status === 'approved') {
                   <button nz-button (click)="transition(plan, 'lock')">
                     {{ 'CONTROLLING.LOCK' | translate }}
+                  </button>
+                }
+                @if (plan.status !== 'approved' && plan.status !== 'locked') {
+                  <button
+                    nz-button
+                    nzDanger
+                    data-testid="budget-delete"
+                    nz-popconfirm
+                    [nzPopconfirmTitle]="'RES.CONFIRM.GENERIC' | translate"
+                    (nzOnConfirm)="remove(plan)"
+                  >
+                    {{ 'RES.ACTION.DELETE' | translate }}
                   </button>
                 }
                 <button nz-button (click)="clone(plan)" [disabled]="!code || !name">
@@ -215,6 +236,25 @@ function errorText(error: unknown): string | null {
         }
       </nz-card>
     }
+
+    <nz-modal
+      [nzVisible]="editing() !== null"
+      [nzTitle]="'RES.ACTION.EDIT' | translate"
+      [nzFooter]="null"
+      (nzOnCancel)="editing.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (editing(); as p) {
+          <app-resource-form
+            [fields]="budgetFields"
+            [initial]="rowOf(p)"
+            [saveFn]="saveHeader"
+            (saved)="onHeaderSaved()"
+            (cancelled)="editing.set(null)"
+          />
+        }
+      </ng-container>
+    </nz-modal>
   `,
 })
 export class ControllingBudgetsComponent implements OnInit {
@@ -229,6 +269,11 @@ export class ControllingBudgetsComponent implements OnInit {
   protected readonly lines = computed(() => this.plan()?.lines ?? []);
   protected readonly dirty = signal<Map<string, Record<string, string>>>(new Map());
   protected readonly editable = computed(() => this.plan()?.status === 'draft');
+
+  protected readonly budgetFields = BUDGET_FIELDS;
+  protected readonly editing = signal<BudgetPlan | null>(null);
+  protected readonly saveHeader = (body: Record<string, unknown>): Observable<unknown> =>
+    this.api.updateBudget(this.editing()?.id ?? '', body);
 
   protected code = '';
   protected name = '';
@@ -360,6 +405,29 @@ export class ControllingBudgetsComponent implements OnInit {
       next: () => {
         this.loadPlans();
         if (this.plan()?.id === plan.id) this.open(plan.id);
+      },
+      error: (e) => this.fail(e),
+    });
+  }
+
+  protected rowOf(plan: BudgetPlan): ResourceRow {
+    return { ...plan };
+  }
+
+  protected onHeaderSaved(): void {
+    const id = this.editing()?.id;
+    this.editing.set(null);
+    this.message.success(this.translate.instant('CONTROLLING.SAVED'));
+    this.loadPlans();
+    if (id !== undefined && this.plan()?.id === id) this.open(id);
+  }
+
+  protected remove(plan: BudgetPlan): void {
+    this.api.deleteBudget(plan.id).subscribe({
+      next: () => {
+        this.message.success(this.translate.instant('RES.MSG.DONE'));
+        if (this.plan()?.id === plan.id) this.plan.set(null);
+        this.loadPlans();
       },
       error: (e) => this.fail(e),
     });
