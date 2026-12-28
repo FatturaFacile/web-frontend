@@ -43,7 +43,7 @@ function formatValidationErrors(body: ProblemDetails | null): string | null {
  * - HTTP 404 / 503: surfaces a non-crashing warning for missing or unmigrated backend modules.
  * - HTTP 409 (conflict): surfaces conflict details via nz-message.
  * - HTTP 412 (precondition failed, ETag / If-Match): surfaces the edit conflict so the user reloads the record.
- * - HTTP 422 (ValidationProblemDetails): surfaces validation details unless handled locally, and always passes the error downstream so forms can bind `serverError`.
+ * - HTTP 400 with `errors` and HTTP 422 (ValidationProblemDetails): surfaces validation details unless handled locally, and always passes the error downstream so forms can bind `serverError`.
  * - HTTP 429 (rate limiting): surfaces too-many-requests warning with retry advice.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -129,7 +129,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               detailOrMessage || i18n.translate('ERRORS.FORBIDDEN_MODULE')
             );
           }
-        } else if (err.status === 422) {
+        } else if (err.status === 422 || (err.status === 400 && body?.errors)) {
           const formatted = formatValidationErrors(body);
           message.error(
             formatted || detailOrMessage || i18n.translate('ERRORS.VALIDATION_FAILED')

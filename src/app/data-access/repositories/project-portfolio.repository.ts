@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { environment } from '@env';
 import { Observable } from 'rxjs';
 import {
   BaselineVarianceResult,
@@ -20,7 +21,7 @@ export interface ApiEnvelope<T> {
 @Injectable({ providedIn: 'root' })
 export class ProjectPortfolioRepository {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/projects';
+  private readonly baseUrl = `${environment.apiBaseUrl}/project-portfolio`;
 
   getPortfolio(filters?: {
     status?: string;
