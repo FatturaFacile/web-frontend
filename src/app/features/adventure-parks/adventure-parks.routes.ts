@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { moduleGuard } from '@core';
+import { ADVENTURE_PARKS_SETUP_PAGE } from './adventure-parks-setup.page';
 
 /**
  * Adventure parks and educational farms (Mod 299). The parent route guards the module (see `app.routes.ts`); the public waiver
@@ -29,6 +31,16 @@ export const ADVENTURE_PARKS_ROUTES: Routes = [
       title: 'PAGE_TITLE.ADVENTURE_PARKS_PPE',
     },
     loadComponent: () => import('./ppe-registry.component').then((m) => m.PpeRegistryComponent),
+  },
+  {
+    path: 'setup',
+    canActivate: [moduleGuard('adventure_parks_manage')],
+    data: {
+      breadcrumb: 'NAV.ADVENTURE_PARKS_SETUP',
+      title: 'PAGE_TITLE.ADVENTURE_PARKS_SETUP',
+      page: ADVENTURE_PARKS_SETUP_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'school-trips',

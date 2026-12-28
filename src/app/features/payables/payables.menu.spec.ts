@@ -4,14 +4,14 @@ import { isUrlOfEnabledMenuRoute, moduleOfUrl } from '../../core/auth/menu-enabl
 import { MENU_SECTIONS } from '../../layout/sidebar/menu-sections';
 import { PAYABLES_APPROVAL_MODULE, PAYABLES_MODULE } from './payables.util';
 
-const PAGES = ['/payables', '/payables/batches', '/payables/aging'];
+const PAGES = ['/payables', '/payables/batches', '/payables/ledger', '/payables/aging'];
 
 describe('payables navigation', () => {
   const group = MENU_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.key === 'NAV.PAYABLES',
   );
 
-  it('has a menu group with the three pages', () => {
+  it('has a menu group with the pages of the module', () => {
     expect(group?.module).toBe(PAYABLES_MODULE);
     expect(group?.children?.map((child) => child.route)).toEqual(PAGES);
   });

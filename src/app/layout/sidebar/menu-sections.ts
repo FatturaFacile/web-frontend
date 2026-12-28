@@ -397,6 +397,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'subscriptions',
           },
           {
+            key: 'NAV.SUBX_INDEXATION',
+            route: '/subscriptions/indexation',
+            icon: 'fa-solid fa-chart-line',
+            module: 'subscriptions',
+          },
+          {
             key: 'NAV.OMNICHANNEL_PIPELINE',
             route: '/sales/omnichannel-pipeline',
             icon: 'fa-solid fa-layer-group',
@@ -739,6 +745,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-school',
             module: 'adventure_parks',
           },
+          {
+            key: 'NAV.ADVENTURE_PARKS_SETUP',
+            route: '/adventure-parks/setup',
+            icon: 'fa-solid fa-sliders',
+            module: 'adventure_parks_manage',
+          },
         ],
       },
       {
@@ -891,6 +903,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'NAV.FX_TREASURY_CASH_POOLS',
         icon: 'fa-solid fa-sitemap',
         route: '/fx-treasury/cash-pools',
+        module: 'treasury',
+      },
+      {
+        key: 'NAV.FX_TREASURY_MARKET_RATES',
+        route: '/fx-treasury/market-rates',
+        icon: 'fa-solid fa-arrow-trend-up',
         module: 'treasury',
       },
       {
@@ -1393,9 +1411,21 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'italian_vat',
           },
           {
+            key: 'NAV.ITALIAN_VAT_SECTIONS',
+            route: '/italian-vat/sections',
+            icon: 'fa-solid fa-hashtag',
+            module: 'italian_vat',
+          },
+          {
             key: 'NAV.ESTEROMETRO',
             route: '/italian-vat/esterometro',
             icon: 'fa-solid fa-file-invoice',
+            module: 'esterometro',
+          },
+          {
+            key: 'NAV.ESTEROMETRO_RULES',
+            route: '/italian-vat/self-invoice-rules',
+            icon: 'fa-solid fa-list-check',
             module: 'esterometro',
           },
         ],
@@ -1498,6 +1528,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'hr',
           },
           {
+            key: 'NAV.HR_DOSSIERS',
+            route: '/hr/dossiers',
+            icon: 'fa-solid fa-id-card',
+            module: 'hr',
+          },
+          {
             key: 'NAV.HR_LEAVE',
             route: '/hr/leave',
             icon: 'fa-solid fa-umbrella-beach',
@@ -1507,6 +1543,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.LEAVE_MANAGEMENT',
             route: '/leave-management',
             icon: 'fa-solid fa-calendar-check',
+            module: 'leave_management',
+          },
+          {
+            key: 'NAV.LEAVE_MANAGEMENT_APPROVALS',
+            route: '/leave-management/approvals',
+            icon: 'fa-solid fa-user-check',
             module: 'leave_management',
           },
           { key: 'NAV.HR_TIME', route: '/hr/time', icon: 'fa-solid fa-stopwatch', module: 'hr' },
@@ -1679,6 +1721,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'resource_planning',
           },
           {
+            key: 'NAV.RESOURCE_PLANNING_HOLIDAYS',
+            route: '/resource-planning/holidays',
+            icon: 'fa-solid fa-calendar-day',
+            module: 'resource_planning',
+          },
+          {
             key: 'NAV.GELATO_WORKBENCH',
             route: '/gelato',
             icon: 'fa-solid fa-ice-cream',
@@ -1785,6 +1833,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.INVENTORY_COUNT_SESSIONS',
             route: '/inventory/counts',
             icon: 'fa-solid fa-clipboard-check',
+            module: 'inventory',
+          },
+          {
+            key: 'NAV.INVENTORY_TRANSFER_DISCREPANCIES',
+            route: '/inventory/transfer-discrepancies',
+            icon: 'fa-solid fa-triangle-exclamation',
             module: 'inventory',
           },
           {
@@ -3604,6 +3658,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'tax_payments',
           },
           {
+            key: 'NAV.TAXPAY_VERRECHNUNGSSTEUER',
+            route: '/tax-payments/verrechnungssteuer',
+            icon: 'fa-solid fa-hand-holding-dollar',
+            module: 'tax_payments',
+          },
+          {
             key: 'NAV.TAXPAY_PROFILE',
             route: '/tax-payments/profile',
             icon: 'fa-solid fa-id-card',
@@ -4378,6 +4438,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'rma_engine',
           },
           {
+            key: 'NAV.RMA_POLICIES',
+            route: '/returns/policies',
+            icon: 'fa-solid fa-file-shield',
+            module: 'rma_engine',
+          },
+          {
             key: 'NAV.RMA_ANALYTICS',
             route: '/returns/analytics',
             icon: 'fa-solid fa-chart-column',
@@ -4522,6 +4588,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.PAYABLES_BATCHES',
             route: '/payables/batches',
             icon: 'fa-solid fa-money-check-dollar',
+            module: 'payables',
+          },
+          {
+            key: 'NAV.PAYABLES_LEDGER',
+            route: '/payables/ledger',
+            icon: 'fa-solid fa-book-open',
             module: 'payables',
           },
           {
@@ -5066,6 +5138,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'controlling',
           },
           {
+            key: 'NAV.CONTROLLING_SETUP',
+            route: '/controlling/setup',
+            icon: 'fa-solid fa-sliders',
+            module: 'controlling',
+          },
+          {
             key: 'NAV.CONTROLLING_VARIANCE',
             route: '/controlling/variance',
             icon: 'fa-solid fa-scale-unbalanced',
@@ -5094,6 +5172,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.ANALYTICAL_RULES',
             route: '/analytical-accounting/rules',
             icon: 'fa-solid fa-code-branch',
+            module: 'analytical_accounting',
+          },
+          {
+            key: 'NAV.ANALYTICAL_DRIVERS',
+            route: '/analytical-accounting/drivers',
+            icon: 'fa-solid fa-weight-scale',
             module: 'analytical_accounting',
           },
           {
@@ -5974,6 +6058,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/manufacturing/iot-andon',
             icon: 'fa-solid fa-tower-broadcast',
             module: 'industrial_iot',
+          },
+          {
+            key: 'NAV.MFG_MACHINE_SIGNALS',
+            route: '/manufacturing/machine-signals',
+            icon: 'fa-solid fa-wave-square',
+            module: 'manufacturing',
           },
           {
             key: 'NAV.MFG_PRODUCTION',

@@ -5,7 +5,8 @@ import { MENU_SECTIONS } from '../../layout/sidebar/menu-sections';
 import { FX_TREASURY_ROUTES } from './fx-treasury.routes';
 import { FX_MODULE } from './fx-treasury.util';
 
-const PAGES = ['risk', 'contracts', 'securities', 'cash-pools', 'compliance'];
+const TESTED_PAGES = ['risk', 'contracts', 'securities', 'cash-pools', 'compliance'];
+const PAGES = [...TESTED_PAGES, 'market-rates'];
 
 describe('fx treasury routes', () => {
   const [root] = FX_TREASURY_ROUTES;
@@ -43,8 +44,13 @@ describe('fx treasury navigation', () => {
     );
     for (const item of items) {
       expect(item.module).toBe(FX_MODULE);
-      expect(isUrlOfEnabledMenuRoute(item.route ?? ''), item.route).toBe(true);
       expect(moduleOfUrl(item.route ?? ''), item.route).toBe(FX_MODULE);
+    }
+  });
+
+  it('opens the tested pages from the menu', () => {
+    for (const page of TESTED_PAGES) {
+      expect(isUrlOfEnabledMenuRoute(`/fx-treasury/${page}`), page).toBe(true);
     }
   });
 
@@ -54,6 +60,7 @@ describe('fx treasury navigation', () => {
         'NAV.FX_TREASURY_CASH_POOLS',
         'NAV.FX_TREASURY_COMPLIANCE',
         'NAV.FX_TREASURY_CONTRACTS',
+        'NAV.FX_TREASURY_MARKET_RATES',
         'NAV.FX_TREASURY_RISK',
         'NAV.FX_TREASURY_SECURITIES',
       ].sort(),

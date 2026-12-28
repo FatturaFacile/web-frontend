@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { CONTROLLING_SETUP_PAGE } from './controlling-setup.page';
 
 export const CONTROLLING_ROUTES: Routes = [
   {
@@ -34,6 +35,15 @@ export const CONTROLLING_ROUTES: Routes = [
           import('./controlling-cost-centers.component').then(
             (m) => m.ControllingCostCentersComponent,
           ),
+      },
+      {
+        path: 'setup',
+        data: {
+          breadcrumb: 'NAV.CONTROLLING_SETUP',
+          title: 'PAGE_TITLE.CONTROLLING_SETUP',
+          page: CONTROLLING_SETUP_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'variance',

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PLANNING_HOLIDAYS_PAGE } from './planning-holidays.page';
 
 export const RESOURCE_PLANNING_ROUTES: Routes = [
   {
@@ -18,6 +19,15 @@ export const RESOURCE_PLANNING_ROUTES: Routes = [
       title: 'PAGE_TITLE.RESOURCE_PLANNING_UTILIZATION',
     },
     loadComponent: () => import('./utilization.component').then((m) => m.UtilizationComponent),
+  },
+  {
+    path: 'holidays',
+    data: {
+      breadcrumb: 'NAV.RESOURCE_PLANNING_HOLIDAYS',
+      title: 'PAGE_TITLE.RESOURCE_PLANNING_HOLIDAYS',
+      page: PLANNING_HOLIDAYS_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'skills',

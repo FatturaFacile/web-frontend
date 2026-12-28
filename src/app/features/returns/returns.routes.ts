@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { moduleGuard } from '@core';
 import { RMA_MODULE } from './rma/rma.util';
+import { RMA_POLICIES_PAGE } from './rma/rma-policies.page';
 
 export const RETURNS_ROUTES: Routes = [
   {
@@ -64,6 +65,16 @@ export const RETURNS_ROUTES: Routes = [
     canActivate: [moduleGuard(RMA_MODULE)],
     data: { breadcrumb: 'NAV.RMA_WORKBENCH', title: 'PAGE_TITLE.RMA_WORKBENCH' },
     loadComponent: () => import('./rma/rma-workbench.component').then((m) => m.RmaWorkbenchComponent),
+  },
+  {
+    path: 'policies',
+    canActivate: [moduleGuard(RMA_MODULE)],
+    data: {
+      breadcrumb: 'NAV.RMA_POLICIES',
+      title: 'PAGE_TITLE.RMA_POLICIES',
+      page: RMA_POLICIES_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'analytics',

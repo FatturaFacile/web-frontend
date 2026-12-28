@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LeaveManagementStore } from './leave-management.store';
+import { LEAVE_APPROVALS_PAGE } from './leave-approvals.page';
 
 export const LEAVE_MANAGEMENT_ROUTES: Routes = [
   {
@@ -38,6 +39,15 @@ export const LEAVE_MANAGEMENT_ROUTES: Routes = [
         data: { breadcrumb: 'NAV.LEAVE_MANAGEMENT_HOLIDAYS', title: 'PAGE_TITLE.LEAVE_MANAGEMENT' },
         loadComponent: () =>
           import('./holiday-calendars.component').then((m) => m.HolidayCalendarsComponent),
+      },
+      {
+        path: 'approvals',
+        data: {
+          breadcrumb: 'NAV.LEAVE_MANAGEMENT_APPROVALS',
+          title: 'PAGE_TITLE.LEAVE_MANAGEMENT_APPROVALS',
+          page: LEAVE_APPROVALS_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'policies',

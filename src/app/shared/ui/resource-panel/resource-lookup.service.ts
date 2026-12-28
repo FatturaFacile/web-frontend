@@ -51,6 +51,20 @@ const LOOKUPS: Record<ResourceLookupName, LookupDefinition> = {
     labelKeys: ['serial_number', 'installation_site'],
     filters: { per_page: 200 },
   },
+  costCenters: { path: '/controlling/cost-centers', labelKeys: ['code', 'name'] },
+  analyticalCenters: {
+    path: '/analytical/centers',
+    labelKeys: ['code', 'name'],
+    filters: { per_page: 200 },
+  },
+  bankAccounts: { path: '/treasury/bank-accounts', labelKeys: ['bank_name', 'iban'] },
+  machines: { path: '/manufacturing/machines', labelKeys: ['machine_code', 'name'] },
+  members: { path: '/settings/users', labelKeys: ['name', 'email'] },
+  employees: {
+    path: '/hcm/employees',
+    labelKeys: ['employee_code', 'first_name', 'last_name'],
+    filters: { per_page: 200 },
+  },
 };
 
 /** Cached remote option lists for the select fields of the resource forms. */

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PAYABLES_LEDGER_PAGE } from './payables-ledger.page';
 
 export const PAYABLES_ROUTES: Routes = [
   {
@@ -28,6 +29,15 @@ export const PAYABLES_ROUTES: Routes = [
           import('./payables-batch-detail.component').then((m) => m.PayablesBatchDetailComponent),
       },
     ],
+  },
+  {
+    path: 'ledger',
+    data: {
+      breadcrumb: 'NAV.PAYABLES_LEDGER',
+      title: 'PAGE_TITLE.PAYABLES_LEDGER',
+      page: PAYABLES_LEDGER_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'aging',

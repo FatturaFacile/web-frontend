@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { moduleGuard } from '@core';
 import { PAYROLL_TOOLS_PAGE } from './payroll/payroll-tools.page';
+import { HCM_DOSSIER_PAGE } from './dossier/hcm-dossier.page';
 
 export const HR_ROUTES: Routes = [
   {
@@ -35,6 +36,15 @@ export const HR_ROUTES: Routes = [
     data: { breadcrumb: 'hrmEmp.title', title: 'hrmEmp.title' },
     loadComponent: () =>
       import('./employee-detail/employee-detail.component').then((m) => m.EmployeeDetailComponent),
+  },
+  {
+    path: 'dossiers',
+    data: {
+      breadcrumb: 'NAV.HR_DOSSIERS',
+      title: 'PAGE_TITLE.HR_DOSSIERS',
+      page: HCM_DOSSIER_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'organization',

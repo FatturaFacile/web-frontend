@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AnalyticalAccountingStore } from './analytical-accounting.store';
+import { ANALYTICAL_DRIVERS_PAGE } from './analytical-drivers.page';
 
 export const ANALYTICAL_ACCOUNTING_ROUTES: Routes = [
   {
@@ -16,6 +17,15 @@ export const ANALYTICAL_ACCOUNTING_ROUTES: Routes = [
         path: 'rules',
         data: { breadcrumb: 'NAV.ANALYTICAL_RULES', title: 'PAGE_TITLE.ANALYTICAL_RULES' },
         loadComponent: () => import('./analytical-rules.component').then((m) => m.AnalyticalRulesComponent),
+      },
+      {
+        path: 'drivers',
+        data: {
+          breadcrumb: 'NAV.ANALYTICAL_DRIVERS',
+          title: 'PAGE_TITLE.ANALYTICAL_DRIVERS',
+          page: ANALYTICAL_DRIVERS_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'apportionment',
