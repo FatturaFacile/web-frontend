@@ -3,10 +3,15 @@ import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
 import { toHttpParams } from '../http/http-params.utils';
+import { ApiResponse } from '../models/api.models';
 import {
   HolidaysQuery,
+  RpHoliday,
+  RpLocalHoliday,
   CreateLocalHolidayRequest,
+  RpSnapshot,
   RecalculateCapacitySnapshotsRequest,
+  RpRecalculation,
 } from '../models/planning-holidays-resource.models';
 import { ResourcePageQuery } from '../models/resource.model';
 import { ResourceGateway, resourceRoute } from './resource-gateway';
@@ -19,16 +24,16 @@ export class PlanningHolidaysResourceService extends ResourceGateway {
 
   readonly routes = [
     resourceRoute('GET', '/resource-planning/capacity/snapshots', ({ query }) =>
-      this.getCapacitySnapshots(query as ResourcePageQuery),
+      this.listCapacitySnapshots(query as ResourcePageQuery),
     ),
     resourceRoute('POST', '/resource-planning/capacity/snapshots/recalculate', ({ body }) =>
       this.recalculateCapacitySnapshots(body as RecalculateCapacitySnapshotsRequest),
     ),
     resourceRoute('GET', '/resource-planning/holidays', ({ query }) =>
-      this.getHolidays(query as HolidaysQuery),
+      this.listHolidays(query as HolidaysQuery),
     ),
     resourceRoute('GET', '/resource-planning/local-holidays', ({ query }) =>
-      this.getLocalHolidays(query as ResourcePageQuery),
+      this.listLocalHolidays(query as ResourcePageQuery),
     ),
     resourceRoute('POST', '/resource-planning/local-holidays', ({ body }) =>
       this.createLocalHoliday(body as CreateLocalHolidayRequest),
@@ -39,22 +44,26 @@ export class PlanningHolidaysResourceService extends ResourceGateway {
   ];
 
   /** Resolves the holidays of a working location. */
-  getHolidays(query: HolidaysQuery = {}): Observable<unknown> {
-    return this.http.get<unknown>(`${this.base}/resource-planning/holidays`, {
+  listHolidays(query: HolidaysQuery = {}): Observable<ApiResponse<RpHoliday[]>> {
+    return this.http.get<ApiResponse<RpHoliday[]>>(`${this.base}/resource-planning/holidays`, {
       params: toHttpParams(query),
     });
   }
 
   /** Lists the recorded local holidays. */
-  getLocalHolidays(query: ResourcePageQuery = {}): Observable<unknown> {
-    return this.http.get<unknown>(`${this.base}/resource-planning/local-holidays`, {
-      params: toHttpParams(query),
-    });
+  listLocalHolidays(query: ResourcePageQuery = {}): Observable<ApiResponse<RpLocalHoliday[]>> {
+    return this.http.get<ApiResponse<RpLocalHoliday[]>>(
+      `${this.base}/resource-planning/local-holidays`,
+      { params: toHttpParams(query) },
+    );
   }
 
   /** Records a local holiday. */
-  createLocalHoliday(body: CreateLocalHolidayRequest): Observable<unknown> {
-    return this.http.post<unknown>(`${this.base}/resource-planning/local-holidays`, body);
+  createLocalHoliday(body: CreateLocalHolidayRequest): Observable<ApiResponse<RpLocalHoliday>> {
+    return this.http.post<ApiResponse<RpLocalHoliday>>(
+      `${this.base}/resource-planning/local-holidays`,
+      body,
+    );
   }
 
   /** Removes a local holiday of the tenant. */
@@ -65,15 +74,18 @@ export class PlanningHolidaysResourceService extends ResourceGateway {
   }
 
   /** Lists the weekly capacity snapshots. */
-  getCapacitySnapshots(query: ResourcePageQuery = {}): Observable<unknown> {
-    return this.http.get<unknown>(`${this.base}/resource-planning/capacity/snapshots`, {
-      params: toHttpParams(query),
-    });
+  listCapacitySnapshots(query: ResourcePageQuery = {}): Observable<ApiResponse<RpSnapshot[]>> {
+    return this.http.get<ApiResponse<RpSnapshot[]>>(
+      `${this.base}/resource-planning/capacity/snapshots`,
+      { params: toHttpParams(query) },
+    );
   }
 
   /** Recomputes the weekly capacity snapshots of a window. Send an "Idempotency-Key" header to make retries safe. */
-  recalculateCapacitySnapshots(body: RecalculateCapacitySnapshotsRequest): Observable<unknown> {
-    return this.http.post<unknown>(
+  recalculateCapacitySnapshots(
+    body: RecalculateCapacitySnapshotsRequest,
+  ): Observable<ApiResponse<RpRecalculation>> {
+    return this.http.post<ApiResponse<RpRecalculation>>(
       `${this.base}/resource-planning/capacity/snapshots/recalculate`,
       body,
     );
