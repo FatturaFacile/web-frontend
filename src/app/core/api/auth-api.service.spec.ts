@@ -262,6 +262,15 @@ describe('AuthApiService (SPA Cookie Authentication)', () => {
     });
   });
 
+  it('ends only the impersonation on leaveImpersonation()', () => {
+    service.leaveImpersonation().subscribe();
+
+    const req = httpTesting.expectOne(`${TEST_API_ORIGIN}/api/v1/auth/logout?impersonation_only=true`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
   it('should call POST /auth/logout with credentials on logout()', () => {
     service.logout().subscribe();
 

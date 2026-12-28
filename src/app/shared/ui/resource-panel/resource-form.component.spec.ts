@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { I18nService } from '@core';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { icons } from '../../../icons-provider';
 import { rf, req } from './resource-config.helpers';
@@ -74,6 +74,20 @@ describe('ResourceFormComponent', () => {
     internals.form.get('lines.0.quantity').setValue('1.25');
     internals.submit();
     expect(saveFn).toHaveBeenCalledWith({ quantity: '2.50', lines: [{ quantity: '1.25' }] });
+  });
+
+  it('stays open and can be sent again when the action was not confirmed', () => {
+    const saved = vi.fn();
+    fixture.componentRef.setInput('saveFn', () => EMPTY);
+    fixture.componentInstance.saved.subscribe(saved);
+    fixture.detectChanges();
+    const internals = fixture.componentInstance as unknown as FormInternals & { saving: () => boolean };
+    internals.form.get('quantity').setValue('1');
+
+    internals.submit();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(internals.saving()).toBe(false);
   });
 
   it('binds a 422 error to the field', () => {

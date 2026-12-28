@@ -1,15 +1,14 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { AuthApiService } from '../api/auth-api.service';
-import { AuthStore } from '../auth/auth.store';
 import { I18nService } from '../i18n';
 import { PermissionStore } from './permission.store';
+import { SessionRestartService } from './session-restart.service';
 
 /**
  * A persistent, high-visibility banner while the access is a support impersonation. The impersonated session lasts
- * 30 minutes at most; leaving signs it out. It renders nothing for a normal session.
+ * 30 minutes at most; leaving ends it and gives the browser back to the owner. It renders nothing for a normal session.
  */
 @Component({
   selector: 'app-impersonation-banner',
@@ -46,8 +45,7 @@ export class ImpersonationBannerComponent {
   private readonly store = inject(PermissionStore);
   private readonly i18n = inject(I18nService);
   private readonly authApi = inject(AuthApiService);
-  private readonly authStore = inject(AuthStore);
-  private readonly router = inject(Router);
+  private readonly session = inject(SessionRestartService);
 
   protected readonly impersonation = this.store.impersonation;
   protected readonly title = computed(() => this.i18n.translate('IAM.IMPERSONATION_BANNER'));
@@ -55,10 +53,7 @@ export class ImpersonationBannerComponent {
   protected readonly leaveLabel = computed(() => this.i18n.translate('IAM.IMPERSONATION_LEAVE'));
 
   protected leave(): void {
-    const done = (): void => {
-      this.authStore.logout();
-      void this.router.navigate(['/login']);
-    };
-    this.authApi.logout().subscribe({ next: done, error: done });
+    const done = (): void => this.session.restart();
+    this.authApi.leaveImpersonation().subscribe({ next: done, error: done });
   }
 }

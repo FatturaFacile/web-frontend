@@ -13,11 +13,17 @@ import { DigitalPreservationApiService } from './digital-preservation-api.servic
 import { PreservationBatch } from './digital-preservation.models';
 import { SwissIntegrityApiService } from './swiss-integrity-api.service';
 import {
-  SWISS_CHECK_TYPES,
-  SwissDossierList,
   SwissIntegrityReport,
   SwissPeriodicCheck,
+  SwissProcedureDossier,
 } from './swiss-integrity.models';
+
+interface ReportRow {
+  labelKey: string;
+  /** `null` when the batch has nothing to judge yet. */
+  ok: boolean | null;
+  detail: string;
+}
 
 /** GeBüV / Olico audit of a sealed CH/DUAL batch (report, periodic checks) and the procedure documentation dossiers. */
 @Component({
@@ -65,8 +71,8 @@ import {
             class="mb-3"
             nzShowIcon
             data-testid="swiss-verdict"
-            [nzType]="r.compliant ? 'success' : 'error'"
-            [nzMessage]="(r.compliant ? 'PRESERVATION.SWISS.COMPLIANT' : 'PRESERVATION.SWISS.NOT_COMPLIANT') | translate"
+            [nzType]="intact(r) ? 'success' : 'error'"
+            [nzMessage]="(intact(r) ? 'PRESERVATION.SWISS.INTEGRITY_OK' : 'PRESERVATION.SWISS.INTEGRITY_FAILED') | translate"
             [nzDescription]="(r.generated_at | date: 'medium') ?? null"
           />
           <nz-table #reportTable [nzData]="reportRows(r)" [nzFrontPagination]="false" nzSize="small">
@@ -78,39 +84,27 @@ import {
               </tr>
             </thead>
             <tbody>
-              @for (row of reportTable.data; track row.key) {
+              @for (row of reportTable.data; track row.labelKey) {
                 <tr>
-                  <td>{{ 'PRESERVATION.SWISS.SECTION.' + row.key | translate }}</td>
+                  <td>{{ row.labelKey | translate }}</td>
                   <td>
-                    <nz-tag [nzColor]="row.ok ? 'green' : 'red'">
-                      {{ (row.ok ? 'PRESERVATION.SWISS.PASS' : 'PRESERVATION.SWISS.FAIL') | translate }}
-                    </nz-tag>
+                    @if (row.ok === null) {
+                      —
+                    } @else {
+                      <nz-tag [nzColor]="row.ok ? 'green' : 'red'">
+                        {{ (row.ok ? 'PRESERVATION.SWISS.PASS' : 'PRESERVATION.SWISS.FAIL') | translate }}
+                      </nz-tag>
+                    }
                   </td>
                   <td class="text-xs opacity-75">{{ row.detail }}</td>
                 </tr>
               }
             </tbody>
           </nz-table>
-          <p class="mt-2 text-xs opacity-75" data-testid="swiss-manifest-hash">
-            {{ 'PRESERVATION.SWISS.MANIFEST_HASH' | translate }}: {{ r.manifest_sha256 }}
-          </p>
-          @if (r.verification.failures.length > 0) {
-            <nz-table #failureTable [nzData]="r.verification.failures" [nzFrontPagination]="false" nzSize="small">
-              <thead>
-                <tr>
-                  <th>{{ 'PRESERVATION.SWISS.FAILURE_TYPE' | translate }}</th>
-                  <th>{{ 'PRESERVATION.SWISS.REFERENCE' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (f of failureTable.data; track $index) {
-                  <tr>
-                    <td>{{ f.type }}</td>
-                    <td>{{ f.reference }}</td>
-                  </tr>
-                }
-              </tbody>
-            </nz-table>
+          @if (r.merkle_root_sha256; as root) {
+            <p class="mt-2 text-xs opacity-75" data-testid="swiss-merkle-root">
+              {{ 'AUDIT.WORM.MERKLE' | translate }} (SHA-256): {{ root }}
+            </p>
           }
         }
 
@@ -149,7 +143,7 @@ import {
       }
 
       <h4 class="mt-4">{{ 'PRESERVATION.SWISS.DOSSIER' | translate }}</h4>
-      <nz-table #dossierTable [nzData]="dossiers().versions" [nzFrontPagination]="false" nzSize="small" data-testid="swiss-dossiers">
+      <nz-table #dossierTable [nzData]="dossiers()" [nzFrontPagination]="false" nzSize="small" data-testid="swiss-dossiers">
         <thead>
           <tr>
             <th>{{ 'PRESERVATION.SWISS.VERSION' | translate }}</th>
@@ -193,7 +187,7 @@ export class SwissIntegrityPanelComponent implements OnInit {
   readonly batchId = signal<string | null>(null);
   readonly report = signal<SwissIntegrityReport | null>(null);
   readonly checks = signal<SwissPeriodicCheck[]>([]);
-  readonly dossiers = signal<SwissDossierList>({ active: null, versions: [] });
+  readonly dossiers = signal<SwissProcedureDossier[]>([]);
   readonly loading = signal(false);
   readonly running = signal(false);
   readonly error = signal<string | null>(null);
@@ -272,16 +266,27 @@ export class SwissIntegrityPanelComponent implements OnInit {
     }
   }
 
-  reportRows(r: SwissIntegrityReport): { key: string; ok: boolean; detail: string }[] {
-    const periodic = SWISS_CHECK_TYPES.filter((t) => r.periodic_checks[t].due || r.periodic_checks[t].last_passed !== true).length;
+  /** Whether the sealed hashes and the chain hold and the latest periodic check, if any, passed. */
+  intact(r: SwissIntegrityReport): boolean {
+    return r.merkle_valid && r.chain_valid && r.last_check_passed !== false;
+  }
+
+  reportRows(r: SwissIntegrityReport): ReportRow[] {
+    const inForce = this.dossiers().find((d) => d.status === 'approved');
     return [
-      { key: 'retention', ok: r.retention.ok, detail: `${r.retention.retention_until ?? '—'} / ${r.retention.minimum_until}` },
-      { key: 'procedure', ok: r.procedure_documentation.ok, detail: r.procedure_documentation.version === null ? '—' : `v${r.procedure_documentation.version}` },
-      { key: 'periodic', ok: r.periodic_checks.ok, detail: periodic === 0 ? '' : String(periodic) },
-      { key: 'verification', ok: r.verification.ok, detail: String(r.verification.checked_files) },
-      { key: 'chain', ok: r.verification.chain.ok, detail: '' },
-      { key: 'auditChain', ok: r.verification.audit_chain.ok, detail: '' },
-      { key: 'timestamp', ok: r.verification.timestamp.valid !== false, detail: r.verification.timestamp.valid === null ? '—' : '' },
+      { labelKey: 'AUDIT.WORM.MERKLE', ok: r.merkle_valid, detail: String(r.item_count) },
+      { labelKey: 'PRESERVATION.SWISS.SECTION.chain', ok: r.chain_valid, detail: '' },
+      { labelKey: 'PRESERVATION.SWISS.SECTION.timestamp', ok: r.timestamped || null, detail: '' },
+      {
+        labelKey: 'PRESERVATION.SWISS.SECTION.periodic',
+        ok: r.last_check_passed,
+        detail: r.checks_total === 0 ? '' : `${r.checks_passed} / ${r.checks_total}`,
+      },
+      {
+        labelKey: 'PRESERVATION.SWISS.SECTION.procedure',
+        ok: inForce !== undefined,
+        detail: inForce ? `v${inForce.version}` : '',
+      },
     ];
   }
 }

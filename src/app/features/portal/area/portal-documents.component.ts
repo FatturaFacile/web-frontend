@@ -10,7 +10,11 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { PortalAreaApiService } from '@core/api/portal-area-api.service';
+import {
+  PortalAreaApiService,
+  PortalFileFormat,
+  PortalFileKind,
+} from '@core/api/portal-area-api.service';
 import {
   PortalDeliveryNote,
   PortalInvoice,
@@ -400,10 +404,10 @@ export class PortalDocumentsComponent implements OnInit {
     }[status];
   }
 
-  protected download(
-    kind: 'invoices' | 'quotes' | 'delivery-notes',
+  protected download<K extends PortalFileKind>(
+    kind: K,
     id: string,
-    format: 'pdf' | 'xml',
+    format: PortalFileFormat<K>,
     number: string,
   ): void {
     this.api.download(kind, id, format).subscribe({

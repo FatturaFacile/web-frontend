@@ -11,7 +11,7 @@ export class DocumentsExtraApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/documents`;
 
-  /** PDF stream of an invoice, quote, order, delivery note or work order (`inline` renders it in the browser). */
+  /** PDF stream of an invoice, quote or delivery note (`inline` renders it in the browser). */
   downloadPdf(type: DocumentEmailType, id: string, inline = false): Observable<Blob> {
     return this.http.get(`${this.base}/${type}/${id}/pdf`, {
       params: toHttpParams({ inline }),
@@ -19,8 +19,8 @@ export class DocumentsExtraApiService {
     });
   }
 
-  sendByEmail(type: DocumentEmailType, id: string, payload: SendDocumentEmailPayload = {}): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/${type}/${id}/email`, payload);
+  sendByEmail(type: DocumentEmailType, id: string, payload: SendDocumentEmailPayload = {}): Observable<ApiResponse<DocumentEmailRecord>> {
+    return this.http.post<ApiResponse<DocumentEmailRecord>>(`${this.base}/${type}/${id}/email`, payload);
   }
 
   getEmails(type: DocumentEmailType, id: string): Observable<ApiResponse<DocumentEmailRecord[]>> {

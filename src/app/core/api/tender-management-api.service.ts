@@ -233,12 +233,9 @@ export class TenderManagementApiService {
   }
 
   updateVaultDocument(id: string, payload: TndVaultPayload): Envelope<TndVaultDocument> {
-    // Multipart updates travel as POST with a method override: PHP does not parse multipart bodies of PUT.
-    const form = vaultForm(payload);
-    form.append('_method', 'PUT');
-    return this.http.post<TndEnvelope<TndVaultDocument>>(
+    return this.http.put<TndEnvelope<TndVaultDocument>>(
       `${this.base}/vault/documents/${id}`,
-      form,
+      vaultForm(payload),
     );
   }
 

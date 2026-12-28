@@ -17,11 +17,9 @@ const mail = {
   id: 'm1',
   recipient: 'cliente@example.test',
   subject: 'Fattura',
-  message: null,
   status: 'sent',
   error: null,
-  sent_at: '2026-03-01T10:00:00Z',
-  attachment_name: 'F-1.pdf',
+  created_at: '2026-03-01T10:00:00Z',
 };
 
 describe('InvoiceDetailModalComponent', () => {

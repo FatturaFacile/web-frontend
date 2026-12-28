@@ -141,24 +141,9 @@ export class HrExtraApiService {
     return this.http.put<ApiResponse<Row>>(`${this.base}/payroll/wage-types/${wageTypeId}`, payload);
   }
 
-  /** GET /payroll/rate-sets */
-  listPayrollRateSets(filters?: Filters): Observable<ListResponse<Row>> {
-    return this.http.get<ListResponse<Row>>(`${this.base}/payroll/rate-sets`, { params: filters ? toHttpParams(filters) : undefined });
-  }
-
-  /** POST /payroll/rate-sets */
-  createPayrollRateSet(payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/rate-sets`, payload);
-  }
-
   /** GET /payroll/withholding-tax-tariffs */
   listPayrollWithholdingTariffs(filters?: Filters): Observable<ListResponse<Row>> {
     return this.http.get<ListResponse<Row>>(`${this.base}/payroll/withholding-tax-tariffs`, { params: filters ? toHttpParams(filters) : undefined });
-  }
-
-  /** POST /payroll/withholding-tariffs */
-  createPayrollWithholdingTariff(payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/withholding-tariffs`, payload);
   }
 
   /** POST /payroll/withholding-tax-tariffs/import */
@@ -211,29 +196,9 @@ export class HrExtraApiService {
     return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}/finalize`, payload);
   }
 
-  /** GET /payroll/runs/{}/payslips */
-  listPayrollRunPayslips(runId: string, filters?: Filters): Observable<ListResponse<Row>> {
-    return this.http.get<ListResponse<Row>>(`${this.base}/payroll/runs/${runId}/payslips`, { params: filters ? toHttpParams(filters) : undefined });
-  }
-
   /** GET /payroll/payslips/{} */
   getPayrollPayslip(payslipId: string, filters?: Filters): Observable<ApiResponse<Row>> {
     return this.http.get<ApiResponse<Row>>(`${this.base}/payroll/payslips/${payslipId}`, { params: filters ? toHttpParams(filters) : undefined });
-  }
-
-  /** POST /payroll/declarations */
-  createPayrollDeclaration(payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/declarations`, payload);
-  }
-
-  /** GET /payroll/declarations/{} */
-  getPayrollDeclaration(declarationId: string, filters?: Filters): Observable<ApiResponse<Row>> {
-    return this.http.get<ApiResponse<Row>>(`${this.base}/payroll/declarations/${declarationId}`, { params: filters ? toHttpParams(filters) : undefined });
-  }
-
-  /** GET /payroll/declarations/{}/download */
-  getPayrollDeclarationDownload(declarationId: string, filters?: Filters): Observable<Blob> {
-    return this.http.get(`${this.base}/payroll/declarations/${declarationId}/download`, { params: filters ? toHttpParams(filters) : undefined, responseType: 'blob' });
   }
 
   /** GET /hr/recruiting/job-openings */
