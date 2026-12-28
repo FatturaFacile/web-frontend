@@ -13,6 +13,7 @@ import {
   EbillInvoiceLifecycle,
   EbillIssuer,
   EbillIssuerPayload,
+  EbillIssuerUpdatePayload,
   EbillLookupPayload,
   EbillParticipant,
   EbillSettings,
@@ -61,6 +62,18 @@ export class SwissEbillApiService {
 
   createIssuer(payload: EbillIssuerPayload): Envelope<EbillIssuer> {
     return this.http.post<EbillEnvelope<EbillIssuer>>(`${this.base}/issuers`, payload);
+  }
+
+  updateIssuer(id: string, payload: EbillIssuerUpdatePayload): Envelope<EbillIssuer> {
+    return this.http.put<EbillEnvelope<EbillIssuer>>(`${this.base}/issuers/${id}`, payload);
+  }
+
+  /** The new secret is only in this answer (`webhook_secret`). */
+  rotateIssuerWebhookSecret(id: string): Envelope<EbillIssuer> {
+    return this.http.post<EbillEnvelope<EbillIssuer>>(
+      `${this.base}/issuers/${id}/rotate-webhook-secret`,
+      {},
+    );
   }
 
   makeDefaultIssuer(id: string): Envelope<EbillIssuer> {

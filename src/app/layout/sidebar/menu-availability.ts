@@ -731,6 +731,35 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
   // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr', '/tools/working-hours'
+  '/payables/ledger',
+  '/tax-payments/verrechnungssteuer',
+  '/controlling/setup',
+  '/analytical-accounting/drivers',
+  '/leave-management/approvals',
+  '/hr/dossiers',
+  '/resource-planning/holidays',
+  '/adventure-parks/setup',
+  '/subscriptions/indexation',
+  '/italian-vat/sections',
+  '/italian-vat/self-invoice-rules',
+  '/fx-treasury/market-rates',
+  '/inventory/transfer-discrepancies',
+  '/manufacturing/machine-signals',
+  '/returns/policies',
+  '/tax-engine/setup',
+  '/swiss-vat/fiscal-tools',
+  '/industrial-accounting/drivers',
+  '/analytics/admin',
+  '/settings/access/review',
+  '/expense-management/policies',
+  '/platform/figures',
+  '/print-designer/logos',
+  '/ocr-inbox/intake',
+  '/ocr-inbox/settings',
+  '/ai/tools',
+  '/wms/packing/sessions',
+  '/pricing/margin-overrides',
+  '/gelato/catalog',
   // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/qr-payment-slip', '/tools/quote', '/tools/telework'
 ];
 

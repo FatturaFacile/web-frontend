@@ -108,6 +108,20 @@ export const SchoolStore = signalStore(
           return failureOf(error);
         }
       },
+      async update(id: string, payload: ApSchoolBookingPayload): Promise<ApOutcome> {
+        return transition(
+          async () => (await firstValueFrom(api.updateSchoolBooking(id, payload))).data,
+        );
+      },
+      async remove(id: string): Promise<ApOutcome> {
+        try {
+          await firstValueFrom(api.deleteSchoolBooking(id));
+          await load();
+          return AP_OK;
+        } catch (error) {
+          return failureOf(error);
+        }
+      },
       confirm: (id: string) =>
         transition(async () => (await firstValueFrom(api.confirmSchoolBooking(id))).data),
       complete: (id: string) =>

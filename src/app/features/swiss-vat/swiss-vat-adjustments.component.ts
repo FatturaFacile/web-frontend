@@ -9,8 +9,11 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { InputTaxAdjustmentType, PermissionsService } from '@core';
-import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { InputTaxAdjustment, InputTaxAdjustmentType, PermissionsService } from '@core';
+import { MoneyPipe, PageHeaderComponent, ResourceRow, TranslatePipe } from '@shared';
+import { ResourceFormComponent } from '@shared/ui/resource-panel/resource-form.component';
+import { Observable } from 'rxjs';
+import { ADJUSTMENT_FIELDS } from './swiss-vat-adjustment-form';
 import { SwissVatStore } from './swiss-vat.store';
 import { previewInputTaxAdjustment } from './swiss-vat.util';
 
@@ -30,6 +33,7 @@ import { previewInputTaxAdjustment } from './swiss-vat.util';
     NzTagModule,
     MoneyPipe,
     PageHeaderComponent,
+    ResourceFormComponent,
     TranslatePipe,
   ],
   template: `
@@ -80,6 +84,9 @@ import { previewInputTaxAdjustment } from './swiss-vat.util';
                     <button nz-button nzSize="small" nzType="primary" type="button" (click)="store.approveAdjustment(row.id)">
                       {{ 'swissVat.action.approve' | translate }}
                     </button>
+                    <button nz-button nzSize="small" type="button" data-testid="ch-edit-adj-btn" (click)="editing.set(row)">
+                      {{ 'RES.ACTION.EDIT' | translate }}
+                    </button>
                     <button nz-button nzSize="small" nzDanger type="button" (click)="store.deleteAdjustment(row.id)">
                       Delete
                     </button>
@@ -129,6 +136,26 @@ import { previewInputTaxAdjustment } from './swiss-vat.util';
         </div>
       </ng-container>
     </nz-modal>
+
+    <nz-modal
+      [nzVisible]="editing() !== null"
+      [nzTitle]="'RES.ACTION.EDIT' | translate"
+      [nzFooter]="null"
+      [nzWidth]="720"
+      (nzOnCancel)="editing.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (editing(); as row) {
+          <app-resource-form
+            [fields]="editFields"
+            [initial]="rowOf(row)"
+            [saveFn]="saveEdited"
+            (saved)="editing.set(null)"
+            (cancelled)="editing.set(null)"
+          />
+        }
+      </ng-container>
+    </nz-modal>
   `,
 })
 export class SwissVatAdjustmentsComponent implements OnInit {
@@ -143,6 +170,11 @@ export class SwissVatAdjustmentsComponent implements OnInit {
   readonly originalCost = signal(10000);
   readonly yearsElapsed = signal(1);
   readonly ratio = signal(100);
+
+  protected readonly editFields = ADJUSTMENT_FIELDS;
+  readonly editing = signal<InputTaxAdjustment | null>(null);
+  readonly saveEdited = (body: Record<string, unknown>): Observable<unknown> =>
+    this.store.updateAdjustment(this.editing()?.id ?? '', body);
 
   readonly computedPreview = computed(() =>
     previewInputTaxAdjustment({
@@ -159,6 +191,10 @@ export class SwissVatAdjustmentsComponent implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.store.loadAdjustments();
+  }
+
+  protected rowOf(row: InputTaxAdjustment): ResourceRow {
+    return { ...row };
   }
 
   async saveAdjustment(): Promise<void> {

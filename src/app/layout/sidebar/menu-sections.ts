@@ -42,6 +42,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-table-list',
         route: '/platform/data',
       },
+      {
+        key: 'NAV.PLATFORM_FIGURES',
+        route: '/platform/figures',
+        icon: 'fa-solid fa-chart-column',
+        module: 'platform_scale',
+      },
     ],
   },
   {
@@ -1002,6 +1008,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'industrial_costing',
           },
           {
+            key: 'NAV.INDUSTRIAL_DRIVERS',
+            route: '/industrial-accounting/drivers',
+            icon: 'fa-solid fa-diagram-project',
+            module: 'industrial_costing',
+          },
+          {
             key: 'ica.nav.wip',
             route: '/industrial-accounting/wip-valuation',
             icon: 'fa-solid fa-boxes-stacked',
@@ -1056,7 +1068,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'OCR_INBOX.NAV',
         icon: 'fa-solid fa-file-invoice',
         route: '/ocr-inbox',
-        module: 'ocr_extraction',
+        module: 'ocr_inbox',
+      },
+      {
+        key: 'NAV.OCR_INTAKE',
+        route: '/ocr-inbox/intake',
+        icon: 'fa-solid fa-camera',
+        module: 'ocr_inbox',
+      },
+      {
+        key: 'NAV.OCR_SETTINGS',
+        route: '/ocr-inbox/settings',
+        icon: 'fa-solid fa-sliders',
+        module: 'ocr_settings',
       },
       {
         key: 'KPI_DASHBOARDS.NAV',
@@ -1074,13 +1098,19 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'AI_COG.NAV_WORKBENCH',
         icon: 'fa-solid fa-user-check',
         route: '/ai/workbench',
-        module: 'ai_cognitive',
+        module: 'ai_review',
+      },
+      {
+        key: 'NAV.AI_TOOLS',
+        route: '/ai/tools',
+        icon: 'fa-solid fa-robot',
+        module: 'ai_review',
       },
       {
         key: 'AI_COG.NAV_INSIGHTS',
         icon: 'fa-solid fa-lightbulb',
         route: '/ai/insights',
-        module: 'ai_cognitive',
+        module: 'ai_review',
       },
       {
         key: 'NAV.TREASURY_OPERATIONS',
@@ -1484,6 +1514,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-scale-balanced',
             module: 'swiss_vat',
           },
+          {
+            key: 'NAV.SWISS_FISCAL_TOOLS',
+            route: '/swiss-vat/fiscal-tools',
+            icon: 'fa-solid fa-qrcode',
+            module: 'swiss_fiscal',
+          },
         ],
       },
       {
@@ -1736,6 +1772,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.GELATO_LOTS',
             route: '/gelato/lots',
             icon: 'fa-solid fa-temperature-half',
+            module: 'artisanal_gelato',
+          },
+          {
+            key: 'NAV.GELATO_CATALOG',
+            route: '/gelato/catalog',
+            icon: 'fa-solid fa-book-open',
             module: 'artisanal_gelato',
           },
           {
@@ -2238,6 +2280,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.EXPENSE_MANAGEMENT_VIOLATIONS',
             route: '/expense-management/violations',
             icon: 'fa-solid fa-triangle-exclamation',
+            module: 'expense_management',
+          },
+          {
+            key: 'NAV.EXPENSE_MANAGEMENT_POLICIES',
+            route: '/expense-management/policies',
+            icon: 'fa-solid fa-file-shield',
             module: 'expense_management',
           },
         ],
@@ -3868,6 +3916,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-percent',
             module: 'tax_engine',
           },
+          {
+            key: 'NAV.TAX_ENGINE_SETUP',
+            route: '/tax-engine/setup',
+            icon: 'fa-solid fa-sliders',
+            module: 'tax_engine',
+          },
         ],
       },
       {
@@ -4247,6 +4301,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.WMS_PACKING_WORKBENCH',
             route: '/wms/packing/workbench',
             icon: 'fa-solid fa-box-open',
+            module: 'wms',
+          },
+          {
+            key: 'NAV.WMS_PACKING_SESSIONS',
+            route: '/wms/packing/sessions',
+            icon: 'fa-solid fa-clipboard-list',
             module: 'wms',
           },
           {
@@ -4640,6 +4700,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'analytics',
           },
           {
+            key: 'NAV.ANALYTICS_ADMIN',
+            route: '/analytics/admin',
+            icon: 'fa-solid fa-gears',
+            module: 'analytics',
+          },
+          {
             key: 'EXEC_DSS.NAV',
             route: '/analytics/executive-dss',
             icon: 'fa-solid fa-bullseye',
@@ -4792,6 +4858,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.PRICING_COMMERCIAL',
             route: '/pricing/commercial',
             icon: 'fa-solid fa-tags',
+            module: 'pricing',
+          },
+          {
+            key: 'NAV.MARGIN_OVERRIDES',
+            route: '/pricing/margin-overrides',
+            icon: 'fa-solid fa-percent',
             module: 'pricing',
           },
         ],
@@ -6396,6 +6468,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/print-designer/letterheads',
             icon: 'fa-solid fa-stamp',
           },
+          {
+            key: 'NAV.PRINT_DESIGNER_LOGOS',
+            route: '/print-designer/logos',
+            icon: 'fa-solid fa-images',
+            module: 'print_designer',
+          },
         ],
       },
       {
@@ -6531,6 +6609,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'system',
           },
           {
+            key: 'NAV.ACCESS_REVIEW',
+            route: '/settings/access/review',
+            icon: 'fa-solid fa-user-check',
+            module: 'system',
+          },
+          {
             key: 'NAV.I18N_CUSTOMIZER',
             route: '/settings/terminology',
             icon: 'fa-solid fa-language',
@@ -6587,7 +6671,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'DATA_SOVEREIGNTY.NAV',
             route: '/data-sovereignty',
             icon: 'fa-solid fa-globe-europe',
-            module: 'data_residency',
+            module: 'sovereignty_policy',
           },
           {
             key: 'AI_COG.NAV_SETTINGS',

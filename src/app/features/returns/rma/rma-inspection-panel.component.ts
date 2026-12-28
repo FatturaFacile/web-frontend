@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
@@ -13,7 +14,7 @@ import { TranslatePipe } from '@shared';
 import { ReturnsLookupsService } from '../returns-lookups.service';
 import { apiErrorText } from '../returns.util';
 import { RmaApiService } from './rma-api.service';
-import { RMA_DISPOSITIONS, RmaAuthorization, RmaDisposition, RmaInspectLine, RmaLine } from './rma.models';
+import { RMA_DISPOSITIONS, RmaAuthorization, RmaDisposition, RmaInspectLine, RmaLine, RmaPhoto } from './rma.models';
 import { needsSupplier, photosOfKind } from './rma.util';
 
 interface InspectionDraft {
@@ -28,7 +29,7 @@ interface InspectionDraft {
 @Component({
   selector: 'app-rma-inspection-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslatePipe, NzButtonModule, NzInputModule, NzInputNumberModule, NzSelectModule, NzTableModule, NzTagModule, NzUploadModule],
+  imports: [FormsModule, TranslatePipe, NzButtonModule, NzInputModule, NzInputNumberModule, NzModalModule, NzSelectModule, NzTableModule, NzTagModule, NzUploadModule],
   template: `
     @if (editable()) {
       <nz-table [nzData]="rma().lines ?? []" nzSize="small" [nzShowPagination]="false">
@@ -49,6 +50,9 @@ interface InspectionDraft {
                 {{ line.description }}
                 @if (customerPhotos(line).length > 0) {
                   <div class="muted">{{ 'RMA_ENGINE.CUSTOMER_PHOTOS' | translate }}: {{ customerPhotos(line).length }}</div>
+                  @for (photo of customerPhotos(line); track photo.path) {
+                    <button nz-button nzType="link" nzSize="small" type="button" data-test="rma-photo" (click)="openPhoto(photo)">{{ photo.name ?? $index + 1 }}</button>
+                  }
                 }
               </td>
               <td class="num">{{ line.approved_qty }}</td>
@@ -103,12 +107,25 @@ interface InspectionDraft {
                 }
               </td>
               <td>{{ line.inspection_notes }}</td>
-              <td>{{ line.photo_attachments.length }}</td>
+              <td>
+                @for (photo of line.photo_attachments; track photo.path) {
+                  <button nz-button nzType="link" nzSize="small" type="button" data-test="rma-photo" (click)="openPhoto(photo)">{{ photo.name ?? $index + 1 }}</button>
+                } @empty {
+                  0
+                }
+              </td>
             </tr>
           }
         </tbody>
       </nz-table>
     }
+    <nz-modal [nzVisible]="photoUrl() !== null" [nzTitle]="'RMA_ENGINE.PHOTOS' | translate" [nzFooter]="null" (nzOnCancel)="closePhoto()">
+      <ng-container *nzModalContent>
+        @if (photoUrl(); as url) {
+          <img class="photo" data-test="rma-photo-image" [src]="url" [alt]="'RMA_ENGINE.PHOTOS' | translate" />
+        }
+      </ng-container>
+    </nz-modal>
   `,
   styles: `
     .panel-row {
@@ -118,6 +135,9 @@ interface InspectionDraft {
     }
     .num {
       text-align: right;
+    }
+    .photo {
+      max-width: 100%;
     }
     .muted {
       color: var(--text-secondary);
@@ -145,8 +165,11 @@ export class RmaInspectionPanelComponent {
     }),
   );
   protected readonly needsSupplier = needsSupplier;
+  /** Object URL of the photo open in the viewer. */
+  protected readonly photoUrl = signal<string | null>(null);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.closePhoto());
     effect(() => {
       const lines = this.rma().lines ?? [];
       this.drafts.set(
@@ -171,6 +194,24 @@ export class RmaInspectionPanelComponent {
 
   protected customerPhotos(line: RmaLine): RmaLine['photo_attachments'] {
     return photosOfKind(line, 'customer');
+  }
+
+  protected openPhoto(photo: RmaPhoto): void {
+    this.api.getPhoto(photo.path).subscribe({
+      next: (blob) => {
+        this.closePhoto();
+        this.photoUrl.set(URL.createObjectURL(blob));
+      },
+      error: () => this.message.error(this.translate.instant('RMA_ENGINE.LOAD_ERROR')),
+    });
+  }
+
+  protected closePhoto(): void {
+    const url = this.photoUrl();
+    if (url) {
+      URL.revokeObjectURL(url);
+      this.photoUrl.set(null);
+    }
   }
 
   protected patch(line: RmaLine, change: Partial<InspectionDraft>): void {

@@ -114,6 +114,28 @@ const ECO_FIELDS = [
   ),
 ];
 
+const OEE_LOG_FIELDS = [
+  req(rf.uuid('work_center_id')),
+  rf.lookup('machine_center_id', 'machines'),
+  rf.select('source', ['manual', 'mes', 'telemetry']),
+  req(rf.datetime('period_start')),
+  req(rf.datetime('period_end', { notBefore: 'period_start', strictlyAfter: true })),
+  rf.decimal('planned_downtime_minutes', { min: 0, max: 9999999 }),
+  rf.decimal('unplanned_downtime_minutes', { min: 0, max: 9999999 }),
+  rf.select('loss_category', [
+    'equipment_failure',
+    'setup_adjustment',
+    'minor_stops',
+    'reduced_speed',
+    'process_defects',
+    'startup_rejects',
+  ]),
+  rf.decimal('good_units', { min: 0 }),
+  rf.decimal('scrap_units', { min: 0 }),
+  rf.decimal('rework_units', { min: 0 }),
+  rf.textarea('notes', { maxLength: 500 }),
+];
+
 /** Item master, BOM revisions, routings, work centres and engineering changes. */
 export const MFG_ENGINEERING_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.MFG_ENGINEERING',
@@ -185,7 +207,9 @@ export const MFG_ENGINEERING_PAGE: ResourcePageConfig = {
           fields: [req(rf.datetime('from')), req(rf.datetime('to', { notBefore: 'from' }))],
           showResult: true,
         }),
+        act('GET', 'RES.A.view_hierarchy', '/manufacturing/work-centers/{id}/hierarchy', { showResult: true }),
       ],
+      toolbar: [act('POST', 'RES.A.new_oee_log', '/manufacturing/oee/logs', { fields: OEE_LOG_FIELDS, showResult: true })],
     },
     {
       id: 'engineering-changes',

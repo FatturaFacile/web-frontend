@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map, Observable, tap } from 'rxjs';
 import {
   BezugsteuerEntry,
   CalculateSwissVatReturnPayload,
@@ -13,6 +13,7 @@ import {
   SuisseTaxXmlExport,
   SwissVatApiService,
   SwissVatConfig,
+  SwissVatFlow,
   SwissVatReconciliationReport,
   SwissVatReturn,
   SwissVatTaxCode,
@@ -192,6 +193,23 @@ export const SwissVatStore = signalStore(
           (r) => patchState(store, { adjustments: [r.data, ...store.adjustments()] }),
         );
       },
+
+      /** Where a return stands in the filing flow and what comes next. */
+      getReturnFlow: (id: string): Observable<SwissVatFlow> =>
+        api.getReturnFlow(id).pipe(map((r) => r.data)),
+
+      /** Saves a draft adjustment; the form of the caller shows the refusals of the API. */
+      updateAdjustment: (
+        id: string,
+        payload: Partial<StoreInputTaxAdjustmentPayload>,
+      ): Observable<unknown> =>
+        api.updateAdjustment(id, payload).pipe(
+          tap((r) =>
+            patchState(store, {
+              adjustments: store.adjustments().map((a) => (a.id === id ? r.data : a)),
+            }),
+          ),
+        ),
 
       approveAdjustment: async (id: string): Promise<void> => {
         await runSave(

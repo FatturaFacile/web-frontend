@@ -141,6 +141,7 @@ describe('GroupConsolidationStore', () => {
       createLot: vi.fn(() => of(env({ id: 'lot2' }))),
       updateLot: vi.fn(() => of(env({ id: 'lot1' }))),
       deleteLot: vi.fn(() => of(env(null))),
+      importLots: vi.fn(() => of(env([{ id: 'lot2' }]))),
       calculateLots: vi.fn(() => of(env({ total_upi: '500.00' }))),
       goodwill: vi.fn(() => of(env([{ node_id: 'b', amount: '100.00' }]))),
       recordImpairment: vi.fn(() => of(env({ ok: true }))),
@@ -333,6 +334,7 @@ describe('GroupConsolidationStore', () => {
     await store.loadReconciliation();
     await store.loadLots();
     expect(await store.saveLot(null, {} as never)).toBe(false);
+    expect(await store.importLots()).toBe(false);
     expect(await store.calculateLots()).toBe(false);
     await store.loadGoodwill();
     expect(await store.recordImpairment('b', '10', 'test')).toBe(false);
@@ -363,6 +365,8 @@ describe('GroupConsolidationStore', () => {
     expect(await store.saveLot('lot1', {} as never)).toBe(true);
     expect(await store.calculateLots()).toBe(true);
     expect(store.calculation()).not.toBeNull();
+    expect(await store.importLots()).toBe(true);
+    expect(store.calculation()).toBeNull();
     expect(await store.deleteLot('lot1')).toBe(true);
 
     await store.loadGoodwill();

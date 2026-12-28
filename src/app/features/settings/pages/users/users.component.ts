@@ -28,6 +28,7 @@ import { RecordHistoryTabComponent } from '../audit/record-history-tab.component
 import { AccessNavComponent } from '../access/access-nav.component';
 import { reportAccessError } from '../access/access-ui.util';
 import { PlanLimitsComponent } from '../access/plan-limits.component';
+import { ImpersonationDialogComponent } from './impersonation-dialog.component';
 import { MemberAccessFormComponent } from './member-access-form.component';
 
 /**
@@ -38,6 +39,7 @@ import { MemberAccessFormComponent } from './member-access-form.component';
   selector: 'app-tenant-users',
   imports: [
     AccessNavComponent,
+    ImpersonationDialogComponent,
     RecordHistoryTabComponent,
     MemberAccessFormComponent,
     NzButtonModule,
@@ -126,6 +128,11 @@ import { MemberAccessFormComponent } from './member-access-form.component';
                   <button nz-button nzSize="small" type="button" data-test="edit-member" (click)="openEdit(member)">
                     {{ 'memberAccess.edit' | translate }}
                   </button>
+                  @if (canImpersonate(member)) {
+                    <button nz-button nzSize="small" nzDanger type="button" data-test="impersonate-member" (click)="impersonating.set(member)">
+                      {{ 'IAM.IMPERSONATE_TITLE' | translate }}
+                    </button>
+                  }
                   @if (member.suspended) {
                     <button nz-button nzSize="small" type="button" data-test="reactivate-member" (click)="reactivate(member)">
                       {{ 'access.members.reactivate' | translate }}
@@ -187,6 +194,8 @@ import { MemberAccessFormComponent } from './member-access-form.component';
       </ng-container>
     </nz-modal>
 
+    <app-impersonation-dialog [member]="impersonating()" (closed)="impersonating.set(null)" />
+
     <nz-drawer
       [nzVisible]="history() !== null"
       nzPlacement="right"
@@ -217,6 +226,11 @@ export class TenantUsersComponent implements OnInit {
   protected readonly history = signal<UserResource | null>(null);
   protected readonly canViewAudit = computed(() => this.permissions.canRead('audit_trail'));
   protected readonly members = signal<UserResource[]>([]);
+  /** The member an impersonation is being opened for; `null` keeps the dialog closed. */
+  protected readonly impersonating = signal<UserResource | null>(null);
+  private readonly isOwner = computed(() =>
+    this.members().some((member) => member.id === this.currentUserId() && member.role === 'owner'),
+  );
   protected readonly options = signal<AccessOptions>({ roles: [], modules: [], levels: [] });
   protected readonly customRoles = signal<CustomRole[]>([]);
   protected readonly limitsVersion = signal(0);
@@ -241,6 +255,17 @@ export class TenantUsersComponent implements OnInit {
       error: () => this.customRoles.set([]),
     });
     this.reload();
+  }
+
+  /** Same rule as the API: only an owner, and never for an owner, a suspended or an inactive member. */
+  protected canImpersonate(member: UserResource): boolean {
+    return (
+      this.isOwner() &&
+      member.id !== this.currentUserId() &&
+      member.role !== 'owner' &&
+      !member.suspended &&
+      member.is_active
+    );
   }
 
   protected openHistory(member: UserResource): void {

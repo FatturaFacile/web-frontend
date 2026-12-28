@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { WMS_PACKING_SESSIONS_PAGE } from './packing-sessions.page';
 
 /** `/wms/picking/*`: wave console, wave detail, guided execution and settings. */
 export const WMS_PICKING_ROUTES: Routes = [
@@ -26,13 +27,22 @@ export const WMS_PICKING_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'waves' },
 ];
 
-/** `/wms/packing/*`: the packing workbench. */
+/** `/wms/packing/*`: the packing workbench and its sessions, the carton types and the pallets. */
 export const WMS_PACKING_ROUTES: Routes = [
   {
     path: 'workbench',
     data: { breadcrumb: 'NAV.WMS_PACKING_WORKBENCH', title: 'PAGE_TITLE.WMS_PACKING_WORKBENCH' },
     loadComponent: () =>
       import('./packing-workbench.component').then((m) => m.PackingWorkbenchComponent),
+  },
+  {
+    path: 'sessions',
+    data: {
+      breadcrumb: 'NAV.WMS_PACKING_SESSIONS',
+      title: 'PAGE_TITLE.WMS_PACKING_SESSIONS',
+      page: WMS_PACKING_SESSIONS_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'carton-types',

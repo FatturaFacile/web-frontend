@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 
-/** Digital preservation area: header and the five sections (dashboard, batches, exhibition, configuration, audit). */
+/** Digital preservation area: header and the sections (dashboard, batches, exhibition, configuration, audit, Swiss audit, evidence). */
 @Component({
   selector: 'app-digital-preservation-shell',
   imports: [RouterLink, RouterLinkActive, RouterOutlet, PageHeaderComponent, TranslatePipe],
@@ -50,5 +50,6 @@ export class DigitalPreservationShellComponent {
     { path: 'configuration', key: 'PRESERVATION.TAB_CONFIGURATION' },
     { path: 'audit', key: 'PRESERVATION.TAB_AUDIT' },
     { path: 'swiss', key: 'PRESERVATION.TAB_SWISS' },
+    { path: 'evidence', key: 'NAV.PRESERVATION_EVIDENCE' },
   ];
 }

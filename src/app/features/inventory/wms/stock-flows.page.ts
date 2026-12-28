@@ -128,7 +128,7 @@ export const COUNTING_PAGE: ResourcePageConfig = {
       list: {
         path: '/inventory/counts',
         filters: [rf.lookup('warehouse_id', 'warehouses'), rf.text('status')],
-        columns: [...cols('count_number', 'warehouse_id'), tagCol('count_type'), tagCol('status'), col('freezes_stock', 'bool'), col('scheduled_date', 'datetime')],
+        columns: [...cols('session_number', 'warehouse_id'), tagCol('count_type'), tagCol('status'), col('freezes_stock', 'bool'), col('scheduled_date', 'datetime')],
       },
       create: act('POST', 'RES.A.new_count', '/inventory/counts', { fields: COUNT_FIELDS }),
       rowActions: [

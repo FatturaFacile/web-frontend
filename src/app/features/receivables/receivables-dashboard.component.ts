@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -6,11 +6,13 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzStatisticModule } from 'ng-zorro-antd/statistic';
 import { ArBucket, PermissionsService, TranslateService } from '@core';
-import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { MoneyPipe, PageHeaderComponent, ResourcePanelComponent, TranslatePipe } from '@shared';
+import { PROVISION_POSTINGS_PANEL } from './provision-postings.panel';
 import { ReceivablesDashboardStore } from './receivables-dashboard.store';
 import {
   bucketColor,
@@ -38,9 +40,11 @@ import {
     NzButtonModule,
     NzCardModule,
     NzEmptyModule,
+    NzModalModule,
     NzSelectModule,
     NzSpinModule,
     NzStatisticModule,
+    ResourcePanelComponent,
   ],
   template: `
     <app-page-header
@@ -72,6 +76,14 @@ import {
             {{ 'AR.POST_PROVISION' | translate }}
           </button>
         }
+        <button
+          nz-button
+          type="button"
+          data-testid="provision-postings"
+          (click)="postingsOpen.set(true)"
+        >
+          {{ 'RES.P.provision_postings' | translate }}
+        </button>
         <button nz-button type="button" (click)="store.refresh()">
           {{ 'AR.REFRESH' | translate }}
         </button>
@@ -277,6 +289,18 @@ import {
         <nz-empty [nzNotFoundContent]="'AR.NO_DATA' | translate"></nz-empty>
       }
     </nz-spin>
+
+    <nz-modal
+      [nzVisible]="postingsOpen()"
+      [nzTitle]="'RES.P.provision_postings' | translate"
+      [nzFooter]="null"
+      [nzWidth]="960"
+      (nzOnCancel)="postingsOpen.set(false)"
+    >
+      <ng-container *nzModalContent>
+        <app-resource-panel [config]="postingsPanel" />
+      </ng-container>
+    </nz-modal>
   `,
 })
 export class ReceivablesDashboardComponent implements OnInit {
@@ -286,6 +310,9 @@ export class ReceivablesDashboardComponent implements OnInit {
   private readonly translate = inject(TranslateService);
 
   readonly canWrite = inject(PermissionsService).canWrite(RECEIVABLES_MODULE);
+
+  readonly postingsPanel = PROVISION_POSTINGS_PANEL;
+  readonly postingsOpen = signal(false);
 
   readonly isPositive = isPositiveAmount;
 

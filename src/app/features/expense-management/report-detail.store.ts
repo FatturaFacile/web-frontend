@@ -143,6 +143,10 @@ export const ReportDetailStore = signalStore(
         const id = store.report()?.id ?? '';
         return write(() => firstValueFrom(api.addMileageClaim(id, payload)));
       },
+      removeMileage(claimId: string): Promise<ExmOutcome> {
+        const id = store.report()?.id ?? '';
+        return write(() => firstValueFrom(api.removeMileageClaim(id, claimId)));
+      },
       addPerDiem(payload: ExmPerDiemPayload): Promise<ExmOutcome> {
         const id = store.report()?.id ?? '';
         return write(() => firstValueFrom(api.addPerDiem(id, payload)));

@@ -4,6 +4,7 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
+  ClientApiService,
   EbillChannelType,
   EbillCustomerData,
   EbillParticipantStatus,
@@ -19,6 +20,7 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzCollapseModule } from 'ng-zorro-antd/collapse';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
@@ -126,6 +128,18 @@ interface TimelineEntry {
             str(privacy()['regime']).toUpperCase() || 'GDPR'
           }}</nz-descriptions-item>
         </nz-descriptions>
+        @if (canVerifyFiscal()) {
+          <button
+            nz-button
+            class="c360-card"
+            type="button"
+            data-testid="verify-fiscal"
+            [nzLoading]="verifying()"
+            (click)="verifyFiscal()"
+          >
+            {{ label('RES.A.verify_fiscal_id') }}
+          </button>
+        }
       </nz-card>
 
       @if (showEbillHub) {
@@ -361,10 +375,14 @@ export class Customer360Component {
   protected readonly showEbill = inject(PermissionsService).canRead(SWISS_EBILL_MODULE);
   /** The recipient lookup indicator of the eBill hub shows to members who may read the PagoPA and eBill hub module. */
   protected readonly showEbillHub = inject(PermissionsService).canRead(PAGOPA_EBILL_MODULE);
+  private readonly canWriteCrm = inject(PermissionsService).canWrite('crm');
+  private readonly clientApi = inject(ClientApiService);
+  private readonly message = inject(NzMessageService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
 
   protected readonly loading = signal(true);
+  protected readonly verifying = signal(false);
   protected readonly contact = signal<ResourceRow>({});
   protected readonly receivables = signal<ResourceRow>({});
   protected readonly credit = signal<ResourceRow>({});
@@ -381,6 +399,13 @@ export class Customer360Component {
 
   protected readonly openItems = computed(
     () => (this.receivables()['open_items'] ?? []) as OpenItem[],
+  );
+  /** Only Italian and Swiss contacts with an identifier can be checked, by the members who may change contacts. */
+  protected readonly canVerifyFiscal = computed(
+    () =>
+      this.canWriteCrm &&
+      ['IT', 'CH'].includes(this.str(this.contact()['country'])) &&
+      this.taxId() !== '',
   );
   protected readonly name = computed(() => this.str(this.contact()['name']) || '…');
   /** The eBill columns of the customer, as the overview delivered them. */
@@ -443,6 +468,27 @@ export class Customer360Component {
         this.assets.set(assets.rows);
         this.loading.set(false);
       });
+  }
+
+  protected verifyFiscal(): void {
+    this.verifying.set(true);
+    this.clientApi.verifyFiscal(this.id).subscribe({
+      next: (res) => {
+        this.verifying.set(false);
+        const lookup = res.data.lookup;
+        if (lookup.verified) {
+          this.message.success(this.label('RES.MSG.fiscal_id_verified'));
+        } else if (lookup.valid_format) {
+          this.message.info(this.label('RES.MSG.fiscal_id_format_only'));
+        } else {
+          this.message.error(this.label('RES.MSG.fiscal_id_invalid'));
+        }
+      },
+      error: () => {
+        this.verifying.set(false);
+        this.message.error(this.label('RES.ERR.REQUEST_FAILED'));
+      },
+    });
   }
 
   protected label(key: string): string {

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { SWISS_FISCAL_TOOLS_PAGE } from './swiss-fiscal-tools.page';
 import { SwissVatStore } from './swiss-vat.store';
 
 export const SWISS_VAT_ROUTES: Routes = [
@@ -30,6 +31,15 @@ export const SWISS_VAT_ROUTES: Routes = [
         data: { breadcrumb: 'NAV.SWISS_VAT_ADJUSTMENTS', title: 'PAGE_TITLE.SWISS_VAT' },
         loadComponent: () =>
           import('./swiss-vat-adjustments.component').then((m) => m.SwissVatAdjustmentsComponent),
+      },
+      {
+        path: 'fiscal-tools',
+        data: {
+          breadcrumb: 'NAV.SWISS_FISCAL_TOOLS',
+          title: 'PAGE_TITLE.SWISS_FISCAL_TOOLS',
+          page: SWISS_FISCAL_TOOLS_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'reconciliation/:id',

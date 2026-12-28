@@ -10,10 +10,16 @@ const RECORD_PAYMENT_FIELDS = [
   rf.textarea('notes'),
 ];
 
+/** Print languages of a document; an issued document keeps the one it was issued in. */
+const DOCUMENT_LOCALES = ['it-CH', 'de-CH', 'fr-CH', 'en', 'it-IT'] as const;
+
 /** Invoices that still have something to collect. */
 const OPEN_INVOICE = (row: Record<string, unknown>): boolean => !['paid', 'cancelled', 'draft'].includes(String(row['payment_status'] ?? row['status']));
 
-/** Collections of issued invoices: payments, reminders and bank-statement imports. */
+/** The SDI file only exists for issued invoices. */
+const NOT_DRAFT = (row: Record<string, unknown>): boolean => row['status'] !== 'draft';
+
+/** Collections of issued invoices: SDI file, payments, reminders and bank-statement imports. */
 export const INVOICE_COLLECTIONS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.INVOICE_COLLECTIONS',
   tabs: [
@@ -41,8 +47,19 @@ export const INVOICE_COLLECTIONS_PAGE: ResourcePageConfig = {
           fields: RECORD_PAYMENT_FIELDS,
           visible: OPEN_INVOICE,
         }),
+        act('POST', 'RES.A.generate_sdi_xml', '/sdi/invoices/{id}/generate-xml', {
+          confirm: true,
+          showResult: true,
+          visible: NOT_DRAFT,
+        }),
+        act('GET', 'RES.A.download_sdi_xml', '/sdi/invoices/{id}/download-xml', { download: true, visible: NOT_DRAFT }),
         act('GET', 'RES.A.invoice_reminders', '/sales/invoices/{id}/reminders', { showResult: true }),
         act('POST', 'RES.A.send_reminder', '/sales/invoices/{id}/reminders', { confirm: true, visible: OPEN_INVOICE }),
+        act('GET', 'RES.A.document_language', '/documents/invoice/{id}/locale', { showResult: true }),
+        act('PUT', 'RES.A.change_document_language', '/documents/invoice/{id}/locale', {
+          fields: [req(rf.select('locale', DOCUMENT_LOCALES))],
+          visible: whenIn('status', 'draft'),
+        }),
       ],
       toolbar: [
         act('POST', 'RES.A.apply_credit_note', '/invoicing/credit-notes/{credit_note_id}/apply', {
@@ -50,6 +67,14 @@ export const INVOICE_COLLECTIONS_PAGE: ResourcePageConfig = {
             req(rf.uuid('credit_note_id')),
             req(rf.uuid('target_invoice_id')),
             req(rf.decimal('amount', { positive: true })),
+          ],
+          showResult: true,
+        }),
+        act('PUT', 'RES.A.change_draft_language', '/documents/{document_kind}/{document_id}/locale', {
+          fields: [
+            req(rf.select('document_kind', ['quote', 'delivery_note', 'payment_reminder'])),
+            req(rf.uuid('document_id')),
+            req(rf.select('locale', DOCUMENT_LOCALES)),
           ],
           showResult: true,
         }),

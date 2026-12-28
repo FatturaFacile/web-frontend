@@ -7,6 +7,8 @@ import {
   ExtractionJob,
   InboxPage,
   InboxStatus,
+  OcrConfiguration,
+  OcrConfigurationPayload,
   ReviewedPayload,
   Workbench,
 } from './ocr-inbox.models';
@@ -38,6 +40,15 @@ export class OcrInboxApiService {
         per_page: filters.perPage,
       }),
     });
+  }
+
+  configuration(): Observable<Envelope<OcrConfiguration>> {
+    return this.http.get<Envelope<OcrConfiguration>>(`${this.base}/configuration`);
+  }
+
+  /** Replaces the settings of all engines: an engine that is left out loses its settings and its key. */
+  saveConfiguration(payload: OcrConfigurationPayload): Observable<Envelope<OcrConfiguration>> {
+    return this.http.put<Envelope<OcrConfiguration>>(`${this.base}/configuration`, payload);
   }
 
   workbench(jobId: string): Observable<Envelope<Workbench>> {

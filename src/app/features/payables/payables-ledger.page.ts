@@ -1,3 +1,4 @@
+import { PayablesLedgerResourceService } from '@core/api/payables-ledger-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 import { PAYABLES_APPROVAL_MODULE, PAYABLES_MODULE } from './payables.util';
 
@@ -50,6 +51,12 @@ const RUN_FIELDS = [
   rf.textarea('notes', { maxLength: 2000 }),
 ];
 
+const AGING_FIELDS = [
+  rf.date('as_of'),
+  rf.lookup('supplier_id', 'suppliers'),
+  rf.text('currency', { maxLength: 3 }),
+];
+
 const TERM_FIELDS = [
   req(rf.lookup('supplier_id', 'suppliers')),
   rf.text('clause', { maxLength: 255 }),
@@ -62,9 +69,10 @@ const TERM_FIELDS = [
   rf.textarea('notes', { maxLength: 2000 }),
 ];
 
-/** Supplier open items with their holds, Skonto payment runs and Skonto terms of the accounts payable ledger. */
+/** Supplier open items with their holds, Skonto payment runs, aging report and Skonto terms of the accounts payable ledger. */
 export const PAYABLES_LEDGER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PAYABLES_LEDGER',
+  api: PayablesLedgerResourceService,
   tabs: [
     {
       id: 'open-items',
@@ -153,6 +161,17 @@ export const PAYABLES_LEDGER_PAGE: ResourcePageConfig = {
           confirm: true,
           visible: whenIn('status', 'pending_cfo_approval'),
         }),
+        act(
+          'DELETE',
+          'RES.A.remove_run_item',
+          '/accounts-payable/payment-runs/{id}/items/{itemId}',
+          {
+            fields: [req(rf.uuid('itemId', { labelKey: 'RES.F.payment_run_item_id' }))],
+            confirm: true,
+            danger: true,
+            visible: whenIn('status', 'draft'),
+          },
+        ),
         act('POST', 'RES.ACTION.CANCEL', '/accounts-payable/payment-runs/{id}/cancel', {
           fields: [rf.textarea('reason', { maxLength: 1000 })],
           danger: true,
@@ -188,6 +207,27 @@ export const PAYABLES_LEDGER_PAGE: ResourcePageConfig = {
         act('POST', 'RES.A.execute_payment_run', '/accounts-payable/payment-runs/{id}/execute', {
           confirm: true,
           visible: whenIn('status', 'authorized'),
+        }),
+      ],
+    },
+    {
+      id: 'aging',
+      titleKey: 'RES.P.ap_aging',
+      module: PAYABLES_MODULE,
+      list: {
+        path: '/accounts-payable/aging',
+        columns: [],
+        filters: AGING_FIELDS,
+        report: true,
+      },
+      toolbar: [
+        act('GET', 'RES.A.export_pdf', '/accounts-payable/aging/export/pdf', {
+          fields: AGING_FIELDS,
+          download: true,
+        }),
+        act('GET', 'RES.A.export_xlsx', '/accounts-payable/aging/export/xlsx', {
+          fields: AGING_FIELDS,
+          download: true,
         }),
       ],
     },

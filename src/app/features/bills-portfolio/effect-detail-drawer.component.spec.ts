@@ -17,12 +17,15 @@ interface Internals {
   beforeFront: (effect: unknown) => (file: unknown) => boolean;
   beforeBack: (effect: unknown) => (file: unknown) => boolean;
   preview: (effect: unknown, scan: unknown) => Promise<void>;
+  editing: { (): unknown; set: (effect: unknown) => void };
+  saveDetails: (body: Record<string, unknown>) => unknown;
+  onDetailsSaved: () => void;
 }
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
 
 describe('EffectDetailDrawerComponent', () => {
-  const store = { uploadScan: vi.fn(), previewScan: vi.fn() };
+  const store = { uploadScan: vi.fn(), previewScan: vi.fn(), updateDetails: vi.fn() };
   const message = { success: vi.fn(), error: vi.fn() };
   const i18n = { translate: vi.fn((key: string) => key), instant: vi.fn((key: string) => key), currentLanguage: signal('en') };
   const effect = {
@@ -128,6 +131,18 @@ describe('EffectDetailDrawerComponent', () => {
     store.previewScan.mockResolvedValue({ ok: false, errorKey: 'portfolio.error.scan_missing', detail: null, errors: {}, context: {} });
     await component.preview(effect, { id: 's1' });
     expect(message.error).toHaveBeenCalledWith('portfolio.error.scan_missing');
+  });
+
+  it('saves the changed details of the open effect, then closes the form', () => {
+    const { component } = create();
+    component.editing.set(effect);
+
+    component.saveDetails({ payment_place: 'Lugano' });
+    expect(store.updateDetails).toHaveBeenCalledWith('e1', { payment_place: 'Lugano' });
+
+    component.onDetailsSaved();
+    expect(component.editing()).toBeNull();
+    expect(message.success).toHaveBeenCalledWith('RES.MSG.DONE');
   });
 
   it('emits closed and the chosen action', () => {

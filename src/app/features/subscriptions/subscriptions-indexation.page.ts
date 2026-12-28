@@ -1,3 +1,4 @@
+import { SubscriptionsIndexationResourceService } from '@core/api/subscriptions-indexation-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'subscriptions';
@@ -6,6 +7,7 @@ const INDEX_TYPES = ['istat_foi', 'lik'] as const;
 /** Inflation indexation of the subscription contracts: ISTAT FOI and Swiss LIK indices and the applied adjustments. */
 export const SUBSCRIPTIONS_INDEXATION_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.SUBSCRIPTIONS_INDEXATION',
+  api: SubscriptionsIndexationResourceService,
   tabs: [
     {
       id: 'indices',

@@ -105,6 +105,26 @@ export const OUTBOUND_PAGE: ResourcePageConfig = {
       ],
     },
     {
+      id: 'auto-reservations',
+      titleKey: 'RES.P.auto_reservations',
+      module: 'inventory',
+      list: {
+        path: '/inventory/sales-order-auto-reservations',
+        columns: [
+          ...cols('sales_order_id', 'warehouse_id'),
+          tagCol('status'),
+          ...cols('reserved_lines', 'short_lines'),
+          col('short_quantity', 'decimal'),
+          ...cols('failure_reason', 'attempts'),
+          col('processed_at', 'datetime'),
+        ],
+        filters: [
+          rf.lookup('warehouse_id', 'warehouses'),
+          rf.select('status', ['pending', 'reserved', 'partial', 'failed']),
+        ],
+      },
+    },
+    {
       id: 'waves',
       titleKey: 'RES.P.waves',
       module: 'inventory',

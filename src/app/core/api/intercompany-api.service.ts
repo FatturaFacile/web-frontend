@@ -297,6 +297,14 @@ export class IntercompanyApiService {
     });
   }
 
+  /** Checks of a group before a run exists for the period. */
+  getGroupScopeValidation(groupId: string, fiscalPeriodId: string): Envelope<IcScopeValidation> {
+    return this.http.get<IcApiEnvelope<IcScopeValidation>>(
+      `${this.base}/groups/${groupId}/scope-validation`,
+      { params: toHttpParams({ fiscal_period_id: fiscalPeriodId }) },
+    );
+  }
+
   getScopeValidation(runId: string): Envelope<IcScopeValidation> {
     return this.http.get<IcApiEnvelope<IcScopeValidation>>(
       `${this.base}/runs/${runId}/scope-validation`,

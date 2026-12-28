@@ -78,6 +78,11 @@ export class RmaApiService {
     return this.http.post<ApiResponse<RmaAuthorization>>(`${this.base}/rmas/${id}/settle`, payload);
   }
 
+  /** The image of an uploaded photo, read by its storage path. */
+  getPhoto(path: string): Observable<Blob> {
+    return this.http.get(`${this.base}/photos`, { params: { path }, responseType: 'blob' });
+  }
+
   uploadPhotos(files: File[], kind: 'customer' | 'warehouse'): Observable<ApiResponse<RmaPhoto[]>> {
     const form = new FormData();
     files.forEach((file) => form.append('photos[]', file));

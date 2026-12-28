@@ -88,6 +88,16 @@ describe('RmaApiService', () => {
     upload.flush({ success: true, message: '', data: [] });
   });
 
+  it('reads a photo by its storage path as an image', () => {
+    service.getPhoto('rma-photos/t1/a.jpg').subscribe();
+
+    const req = http.expectOne((r) => r.url.endsWith('/rma-engine/photos'));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('path')).toBe('rma-photos/t1/a.jpg');
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['x'], { type: 'image/jpeg' }));
+  });
+
   it('loads the return rate analytics with its filters', () => {
     service.getAnalytics({ from: '2028-01-01', channel: 'ecommerce' }).subscribe();
 

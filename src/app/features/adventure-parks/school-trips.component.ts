@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -10,6 +11,7 @@ import { AP_SCHOOL_STATUSES, ApSchoolBooking, PermissionsService } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import {
   ADVENTURE_PARKS_INVOICE_MODULE,
+  ADVENTURE_PARKS_MANAGE_MODULE,
   ADVENTURE_PARKS_MODULE,
   numberOrZero,
   schoolTagColor,
@@ -32,6 +34,7 @@ import { SchoolStore } from './school.store';
     TranslatePipe,
     NzAlertModule,
     NzButtonModule,
+    NzPopconfirmModule,
     NzSelectModule,
     NzSpinModule,
     NzTableModule,
@@ -67,7 +70,7 @@ import { SchoolStore } from './school.store';
           nzType="primary"
           type="button"
           data-test="new-booking"
-          (click)="formOpen.set(true)"
+          (click)="openForm(null)"
         >
           {{ 'adventureParks.school.newBooking' | translate }}
         </button>
@@ -171,6 +174,31 @@ import { SchoolStore } from './school.store';
                 }
               </td>
               <td class="actions">
+                @if (canManage() && row.status !== 'INVOICED') {
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    [attr.data-test]="'edit-' + row.id"
+                    (click)="openForm(row)"
+                  >
+                    {{ 'RES.ACTION.EDIT' | translate }}
+                  </button>
+                }
+                @if (canManage() && row.status === 'DRAFT') {
+                  <button
+                    nz-button
+                    nzSize="small"
+                    nzDanger
+                    type="button"
+                    nz-popconfirm
+                    [nzPopconfirmTitle]="'RES.CONFIRM.GENERIC' | translate"
+                    [attr.data-test]="'delete-' + row.id"
+                    (nzOnConfirm)="remove(row)"
+                  >
+                    {{ 'RES.ACTION.DELETE' | translate }}
+                  </button>
+                }
                 @if (canWrite() && row.status === 'DRAFT') {
                   <button
                     nz-button
@@ -215,6 +243,7 @@ import { SchoolStore } from './school.store';
     <app-ap-school-booking-form
       [visible]="formOpen()"
       [workshops]="store.lookups()?.workshops ?? []"
+      [booking]="editing()"
       (closed)="formOpen.set(false)"
     ></app-ap-school-booking-form>
   `,
@@ -258,6 +287,8 @@ export class SchoolTripsComponent implements OnInit {
 
   protected readonly statuses = AP_SCHOOL_STATUSES;
   protected readonly formOpen = signal(false);
+  /** The booking open in the form; null for a new one. */
+  protected readonly editing = signal<ApSchoolBooking | null>(null);
   protected readonly actionError = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -267,6 +298,11 @@ export class SchoolTripsComponent implements OnInit {
 
   protected canWrite(): boolean {
     return this.permissions.canWrite(ADVENTURE_PARKS_MODULE);
+  }
+
+  /** Changing and deleting a booking are reserved to the managers of the park. */
+  protected canManage(): boolean {
+    return this.permissions.canWrite(ADVENTURE_PARKS_MANAGE_MODULE);
   }
 
   protected canInvoice(): boolean {
@@ -279,6 +315,15 @@ export class SchoolTripsComponent implements OnInit {
 
   protected amount(row: ApSchoolBooking): number {
     return numberOrZero(row.total_amount);
+  }
+
+  protected openForm(booking: ApSchoolBooking | null): void {
+    this.editing.set(booking);
+    this.formOpen.set(true);
+  }
+
+  protected async remove(row: ApSchoolBooking): Promise<void> {
+    await this.run(() => this.store.remove(row.id));
   }
 
   protected async confirm(row: ApSchoolBooking): Promise<void> {

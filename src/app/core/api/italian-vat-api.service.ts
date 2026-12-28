@@ -54,6 +54,31 @@ export class ItalianVatApiService {
     );
   }
 
+  /** Records a document with the next protocol number of the sezionale. */
+  createRegisterEntry(payload: Record<string, unknown>): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${this.base}/register-entries`, payload);
+  }
+
+  /** Deletes a line that is not printed yet; its protocol number is not reused. */
+  deleteRegisterEntry(id: string): Observable<unknown> {
+    return this.http.delete(`${this.base}/register-entries/${id}`);
+  }
+
+  /** Records the operations of a year and computes its pro-rata. */
+  saveProRata(
+    year: number,
+    payload: { deductible_operations?: string; total_operations?: string; definitive?: boolean },
+  ): Observable<ApiResponse<unknown>> {
+    return this.http.put<ApiResponse<unknown>>(`${this.base}/pro-rata/${year}`, payload);
+  }
+
+  exportAnnual(year: number, format: 'xml' | 'pdf' | 'json'): Observable<Blob> {
+    return this.http.get(`${this.base}/annual-vat/${year}/export`, {
+      params: toHttpParams({ format }),
+      responseType: 'blob',
+    });
+  }
+
   /** Definitive print (stampa definitiva / bollatura virtuale) of the register up to `period_to`; locks its entries and period. */
   printRegister(
     sectionId: string,

@@ -17,6 +17,11 @@ describe('CpqApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads a quote with its CPQ lines', () => {
+    service.getQuote('q1').subscribe();
+    http.expectOne((req) => req.method === 'GET' && req.url.endsWith('/sales/quotes/q1/cpq')).flush({ data: {} });
+  });
+
   it('reads the margin and posts the simulation of a quote', () => {
     service.getMargin('q1').subscribe();
     http.expectOne((req) => req.method === 'GET' && req.url.endsWith('/sales/quotes/q1/margin')).flush({ data: {} });

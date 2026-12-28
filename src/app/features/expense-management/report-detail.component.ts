@@ -737,7 +737,11 @@ export class ReportDetailComponent implements OnInit {
   }
 
   protected removeLine(line: ExmLine): void {
-    void this.run(this.store.removeLine(line.id), 'lineRemoved');
+    // The line of a mileage claim goes away with the claim.
+    void this.run(
+      line.mileage ? this.store.removeMileage(line.mileage.id) : this.store.removeLine(line.id),
+      'lineRemoved',
+    );
   }
 
   protected removePerDiem(id: string): void {

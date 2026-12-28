@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalModule } from 'ng-zorro-antd/modal';
@@ -19,6 +20,18 @@ import { apiErrorText } from '../cycle/shared/sales-api-helpers';
 import { SalesWorkspaceApiService } from './sales-workspace-api.service';
 import { percentOf, validateCallOffQuantity } from './sales-workspace.logic';
 import { BlanketAgreement, DataEnvelope } from './sales-workspace.models';
+
+/** Editable terms of a draft agreement. */
+interface AgreementTerms {
+  valid_from: string;
+  valid_to: string;
+  currency_code: string;
+  pricing_lock_mode: BlanketAgreement['pricing_lock_mode'];
+  over_release_tolerance_percent: number;
+  payment_terms: string;
+  incoterms: string;
+  notes: string;
+}
 
 type AgreementAction = 'activate' | 'suspend' | 'close' | 'renew';
 
@@ -39,6 +52,7 @@ const STATUS_COLORS: Readonly<Record<string, string>> = {
     FormsModule,
     NzButtonModule,
     NzCardModule,
+    NzInputModule,
     NzInputNumberModule,
     NzModalModule,
     NzProgressModule,
@@ -115,6 +129,17 @@ const STATUS_COLORS: Readonly<Record<string, string>> = {
               </td>
               <td class="num">{{ a.remaining_amount | number: '1.2-2' }} {{ a.currency_code }}</td>
               <td class="row-actions">
+                @if (a.status === 'draft') {
+                  <button
+                    nz-button
+                    nzSize="small"
+                    type="button"
+                    [attr.data-test]="'edit-' + a.id"
+                    (click)="openTerms(a)"
+                  >
+                    {{ 'RES.ACTION.EDIT' | translate }}
+                  </button>
+                }
                 @if (a.status === 'draft' || a.status === 'suspended') {
                   <button nz-button nzSize="small" type="button" (click)="act(a, 'activate')">
                     {{ 'SWK.BA.ACTIVATE' | translate }}
@@ -197,6 +222,108 @@ const STATUS_COLORS: Readonly<Record<string, string>> = {
         }
       </ng-container>
     </nz-modal>
+
+    <nz-modal
+      [nzVisible]="terms() !== null"
+      [nzTitle]="termsTarget()?.agreement_number"
+      [nzOkText]="'RES.ACTION.SAVE' | translate"
+      [nzCancelText]="'RES.ACTION.CANCEL' | translate"
+      [nzOkDisabled]="!termsValid()"
+      [nzOkLoading]="working()"
+      nzWidth="640"
+      (nzOnOk)="submitTerms()"
+      (nzOnCancel)="terms.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (terms(); as current) {
+          <div class="terms">
+            <label for="ba-valid-from">
+              <span>{{ 'RES.F.valid_from' | translate }}</span>
+              <input
+                id="ba-valid-from"
+                nz-input
+                type="date"
+                [ngModel]="current.valid_from"
+                (ngModelChange)="patchTerms({ valid_from: $event })"
+              />
+            </label>
+            <label for="ba-valid-to">
+              <span>{{ 'RES.F.valid_to' | translate }}</span>
+              <input
+                id="ba-valid-to"
+                nz-input
+                type="date"
+                [min]="current.valid_from"
+                [ngModel]="current.valid_to"
+                (ngModelChange)="patchTerms({ valid_to: $event })"
+              />
+            </label>
+            <label for="ba-currency">
+              <span>{{ 'RES.F.currency' | translate }}</span>
+              <input
+                id="ba-currency"
+                nz-input
+                maxlength="3"
+                [ngModel]="current.currency_code"
+                (ngModelChange)="patchTerms({ currency_code: $event.toUpperCase() })"
+              />
+            </label>
+            <label for="ba-tolerance">
+              <span>{{ 'RES.F.tolerance_percent' | translate }}</span>
+              <nz-input-number
+                nzId="ba-tolerance"
+                [nzMin]="0"
+                [nzMax]="100"
+                [ngModel]="current.over_release_tolerance_percent"
+                (ngModelChange)="patchTerms({ over_release_tolerance_percent: $event ?? 0 })"
+              />
+            </label>
+            <label class="wide" for="ba-lock">
+              <span>{{ 'RES.F.pricing_lock_mode' | translate }}</span>
+              <nz-select
+                nzId="ba-lock"
+                [ngModel]="current.pricing_lock_mode"
+                (ngModelChange)="patchTerms({ pricing_lock_mode: $event })"
+              >
+                @for (mode of lockModes; track mode) {
+                  <nz-option [nzValue]="mode" [nzLabel]="'RES.V.' + mode | translate"></nz-option>
+                }
+              </nz-select>
+            </label>
+            <label for="ba-payment">
+              <span>{{ 'RES.F.payment_terms' | translate }}</span>
+              <input
+                id="ba-payment"
+                nz-input
+                maxlength="100"
+                [ngModel]="current.payment_terms"
+                (ngModelChange)="patchTerms({ payment_terms: $event })"
+              />
+            </label>
+            <label for="ba-incoterms">
+              <span>{{ 'RES.F.incoterms' | translate }}</span>
+              <input
+                id="ba-incoterms"
+                nz-input
+                maxlength="20"
+                [ngModel]="current.incoterms"
+                (ngModelChange)="patchTerms({ incoterms: $event })"
+              />
+            </label>
+            <label class="wide" for="ba-notes">
+              <span>{{ 'RES.F.notes' | translate }}</span>
+              <textarea
+                id="ba-notes"
+                nz-input
+                rows="3"
+                [ngModel]="current.notes"
+                (ngModelChange)="patchTerms({ notes: $event })"
+              ></textarea>
+            </label>
+          </div>
+        }
+      </ng-container>
+    </nz-modal>
   `,
   styles: `
     .toolbar {
@@ -215,6 +342,19 @@ const STATUS_COLORS: Readonly<Record<string, string>> = {
     .hint {
       font-size: 12px;
       opacity: 0.75;
+    }
+    .terms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .terms label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .terms .wide {
+      grid-column: 1 / -1;
     }
     .row-actions {
       display: flex;
@@ -237,6 +377,22 @@ export class BlanketAgreementsComponent {
   protected readonly status = signal<string | null>(null);
   protected readonly callOffTarget = signal<BlanketAgreement | null>(null);
   protected readonly releaseQty = signal<Record<string, number>>({});
+
+  protected readonly lockModes: readonly BlanketAgreement['pricing_lock_mode'][] = [
+    'fixed_contract_price',
+    'spot_price_with_discount',
+  ];
+  protected readonly termsTarget = signal<BlanketAgreement | null>(null);
+  protected readonly terms = signal<AgreementTerms | null>(null);
+  protected readonly termsValid = computed(() => {
+    const terms = this.terms();
+    return (
+      terms !== null &&
+      terms.valid_from !== '' &&
+      terms.valid_to >= terms.valid_from &&
+      terms.currency_code.trim().length === 3
+    );
+  });
 
   protected readonly callOffValid = computed(() => {
     const target = this.callOffTarget();
@@ -262,6 +418,49 @@ export class BlanketAgreementsComponent {
   protected setStatus(status: string | null): void {
     this.status.set(status);
     this.load();
+  }
+
+  protected openTerms(agreement: BlanketAgreement): void {
+    this.termsTarget.set(agreement);
+    this.terms.set({
+      valid_from: agreement.valid_from.slice(0, 10),
+      valid_to: agreement.valid_to.slice(0, 10),
+      currency_code: agreement.currency_code,
+      pricing_lock_mode: agreement.pricing_lock_mode,
+      over_release_tolerance_percent: Number(agreement.over_release_tolerance_percent),
+      payment_terms: agreement.payment_terms ?? '',
+      incoterms: agreement.incoterms ?? '',
+      notes: agreement.notes ?? '',
+    });
+  }
+
+  protected patchTerms(change: Partial<AgreementTerms>): void {
+    this.terms.update((current) => (current ? { ...current, ...change } : null));
+  }
+
+  protected submitTerms(): void {
+    const target = this.termsTarget();
+    const terms = this.terms();
+    if (!target || !terms || !this.termsValid()) {
+      return;
+    }
+    this.working.set(true);
+    this.api
+      .updateAgreement(target.id, {
+        ...terms,
+        payment_terms: terms.payment_terms.trim() || null,
+        incoterms: terms.incoterms.trim() || null,
+        notes: terms.notes.trim() || null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.working.set(false);
+          this.terms.set(null);
+          this.load();
+        },
+        error: (err: unknown) => this.fail(err),
+      });
   }
 
   protected openCallOff(agreement: BlanketAgreement): void {

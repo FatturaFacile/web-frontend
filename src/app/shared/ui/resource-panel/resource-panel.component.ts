@@ -1,8 +1,9 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, input, OnInit, signal, Type } from '@angular/core';
+import { Component, computed, inject, Injector, input, OnInit, signal, Type } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ResourceApiService, unwrapResponse } from '@core/api/resource-api.service';
+import { ResourceGateway } from '@core/api/resource-gateway';
 import { PermissionsService } from '@core/auth/permissions.service';
 import { ResourceRow } from '@core/models/resource.model';
 import { SignatureRequestService } from '@core/services/signature-request.service';
@@ -64,7 +65,7 @@ interface ActiveForm {
   templateUrl: './resource-panel.component.html',
 })
 export class ResourcePanelComponent implements OnInit {
-  private readonly api = inject(ResourceApiService);
+  private readonly injector = inject(Injector);
   private readonly lookups = inject(ResourceLookupService);
   private readonly message = inject(NzMessageService);
   private readonly modal = inject(NzModalService);
@@ -73,8 +74,14 @@ export class ResourcePanelComponent implements OnInit {
   protected readonly labels = inject(ResourceLabelsService);
 
   readonly config = input.required<ResourcePanelConfig>();
+  /** Typed service of the page; the untyped gateway serves the pages without one. */
+  readonly api = input<Type<ResourceGateway>>();
   /** Values of path placeholders fixed by the host page (for example the `{id}` of a detail page). */
   readonly context = input<Record<string, unknown>>({});
+
+  private readonly gateway = computed<Pick<ResourceApiService, 'list' | 'request' | 'blob'>>(() =>
+    this.injector.get<ResourceApiService | ResourceGateway>(this.api() ?? ResourceApiService),
+  );
 
   protected readonly rows = signal<ResourceRow[]>([]);
   protected readonly total = signal<number | null>(null);
@@ -188,7 +195,7 @@ export class ResourcePanelComponent implements OnInit {
     const query = list.report
       ? { ...this.filters() }
       : { ...this.filters(), page: this.pageIndex(), per_page: this.pageSize() };
-    this.api.list(path, query).subscribe({
+    this.gateway().list(path, query).subscribe({
       next: (result) => {
         this.rows.set(result.rows);
         this.total.set(result.total);
@@ -270,7 +277,7 @@ export class ResourcePanelComponent implements OnInit {
         this.dossierComponent.set(module.EntityDossierComponent),
       );
     }
-    this.api
+    this.gateway()
       .request('GET', resolvePath(path, row, this.scopeSources(), rowIdAliases(path, row)))
       .subscribe({
         next: (data) => this.showResult(data),
@@ -364,7 +371,7 @@ export class ResourcePanelComponent implements OnInit {
     body = Object.fromEntries(Object.entries(body).filter(([key]) => !pathOnly.includes(key)));
     if (action.download) {
       return new Observable((subscriber) => {
-        this.api
+        this.gateway()
           .blob(
             action.method,
             path,
@@ -383,7 +390,7 @@ export class ResourcePanelComponent implements OnInit {
     }
     if (action.printLabel) {
       return new Observable((subscriber) => {
-        this.api.request('GET', path, undefined, { ...action.body, ...body }).subscribe({
+        this.gateway().request('GET', path, undefined, { ...action.body, ...body }).subscribe({
           next: (result) => {
             this.printLabel(result);
             subscriber.next(result);
@@ -394,9 +401,9 @@ export class ResourcePanelComponent implements OnInit {
       });
     }
     if (action.method === 'GET') {
-      return this.api.request('GET', path, undefined, body);
+      return this.gateway().request('GET', path, undefined, body);
     }
-    return this.api.request(action.method, path, body);
+    return this.gateway().request(action.method, path, body);
   }
 
   /** Opens the GS1-128 label of the response in a window and starts printing. */

@@ -24,6 +24,7 @@ describe('PortfolioStore', () => {
     getSupplierOpenItems: vi.fn(),
     calculateStampDuty: vi.fn(),
     registerEffect: vi.fn(),
+    updateEffect: vi.fn(),
     endorse: vi.fn(),
     settle: vi.fn(),
     previewRenewal: vi.fn(),
@@ -170,6 +171,17 @@ describe('PortfolioStore', () => {
     expect(result.effect).toBeNull();
     expect(store.error()).toBe('portfolio.error.duplicate_effect');
     expect(api.listEffects).not.toHaveBeenCalled();
+  });
+
+  it('saves the details of an effect and reloads the list', async () => {
+    api.updateEffect.mockReturnValue(of({ data: { id: 'e1' } }));
+    const store = TestBed.inject(PortfolioStore);
+
+    store.updateDetails('e1', { payment_place: 'Lugano' }).subscribe();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(api.updateEffect).toHaveBeenCalledWith('e1', { payment_place: 'Lugano' });
+    expect(api.listEffects).toHaveBeenCalledTimes(1);
   });
 
   it('endorses and settles through the write path', async () => {

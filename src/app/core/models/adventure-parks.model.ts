@@ -300,6 +300,7 @@ export interface ApTicket {
   payment_status: ApPaymentStatus;
   status: ApTicketStatus;
   waiver_signed: boolean;
+  briefing_completed?: boolean;
   waiver_url_path: string;
   created_at: string;
 }

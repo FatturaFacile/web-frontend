@@ -14,6 +14,7 @@ import {
   BpDossierFilters,
   BpDossierUpdatePayload,
   BpEffect,
+  BpEffectDetailsPayload,
   BpEffectFilters,
   BpEffectPayload,
   BpEligibleInstallment,
@@ -68,6 +69,10 @@ export class BillsPortfolioApiService {
 
   registerEffect(payload: BpEffectPayload): Envelope<BpEffect> {
     return this.http.post<BpEnvelope<BpEffect>>(`${this.base}/effects`, payload);
+  }
+
+  updateEffect(id: string, payload: BpEffectDetailsPayload): Envelope<BpEffect> {
+    return this.http.put<BpEnvelope<BpEffect>>(`${this.base}/effects/${id}`, payload);
   }
 
   calculateStampDuty(payload: BpStampPayload): Envelope<BpStampAssessment> {

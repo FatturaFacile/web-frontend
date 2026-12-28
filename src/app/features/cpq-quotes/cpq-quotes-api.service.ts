@@ -46,6 +46,14 @@ export class CpqQuotesApiService {
     return this.http.put<ApiResponse<QuoteDetail>>(`${this.base}/${id}`, payload);
   }
 
+  /** Saves only the order of the sections and lines of a draft, also across sections. */
+  reorder(
+    id: string,
+    order: { section_order: string[]; line_order: { id: string; section_id: string | null }[] },
+  ): Observable<ApiResponse<QuoteDetail>> {
+    return this.http.post<ApiResponse<QuoteDetail>>(`${this.base}/${id}/reorder`, order);
+  }
+
   issue(
     id: string,
     options: { use_pin?: boolean; validity_days?: number } = {},

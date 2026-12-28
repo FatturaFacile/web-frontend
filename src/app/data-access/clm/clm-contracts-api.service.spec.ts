@@ -29,6 +29,14 @@ describe('ClmContractsApiService', () => {
     req.flush({ success: true, message: 'OK', data: { as_of: '2026-06-01', overdue_obligations_count: 0, buckets: {} } });
   });
 
+  it('calls PUT /clm/obligations/{obligationId}', () => {
+    service.updateObligation('o-1', { title: 'Audit', due_date: '2026-06-30' }).subscribe();
+    const req = httpMock.expectOne(`${base}/obligations/o-1`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ title: 'Audit', due_date: '2026-06-30' });
+    req.flush({ success: true, message: 'OK', data: {} });
+  });
+
   it('calls POST /clm/contracts/{id}/signatures/double-art-1341', () => {
     service
       .signDoubleArt1341('c-1', {

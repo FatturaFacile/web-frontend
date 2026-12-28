@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { NzMessageService } from 'ng-zorro-antd/message';
-import { of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EbillIssuer, EbillSettings, PermissionsService, SwissEbillApiService } from '@core';
 import { EbillIssuersPanelComponent } from './ebill-issuers-panel.component';
@@ -44,7 +44,7 @@ const issuer = (id: string, over: Partial<EbillIssuer> = {}): EbillIssuer => ({
 const envelope = <T>(data: T) => of({ success: true, message: '', data });
 
 describe('eBill issuers', () => {
-  const api = { listIssuers: vi.fn(), createIssuer: vi.fn(), makeDefaultIssuer: vi.fn(), deleteIssuer: vi.fn(), testIssuerConnection: vi.fn() };
+  const api = { listIssuers: vi.fn(), createIssuer: vi.fn(), makeDefaultIssuer: vi.fn(), deleteIssuer: vi.fn(), testIssuerConnection: vi.fn(), updateIssuer: vi.fn(), rotateIssuerWebhookSecret: vi.fn() };
   const message = { success: vi.fn(), error: vi.fn() };
 
   beforeEach(() => {
@@ -136,6 +136,54 @@ describe('eBill issuers', () => {
 
       expect(api.testIssuerConnection).toHaveBeenCalledWith('a');
       expect(store.issuers()[0].connection_status).toBe('connected');
+    });
+  });
+
+  describe('changes and secret rotation', () => {
+    interface View {
+      editing: { set(v: EbillIssuer | null): void };
+      newSecret: () => string | null;
+      saveIssuer(body: Record<string, unknown>): Observable<unknown>;
+      rotate(id: string): Promise<void>;
+    }
+
+    const open = async () => {
+      api.listIssuers.mockReturnValue(envelope([issuer('a'), issuer('b')]));
+      const fixture = TestBed.createComponent(EbillIssuersPanelComponent);
+      const store = fixture.debugElement.injector.get(EbillIssuersStore);
+      await store.load();
+      return { view: fixture.componentInstance as unknown as View, store };
+    };
+
+    it('saves the changed issuer and refreshes its row without the secret', async () => {
+      const { view, store } = await open();
+      api.updateIssuer.mockReturnValue(envelope(issuer('b', { issuer_name: 'Renamed', webhook_secret: 'value-in-answer' })));
+      view.editing.set(issuer('b'));
+      view.saveIssuer({ issuer_name: 'Renamed' }).subscribe();
+
+      expect(api.updateIssuer).toHaveBeenCalledWith('b', { issuer_name: 'Renamed' });
+      expect(store.issuers().map((item) => item.issuer_name)).toEqual(['Issuer a', 'Renamed']);
+      expect(store.issuers()[1].webhook_secret).toBeNull();
+      expect(message.success).toHaveBeenCalledWith(expect.any(String));
+    });
+
+    it('shows the new secret once and does not keep it in the list', async () => {
+      const { view, store } = await open();
+      api.rotateIssuerWebhookSecret.mockReturnValue(envelope(issuer('a', { webhook_secret: 'issued-once' })));
+      await view.rotate('a');
+
+      expect(view.newSecret()).toBe('issued-once');
+      expect(store.issuers()[0].has_webhook_secret).toBe(true);
+      expect(store.issuers()[0].webhook_secret).toBeNull();
+    });
+
+    it('reports a refused rotation and shows no secret', async () => {
+      const { view } = await open();
+      api.rotateIssuerWebhookSecret.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403, error: {} })));
+      await view.rotate('a');
+
+      expect(view.newSecret()).toBeNull();
+      expect(message.error).toHaveBeenCalled();
     });
   });
 

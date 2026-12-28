@@ -57,6 +57,15 @@ describe('SalesWorkspaceApiService', () => {
     request.flush({ data: { id: 'd1' } });
   });
 
+  it('changes the terms of a draft agreement', () => {
+    api.updateAgreement('a1', { valid_to: '2027-12-31', notes: null }).subscribe();
+
+    const request = http.expectOne(`${environment.apiBaseUrl}/blanket-agreements/a1`);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ valid_to: '2027-12-31', notes: null });
+    request.flush({ data: {} });
+  });
+
   it('calls off a blanket agreement', () => {
     api.callOff('a1', { lines: [{ blanket_agreement_line_id: 'al1', quantity: 5 }] }).subscribe();
 

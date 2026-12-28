@@ -3,7 +3,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@core';
-import { ClmLinkedModuleCode, ClmObligationType } from '@domain/clm/clm-contract.models';
+import { ClmContractObligation, ClmLinkedModuleCode, ClmObligationType } from '@domain/clm/clm-contract.models';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -88,6 +88,8 @@ export class ClmContractDetailComponent implements OnInit {
 
   // Obligation modals
   readonly obligationModalVisible = signal(false);
+  /** The obligation the dialog changes, or `null` while it adds one. */
+  readonly editingObligationId = signal<string | null>(null);
   readonly oblTitle = signal('');
   readonly oblType = signal<ClmObligationType>('Deliverable');
   readonly oblDueDate = signal(new Date().toISOString().slice(0, 10));
@@ -199,6 +201,42 @@ export class ClmContractDetailComponent implements OnInit {
       this.obligationModalVisible.set(false);
       this.oblTitle.set('');
       this.oblRrule.set('');
+    }
+  }
+
+  openNewObligation(): void {
+    this.editingObligationId.set(null);
+    this.oblTitle.set('');
+    this.oblRrule.set('');
+    this.obligationModalVisible.set(true);
+  }
+
+  openEditObligation(obligation: ClmContractObligation): void {
+    this.editingObligationId.set(obligation.id);
+    this.oblTitle.set(obligation.title);
+    this.oblType.set(obligation.obligation_type);
+    this.oblDueDate.set(obligation.due_date);
+    this.oblRrule.set(obligation.recurrence_rule ?? '');
+    this.obligationModalVisible.set(true);
+  }
+
+  /** Saves the dialog: a new obligation, or the changes of the one being edited. */
+  async submitObligation(): Promise<void> {
+    const id = this.editingObligationId();
+    if (!id) {
+      await this.submitCreateObligation();
+      return;
+    }
+    const ok = await this.store.updateObligation(this.contractId(), id, {
+      title: this.oblTitle().trim(),
+      obligation_type: this.oblType(),
+      due_date: this.oblDueDate(),
+      recurrence_rule: this.oblRrule().trim() || null,
+    });
+    this.notifyOutcome(ok, 'CLM.MSG.OBLIGATION_SAVED');
+    if (ok) {
+      this.obligationModalVisible.set(false);
+      this.editingObligationId.set(null);
     }
   }
 
