@@ -103,7 +103,7 @@ describe('ImpersonationDialogComponent', () => {
     dialog.confirmEnd();
     await confirm.mock.calls[0][0].nzOnOk();
     expect(iam.endImpersonation).toHaveBeenCalledWith('u2');
-    expect(message.success).toHaveBeenCalledWith('iam.impersonation.ended');
+    expect(message.success).toHaveBeenCalledWith('IAM.IMPERSONATE_ENDED');
 
     iam.endImpersonation.mockReturnValueOnce(
       throwError(() => new HttpErrorResponse({ status: 409, error: { detail: 'Refused' } })),

@@ -167,7 +167,7 @@ export class ImpersonationDialogComponent {
             }),
           );
           this.expiresAt.set(grant.expires_at);
-          this.message.success(this.i18n.translate('iam.impersonation.started'));
+          this.message.success(this.i18n.translate('IAM.IMPERSONATE_STARTED'));
         }),
     });
   }
@@ -186,7 +186,7 @@ export class ImpersonationDialogComponent {
         this.run(async () => {
           await firstValueFrom(this.iam.endImpersonation(member.id));
           this.expiresAt.set(null);
-          this.message.success(this.i18n.translate('iam.impersonation.ended'));
+          this.message.success(this.i18n.translate('IAM.IMPERSONATE_ENDED'));
         }),
     });
   }
