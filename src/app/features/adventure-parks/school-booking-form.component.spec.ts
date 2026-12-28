@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdventureParksApiService, ApWorkshop, I18nService } from '@core';
+import { AdventureParksApiService, ApSchoolBooking, ApWorkshop, I18nService } from '@core';
 import { refusal, translateSpy, wrap } from './adventure-parks.testing';
 import { SchoolBookingFormComponent } from './school-booking-form.component';
 import { SchoolStore } from './school.store';
@@ -51,6 +51,7 @@ describe('SchoolBookingFormComponent', () => {
         ),
       ),
       createSchoolBooking: vi.fn(() => of(wrap({ id: 'b-1' }))),
+      updateSchoolBooking: vi.fn(() => of(wrap({ id: 'b-1' }))),
       listSchoolBookings: vi.fn(() => of(wrap([]))),
     };
     TestBed.configureTestingModule({
@@ -184,6 +185,45 @@ describe('SchoolBookingFormComponent', () => {
     });
     expect(created).toHaveBeenCalled();
     expect(closed).toHaveBeenCalled();
+  });
+
+  it('edits a booking with all of its data, including a workshop that is no longer offered', async () => {
+    const booking = {
+      id: 'b-1',
+      ...validBooking,
+      mechanographic_code: null,
+      cup_code: null,
+      split_payment: true,
+      start_time: '09:00:00',
+      end_time: '13:00:00',
+      workshops: [{ workshop_id: 'w-2', code: 'BEES' }],
+      status: 'DRAFT',
+    } as unknown as ApSchoolBooking;
+    const fixture = TestBed.createComponent(SchoolBookingFormComponent);
+    fixture.componentRef.setInput('workshops', workshops);
+    fixture.componentRef.setInput('booking', booking);
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const offered = (
+      fixture.componentInstance as unknown as { activeWorkshops(): ApWorkshop[] }
+    ).activeWorkshops();
+    expect(offered.map((workshop) => workshop.id)).toEqual(['w-1', 'w-2']);
+
+    await internals(fixture).submit();
+
+    expect(api['createSchoolBooking']).not.toHaveBeenCalled();
+    expect(api['updateSchoolBooking']).toHaveBeenCalledWith(
+      'b-1',
+      expect.objectContaining({
+        institute_name: 'Istituto Comprensivo Verdi',
+        start_time: '09:00',
+        end_time: '13:00',
+        workshop_ids: ['w-2'],
+        paying_students: 25,
+      }),
+    );
   });
 
   it('keeps the dialog open and shows the picnic refusal in the language of the user', async () => {

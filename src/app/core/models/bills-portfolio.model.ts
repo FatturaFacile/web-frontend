@@ -354,6 +354,27 @@ export interface BpEffectPayload {
   allocations?: (BpReceivableAllocationPayload | BpPayableAllocationPayload)[];
 }
 
+/** Details that can change while the effect is in the vault (`PUT bills-portfolio/effects/{id}`). */
+export type BpEffectDetailsPayload = Partial<
+  Pick<
+    BpEffectPayload,
+    | 'payment_place'
+    | 'domicile_bank_name'
+    | 'abi'
+    | 'cab'
+    | 'iban'
+    | 'swiss_iid'
+    | 'bic'
+    | 'drawer_name'
+    | 'drawee_name'
+    | 'payee_name'
+    | 'stamp_duty_declared'
+    | 'value_days'
+    | 'bank_account_id'
+    | 'notes'
+  >
+>;
+
 export interface BpStampAssessment {
   country: string;
   rate_per_mille: string;

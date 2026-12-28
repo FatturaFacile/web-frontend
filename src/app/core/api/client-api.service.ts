@@ -8,6 +8,7 @@ import {
   ConsentRecord,
   ContactAddressPayload,
   ContactAddressRecord,
+  ContactFiscalVerification,
   ContactHierarchy,
   ContactPersonPayload,
   ContactPersonRecord,
@@ -89,6 +90,25 @@ export class ClientApiService {
 
   createAddress(id: string, payload: ContactAddressPayload): Observable<ApiResponse<ContactAddressRecord>> {
     return this.http.post<ApiResponse<ContactAddressRecord>>(`${this.url}/${id}/addresses`, payload);
+  }
+
+  updateAddress(
+    id: string,
+    addressId: string,
+    payload: ContactAddressPayload,
+  ): Observable<ApiResponse<ContactAddressRecord>> {
+    return this.http.put<ApiResponse<ContactAddressRecord>>(
+      `${this.url}/${id}/addresses/${addressId}`,
+      payload,
+    );
+  }
+
+  /** Checks the fiscal identifier of an Italian or Swiss contact and stamps the check on the contact. */
+  verifyFiscal(id: string): Observable<ApiResponse<ContactFiscalVerification>> {
+    return this.http.post<ApiResponse<ContactFiscalVerification>>(
+      `${this.url}/${id}/fiscal/verify`,
+      {},
+    );
   }
 
   /** Makes the address the default one of its type; the API demotes the previous default of that type. */

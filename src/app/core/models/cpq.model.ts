@@ -34,6 +34,31 @@ export interface CpqMarginResult {
   totals: CpqMarginTotals;
 }
 
+/** A line of a quote with its CPQ data; the costs are present only for the roles that may see them. */
+export interface CpqQuoteLine {
+  id: string;
+  description: string;
+  quantity: string;
+  uom: string;
+  unit_price: string;
+  discount_percentage: string;
+  line_total: string;
+  cost_price?: string | null;
+  labor_cost?: string | null;
+  margin_percentage?: string | null;
+  configuration_snapshot: unknown;
+  is_optional: boolean;
+  is_selected: boolean;
+}
+
+export interface CpqQuoteWithLines {
+  id: string;
+  quote_number: string;
+  currency: string;
+  status: string;
+  items?: CpqQuoteLine[];
+}
+
 export interface CpqSimulationRequest {
   mode: CpqSimulationMode;
   value: number;

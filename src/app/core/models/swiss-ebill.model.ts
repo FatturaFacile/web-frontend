@@ -282,3 +282,9 @@ export interface EbillIssuerPayload {
   provider: EbillProvider;
   ebill_enabled: boolean;
 }
+
+/** What the edit form sends to `PUT swiss-ebill/issuers/{id}`: only the filled fields, so a stored secret left empty is kept. */
+export type EbillIssuerUpdatePayload = Partial<EbillSettingsPayload> & {
+  issuer_name?: string;
+  webhook_secret?: string;
+};

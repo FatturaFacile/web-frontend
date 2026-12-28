@@ -42,6 +42,7 @@ describe('SDI cockpit pages', () => {
     list: vi.fn(),
     show: vi.fn(),
     resubmit: vi.fn(),
+    resubmitAndSend: vi.fn(),
     preflight: vi.fn(),
     send: vi.fn(),
     render: vi.fn(),
@@ -136,6 +137,19 @@ describe('SDI cockpit pages', () => {
 
     expect(html).toContain('5');
     expect(fixture.nativeElement.querySelector('[data-testid="countdown-badge"]')).not.toBeNull();
+  });
+
+  it('resubmits and sends a rejected envelope in one step and reloads', () => {
+    api.resubmitAndSend.mockReturnValue(of({ data: rejected }));
+    const { fixture } = setup(SdiCockpitComponent);
+    api.list.mockClear();
+    (
+      fixture.componentInstance as unknown as { resubmitAndSend(doc: object): void }
+    ).resubmitAndSend(rejected);
+
+    expect(api.resubmitAndSend).toHaveBeenCalledWith(rejected.id);
+    expect(api.list).toHaveBeenCalled();
+    expect(message.success).toHaveBeenCalled();
   });
 
   it('resubmits a rejected envelope and reloads', () => {

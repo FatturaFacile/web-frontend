@@ -15,6 +15,7 @@ import {
   SuisseTaxValidationResult,
   SuisseTaxXmlExport,
   SwissVatConfig,
+  SwissVatFlow,
   SwissVatReconciliationReport,
   SwissVatReturn,
   SwissVatTaxCode,
@@ -99,6 +100,17 @@ export class SwissVatApiService {
     return this.http.post<ApiResponse<InputTaxAdjustment>>(`${this.base}/adjustments`, payload);
   }
 
+  /** Changes the sent fields of a draft adjustment. */
+  updateAdjustment(
+    id: string,
+    payload: Partial<StoreInputTaxAdjustmentPayload>,
+  ): Observable<ApiResponse<InputTaxAdjustment>> {
+    return this.http.put<ApiResponse<InputTaxAdjustment>>(
+      `${this.base}/adjustments/${id}`,
+      payload,
+    );
+  }
+
   approveAdjustment(id: string): Observable<ApiResponse<InputTaxAdjustment>> {
     return this.http.post<ApiResponse<InputTaxAdjustment>>(
       `${this.base}/adjustments/${id}/approve`,
@@ -122,6 +134,10 @@ export class SwissVatApiService {
 
   getReturn(id: string): Observable<ApiResponse<SwissVatReturn>> {
     return this.http.get<ApiResponse<SwissVatReturn>>(`${this.base}/returns/${id}`);
+  }
+
+  getReturnFlow(id: string): Observable<ApiResponse<SwissVatFlow>> {
+    return this.http.get<ApiResponse<SwissVatFlow>>(`${this.base}/returns/${id}/flow`);
   }
 
   getReconciliation(id: string): Observable<ApiResponse<SwissVatReconciliationReport>> {

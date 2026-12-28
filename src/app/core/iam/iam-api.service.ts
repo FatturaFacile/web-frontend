@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '@env';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import type { ApiResponse } from '../models';
 import { handleErrorsLocally } from '../http/error-handling.context';
 import type {
@@ -78,6 +78,24 @@ export class IamApiService {
 
   revokeUserSessions(userId: string): Observable<ApiResponse<{ tokens: number; sessions: number }>> {
     return this.http.post<ApiResponse<{ tokens: number; sessions: number }>>(`${this.settings}/users/${userId}/revoke-sessions`, {});
+  }
+
+  /**
+   * Opens an audited, time-limited impersonation of a member (owners only). The answer also carries a bearer token: it is
+   * dropped here on purpose, so that no component can show, log or store it.
+   */
+  startImpersonation(
+    userId: string,
+    payload: { consent_reference: string; ttl_minutes: number },
+  ): Observable<{ expires_at: string }> {
+    return this.http
+      .post<ApiResponse<{ expires_at: string }>>(`${this.settings}/users/${userId}/impersonate`, payload)
+      .pipe(map((res) => ({ expires_at: res.data.expires_at })));
+  }
+
+  /** Closes the impersonations the caller opened on the member; `data` is how many were closed. */
+  endImpersonation(userId: string): Observable<ApiResponse<number>> {
+    return this.http.delete<ApiResponse<number>>(`${this.settings}/users/${userId}/impersonate`);
   }
 
   // --- Passkeys ---

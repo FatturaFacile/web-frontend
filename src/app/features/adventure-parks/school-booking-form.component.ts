@@ -16,7 +16,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSwitchModule } from 'ng-zorro-antd/switch';
-import { ApWorkshop } from '@core';
+import { ApSchoolBooking, ApSchoolBookingPayload, ApWorkshop } from '@core';
 import { MoneyPipe, TranslatePipe } from '@shared';
 import { blankToNull, numberOrZero } from './adventure-parks.util';
 import { SchoolStore } from './school.store';
@@ -25,7 +25,7 @@ import { SchoolStore } from './school.store';
  * Form of a school trip booking: the institute with its PA data (IPA office code for the electronic invoice, CIG, CUP and the
  * split payment), the date and time, the workshops, the picnic area and the head count. The calculator under the form answers,
  * while the user types, how many teachers travel free (one per group of paying students plus the support teachers of
- * the disabled students), how many are charged, the picnic seats and the total.
+ * the disabled students), how many are charged, the picnic seats and the total. With a `booking` the form edits it.
  */
 @Component({
   selector: 'app-ap-school-booking-form',
@@ -43,7 +43,7 @@ import { SchoolStore } from './school.store';
     <nz-modal
       nzWidth="720px"
       [nzVisible]="visible()"
-      [nzTitle]="'adventureParks.school.newBooking' | translate"
+      [nzTitle]="titleKey() | translate"
       [nzOkText]="'adventureParks.action.save' | translate"
       [nzCancelText]="'adventureParks.action.cancel' | translate"
       [nzOkDisabled]="form.invalid"
@@ -238,12 +238,21 @@ export class SchoolBookingFormComponent {
 
   readonly visible = input(false);
   readonly workshops = input<readonly ApWorkshop[]>([]);
+  /** The booking to edit; null for a new one. */
+  readonly booking = input<ApSchoolBooking | null>(null);
   readonly closed = output<void>();
   readonly created = output<void>();
 
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly activeWorkshops = computed(() => this.workshops().filter((w) => w.is_active));
+  protected readonly titleKey = computed(() =>
+    this.booking() ? 'adventureParks.school.editBooking' : 'adventureParks.school.newBooking',
+  );
+  /** The workshops on offer, plus the retired ones the edited booking already holds. */
+  protected readonly activeWorkshops = computed(() => {
+    const booked = this.booking()?.workshops.map((w) => w.workshop_id) ?? [];
+    return this.workshops().filter((w) => w.is_active || booked.includes(w.id));
+  });
   protected readonly total = computed(() => numberOrZero(this.store.quote()?.total_amount));
 
   protected readonly form = this.fb.group({
@@ -263,6 +272,9 @@ export class SchoolBookingFormComponent {
     accompanying_teachers: [0, Validators.min(0)],
   });
 
+  /** True while the form holds the values of an edited booking: a new booking then starts from an empty form. */
+  private holdsBooking = false;
+
   constructor() {
     // The CIG is mandatory on a split payment invoice to a public administration.
     this.form.controls.split_payment.valueChanges
@@ -276,9 +288,35 @@ export class SchoolBookingFormComponent {
     // The calculator answers as soon as the dialog opens, with the default head count.
     effect(() => {
       if (this.visible()) {
+        this.fill(this.booking());
         void this.refreshQuote();
       }
     });
+  }
+
+  private fill(booking: ApSchoolBooking | null): void {
+    this.error.set(null);
+    if (booking) {
+      this.form.setValue({
+        institute_name: booking.institute_name,
+        mechanographic_code: booking.mechanographic_code ?? '',
+        ipa_office_code: booking.ipa_office_code ?? '',
+        cig_code: booking.cig_code ?? '',
+        cup_code: booking.cup_code ?? '',
+        split_payment: booking.split_payment,
+        visit_date: booking.visit_date.slice(0, 10),
+        start_time: booking.start_time.slice(0, 5),
+        end_time: booking.end_time.slice(0, 5),
+        workshop_ids: booking.workshops.map((workshop) => workshop.workshop_id),
+        picnic_reserved: booking.picnic_reserved,
+        paying_students: booking.paying_students,
+        disabled_students: booking.disabled_students,
+        accompanying_teachers: booking.accompanying_teachers,
+      });
+    } else if (this.holdsBooking) {
+      this.form.reset();
+    }
+    this.holdsBooking = booking !== null;
   }
 
   private requireCig(split: boolean): void {
@@ -308,7 +346,7 @@ export class SchoolBookingFormComponent {
     const value = this.form.getRawValue();
     this.saving.set(true);
     this.error.set(null);
-    const outcome = await this.store.create({
+    const payload: ApSchoolBookingPayload = {
       institute_name: value.institute_name.trim(),
       mechanographic_code: blankToNull(value.mechanographic_code),
       ipa_office_code: value.ipa_office_code.trim().toUpperCase(),
@@ -323,7 +361,11 @@ export class SchoolBookingFormComponent {
       paying_students: Number(value.paying_students),
       disabled_students: Number(value.disabled_students) || 0,
       accompanying_teachers: Number(value.accompanying_teachers) || 0,
-    });
+    };
+    const booking = this.booking();
+    const outcome = booking
+      ? await this.store.update(booking.id, payload)
+      : await this.store.create(payload);
     this.saving.set(false);
     if (outcome.ok) {
       this.created.emit();

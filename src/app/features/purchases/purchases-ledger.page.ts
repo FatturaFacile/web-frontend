@@ -22,6 +22,9 @@ const SELF_INVOICE_TYPES = [
   'TD21', 'TD22', 'TD23', 'TD24', 'TD25', 'TD26', 'TD27', 'TD28', 'TD29',
 ] as const;
 
+/** Print languages of a document; an issued document keeps the one it was issued in. */
+const DOCUMENT_LOCALES = ['it-CH', 'de-CH', 'fr-CH', 'en', 'it-IT'] as const;
+
 const OPEN_ORDER = whenIn('status', 'draft', 'pending', 'open');
 
 /** Purchase orders and goods receipts of the purchases module. */
@@ -45,6 +48,11 @@ export const PURCHASE_ORDERS_PAGE: ResourcePageConfig = {
           fields: [rf.datetime('date'), rf.textarea('notes')],
           showResult: true,
           tour: 'goods-receipt',
+        }),
+        act('GET', 'RES.A.document_language', '/documents/purchase_order/{id}/locale', { showResult: true }),
+        act('PUT', 'RES.A.change_document_language', '/documents/purchase_order/{id}/locale', {
+          fields: [req(rf.select('locale', DOCUMENT_LOCALES))],
+          visible: whenIn('status', 'draft'),
         }),
       ],
     },

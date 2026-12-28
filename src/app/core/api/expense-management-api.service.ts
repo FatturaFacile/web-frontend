@@ -95,6 +95,13 @@ export class ExpenseManagementApiService {
     );
   }
 
+  /** Removes a mileage claim together with its line. */
+  removeMileageClaim(reportId: string, claimId: string): Envelope<null> {
+    return this.http.delete<ExmEnvelope<null>>(
+      `${this.base}/reports/${reportId}/mileage-claims/${claimId}`,
+    );
+  }
+
   quoteMileage(payload: ExmMileageQuotePayload): Envelope<ExmMileageQuote> {
     return this.http.post<ExmEnvelope<ExmMileageQuote>>(
       `${this.base}/mileage-claims/quote`,

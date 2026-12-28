@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canAccessModule, MODULE_ACCESS } from '@core/auth/permissions';
+import { MENU_SECTIONS } from '../../layout/sidebar/menu-sections';
 
 describe('canAccessModule', () => {
   it('lets every member read modules open to any member', () => {
@@ -86,5 +87,24 @@ describe('canAccessModule', () => {
     expect(canAccessModule('receivables', 'write', ['sales'])).toBe(false);
     expect(canAccessModule('receivables', 'write', ['accountant_readonly'])).toBe(false);
     expect(canAccessModule('receivables', 'write', ['warehouse'])).toBe(false);
+  });
+
+  it('knows every module used by the menu', () => {
+    const modules = MENU_SECTIONS.flatMap((section) =>
+      section.items.flatMap((item) => [
+        item.module,
+        ...(item.children ?? []).map((child) => child.module),
+      ]),
+    ).filter((module): module is string => module !== undefined);
+    const unknown = [...new Set(modules)].filter((module) => !(module in MODULE_ACCESS));
+    expect(unknown).toEqual([]);
+  });
+
+  it('mirrors the API roles of the modules added for the menu', () => {
+    expect(canAccessModule('ocr_inbox', 'read', ['owner'])).toBe(true);
+    expect(canAccessModule('ai_review', 'read', ['purchasing'])).toBe(true);
+    expect(canAccessModule('plugins', 'read', ['member'])).toBe(false);
+    expect(canAccessModule('hse', 'write', ['hse'])).toBe(true);
+    expect(canAccessModule('hse', 'write', ['technician'])).toBe(false);
   });
 });

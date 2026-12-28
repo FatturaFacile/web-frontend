@@ -55,6 +55,11 @@ export class PrintDesignerApiService {
     return this.http.post<PdEnvelope<PdTemplateDetail>>(`${this.base}/${id}/set-default`, {});
   }
 
+  /** Copies a template, also a system template, into the company. */
+  duplicateTemplate(id: string): Envelope<PdTemplateDetail> {
+    return this.http.post<PdEnvelope<PdTemplateDetail>>(`${this.base}/${id}/duplicate`, {});
+  }
+
   validate(payload: PdTemplateWrite): Envelope<PdValidationResult> {
     return this.http.post<PdEnvelope<PdValidationResult>>(`${this.base}/validate`, payload);
   }

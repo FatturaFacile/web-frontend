@@ -131,6 +131,14 @@ export interface TeleworkLogs {
   alert?: { level: TeleworkLevel; risks: string[] } | null;
 }
 
+/** Outcome of the attendance import; `ledger` is the refreshed ledger of the year. */
+export interface TeleworkImportResult {
+  created: number;
+  updated: number;
+  skipped: number;
+  ledger: TeleworkLogs;
+}
+
 export interface TeleworkRequestPayload {
   start_date: string;
   end_date: string;

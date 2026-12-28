@@ -9,8 +9,8 @@ const sources = readdirSync(dir)
   .map((name) => readFileSync(join(dir, name), 'utf8'));
 
 describe('tax engine routes', () => {
-  it('serves the dashboard, the simulator, the pro rata wizard and the rates administration', () => {
-    expect(TAX_ENGINE_ROUTES.map((route) => route.path)).toEqual(['', 'simulator', 'pro-rata', 'rates']);
+  it('serves the dashboard, the simulator, the pro rata wizard, the rates administration and the setup', () => {
+    expect(TAX_ENGINE_ROUTES.map((route) => route.path)).toEqual(['', 'simulator', 'pro-rata', 'rates', 'setup']);
     expect(TAX_ENGINE_ROUTES.every((route) => route.component !== undefined || route.loadComponent !== undefined)).toBe(true);
   });
 });

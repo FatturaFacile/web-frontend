@@ -126,6 +126,13 @@ export const DeskStore = signalStore(
         }
         return outcome;
       },
+      /** Records the safety briefing of the ticket, given by the user at the desk. */
+      async recordBriefing(instructorId: string): Promise<ApOutcome> {
+        const ticket = store.ticket();
+        return ticket === null
+          ? failureOf(null)
+          : run(() => firstValueFrom(api.recordBriefing(ticket.id, instructorId)));
+      },
       async startCourse(): Promise<ApOutcome> {
         const ticket = store.ticket();
         return ticket === null

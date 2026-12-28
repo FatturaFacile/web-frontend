@@ -302,6 +302,15 @@ import { ARUBA_MODULE, arubaDownloadName, arubaIsPending, arubaPreflightKey } fr
 
             <app-aruba-errors [transmission]="row" />
             <h4>{{ 'ARUBA.SENT.timeline' | translate }}</h4>
+            <button
+              nz-button
+              nzSize="small"
+              type="button"
+              (click)="reloadTimeline(row)"
+              data-test="aruba-reload-timeline"
+            >
+              {{ 'RES.ACTION.REFRESH' | translate }}
+            </button>
             <app-aruba-timeline [transmission]="row" />
           </div>
         }
@@ -538,6 +547,14 @@ export class ArubaSentComponent implements OnInit {
         );
         this.goTo(this.page());
       },
+      error: (error: unknown) => reportHttpError(error, this.message, this.i18n),
+    });
+  }
+
+  /** Reads the notifications already stored for the invoice, without asking Aruba for new ones. */
+  protected reloadTimeline(row: ArubaTransmission): void {
+    this.api.invoiceNotifications('out', row.id).subscribe({
+      next: (response) => this.detail.set({ ...row, notifications: response.data }),
       error: (error: unknown) => reportHttpError(error, this.message, this.i18n),
     });
   }

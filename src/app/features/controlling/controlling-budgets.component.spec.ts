@@ -46,6 +46,10 @@ interface Internals {
   clone: (plan: Plan) => void;
   rolling: (plan: Plan) => void;
   transition: (plan: Plan, action: 'submit' | 'approve' | 'lock') => void;
+  editing: { (): Plan | null; set: (plan: Plan | null) => void };
+  saveHeader: (body: Record<string, unknown>) => unknown;
+  onHeaderSaved: () => void;
+  remove: (plan: Plan) => void;
 }
 
 const months = Array.from({ length: 12 }, (_, i) => `month_${String(i + 1).padStart(2, '0')}`);
@@ -68,6 +72,8 @@ describe('ControllingBudgetsComponent', () => {
     cloneBudget: vi.fn(),
     generateRollingForecast: vi.fn(),
     transitionBudget: vi.fn(),
+    updateBudget: vi.fn(),
+    deleteBudget: vi.fn(),
   };
   const message = { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() };
   const translate = { instant: vi.fn((key: string) => key), translate: vi.fn((key: string) => key) };
@@ -104,6 +110,33 @@ describe('ControllingBudgetsComponent', () => {
     expect(api.getBudgets).toHaveBeenCalledWith(TestBed.inject(ControllingFilters).fiscalYear());
     expect(component.plans()).toHaveLength(1);
     expect(component.plan()).toBeNull();
+  });
+
+  it('saves the header of the plan being edited and reloads the open plan', () => {
+    const component = withOpenPlan(plan());
+    api.updateBudget.mockReturnValue(of({ data: plan() }));
+    component.editing.set(plan());
+
+    component.saveHeader({ name: 'Budget 2027' });
+    expect(api.updateBudget).toHaveBeenCalledWith('p1', { name: 'Budget 2027' });
+
+    component.onHeaderSaved();
+    expect(component.editing()).toBeNull();
+    expect(api.getBudgets).toHaveBeenCalledTimes(2);
+    expect(api.getBudget).toHaveBeenCalledTimes(2);
+  });
+
+  it('deletes a plan and closes it, or reports the refusal', () => {
+    const component = withOpenPlan(plan());
+    api.deleteBudget.mockReturnValueOnce(throwError(() => ({ error: { message: 'No' } })));
+    component.remove(plan());
+    expect(message.error).toHaveBeenCalledWith('No');
+    expect(component.plan()).not.toBeNull();
+
+    api.deleteBudget.mockReturnValue(of(null));
+    component.remove(plan());
+    expect(component.plan()).toBeNull();
+    expect(api.getBudgets).toHaveBeenCalledTimes(2);
   });
 
   it('opens a plan, clears the pending edits and allows editing only drafts', () => {

@@ -56,6 +56,7 @@ describe('FpReceiptsComponent', () => {
         .mockReturnValue(
           wrap(receipt({ raw_request_payload: '<xml/>', raw_device_response: '<ok/>' })),
         ),
+      confirmReceipt: vi.fn().mockReturnValue(wrap(receipt())),
       voidReceipt: vi.fn().mockReturnValue(wrap(receipt({ document_type: 'VoidReceipt' }))),
       returnReceipt: vi.fn().mockReturnValue(wrap(receipt({ document_type: 'ReturnReceipt' }))),
     };
@@ -69,6 +70,28 @@ describe('FpReceiptsComponent', () => {
     expect(component.reversible(sale)).toBe(true);
     expect(component.reversible(voidReceipt)).toBe(false);
     expect(component.reversible(voided)).toBe(false);
+  });
+
+  it('records the device answer of a pending receipt and reloads the list', async () => {
+    api['listReceipts'].mockReturnValue(
+      paged([receipt({ id: 'receipt-9', transmission_status: 'Pending' })]),
+    );
+    const component = await render();
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-test="confirm-receipt-9"]',
+    ) as HTMLButtonElement;
+    button.click();
+    expect(component.confirming()?.id).toBe('receipt-9');
+
+    component.confirmReceipt();
+    expect(api['confirmReceipt']).not.toHaveBeenCalled();
+
+    component.deviceResponse.set(' <response success="true"/> ');
+    component.confirmReceipt();
+
+    expect(api['confirmReceipt']).toHaveBeenCalledWith('receipt-9', '<response success="true"/>');
+    expect(component.confirming()).toBeNull();
+    expect(api['listReceipts']).toHaveBeenCalledTimes(2);
   });
 
   it('filters by device, document type and dates', async () => {

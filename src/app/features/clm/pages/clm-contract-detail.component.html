@@ -101,7 +101,7 @@
 
     <nz-tab [nzTitle]="'CLM.TAB.OBLIGATIONS' | translate">
       <div class="clm-toolbar">
-        <button nz-button nzType="primary" type="button" (click)="obligationModalVisible.set(true)">
+        <button nz-button nzType="primary" type="button" (click)="openNewObligation()">
           {{ 'CLM.OBL.ADD_BTN' | translate }}
         </button>
       </div>
@@ -131,6 +131,9 @@
                 @if (obl.status === 'Pending' || obl.status === 'InProgress' || obl.status === 'Overdue') {
                   <button nz-button nzSize="small" nzType="primary" type="button" (click)="openCompleteObligation(obl.id)">
                     {{ 'CLM.OBL.COMPLETE_BTN' | translate }}
+                  </button>
+                  <button nz-button nzSize="small" type="button" (click)="openEditObligation(obl)">
+                    {{ 'COMMON.EDIT' | translate }}
                   </button>
                 }
               </td>
@@ -299,9 +302,9 @@
 
 <nz-modal
   [nzVisible]="obligationModalVisible()"
-  [nzTitle]="'CLM.OBL.ADD_BTN' | translate"
+  [nzTitle]="(editingObligationId() ? 'COMMON.EDIT' : 'CLM.OBL.ADD_BTN') | translate"
   (nzOnCancel)="obligationModalVisible.set(false)"
-  (nzOnOk)="submitCreateObligation()"
+  (nzOnOk)="submitObligation()"
 >
   <ng-container *nzModalContent>
     <div class="clm-modal-fields">

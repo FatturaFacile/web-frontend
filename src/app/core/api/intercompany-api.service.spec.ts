@@ -50,6 +50,13 @@ const CASES: Case[] = [
     },
   },
   {
+    name: 'getGroupScopeValidation',
+    call: (s) => s.getGroupScopeValidation('g1', 'fp1'),
+    method: 'GET',
+    path: '/groups/g1/scope-validation',
+    params: { fiscal_period_id: 'fp1' },
+  },
+  {
     name: 'getPartyLinks',
     call: (s) => s.getPartyLinks('g1'),
     method: 'GET',

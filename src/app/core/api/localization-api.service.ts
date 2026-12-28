@@ -48,9 +48,9 @@ export class LocalizationApiService {
     return this.http.get<TranslationListResponse>(`${this.base}/settings/translations`, { params: query });
   }
 
-  /** `group` + `key` form the full key (`invoicing` + `title.short` = `invoicing.title.short`): each segment is encoded. */
+  /** `group` + `key` form the full key (`invoicing` + `title.short` = `invoicing.title.short`); the route takes the key as one segment. */
   updateTranslation(group: string, key: string, locale: string, value: string): Observable<ApiResponse<TranslationRow>> {
-    const path = [group, ...key.split('.')].map(encodeURIComponent).join('/');
+    const path = `${encodeURIComponent(group)}/${encodeURIComponent(key)}`;
     return this.http.put<ApiResponse<TranslationRow>>(`${this.base}/settings/translations/${path}`, { locale, value });
   }
 

@@ -35,6 +35,12 @@ describe('IntercompanyRunStore', () => {
           ],
         }),
       ),
+      getGroupScopeValidation: vi.fn(() =>
+        ok({
+          ready: false,
+          checks: [{ code: 'tree', passed: false, entity_tenant_id: null, detail: 'no parent' }],
+        }),
+      ),
       getEliminationLedger: vi.fn(() =>
         ok({ run_id: 'r1', currency: 'CHF', entries: [], totals_by_type: {} }),
       ),
@@ -78,6 +84,27 @@ describe('IntercompanyRunStore', () => {
     await store.load('r1');
 
     expect(store.step()).toBe(3);
+  });
+
+  it('checks the scope of the group before a run exists', async () => {
+    const outcome = await store.checkScope('g1', 'fp1');
+
+    expect(api['getGroupScopeValidation']).toHaveBeenCalledWith('g1', 'fp1');
+    expect(outcome.ok).toBe(true);
+    expect(store.precheck()?.ready).toBe(false);
+
+    store.clearPrecheck();
+    expect(store.precheck()).toBeNull();
+  });
+
+  it('keeps no scope check when the request fails', async () => {
+    api['getGroupScopeValidation'].mockReturnValue(throwError(() => new Error('down')));
+
+    const outcome = await store.checkScope('g1', 'fp1');
+
+    expect(outcome.ok).toBe(false);
+    expect(store.precheck()).toBeNull();
+    expect(store.busy()).toBe(false);
   });
 
   it('advances with the version it holds and follows the new status', async () => {

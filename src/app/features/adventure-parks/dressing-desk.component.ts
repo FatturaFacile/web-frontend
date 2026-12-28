@@ -7,7 +7,7 @@ import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { FormsModule } from '@angular/forms';
 import { PageHeaderComponent, TranslatePipe } from '@shared';
-import { ApParticipant } from '@core';
+import { ApParticipant, AuthStore } from '@core';
 import { DeskMode, DeskStore } from './desk.store';
 import { ticketTagColor, wristbandHex } from './adventure-parks.util';
 
@@ -109,6 +109,11 @@ import { ticketTagColor, wristbandHex } from './adventure-parks.util';
               'adventureParks.desk.waiverMissing' | translate
             }}</nz-tag>
           }
+          @if (ticket.briefing_completed) {
+            <nz-tag nzColor="green" data-test="briefing-ok">{{
+              'adventureParks.desk.briefingDone' | translate
+            }}</nz-tag>
+          }
           <span class="band-chip" data-test="wristband">
             <span class="band" [style.background]="hex(ticket.wristband_color)"></span>
             {{ 'adventureParks.wristband.' + ticket.wristband_color | translate }}
@@ -162,6 +167,15 @@ import { ticketTagColor, wristbandHex } from './adventure-parks.util';
         </ul>
 
         <div class="actions">
+          <button
+            nz-button
+            type="button"
+            data-test="record-briefing"
+            [disabled]="!ticket.waiver_signed || !!ticket.briefing_completed || store.loading()"
+            (click)="recordBriefing()"
+          >
+            {{ 'adventureParks.desk.recordBriefing' | translate }}
+          </button>
           <button
             nz-button
             nzType="primary"
@@ -322,6 +336,7 @@ import { ticketTagColor, wristbandHex } from './adventure-parks.util';
 })
 export class DressingDeskComponent implements AfterViewInit {
   protected readonly store = inject(DeskStore);
+  private readonly auth = inject(AuthStore);
   private readonly scanInput = viewChild<ElementRef<HTMLInputElement>>('scanInput');
 
   protected code = '';
@@ -404,6 +419,19 @@ export class DressingDeskComponent implements AfterViewInit {
         this.notice.set('adventureParks.desk.returned');
       }
     }
+  }
+
+  /** The user at the desk is the instructor who gave the briefing. */
+  protected async recordBriefing(): Promise<void> {
+    const instructorId = this.auth.user()?.id;
+    if (!instructorId) {
+      return;
+    }
+    const outcome = await this.store.recordBriefing(instructorId);
+    if (outcome.ok) {
+      this.notice.set('adventureParks.desk.briefingDone');
+    }
+    this.focus();
   }
 
   protected async startCourse(): Promise<void> {

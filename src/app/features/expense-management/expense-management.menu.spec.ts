@@ -13,6 +13,7 @@ const PAGES = [
   '/expense-management/workbench',
   '/expense-management/cards',
   '/expense-management/violations',
+  '/expense-management/policies',
 ];
 
 describe('expense management navigation', () => {
@@ -20,7 +21,7 @@ describe('expense management navigation', () => {
     (item) => item.key === 'NAV.EXPENSE_MANAGEMENT',
   );
 
-  it('has a menu group with the four pages, each with a translated name', () => {
+  it('has a menu group with the five pages, each with a translated name', () => {
     expect(group?.module).toBe(EXPENSE_MANAGEMENT_MODULE);
     expect(group?.children?.map((child) => child.route)).toEqual(PAGES);
     expect(group?.children?.map((child) => child.key)).toEqual([
@@ -28,6 +29,7 @@ describe('expense management navigation', () => {
       'NAV.EXPENSE_MANAGEMENT_WORKBENCH',
       'NAV.EXPENSE_MANAGEMENT_CARDS',
       'NAV.EXPENSE_MANAGEMENT_VIOLATIONS',
+      'NAV.EXPENSE_MANAGEMENT_POLICIES',
     ]);
   });
 

@@ -17,11 +17,13 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
+import { Observable } from 'rxjs';
 import { reportHttpError } from '../hr/shared/hr-http.util';
 import { SdiNotificationMonitorComponent } from './sdi-notification-monitor.component';
 
@@ -72,6 +74,7 @@ const KPI_KEYS: readonly (keyof FpaKpi)[] = [
     NzCardModule,
     NzDrawerModule,
     NzEmptyModule,
+    NzPopconfirmModule,
     NzSelectModule,
     NzTableModule,
     NzTabsModule,
@@ -242,6 +245,16 @@ const KPI_KEYS: readonly (keyof FpaKpi)[] = [
                 >
                   {{ 'sdiCockpit.recovery.fixAndResubmit' | translate }}
                 </button>
+                <button
+                  nz-button
+                  type="button"
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'RES.CONFIRM.GENERIC' | translate"
+                  (nzOnConfirm)="resubmitAndSend(doc)"
+                  data-testid="resubmit-and-send"
+                >
+                  {{ 'RES.A.resubmit_and_send' | translate }}
+                </button>
               }
             </nz-card>
           }
@@ -365,7 +378,16 @@ export class SdiCockpitComponent implements OnInit {
   }
 
   protected resubmit(doc: FpaDocument): void {
-    this.api.resubmit(doc.id).subscribe({
+    this.recover(this.api.resubmit(doc.id));
+  }
+
+  /** Corrects the envelope and sends the invoice again without a second step. */
+  protected resubmitAndSend(doc: FpaDocument): void {
+    this.recover(this.api.resubmitAndSend(doc.id));
+  }
+
+  private recover(request: Observable<unknown>): void {
+    request.subscribe({
       next: () => {
         this.message.success(this.i18n.translate('sdiCockpit.recovery.resubmitted'));
         this.close();

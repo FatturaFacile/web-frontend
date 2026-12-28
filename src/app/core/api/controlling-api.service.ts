@@ -174,6 +174,23 @@ export class ControllingApiService {
     return this.http.post<ControllingResponse<BudgetPlan>>(this.budgets, body);
   }
 
+  /** Changes the header of a draft budget. */
+  updateBudget(
+    id: string,
+    body: Partial<
+      Pick<
+        BudgetPlan,
+        'code' | 'name' | 'fiscal_year' | 'plan_type' | 'currency_code' | 'cutoff_month'
+      >
+    > & { notes?: string },
+  ): Observable<ControllingResponse<BudgetPlan>> {
+    return this.http.put<ControllingResponse<BudgetPlan>>(`${this.budgets}/${id}`, body);
+  }
+
+  deleteBudget(id: string): Observable<unknown> {
+    return this.http.delete(`${this.budgets}/${id}`);
+  }
+
   cloneBudget(
     id: string,
     body: { code: string; name: string; uplift_percent: number },

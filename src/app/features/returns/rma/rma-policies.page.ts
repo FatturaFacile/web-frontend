@@ -1,3 +1,4 @@
+import { RmaPoliciesResourceService } from '@core/api/rma-policies-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req } from '@shared';
 import { RMA_MODULE } from './rma.util';
 
@@ -15,6 +16,7 @@ const POLICY_FIELDS = [
 /** Return window, warranty and restocking fee applied by the RMA engine to each fiscal country and legal entity. */
 export const RMA_POLICIES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.RMA_POLICIES',
+  api: RmaPoliciesResourceService,
   tabs: [
     {
       id: 'policies',

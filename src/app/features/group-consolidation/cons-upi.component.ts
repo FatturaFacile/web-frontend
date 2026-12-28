@@ -80,6 +80,14 @@ function payloadOfLot(lot: ConsLot): ConsLotPayload {
           {{ 'CONS.UI.UPI_CALCULATE' | translate }}
         </button>
         @if (editable()) {
+          <button
+            nz-button
+            [nzLoading]="store.saving()"
+            (click)="importLots()"
+            data-testid="cons-lot-import"
+          >
+            {{ 'RES.A.import_intragroup_lots' | translate }}
+          </button>
           <button nz-button nzType="primary" (click)="create()" data-testid="cons-lot-new">
             {{ 'CONS.UI.UPI_NEW_LOT' | translate }}
           </button>
@@ -359,6 +367,12 @@ export class ConsUpiComponent implements OnInit {
   protected create(): void {
     this.editingId.set(null);
     this.form.set(emptyLot());
+  }
+
+  protected async importLots(): Promise<void> {
+    if (await this.store.importLots()) {
+      this.message.success(this.i18n.translate('CONS.UI.SAVED'));
+    }
   }
 
   protected edit(lot: ConsLot): void {

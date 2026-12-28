@@ -5,6 +5,7 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -20,8 +21,11 @@ import {
   ItalianVatPrintVerification,
 } from '@core';
 import { MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
+import { ResourceFormComponent } from '@shared/ui/resource-panel/resource-form.component';
+import { Observable } from 'rxjs';
 import { downloadBlob, rangeEndsBeforeStart } from '../general-ledger/shared/gl-dates';
 import { ItalianVatGoodsPanelComponent } from './italian-vat-goods-panel.component';
+import { PRO_RATA_FIELDS, REGISTER_ENTRY_FIELDS } from './italian-vat-register-forms';
 import { ItalianVatVentilationPanelComponent } from './italian-vat-ventilation-panel.component';
 import { ItalianVatStore } from './italian-vat.store';
 import { currentYear, problemIssue, problemKey } from './italian-vat.util';
@@ -36,6 +40,7 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
     NzButtonModule,
     NzCardModule,
     NzInputModule,
+    NzModalModule,
     NzPopconfirmModule,
     NzSelectModule,
     NzTableModule,
@@ -46,6 +51,7 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
     TranslatePipe,
     ItalianVatGoodsPanelComponent,
     ItalianVatVentilationPanelComponent,
+    ResourceFormComponent,
   ],
   template: `
     <app-page-header [title]="'PAGE_TITLE.ITALIAN_VAT_REGISTERS' | translate" />
@@ -107,6 +113,25 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
             >
               {{ 'GL.RUN_REPORT' | translate }}
             </button>
+            <button
+              nz-button
+              type="button"
+              data-testid="new-entry"
+              [disabled]="!sectionId()"
+              (click)="dialog.set('entry')"
+            >
+              {{ 'RES.A.new_register_entry' | translate }}
+            </button>
+            @if (registerType() === 'purchases') {
+              <button
+                nz-button
+                type="button"
+                data-testid="edit-pro-rata"
+                (click)="dialog.set('pro-rata')"
+              >
+                {{ 'RES.A.edit_pro_rata' | translate }}
+              </button>
+            }
             @if (rangeInvalid()) {
               <span class="ant-form-item-explain-error" role="alert">{{
                 'COMMON.VALIDATION.END_AFTER_START' | translate
@@ -170,6 +195,7 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
                       {{ 'italianVat.register.nonDeductibleVat' | translate }}
                     </th>
                   }
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -194,6 +220,22 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
                       <td nzAlign="right">{{ entry.deductible_vat | money: currency() }}</td>
                       <td nzAlign="right">{{ entry.non_deductible_vat | money: currency() }}</td>
                     }
+                    <td>
+                      @if (!entry.is_locked) {
+                        <button
+                          nz-button
+                          nzSize="small"
+                          nzDanger
+                          type="button"
+                          nz-popconfirm
+                          [nzPopconfirmTitle]="'RES.CONFIRM.GENERIC' | translate"
+                          [attr.data-testid]="'delete-entry-' + entry.id"
+                          (nzOnConfirm)="deleteEntry(entry.id)"
+                        >
+                          {{ 'RES.ACTION.DELETE' | translate }}
+                        </button>
+                      }
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -325,6 +367,27 @@ import { currentYear, problemIssue, problemKey } from './italian-vat.util';
         ><app-italian-vat-goods-panel
       /></nz-tab>
     </nz-tabs>
+
+    <nz-modal
+      [nzVisible]="dialog() !== null"
+      [nzTitle]="
+        (dialog() === 'pro-rata' ? 'RES.A.edit_pro_rata' : 'RES.A.new_register_entry') | translate
+      "
+      [nzFooter]="null"
+      [nzWidth]="720"
+      (nzOnCancel)="dialog.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (dialog(); as open) {
+          <app-resource-form
+            [fields]="open === 'entry' ? entryFields : proRataFields"
+            [saveFn]="open === 'entry' ? saveEntry : saveProRata"
+            (saved)="onSaved(open)"
+            (cancelled)="dialog.set(null)"
+          />
+        }
+      </ng-container>
+    </nz-modal>
   `,
   styles: `
     .breakdowns {
@@ -347,6 +410,13 @@ export class ItalianVatRegistersComponent {
   protected readonly from = signal(`${currentYear()}-01-01`);
   protected readonly to = signal(`${currentYear()}-12-31`);
   protected readonly verifications = signal<Record<string, ItalianVatPrintVerification>>({});
+  protected readonly dialog = signal<'entry' | 'pro-rata' | null>(null);
+  protected readonly entryFields = REGISTER_ENTRY_FIELDS;
+  protected readonly proRataFields = PRO_RATA_FIELDS;
+  protected readonly saveEntry = (body: Record<string, unknown>): Observable<unknown> =>
+    this.api.createRegisterEntry({ ...body, section_id: this.sectionId() });
+  protected readonly saveProRata = (body: Record<string, unknown>): Observable<unknown> =>
+    this.api.saveProRata(currentYear(), body);
   protected readonly rangeInvalid = computed(() => rangeEndsBeforeStart(this.from(), this.to()));
 
   constructor() {
@@ -373,6 +443,22 @@ export class ItalianVatRegistersComponent {
     if (id) {
       await this.store.loadRegister(id, { from: this.from(), to: this.to() });
     }
+  }
+
+  protected onSaved(dialog: 'entry' | 'pro-rata'): void {
+    this.dialog.set(null);
+    this.message.success(this.i18n.translate('RES.MSG.DONE'));
+    void (dialog === 'entry' ? this.load() : this.store.loadProRata(currentYear()));
+  }
+
+  protected deleteEntry(id: string): void {
+    this.api.deleteRegisterEntry(id).subscribe({
+      next: () => {
+        this.message.success(this.i18n.translate('RES.MSG.DONE'));
+        void this.load();
+      },
+      error: () => this.message.error(this.i18n.translate('RES.ERR.REQUEST_FAILED')),
+    });
   }
 
   protected printView(): void {

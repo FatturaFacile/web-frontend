@@ -3,6 +3,8 @@
  * and toolbar actions, all bound to REST paths relative to `environment.apiBaseUrl`.
  * Path placeholders such as `{id}` are resolved from the row, then from the panel scope.
  */
+import { Type } from '@angular/core';
+import { ResourceGateway } from '@core/api/resource-gateway';
 import { ResourceHttpMethod, ResourceRow } from '@core/models/resource.model';
 
 export type { ResourceHttpMethod, ResourceRow };
@@ -170,5 +172,7 @@ export interface ResourcePanelConfig {
 
 export interface ResourcePageConfig {
   titleKey: string;
+  /** Typed service of the resource; without it the calls go through the untyped `ResourceApiService`. */
+  api?: Type<ResourceGateway>;
   tabs: readonly ResourcePanelConfig[];
 }

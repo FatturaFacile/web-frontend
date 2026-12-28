@@ -30,6 +30,7 @@ describe('ReportDetailStore', () => {
       updateLine: vi.fn(() => of(wrap({}))),
       removeLine: vi.fn(() => of(wrap({}))),
       addMileageClaim: vi.fn(() => of(wrap({}))),
+      removeMileageClaim: vi.fn(() => of(wrap(null))),
       addPerDiem: vi.fn(() => of(wrap({}))),
       removePerDiem: vi.fn(() => of(wrap(null))),
       submit: vi.fn(() => of(wrap(report('1', { status: 'submitted' })))),
@@ -121,6 +122,15 @@ describe('ReportDetailStore', () => {
     expect(api['confirmReimbursement']).toHaveBeenCalledWith('1');
     expect(api['startReview']).toHaveBeenCalledWith('1');
     expect(api['cancel']).toHaveBeenCalledWith('1');
+  });
+
+  it('removes a mileage claim of the report', async () => {
+    await store.load('1');
+
+    const outcome = await store.removeMileage('m-1');
+
+    expect(outcome.ok).toBe(true);
+    expect(api['removeMileageClaim']).toHaveBeenCalledWith('1', 'm-1');
   });
 
   it('answers the refusal and frees the buttons', async () => {

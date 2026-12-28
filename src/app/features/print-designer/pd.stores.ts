@@ -82,6 +82,20 @@ export const PdListStore = signalStore(
         patchState(store, { feedback: failure(error) });
       }
     },
+    /** Copies the template into the company and reads the page again, so the copy shows where the server sorts it. */
+    async duplicate(id: string): Promise<void> {
+      try {
+        await firstValueFrom(api.duplicateTemplate(id));
+        const response = await firstValueFrom(api.listTemplates(store.filters()));
+        patchState(store, {
+          items: response.data,
+          meta: response.meta ?? EMPTY_META,
+          feedback: success('RES.MSG.DONE'),
+        });
+      } catch (error) {
+        patchState(store, { feedback: failure(error) });
+      }
+    },
     async makeDefault(id: string): Promise<void> {
       try {
         const response = await firstValueFrom(api.setDefault(id));

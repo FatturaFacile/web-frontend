@@ -94,6 +94,19 @@ describe('ClientApiService', () => {
     req.flush({ success: true, message: 'Updated', data: { id: 'c-1', company_name: 'Rossi Updated' } });
   });
 
+  it('updates an address and verifies the fiscal identifier of a contact', () => {
+    service.updateAddress('c-1', 'a-1', { city: 'Lugano' }).subscribe();
+    const address = httpTesting.expectOne(`${baseUrl}/c-1/addresses/a-1`);
+    expect(address.request.method).toBe('PUT');
+    expect(address.request.body).toEqual({ city: 'Lugano' });
+    address.flush({ success: true, message: '', data: { id: 'a-1' } });
+
+    service.verifyFiscal('c-1').subscribe();
+    const verify = httpTesting.expectOne(`${baseUrl}/c-1/fiscal/verify`);
+    expect(verify.request.method).toBe('POST');
+    verify.flush({ success: true, message: '', data: {} });
+  });
+
   it('deletes a contact', () => {
     service.delete('c-1').subscribe((res) => {
       expect(res.success).toBe(true);

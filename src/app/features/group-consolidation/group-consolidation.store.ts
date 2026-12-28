@@ -620,6 +620,22 @@ export const GroupConsolidationStore = signalStore(
         );
       },
 
+      importLots(): Promise<boolean> {
+        const id = requirePerimeter();
+
+        if (id === null) {
+          return Promise.resolve(false);
+        }
+
+        return write(
+          () => api.importLots(id),
+          async () => {
+            patchState(store, { calculation: null });
+            await loadLots();
+          },
+        );
+      },
+
       deleteLot(lotId: string): Promise<boolean> {
         return write(
           () => api.deleteLot(lotId),

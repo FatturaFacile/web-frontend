@@ -176,6 +176,12 @@ describe('QuoteEditorComponent', () => {
       expect(text('[data-section="s1"] [data-test="section-subtotal"]')).toBe('0.00');
       expect(text('[data-section="s2"] [data-test="section-subtotal"]')).toBe('150.00');
       expect(text('[data-test="total-net"]')).toBe('150.00');
+
+      const reorder = http.expectOne(`${base}/q1/reorder`);
+      expect(reorder.request.method).toBe('POST');
+      expect(reorder.request.body.section_order).toEqual(['s1', 's2']);
+      expect(reorder.request.body.line_order).toContainEqual({ id: 'a', section_id: 's2' });
+      reorder.flush({ data: quote() });
     });
 
     it('reorders the sections on drop', async () => {
@@ -190,6 +196,14 @@ describe('QuoteEditorComponent', () => {
       expect(
         [...el().querySelectorAll('[data-section]')].map((s) => s.getAttribute('data-section')),
       ).toEqual(['s2', 's1']);
+
+      const reorder = http.expectOne(`${base}/q1/reorder`);
+      expect(reorder.request.body.section_order).toEqual(['s2', 's1']);
+      // A refused order stays in the editor as an unsaved change.
+      reorder.flush({ detail: 'locked' }, { status: 409, statusText: 'Conflict' });
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(el().querySelector<HTMLButtonElement>('[data-test="save"]')?.disabled).toBe(false);
     });
 
     it('adds a line with the quick-add buttons and switches it to optional', async () => {

@@ -66,7 +66,13 @@ export const CUSTOMS_ASSESSMENTS_PAGE: ResourcePageConfig = {
         path: '/customs/declarations',
         columns: [...cols('declaration_type', 'mrn'), tagCol('status'), col('created_at', 'datetime')],
       },
-      rowActions: [act('GET', 'RES.A.download_message', '/customs/declarations/{id}/message', { download: true })],
+      rowActions: [
+        act('GET', 'RES.A.download_message', '/customs/declarations/{id}/message', { download: true }),
+        act('GET', 'RES.A.download_packing_list', '/customs/declarations/{id}/packing-list', {
+          fields: [rf.select('language', ['it_en', 'it_de', 'it_fr'])],
+          download: true,
+        }),
+      ],
     },
   ],
 };

@@ -1,3 +1,4 @@
+import { VerrechnungssteuerResourceService } from '@core/api/verrechnungssteuer-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const MODULE = 'tax_payments';
@@ -39,9 +40,31 @@ const CLAIM_FIELDS = [
   rf.textarea('notes', { maxLength: 255 }),
 ];
 
-/** Swiss withholding tax (Verrechnungssteuer): declarations 103/102, refund claims and their statutory deadlines. */
+const LATE_COST_FIELDS = [
+  req(rf.integer('tax_year', { min: 2000, max: 2100 })),
+  req(
+    rf.select('authority_level', [
+      'federal_direct_tax_ifd',
+      'cantonal_and_municipal_tax',
+      'estv_mwst',
+      'withholding_tax_verrechnungssteuer_35',
+    ]),
+  ),
+  rf.text('canton_code', { maxLength: 2 }),
+  rf.select('vat_method', [
+    'effective_quarterly',
+    'saldo_net_tax_rate_semi_annual',
+    'not_applicable',
+  ]),
+  req(rf.decimal('amount', { positive: true })),
+  req(rf.date('due_date')),
+  req(rf.date('payment_date', { notBefore: 'due_date', strictlyAfter: true })),
+];
+
+/** Swiss withholding tax (Verrechnungssteuer): declarations 103/102, refund claims, their statutory deadlines and the cost of a late payment. */
 export const VERRECHNUNGSSTEUER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.VERRECHNUNGSSTEUER',
+  api: VerrechnungssteuerResourceService,
   tabs: [
     {
       id: 'declarations',
@@ -134,6 +157,12 @@ export const VERRECHNUNGSSTEUER_PAGE: ResourcePageConfig = {
           tagCol('status'),
         ],
       },
+      toolbar: [
+        act('POST', 'RES.A.late_payment_cost', '/tax-payments/swiss/late-payment-cost', {
+          fields: LATE_COST_FIELDS,
+          showResult: true,
+        }),
+      ],
     },
   ],
 };

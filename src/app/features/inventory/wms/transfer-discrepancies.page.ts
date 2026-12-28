@@ -1,3 +1,4 @@
+import { TransferDiscrepanciesResourceService } from '@core/api/transfer-discrepancies-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const RESOLUTIONS = ['approved_write_off', 'carrier_claim', 'returned_to_origin'] as const;
@@ -5,6 +6,7 @@ const RESOLUTIONS = ['approved_write_off', 'carrier_claim', 'returned_to_origin'
 /** Stock travelling between the warehouses and the shortages or damages found when it arrives. */
 export const TRANSFER_DISCREPANCIES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.TRANSFER_DISCREPANCIES',
+  api: TransferDiscrepanciesResourceService,
   tabs: [
     {
       id: 'discrepancies',
