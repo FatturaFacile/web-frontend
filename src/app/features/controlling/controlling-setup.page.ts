@@ -1,3 +1,4 @@
+import { ControllingSetupResourceService } from '@core/api/controlling-setup-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'controlling';
@@ -62,6 +63,7 @@ const ALLOCATION_RULE_FIELDS = [
 /** Master data of the controlling cockpit: cost centers, analytical jobs and overhead allocation rules. */
 export const CONTROLLING_SETUP_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.CONTROLLING_SETUP',
+  api: ControllingSetupResourceService,
   tabs: [
     {
       id: 'cost-centers',

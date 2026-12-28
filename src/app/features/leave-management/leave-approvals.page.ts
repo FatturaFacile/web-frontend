@@ -1,3 +1,4 @@
+import { LeaveApprovalsResourceService } from '@core/api/leave-approvals-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const MODULE = 'leave_management';
@@ -33,6 +34,7 @@ const CHAIN_FIELDS = [
 /** Approval steps waiting for the current user and the multi-step approval chains of the leave types. */
 export const LEAVE_APPROVALS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.LEAVE_APPROVALS',
+  api: LeaveApprovalsResourceService,
   tabs: [
     {
       id: 'pending',

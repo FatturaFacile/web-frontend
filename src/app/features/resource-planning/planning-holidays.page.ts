@@ -1,3 +1,4 @@
+import { PlanningHolidaysResourceService } from '@core/api/planning-holidays-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req } from '@shared';
 
 const MODULE = 'resource_planning';
@@ -6,6 +7,7 @@ const COUNTRIES = ['CH', 'IT'] as const;
 /** Public and local holidays that reduce the planned capacity, and the weekly capacity snapshots computed from them. */
 export const PLANNING_HOLIDAYS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PLANNING_HOLIDAYS',
+  api: PlanningHolidaysResourceService,
   tabs: [
     {
       id: 'holidays',

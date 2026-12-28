@@ -1,3 +1,4 @@
+import { AdventureParksSetupResourceService } from '@core/api/adventure-parks-setup-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 /** Module of the setup writes: the operators of the desk may read the slots but not change them. */
@@ -34,6 +35,7 @@ const WORKSHOP_EDIT_FIELDS = [
 /** Setup of the park: entry slots with their wristband colour and the educational workshops offered to schools. */
 export const ADVENTURE_PARKS_SETUP_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ADVENTURE_PARKS_SETUP',
+  api: AdventureParksSetupResourceService,
   tabs: [
     {
       id: 'slots',

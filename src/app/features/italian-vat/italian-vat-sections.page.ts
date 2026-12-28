@@ -1,3 +1,4 @@
+import { ItalianVatSectionsResourceService } from '@core/api/italian-vat-sections-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const REGISTER_TYPES = ['sales', 'purchases'] as const;
@@ -5,6 +6,7 @@ const REGISTER_TYPES = ['sales', 'purchases'] as const;
 /** Sectionals (sezionali) that number the documents of the Italian VAT registers. */
 export const ITALIAN_VAT_SECTIONS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ITALIAN_VAT_SECTIONS',
+  api: ItalianVatSectionsResourceService,
   tabs: [
     {
       id: 'sections',

@@ -1,0 +1,65 @@
+import { VerrechnungssteuerResourceService } from './verrechnungssteuer-resource.service';
+import { describeResourceGateway } from '../../../testing/resource-gateway.testing';
+
+describeResourceGateway('VerrechnungssteuerResourceService', VerrechnungssteuerResourceService, [
+  [
+    'GET',
+    '/tax-payments/swiss/verrechnungssteuer/declarations',
+    '/tax-payments/swiss/verrechnungssteuer/declarations',
+  ],
+  [
+    'GET',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/{id}',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/p1',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/declarations',
+    '/tax-payments/swiss/verrechnungssteuer/declarations',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/{id}/declare',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/p1/declare',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/{id}/payment',
+    '/tax-payments/swiss/verrechnungssteuer/declarations/p1/payment',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/preview',
+    '/tax-payments/swiss/verrechnungssteuer/preview',
+  ],
+  [
+    'GET',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims',
+  ],
+  [
+    'GET',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/p1',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/file',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/p1/file',
+  ],
+  [
+    'POST',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/{id}/refund',
+    '/tax-payments/swiss/verrechnungssteuer/refund-claims/p1/refund',
+  ],
+  [
+    'GET',
+    '/tax-payments/swiss/verrechnungssteuer/deadlines',
+    '/tax-payments/swiss/verrechnungssteuer/deadlines',
+  ],
+]);

@@ -1,3 +1,4 @@
+import { MachineSignalsResourceService } from '@core/api/machine-signals-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const SIGNAL_MAP_FIELDS = [
@@ -19,6 +20,7 @@ const SIGNAL_MAP_FIELDS = [
 /** Mapping of the OPC UA, MQTT and Modbus signals of the shop floor to the production data of the machines. */
 export const MACHINE_SIGNALS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.MACHINE_SIGNALS',
+  api: MachineSignalsResourceService,
   tabs: [
     {
       id: 'signal-maps',

@@ -19,7 +19,7 @@ import { ResourcePageConfig } from './resource-panel.types';
       @for (tab of page().tabs; track tab.id) {
         <nz-tab [nzTitle]="tab.titleKey | translate">
           <ng-template nz-tab>
-            <app-resource-panel [config]="tab" />
+            <app-resource-panel [config]="tab" [api]="page().api" />
           </ng-template>
         </nz-tab>
       }

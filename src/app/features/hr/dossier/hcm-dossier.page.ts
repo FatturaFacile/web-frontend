@@ -1,3 +1,4 @@
+import { HcmDossierResourceService } from '@core/api/hcm-dossier-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const MODULE = 'hr';
@@ -54,6 +55,7 @@ const PERMIT_FIELDS = [
 /** Employee dossiers with permits and telework, the split payslip batches, the change requests and the border zone. */
 export const HCM_DOSSIER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.HCM_DOSSIER',
+  api: HcmDossierResourceService,
   tabs: [
     {
       id: 'dossiers',

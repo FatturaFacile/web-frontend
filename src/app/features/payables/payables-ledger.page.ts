@@ -1,3 +1,4 @@
+import { PayablesLedgerResourceService } from '@core/api/payables-ledger-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 import { PAYABLES_APPROVAL_MODULE, PAYABLES_MODULE } from './payables.util';
 
@@ -65,6 +66,7 @@ const TERM_FIELDS = [
 /** Supplier open items with their holds, Skonto payment runs and Skonto terms of the accounts payable ledger. */
 export const PAYABLES_LEDGER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PAYABLES_LEDGER',
+  api: PayablesLedgerResourceService,
   tabs: [
     {
       id: 'open-items',

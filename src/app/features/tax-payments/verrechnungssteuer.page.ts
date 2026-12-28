@@ -1,3 +1,4 @@
+import { VerrechnungssteuerResourceService } from '@core/api/verrechnungssteuer-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const MODULE = 'tax_payments';
@@ -42,6 +43,7 @@ const CLAIM_FIELDS = [
 /** Swiss withholding tax (Verrechnungssteuer): declarations 103/102, refund claims and their statutory deadlines. */
 export const VERRECHNUNGSSTEUER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.VERRECHNUNGSSTEUER',
+  api: VerrechnungssteuerResourceService,
   tabs: [
     {
       id: 'declarations',

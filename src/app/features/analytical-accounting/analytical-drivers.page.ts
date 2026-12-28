@@ -1,3 +1,4 @@
+import { AnalyticalDriversResourceService } from '@core/api/analytical-drivers-resource.service';
 import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol } from '@shared';
 
 const DRIVER_TYPES = [
@@ -32,6 +33,7 @@ const isOwnDriver = (row: ResourceRow): boolean => row['is_system'] !== true;
 /** Statistical drivers (square metres, headcount...) that apportion the shared costs, with their monthly values. */
 export const ANALYTICAL_DRIVERS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ANALYTICAL_DRIVERS',
+  api: AnalyticalDriversResourceService,
   tabs: [
     {
       id: 'drivers',

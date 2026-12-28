@@ -1,8 +1,10 @@
+import { FxMarketRatesResourceService } from '@core/api/fx-market-rates-resource.service';
 import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol } from '@shared';
 
 /** Spot rates and swap points used to value the FX hedges: manual entries and ECB or SNB imports. */
 export const FX_MARKET_RATES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.FX_MARKET_RATES',
+  api: FxMarketRatesResourceService,
   tabs: [
     {
       id: 'market-rates',

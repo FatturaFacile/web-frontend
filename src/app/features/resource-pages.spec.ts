@@ -1,4 +1,7 @@
 import { ResourceAction, ResourceField, ResourcePageConfig } from '@shared';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, expect, it } from 'vitest';
 import { seededDictionaries } from '../../testing/seeded-dictionaries';
 import { PRESERVATION_PAGE } from './document-trust/preservation.page';
@@ -155,6 +158,22 @@ describe('resource page configs', () => {
         for (const tab of page.tabs) {
           expect(tab.list.path.startsWith('/')).toBe(true);
         }
+      });
+
+      it('has a typed operation for every call when it names a service', () => {
+        if (!page.api) return;
+        TestBed.configureTestingModule({
+          providers: [provideHttpClient(), provideHttpClientTesting()],
+        });
+        const routes = TestBed.inject(page.api).routes.map((route) => `${route.method} ${route.template}`);
+        const calls = [
+          ...page.tabs.filter((tab) => tab.list.path).map((tab) => `GET ${tab.list.path}`),
+          ...page.tabs.filter((tab) => tab.detailPath).map((tab) => `GET ${tab.detailPath}`),
+          ...[...actionsOf(page)]
+            .filter((action) => !action.download && !action.signable)
+            .map((action) => `${action.method} ${action.path}`),
+        ];
+        expect(calls.filter((call) => !routes.includes(call))).toEqual([]);
       });
 
       it('has every label translated in it, en, de and fr', () => {

@@ -1,3 +1,4 @@
+import { SelfInvoiceRulesResourceService } from '@core/api/self-invoice-rules-resource.service';
 import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol } from '@shared';
 
 const DOCUMENT_TYPES = ['TD16', 'TD17', 'TD18', 'TD19', 'TD20', 'TD21', 'TD27', 'TD28'] as const;
@@ -36,6 +37,7 @@ const isOwnRule = (row: ResourceRow): boolean => row['is_global'] !== true;
 /** Classification rules that choose the TD16-TD28 self-invoice type of the cross-border and reverse-charge purchases. */
 export const SELF_INVOICE_RULES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.SELF_INVOICE_RULES',
+  api: SelfInvoiceRulesResourceService,
   tabs: [
     {
       id: 'rules',
