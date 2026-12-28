@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@env';
 import { Observable } from 'rxjs';
 
 export interface LmeQuote {
@@ -63,7 +64,7 @@ export interface ScrapPurchaseReceipt {
 @Injectable({ providedIn: 'root' })
 export class ScrapMetalService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/scrap-metal';
+  private readonly baseUrl = `${environment.apiBaseUrl}/scrap-metal`;
 
   getDashboard(): Observable<{ data: { active_trucks: WeighbridgeTicket[]; lme_quotes: LmeQuote[]; today_tonnage: number; pending_receipts_count: number } }> {
     return this.http.get<{ data: { active_trucks: WeighbridgeTicket[]; lme_quotes: LmeQuote[]; today_tonnage: number; pending_receipts_count: number } }>(`${this.baseUrl}/dashboard`);

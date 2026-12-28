@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { environment } from '@env';
 import { Observable } from 'rxjs';
 import {
   ComplianceAlertsResponse,
@@ -11,7 +12,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class HcmDossierService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/hcm';
+  private readonly baseUrl = `${environment.apiBaseUrl}/hcm`;
 
   listEmployees(filters?: { search?: string; status?: string }): Observable<{ data: EmployeeDossier[] }> {
     let params = new HttpParams();

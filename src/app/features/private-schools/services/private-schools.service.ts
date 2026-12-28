@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { environment } from '@env';
 import { Observable, tap } from 'rxjs';
 
 export interface AcademicYearDto {
@@ -78,7 +79,7 @@ export interface MinisterialExportDto {
 @Injectable({ providedIn: 'root' })
 export class PrivateSchoolsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/private-schools';
+  private readonly baseUrl = `${environment.apiBaseUrl}/private-schools`;
 
   readonly academicYears = signal<AcademicYearDto[]>([]);
   readonly classes = signal<SchoolClassDto[]>([]);
