@@ -746,6 +746,9 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/inventory/transfer-discrepancies',
   '/manufacturing/machine-signals',
   '/returns/policies',
+  '/wms/packing/sessions',
+  '/pricing/margin-overrides',
+  '/gelato/catalog',
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [

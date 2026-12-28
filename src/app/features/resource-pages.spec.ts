@@ -48,6 +48,9 @@ import { MACHINE_SIGNALS_PAGE } from './manufacturing/machine-signals.page';
 import { RMA_POLICIES_PAGE } from './returns/rma/rma-policies.page';
 import { HCM_DOSSIER_PAGE } from './hr/dossier/hcm-dossier.page';
 import { ANALYTICAL_DRIVERS_PAGE } from './analytical-accounting/analytical-drivers.page';
+import { GELATO_CATALOG_PAGE } from './gelato/gelato-catalog.page';
+import { MARGIN_OVERRIDES_PAGE } from './pricing/margin-overrides.page';
+import { WMS_PACKING_SESSIONS_PAGE } from './wms-picking/packing-sessions.page';
 
 const PAGES: Record<string, ResourcePageConfig> = {
   WAREHOUSE_PAGE,
@@ -100,6 +103,9 @@ const PAGES: Record<string, ResourcePageConfig> = {
   RMA_POLICIES_PAGE,
   HCM_DOSSIER_PAGE,
   ANALYTICAL_DRIVERS_PAGE,
+  GELATO_CATALOG_PAGE,
+  MARGIN_OVERRIDES_PAGE,
+  WMS_PACKING_SESSIONS_PAGE,
 };
 
 const dictionaries = seededDictionaries;

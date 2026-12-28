@@ -1739,6 +1739,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'artisanal_gelato',
           },
           {
+            key: 'NAV.GELATO_CATALOG',
+            route: '/gelato/catalog',
+            icon: 'fa-solid fa-book-open',
+            module: 'artisanal_gelato',
+          },
+          {
             key: 'NAV.GELATO_GANACHE',
             route: '/gelato/ganache',
             icon: 'fa-solid fa-cookie-bite',
@@ -4250,6 +4256,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'wms',
           },
           {
+            key: 'NAV.WMS_PACKING_SESSIONS',
+            route: '/wms/packing/sessions',
+            icon: 'fa-solid fa-clipboard-list',
+            module: 'wms',
+          },
+          {
             key: 'NAV.WMS_CARTON_TYPES',
             route: '/wms/packing/carton-types',
             icon: 'fa-solid fa-boxes-stacked',
@@ -4792,6 +4804,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.PRICING_COMMERCIAL',
             route: '/pricing/commercial',
             icon: 'fa-solid fa-tags',
+            module: 'pricing',
+          },
+          {
+            key: 'NAV.MARGIN_OVERRIDES',
+            route: '/pricing/margin-overrides',
+            icon: 'fa-solid fa-percent',
             module: 'pricing',
           },
         ],
