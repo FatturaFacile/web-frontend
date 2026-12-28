@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { EXPENSE_MANAGEMENT_ROUTES } from './expense-management.routes';
 
 describe('expense management routes', () => {
-  it('declares the five pages with a breadcrumb and a title key', () => {
+  it('declares the six pages with a breadcrumb and a title key', () => {
     expect(EXPENSE_MANAGEMENT_ROUTES.map((route) => route.path)).toEqual([
       '',
       'reports/:id',
       'workbench',
       'cards',
       'violations',
+      'policies',
     ]);
 
     for (const route of EXPENSE_MANAGEMENT_ROUTES) {

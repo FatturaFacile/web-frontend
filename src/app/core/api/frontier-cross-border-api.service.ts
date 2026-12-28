@@ -17,6 +17,7 @@ import {
   FrontierSalaryCertificate,
   MunicipalCompensation,
   TeleworkDashboard,
+  TeleworkImportResult,
   TeleworkLogInput,
   TeleworkLogs,
   TeleworkNoticeResult,
@@ -71,6 +72,15 @@ export class FrontierCrossBorderApiService {
 
   saveTeleworkLogs(employeeId: string, year: number, logs: TeleworkLogInput[]): Observable<ApiResponse<TeleworkLogs>> {
     return this.http.put<ApiResponse<TeleworkLogs>>(`${this.workers}/${employeeId}/telework-logs`, { year, logs });
+  }
+
+  /** Fills the ledger of the year with the attendance and remote days; the year travels in the query string. */
+  importAttendance(employeeId: string, year: number): Observable<ApiResponse<TeleworkImportResult>> {
+    return this.http.post<ApiResponse<TeleworkImportResult>>(
+      `${this.workers}/${employeeId}/telework-logs/import-attendance`,
+      {},
+      { params: toHttpParams({ year }) },
+    );
   }
 
   validateTeleworkRequest(

@@ -7,10 +7,11 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { CpqApprovalPanelComponent } from './approval-panel.component';
 import { CpqMarginSimulatorComponent } from './margin-simulator.component';
 import { CpqPdfPreviewComponent } from './pdf-preview.component';
+import { CpqQuoteLinesComponent } from './quote-lines.component';
 import { CpqRevisionDiffComponent } from './revision-diff.component';
 import { CpqSignatureLinkComponent } from './signature-link.component';
 
-/** Technical and commercial quoting of one quote: margin and simulator, revisions, approval, PDF preview and signature. */
+/** Technical and commercial quoting of one quote: lines, margin and simulator, revisions, approval, PDF preview and signature. */
 @Component({
   selector: 'app-quote-cpq-page',
   imports: [
@@ -19,6 +20,7 @@ import { CpqSignatureLinkComponent } from './signature-link.component';
     CpqApprovalPanelComponent,
     CpqMarginSimulatorComponent,
     CpqPdfPreviewComponent,
+    CpqQuoteLinesComponent,
     CpqRevisionDiffComponent,
     CpqSignatureLinkComponent,
   ],
@@ -27,6 +29,11 @@ import { CpqSignatureLinkComponent } from './signature-link.component';
     @if (quoteId(); as id) {
       <app-cpq-approval-panel [quoteId]="id" />
       <nz-tabs>
+        <nz-tab [nzTitle]="'RES.F.lines' | translate">
+          <ng-template nz-tab>
+            <app-cpq-quote-lines [quoteId]="id" />
+          </ng-template>
+        </nz-tab>
         <nz-tab [nzTitle]="'CPQ.MARGIN.TITLE' | translate">
           <ng-template nz-tab>
             <app-cpq-margin-simulator [quoteId]="id" />

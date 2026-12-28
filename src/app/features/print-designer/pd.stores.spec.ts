@@ -291,4 +291,20 @@ describe('PdListStore', () => {
     await store.remove('b');
     expect(store.items().map((item) => item.id)).toEqual(['a']);
   });
+
+  it('duplicates a template and reads the page again', async () => {
+    const api = {
+      listTemplates: vi.fn().mockReturnValue(of({ data: [{ id: 'a' }, { id: 'copy' }] })),
+      duplicateTemplate: vi.fn().mockReturnValue(of({ data: { id: 'copy' } })),
+    };
+    TestBed.configureTestingModule({
+      providers: [PdListStore, { provide: PrintDesignerApiService, useValue: api }],
+    });
+    const store = TestBed.inject(PdListStore);
+
+    await store.duplicate('a');
+
+    expect(api.duplicateTemplate).toHaveBeenCalledWith('a');
+    expect(store.items().map((item) => item.id)).toEqual(['a', 'copy']);
+  });
 });

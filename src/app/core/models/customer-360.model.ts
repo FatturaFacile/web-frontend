@@ -41,6 +41,21 @@ export interface ContactAddressRecord {
   notes: string | null;
 }
 
+/** Outcome of the check of the VAT or UID number in the public registry; the contact keeps the date and the source. */
+export interface ContactFiscalVerification {
+  contact_id: string;
+  lookup: {
+    country: string;
+    identifier_type: string;
+    identifier: string | null;
+    valid_format: boolean;
+    verified: boolean;
+    source: string;
+  };
+  fiscal_verified_at: string | null;
+  fiscal_verification_source: string | null;
+}
+
 export type ContactAddressPayload = Partial<Omit<ContactAddressRecord, 'id'>>;
 
 export interface ContactPersonRecord {

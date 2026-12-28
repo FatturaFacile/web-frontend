@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
+import { PRINT_LOGOS_PAGE } from './print-logos.page';
 
-/** `/print-designer/*`: template list, the document designer (new and existing) and the letterhead profiles. */
+/** `/print-designer/*`: template list, the document designer (new and existing), the letterhead profiles and their logos. */
 export const PRINT_DESIGNER_ROUTES: Routes = [
   {
     path: 'templates',
@@ -30,6 +31,15 @@ export const PRINT_DESIGNER_ROUTES: Routes = [
       title: 'PAGE_TITLE.PRINT_DESIGNER_LETTERHEADS',
     },
     loadComponent: () => import('./letterheads.component').then((m) => m.LetterheadsComponent),
+  },
+  {
+    path: 'logos',
+    data: {
+      breadcrumb: 'NAV.PRINT_DESIGNER_LOGOS',
+      title: 'PAGE_TITLE.PRINT_DESIGNER_LOGOS',
+      page: PRINT_LOGOS_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   { path: '', pathMatch: 'full', redirectTo: 'templates' },
 ];

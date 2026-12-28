@@ -130,12 +130,12 @@ export class QuoteEditorStore {
 
   dropLine(key: string, toSection: string | null, toIndex: number): void {
     this.lines.update((all) => moveLine(all, key, toSection, toIndex));
-    this.touch();
+    this.moved();
   }
 
   dropSection(from: number, to: number): void {
     this.sections.update((all) => moveSection(all, from, to));
-    this.touch();
+    this.moved();
   }
 
   /** Creates the quote on the first save, updates the draft afterwards; the server answer replaces the editor state. */
@@ -226,6 +226,46 @@ export class QuoteEditorStore {
     this.sections.set(state.sections);
     this.lines.set(state.lines);
     this.dirty.set(false);
+  }
+
+  /** A move in a draft without other changes is saved at once; otherwise it is saved with the rest of the draft. */
+  private moved(): void {
+    const quote = this.quote();
+    const sections = this.sections();
+    const lines = this.lines();
+    const stored =
+      sections.length > 0 &&
+      lines.length > 0 &&
+      sections.every((s) => s.id !== null) &&
+      lines.every((l) => l.id !== null);
+    if (quote === null || this.dirty() || this.saving() || !this.editable() || !stored) {
+      this.touch();
+      return;
+    }
+    const sectionIds = new Map(sections.map((s) => [s.key, s.id]));
+    this.saving.set(true);
+    this.error.set(null);
+    this.api
+      .reorder(quote.id, {
+        section_order: sections.map((s) => String(s.id)),
+        line_order: lines.map((l) => ({
+          id: String(l.id),
+          section_id: l.sectionKey === null ? null : (sectionIds.get(l.sectionKey) ?? null),
+        })),
+      })
+      .subscribe({
+        next: (res) => {
+          this.saving.set(false);
+          // What was typed while the order was being saved stays in the editor.
+          if (!this.dirty()) {
+            this.apply(res.data);
+          }
+        },
+        error: (e: HttpErrorResponse) => {
+          this.touch();
+          this.fail(e);
+        },
+      });
   }
 
   private touch(): void {

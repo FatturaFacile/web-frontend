@@ -71,6 +71,12 @@ describe('FrontierCrossBorderApiService', () => {
     expect(validate.request.method).toBe('POST');
     validate.flush(ok);
 
+    service.importAttendance('e1', 2026).subscribe();
+    const attendance = httpMock.expectOne((r) => r.url === `${workers}/e1/telework-logs/import-attendance`);
+    expect(attendance.request.method).toBe('POST');
+    expect(attendance.request.params.get('year')).toBe('2026');
+    attendance.flush(ok);
+
     service.sendTeleworkNotice('e1', 2026, 'hello').subscribe();
     const notice = httpMock.expectOne(`${workers}/e1/telework-notices`);
     expect(notice.request.body).toEqual({ year: 2026, message: 'hello' });

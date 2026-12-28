@@ -132,6 +132,25 @@ export class ClmContractsApiService {
     );
   }
 
+  /** Changes the fields that are sent and filled; an empty field keeps its value. */
+  updateObligation(
+    obligationId: string,
+    payload: {
+      title?: string;
+      description?: string | null;
+      obligation_type?: string;
+      due_date?: string;
+      recurrence_rule?: string | null;
+      owner_user_id?: string | null;
+      status?: string;
+    },
+  ): Observable<ApiResponse<ClmContractObligation>> {
+    return this.http.put<ApiResponse<ClmContractObligation>>(
+      `${this.base}/obligations/${obligationId}`,
+      payload,
+    );
+  }
+
   completeObligation(
     obligationId: string,
     payload: { evidence_document_id?: string | null; completion_notes?: string | null },

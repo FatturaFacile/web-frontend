@@ -200,6 +200,48 @@ export interface InboxPage {
   selected: Workbench | null;
 }
 
+export const OCR_PROVIDERS = [
+  'native',
+  'tesseract',
+  'azure_document_intelligence',
+  'google_document_ai',
+  'aws_textract',
+] as const;
+export type OcrProviderCode = (typeof OCR_PROVIDERS)[number];
+
+/** Settings of an engine as the API returns them: a stored key is only reported as present. */
+export interface OcrProviderSettings {
+  endpoint: string | null;
+  model: string | null;
+  languages: string | null;
+  api_key_set: boolean;
+}
+
+/** Settings of an engine to save; an absent `api_key` keeps the stored one. */
+export interface OcrProviderSettingsPayload {
+  endpoint: string | null;
+  model: string | null;
+  languages: string | null;
+  api_key?: string;
+}
+
+export interface OcrConfiguration {
+  primary_provider: OcrProviderCode;
+  fallback_provider: OcrProviderCode | null;
+  provider_settings: Partial<Record<OcrProviderCode, OcrProviderSettings>>;
+  auto_confirm_confidence_threshold: number | string;
+  auto_confirm_enabled: boolean;
+  inbound_email_address: string;
+}
+
+export interface OcrConfigurationPayload {
+  primary_provider: OcrProviderCode;
+  fallback_provider: OcrProviderCode | null;
+  provider_settings: Partial<Record<OcrProviderCode, OcrProviderSettingsPayload>>;
+  auto_confirm_confidence_threshold: number;
+  auto_confirm_enabled: boolean;
+}
+
 export interface ReviewedLine {
   description: string;
   quantity: number | null;

@@ -50,5 +50,11 @@ export const CONTRACT_OPERATIONS_PAGE: ResourcePageConfig = {
         }),
       ],
     },
+    {
+      id: 'clm-obligations',
+      titleKey: 'RES.P.clm_obligation_compliance',
+      module: 'contracts',
+      list: { path: '/clm/obligations/compliance', columns: [], report: true },
+    },
   ],
 };

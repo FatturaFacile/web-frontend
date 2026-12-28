@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { moduleGuard, permissionKeyGuard, platformAdminGuard } from '@core';
+import { ACCESS_REVIEW_PAGE } from './pages/access/access-review.page';
 import { PRIVACY_COMPLIANCE_PAGE } from './pages/privacy/privacy-compliance.page';
 import { SDI_CHANNEL_PAGE } from './pages/sdi-channel/sdi-channel.page';
 
@@ -196,6 +197,16 @@ export const SETTINGS_ROUTES: Routes = [
     canActivate: [moduleGuard('system', 'read')],
     data: { breadcrumb: 'access.audit.title', title: 'access.audit.title' },
     loadComponent: () => import('./pages/access/audit.component').then((m) => m.AccessAuditComponent),
+  },
+  {
+    path: 'access/review',
+    canActivate: [moduleGuard('system', 'read')],
+    data: {
+      breadcrumb: 'NAV.ACCESS_REVIEW',
+      title: 'PAGE_TITLE.ACCESS_REVIEW',
+      page: ACCESS_REVIEW_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'admin/user-tenants',

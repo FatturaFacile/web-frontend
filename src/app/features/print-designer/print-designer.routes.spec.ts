@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { PRINT_DESIGNER_ROUTES } from './print-designer.routes';
 
 describe('print designer routes', () => {
-  it('lazy loads the list, the designer (new and existing) and the letterheads, and redirects the root', () => {
+  it('lazy loads the list, the designer (new and existing), the letterheads and the logos, and redirects the root', () => {
     expect(PRINT_DESIGNER_ROUTES.map((route) => route.path)).toEqual([
       'templates',
       'templates/new',
       'templates/:id',
       'letterheads',
+      'logos',
       '',
     ]);
     expect(PRINT_DESIGNER_ROUTES.at(-1)?.redirectTo).toBe('templates');

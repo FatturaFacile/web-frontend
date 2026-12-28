@@ -47,6 +47,9 @@ import { TranslatePipe } from '@shared';
               {{ 'CRM.CUSTOMER360.SET_DEFAULT' | translate }}
             </button>
           }
+          <button nz-button nzSize="small" type="button" (click)="edit(address)">
+            {{ 'COMMON.EDIT' | translate }}
+          </button>
           <button nz-button nzSize="small" nzDanger type="button" (click)="remove(address)">
             {{ 'COMMON.DELETE' | translate }}
           </button>
@@ -56,7 +59,7 @@ import { TranslatePipe } from '@shared';
       <nz-empty />
     }
 
-    <form nz-form nzLayout="inline" [formGroup]="form" (ngSubmit)="add()" class="add">
+    <form nz-form nzLayout="inline" [formGroup]="form" (ngSubmit)="save()" class="add">
       <nz-form-item>
         <nz-select formControlName="type" [attr.aria-label]="'CRM.CUSTOMER360.ADDRESS_TYPE' | translate">
           @for (type of types; track type) {
@@ -83,8 +86,11 @@ import { TranslatePipe } from '@shared';
         <input nz-input formControlName="country" maxlength="2" [placeholder]="'CRM.CLIENTS.FORM.COUNTRY' | translate" />
       </nz-form-item>
       <button nz-button nzType="primary" type="submit" [disabled]="form.invalid" [nzLoading]="saving()">
-        {{ 'CRM.CUSTOMER360.ADD_ADDRESS' | translate }}
+        {{ (editing() ? 'COMMON.SAVE' : 'CRM.CUSTOMER360.ADD_ADDRESS') | translate }}
       </button>
+      @if (editing()) {
+        <button nz-button type="button" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+      }
     </form>
   `,
   styles: `
@@ -112,6 +118,8 @@ export class Customer360AddressesComponent implements OnInit {
   protected readonly types = ADDRESS_TYPES;
   protected readonly addresses = signal<ContactAddressRecord[]>([]);
   protected readonly saving = signal(false);
+  /** The address the form changes, or `null` while it adds a new one. */
+  protected readonly editing = signal<ContactAddressRecord | null>(null);
 
   /** Addresses grouped by type, in the order of the types; the default of a type comes first. */
   protected readonly groups = computed(() =>
@@ -143,6 +151,32 @@ export class Customer360AddressesComponent implements OnInit {
       .subscribe({ next: (res) => this.addresses.set(res.data), error: () => this.addresses.set([]) });
   }
 
+  protected edit(address: ContactAddressRecord): void {
+    this.editing.set(address);
+    this.form.setValue({
+      type: address.type,
+      street: address.street,
+      house_number: address.house_number ?? '',
+      postal_code: address.postal_code,
+      city: address.city,
+      country: address.country,
+    });
+  }
+
+  protected cancelEdit(): void {
+    this.editing.set(null);
+    this.resetForm();
+  }
+
+  protected save(): void {
+    const address = this.editing();
+    if (address) {
+      this.update(address);
+    } else {
+      this.add();
+    }
+  }
+
   protected add(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -162,8 +196,7 @@ export class Customer360AddressesComponent implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.form.patchValue({ street: '', house_number: '', postal_code: '', city: '' });
-          this.form.markAsUntouched();
+          this.resetForm();
           this.load();
         },
         error: (err: unknown) => {
@@ -171,6 +204,37 @@ export class Customer360AddressesComponent implements OnInit {
           applyServerErrors(this.form, err).forEach((m) => this.message.error(m));
         },
       });
+  }
+
+  private update(address: ContactAddressRecord): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const value = this.form.getRawValue();
+    this.saving.set(true);
+    this.api
+      .updateAddress(this.contactId(), address.id, {
+        ...value,
+        house_number: value.house_number.trim() || null,
+        country: value.country.toUpperCase(),
+      })
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.cancelEdit();
+          this.load();
+        },
+        error: (err: unknown) => {
+          this.saving.set(false);
+          applyServerErrors(this.form, err).forEach((m) => this.message.error(m));
+        },
+      });
+  }
+
+  private resetForm(): void {
+    this.form.patchValue({ street: '', house_number: '', postal_code: '', city: '' });
+    this.form.markAsUntouched();
   }
 
   protected makeDefault(address: ContactAddressRecord): void {

@@ -13,7 +13,7 @@ import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { PdListStore } from './pd.stores';
 import { PdFeedbackComponent } from './pd-shared.components';
 
-/** Print templates of the company: filter, open in the designer, make default, delete. */
+/** Print templates of the company: filter, open in the designer, copy, make default, delete. */
 @Component({
   selector: 'app-pd-template-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -122,6 +122,9 @@ import { PdFeedbackComponent } from './pd-shared.components';
               <a nz-button nzSize="small" [routerLink]="['/print-designer/templates', row.id]">{{
                 'PRINTD.UI.list.open' | translate
               }}</a>
+              <button nz-button nzSize="small" type="button" (click)="store.duplicate(row.id)">
+                {{ 'RES.A.duplicate' | translate }}
+              </button>
               @if (!row.is_default_for_tenant) {
                 <button nz-button nzSize="small" type="button" (click)="store.makeDefault(row.id)">
                   {{ 'PRINTD.UI.list.makeDefault' | translate }}

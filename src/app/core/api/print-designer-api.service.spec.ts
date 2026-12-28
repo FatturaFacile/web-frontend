@@ -58,6 +58,11 @@ describe('PrintDesignerApiService', () => {
     expect(standard.request.method).toBe('POST');
     standard.flush({ data: {} });
 
+    service.duplicateTemplate('t-1').subscribe();
+    const copy = httpTesting.expectOne(`${base}/t-1/duplicate`);
+    expect(copy.request.method).toBe('POST');
+    copy.flush({ data: {} });
+
     service.deleteTemplate('t-1').subscribe();
     const remove = httpTesting.expectOne(`${base}/t-1`);
     expect(remove.request.method).toBe('DELETE');

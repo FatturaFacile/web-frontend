@@ -35,7 +35,7 @@ const ESCALATION_FIELDS = [
   rf.text('auto_action', { maxLength: 60 }),
 ];
 
-/** Workflow designer (nodes and transitions of a definition), the user's own requests and decision history. */
+/** Workflow designer (nodes and transitions of a definition), the approval matrices, the user's own requests and decision history. */
 export const WORKFLOW_DESIGN_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.WORKFLOW_DESIGN',
   tabs: [
@@ -79,6 +79,17 @@ export const WORKFLOW_DESIGN_PAGE: ResourcePageConfig = {
         columns: [...cols('name'), col('reminder_hours'), col('escalation_hours'), tagCol('escalate_to_type')],
       },
       rowActions: [act('PUT', 'RES.ACTION.EDIT', '/workflows/escalation-rules/{id}', { prefill: true, fields: ESCALATION_FIELDS })],
+    },
+    {
+      id: 'matrices',
+      titleKey: 'RES.P.workflow_matrices',
+      module: 'workflow_design',
+      detailPath: '/workflows/matrices/{id}',
+      list: {
+        path: '/workflows/matrices',
+        columns: [...cols('code', 'name', 'subject_type', 'currency', 'priority'), col('is_active', 'bool'), col('is_default', 'bool')],
+      },
+      rowActions: [act('DELETE', 'RES.ACTION.DELETE', '/workflows/matrices/{id}', { confirm: true, danger: true })],
     },
     {
       id: 'my-requests',
