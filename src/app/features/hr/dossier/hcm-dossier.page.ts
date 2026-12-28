@@ -52,7 +52,45 @@ const PERMIT_FIELDS = [
   rf.integer('annual_working_days_baseline', { min: 1, max: 366 }),
 ];
 
-/** Employee dossiers with permits and telework, the split payslip batches, the change requests and the border zone. */
+const CONTRACT_TYPES = [
+  'permanent',
+  'fixed_term',
+  'apprenticeship',
+  'contractor',
+  'internship',
+] as const;
+
+/** Only the values that change are sent. The Swiss withholding tax flag is left out: a switch always sends a value. */
+const AMENDMENT_FIELDS = [
+  req(rf.date('effective_date')),
+  rf.text('change_type', { maxLength: 48 }),
+  rf.textarea('reason', { maxLength: 500 }),
+  rf.text('contract_number', { maxLength: 80 }),
+  rf.select('contract_type', CONTRACT_TYPES),
+  rf.decimal('fte_percentage', { min: 1, max: 100 }),
+  rf.decimal('weekly_hours', { min: 1, max: 60 }),
+  rf.decimal('base_annual_salary', { min: 0, max: 999999999 }),
+  rf.decimal('monthly_gross_salary', { min: 0, max: 999999999 }),
+  rf.decimal('hourly_rate', { min: 0, max: 999999999 }),
+  rf.select('currency', ['CHF', 'EUR']),
+  rf.integer('instalments_count', { min: 12, max: 16 }),
+  rf.text('work_location', { maxLength: 160 }),
+  rf.text('ch_quellensteuer_tariff_code', { maxLength: 16 }),
+  rf.text('ch_bvg_lpp_plan', { maxLength: 120 }),
+  rf.text('ch_uvg_laa_category', { maxLength: 64 }),
+  rf.decimal('ch_ktg_ijm_rate', { min: 0, max: 99 }),
+  rf.text('it_ccnl_name', { maxLength: 120 }),
+  rf.text('it_ccnl_level', { maxLength: 40 }),
+  rf.text('it_tfr_destination', { maxLength: 64 }),
+  rf.text('it_inps_matricola', { maxLength: 64 }),
+  rf.text('it_inail_pat_code', { maxLength: 64 }),
+  rf.decimal('it_irpef_municipal_surcharge_rate', { min: 0, max: 99 }),
+];
+
+/** The time bank is keyed by member and only owners and administrators may write it: the module with that rule is `system`. */
+const TIME_BANK_MODULE = 'system';
+
+/** Employee dossiers with permits and telework, delivered documents, time banks, payslip batches, change requests and the border zone. */
 export const HCM_DOSSIER_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.HCM_DOSSIER',
   api: HcmDossierResourceService,
@@ -95,9 +133,86 @@ export const HCM_DOSSIER_PAGE: ResourcePageConfig = {
             rf.textarea('notes', { maxLength: 500 }),
           ],
         }),
+        act('POST', 'RES.A.record_contract_amendment', '/hcm/employees/{id}/amendments', {
+          fields: AMENDMENT_FIELDS,
+        }),
         act('DELETE', 'RES.A.archive_hcm_dossier', '/hcm/employees/{id}', {
           confirm: true,
           danger: true,
+        }),
+      ],
+    },
+    {
+      id: 'delivered-documents',
+      titleKey: 'RES.P.delivered_documents',
+      module: MODULE,
+      list: {
+        path: '/hcm/employees/{employee_id}/documents',
+        scope: rf.lookup('employee_id', 'employees'),
+        columns: [
+          ...cols('document_type', 'period_year', 'period_month'),
+          col('published_at', 'datetime'),
+          col('viewed_at', 'datetime'),
+          col('downloaded_at', 'datetime'),
+        ],
+      },
+      rowActions: [
+        {
+          ...act('GET', 'RES.A.download_hcm_document', '/hcm/documents/{id}/download', {
+            download: true,
+          }),
+          key: 'document.pdf',
+        },
+        act('GET', 'RES.A.hcm_delivery_proof', '/hcm/documents/{id}/delivery-proof', {
+          showResult: true,
+        }),
+      ],
+    },
+    {
+      id: 'time-banks',
+      titleKey: 'RES.P.time_banks',
+      module: TIME_BANK_MODULE,
+      list: {
+        path: '/settings/users',
+        columns: [...cols('name', 'email'), tagCol('role')],
+      },
+      rowActions: [
+        act('GET', 'RES.A.time_bank_balance', '/hr/time-bank/balance?employee_id={id}', {
+          showResult: true,
+        }),
+        act('PUT', 'RES.A.time_bank_limits', '/hr/time-bank/settings/{id}', {
+          // The API replaces both limits together, so both are asked.
+          fields: [
+            req(rf.integer('cap_minutes', { min: 0, max: 1000000 })),
+            req(rf.integer('expiry_months', { min: 1, max: 120 })),
+          ],
+          showResult: true,
+        }),
+        {
+          ...act('PUT', 'RES.A.time_bank_remove_limits', '/hr/time-bank/settings/{id}', {
+            confirm: true,
+            danger: true,
+            body: { cap_minutes: null, expiry_months: null },
+          }),
+          key: 'time-bank-remove-limits',
+        },
+      ],
+      toolbar: [
+        act('POST', 'RES.A.time_bank_opening', '/hr/time-bank/opening-balance', {
+          fields: [
+            req(rf.lookup('employee_id', 'members')),
+            req(rf.integer('minutes', { min: -100000, max: 100000 })),
+            req(rf.date('as_of')),
+            req(rf.textarea('reason', { maxLength: 1000 })),
+          ],
+        }),
+        act('POST', 'RES.A.time_bank_time_off', '/hr/time-bank/time-off', {
+          fields: [
+            req(rf.lookup('employee_id', 'members')),
+            req(rf.date('date')),
+            req(rf.integer('minutes', { min: 1, max: 100000 })),
+            rf.textarea('reason', { maxLength: 1000 }),
+          ],
         }),
       ],
     },

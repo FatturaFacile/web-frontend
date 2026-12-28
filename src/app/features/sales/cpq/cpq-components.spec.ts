@@ -17,6 +17,7 @@ import {
 } from '@core';
 import { CpqApprovalPanelComponent } from './approval-panel.component';
 import { CpqMarginSimulatorComponent } from './margin-simulator.component';
+import { CpqQuoteLinesComponent } from './quote-lines.component';
 import { CpqRevisionDiffComponent } from './revision-diff.component';
 import { CpqSignatureLinkComponent } from './signature-link.component';
 import { QuoteSignatureComponent } from '../../quote-signature/quote-signature.component';
@@ -38,6 +39,7 @@ const totals = (overrides: Partial<CpqMarginTotals> = {}): CpqMarginTotals => ({
 
 const api = {
   getMargin: vi.fn(),
+  getQuote: vi.fn(),
   simulate: vi.fn(),
   getRevisions: vi.fn(),
   diff: vi.fn(),
@@ -89,6 +91,45 @@ const query = (fixture: ComponentFixture<unknown>, selector: string): HTMLElemen
 beforeEach(() => {
   vi.clearAllMocks();
   role.set('sales_manager');
+});
+
+describe('CpqQuoteLinesComponent', () => {
+  const line = {
+    id: 'l1',
+    description: 'Cabinet',
+    quantity: '2.0000',
+    uom: 'pcs',
+    unit_price: '100.0000',
+    discount_percentage: '0.00',
+    line_total: '200.00',
+    configuration_snapshot: null,
+    is_optional: true,
+    is_selected: false,
+  };
+
+  it('shows the lines without cost columns when the API sends no costs', async () => {
+    api.getQuote.mockReturnValue(of(envelope({ id: 'q1', currency: 'CHF', items: [line] })));
+    const fixture = await setup(CpqQuoteLinesComponent, { quoteId: 'q1' });
+
+    expect(text(fixture)).toContain('Cabinet');
+    expect(text(fixture)).toContain('CPQ.BUILDER.OPTIONAL_LINE');
+    expect(text(fixture)).not.toContain('RES.F.cost_price');
+  });
+
+  it('shows the costs to the roles that receive them, and says when the call fails', async () => {
+    api.getQuote.mockReturnValue(
+      of(envelope({ id: 'q1', currency: 'CHF', items: [{ ...line, cost_price: '60.0000' }] })),
+    );
+    const fixture = await setup(CpqQuoteLinesComponent, { quoteId: 'q1' });
+    expect(text(fixture)).toContain('60.0000');
+
+    api.getQuote.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    fixture.componentRef.setInput('quoteId', 'q2');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(text(fixture)).toContain('RES.ERR.REQUEST_FAILED');
+  });
 });
 
 describe('CpqMarginSimulatorComponent', () => {

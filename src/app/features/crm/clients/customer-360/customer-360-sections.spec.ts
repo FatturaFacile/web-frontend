@@ -85,6 +85,40 @@ describe('Customer 360 sections', () => {
     });
   });
 
+  it('changes an existing address and goes back to adding', () => {
+    const fixture = TestBed.createComponent(Customer360AddressesComponent);
+    fixture.componentRef.setInput('contactId', 'c1');
+    fixture.detectChanges();
+    const existing = {
+      id: 'a1',
+      type: 'shipping',
+      street: 'Via Nassa',
+      house_number: '1',
+      postal_code: '6900',
+      city: 'Lugano',
+      country: 'CH',
+      is_default: true,
+    };
+    url(`${CONTACT}/addresses`).flush({ data: [existing] });
+    const component = fixture.componentInstance as unknown as {
+      edit(a: unknown): void;
+      save(): void;
+      editing(): unknown;
+      form: { patchValue(v: object): void };
+    };
+
+    component.edit(existing);
+    component.form.patchValue({ street: 'Via Pessina', house_number: '' });
+    component.save();
+
+    const req = url(`${CONTACT}/addresses/a1`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toMatchObject({ street: 'Via Pessina', house_number: null, country: 'CH' });
+    req.flush({ data: existing });
+    url(`${CONTACT}/addresses`).flush({ data: [] });
+    expect(component.editing()).toBeNull();
+  });
+
   describe('contact persons', () => {
     it('groups the persons by role and promotes another one to primary', () => {
       const fixture = TestBed.createComponent(Customer360PersonsComponent);

@@ -16,6 +16,7 @@ export const ACCESS_TABS: readonly AccessTab[] = [
   { route: '/settings/access/delegations', key: 'access.nav.delegations' },
   { route: '/settings/access/matrix', key: 'access.nav.matrix' },
   { route: '/settings/access/audit', key: 'access.nav.audit' },
+  { route: '/settings/access/review', key: 'NAV.ACCESS_REVIEW' },
 ];
 
 /** Links between the pages of user and access management, shown on top of each of them. */

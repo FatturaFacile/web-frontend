@@ -59,6 +59,9 @@ const BLANK: PdLetterheadProfileWrite = {
       <a nz-button routerLink="/print-designer/templates">{{
         'PRINTD.UI.designer.back' | translate
       }}</a>
+      <a nz-button routerLink="/print-designer/logos">{{
+        'NAV.PRINT_DESIGNER_LOGOS' | translate
+      }}</a>
       <div class="pd-spacer"></div>
       <button nz-button nzType="primary" type="button" (click)="create()">
         {{ 'PRINTD.UI.letterhead.new' | translate }}

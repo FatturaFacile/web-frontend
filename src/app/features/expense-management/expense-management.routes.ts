@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { moduleGuard } from '@core/auth/auth.guard';
 import { EXPENSE_MANAGEMENT_FINANCE_MODULE } from './expense-management.util';
+import { EXPENSE_POLICIES_PAGE } from './expense-policies.page';
 
 /** Expense and travel management (Mod 075). The parent route guards the module (see `app.routes.ts`). */
 export const EXPENSE_MANAGEMENT_ROUTES: Routes = [
@@ -47,5 +48,14 @@ export const EXPENSE_MANAGEMENT_ROUTES: Routes = [
       title: 'PAGE_TITLE.EXPENSE_MANAGEMENT_VIOLATIONS',
     },
     loadComponent: () => import('./violations.component').then((m) => m.ViolationsComponent),
+  },
+  {
+    path: 'policies',
+    data: {
+      breadcrumb: 'NAV.EXPENSE_MANAGEMENT_POLICIES',
+      title: 'PAGE_TITLE.EXPENSE_MANAGEMENT_POLICIES',
+      page: EXPENSE_POLICIES_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
 ];

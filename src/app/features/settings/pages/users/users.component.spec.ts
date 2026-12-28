@@ -44,6 +44,7 @@ interface Page {
   confirmRevokeSessions(member: (typeof members)[number]): void;
   lockedDetail(member: (typeof members)[number]): string | null;
   memberRoleLabel(member: (typeof members)[number]): string;
+  canImpersonate(member: (typeof members)[number]): boolean;
 }
 
 describe('TenantUsersComponent', () => {
@@ -99,6 +100,26 @@ describe('TenantUsersComponent', () => {
     expect(rows[0].querySelector('[data-test="edit-member"]')).toBeNull();
     expect(rows[1].querySelector('[data-test="edit-member"]')).not.toBeNull();
     expect(rows[1].querySelector('[data-test="remove-member"]')).not.toBeNull();
+  });
+
+  it('offers the impersonation to an owner only, and never for an owner or a suspended member', () => {
+    const { page, fixture } = setup();
+
+    expect(page.canImpersonate(members[0])).toBe(false);
+    expect(page.canImpersonate(members[1])).toBe(true);
+    expect(page.canImpersonate(members[2])).toBe(false);
+    expect(page.canImpersonate({ ...members[1], role: 'owner' })).toBe(false);
+    expect(fixture.nativeElement.querySelectorAll('[data-test="impersonate-member"]').length).toBe(3);
+  });
+
+  it('hides the impersonation from a caller who is not an owner', () => {
+    api.getTenantUsers.mockReturnValue(
+      of({ success: true, message: '', data: [{ ...members[0], role: 'admin' }, members[1]] }),
+    );
+    const { page, fixture } = setup();
+
+    expect(page.canImpersonate(members[1])).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-test="impersonate-member"]')).toBeNull();
   });
 
   it('summarizes the modules that do not follow the role', () => {

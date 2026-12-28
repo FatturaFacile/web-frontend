@@ -117,6 +117,17 @@ export const ClmContractDetailStore = signalStore(
           recurrence_rule?: string | null;
         },
       ): Promise<boolean> => runAction(id, () => firstValueFrom(api.createObligation(id, payload))),
+      updateObligation: (
+        contractId: string,
+        obligationId: string,
+        payload: {
+          title: string;
+          obligation_type: string;
+          due_date: string;
+          recurrence_rule?: string | null;
+        },
+      ): Promise<boolean> =>
+        runAction(contractId, () => firstValueFrom(api.updateObligation(obligationId, payload))),
       completeObligation: (
         contractId: string,
         obligationId: string,

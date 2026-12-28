@@ -50,6 +50,14 @@ describe('ExpenseManagementApiService', () => {
     request.flush({ success: true, message: 'ok', data: {} });
   });
 
+  it('removes a mileage claim from its report', () => {
+    service.removeMileageClaim('r-1', 'm-1').subscribe();
+
+    const request = http.expectOne(`${base}/reports/r-1/mileage-claims/m-1`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ success: true, message: 'ok', data: null });
+  });
+
   it('quotes a mileage claim and previews a per diem', () => {
     service
       .quoteMileage({ vehicle_class_code: 'A', distance_km: 10, is_round_trip: true })

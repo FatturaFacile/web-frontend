@@ -60,6 +60,9 @@ import { reportHttpError } from '../shared/hr-http.util';
             <button nz-button nzType="primary" nzDanger class="mb-3" [disabled]="sending()" (click)="notify(w)">
               {{ 'xborder.telework.sendNotice' | translate }}
             </button>
+            <button nz-button class="mb-3 ml-2" [nzLoading]="importing()" (click)="importAttendance(w)">
+              {{ 'RES.A.import_attendance' | translate }}
+            </button>
           }
 
           <h4>{{ 'xborder.telework.validatorTitle' | translate }}</h4>
@@ -126,6 +129,7 @@ export class TeleworkDrawerComponent {
   protected readonly logs = signal<TeleworkLog[]>([]);
   protected readonly validation = signal<TeleworkRequestValidation | null>(null);
   protected readonly sending = signal(false);
+  protected readonly importing = signal(false);
   protected readonly startDate = signal('');
   protected readonly endDate = signal('');
   protected readonly includeWeekends = signal(false);
@@ -166,6 +170,23 @@ export class TeleworkDrawerComponent {
       days: v.requested_days,
       current: v.current_ratio_percent,
       projected: v.projected_ratio_percent,
+    });
+  }
+
+  /** Fills the ledger of the year from the attendance; days entered by hand are left to the API to keep. */
+  protected importAttendance(worker: TeleworkWorker): void {
+    this.importing.set(true);
+    this.api.importAttendance(worker.employee_id, this.year()).subscribe({
+      next: (res) => {
+        this.importing.set(false);
+        this.logs.set(res.data.ledger.logs);
+        this.message.success(this.i18n.translate('RES.MSG.DONE'));
+        this.changed.emit();
+      },
+      error: (err: unknown) => {
+        this.importing.set(false);
+        reportHttpError(err, this.message, this.i18n);
+      },
     });
   }
 

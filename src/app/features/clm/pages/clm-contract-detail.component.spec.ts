@@ -37,6 +37,7 @@ interface MockClmContractDetailStore {
   recordTerminationNotice: ReturnType<typeof vi.fn>;
   renewAndIndex: ReturnType<typeof vi.fn>;
   createObligation: ReturnType<typeof vi.fn>;
+  updateObligation: ReturnType<typeof vi.fn>;
   completeObligation: ReturnType<typeof vi.fn>;
   waiveObligation: ReturnType<typeof vi.fn>;
   createVersionSnapshot: ReturnType<typeof vi.fn>;
@@ -156,6 +157,7 @@ describe('ClmContractDetailComponent', () => {
       recordTerminationNotice: vi.fn().mockResolvedValue(true),
       renewAndIndex: vi.fn().mockResolvedValue(true),
       createObligation: vi.fn().mockResolvedValue(true),
+      updateObligation: vi.fn().mockResolvedValue(true),
       completeObligation: vi.fn().mockResolvedValue(true),
       waiveObligation: vi.fn().mockResolvedValue(true),
       createVersionSnapshot: vi.fn().mockResolvedValue(true),
@@ -477,6 +479,51 @@ describe('ClmContractDetailComponent', () => {
       expect(mockMessage.error).toHaveBeenCalledWith('CLM.ERR.ACTION_FAILED');
       expect(component.obligationModalVisible()).toBe(true);
       expect(component.oblTitle()).toBe('Deliverable A');
+    });
+  });
+
+  describe('openEditObligation and submitObligation', () => {
+    it('fills the dialog with the obligation and saves its changes', async () => {
+      createFixture();
+      component.openEditObligation({
+        id: 'ob-1',
+        contract_id: 'ctr-1',
+        title: 'Report',
+        description: null,
+        obligation_type: 'Deliverable',
+        owner_user_id: null,
+        due_date: '2026-06-30',
+        recurrence_rule: null,
+        status: 'Pending',
+        completed_at: null,
+        completed_by_user_id: null,
+        evidence_document_id: null,
+        completion_notes: null,
+        parent_obligation_id: null,
+      });
+      component.oblDueDate.set('2026-07-31');
+
+      await component.submitObligation();
+
+      expect(mockStore.updateObligation).toHaveBeenCalledWith('ctr-1', 'ob-1', {
+        title: 'Report',
+        obligation_type: 'Deliverable',
+        due_date: '2026-07-31',
+        recurrence_rule: null,
+      });
+      expect(mockStore.createObligation).not.toHaveBeenCalled();
+      expect(component.obligationModalVisible()).toBe(false);
+    });
+
+    it('creates an obligation when the dialog was opened for a new one', async () => {
+      createFixture();
+      component.openNewObligation();
+      component.oblTitle.set('New');
+
+      await component.submitObligation();
+
+      expect(mockStore.createObligation).toHaveBeenCalled();
+      expect(mockStore.updateObligation).not.toHaveBeenCalled();
     });
   });
 

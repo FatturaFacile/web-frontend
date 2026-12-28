@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { PRESERVATION_EVIDENCE_PAGE } from './preservation-evidence.page';
 
 export const DIGITAL_PRESERVATION_ROUTES: Routes = [
   {
@@ -44,6 +45,15 @@ export const DIGITAL_PRESERVATION_ROUTES: Routes = [
         data: { breadcrumb: 'PRESERVATION.TAB_SWISS', title: 'PRESERVATION.TITLE' },
         loadComponent: () =>
           import('./swiss-integrity-panel.component').then((m) => m.SwissIntegrityPanelComponent),
+      },
+      {
+        path: 'evidence',
+        data: {
+          breadcrumb: 'NAV.PRESERVATION_EVIDENCE',
+          title: 'PAGE_TITLE.PRESERVATION_EVIDENCE',
+          page: PRESERVATION_EVIDENCE_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'audit',

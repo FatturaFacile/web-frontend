@@ -17,6 +17,7 @@ import {
   CpqSignatureRequest,
   CpqSignatureVerification,
   CpqSignRequest,
+  CpqQuoteWithLines,
   CpqSimulationRequest,
   CpqSimulationResult,
 } from '../models';
@@ -27,6 +28,11 @@ export class CpqApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/sales`;
   private readonly publicBase = `${environment.apiBaseUrl}/public/quote-signatures`;
+
+  /** The quote with its lines, configuration snapshots and optional lines. */
+  getQuote(quoteId: string): Observable<CpqEnvelope<CpqQuoteWithLines>> {
+    return this.http.get<CpqEnvelope<CpqQuoteWithLines>>(`${this.base}/quotes/${quoteId}/cpq`);
+  }
 
   getMargin(quoteId: string): Observable<CpqEnvelope<CpqMarginResult>> {
     return this.http.get<CpqEnvelope<CpqMarginResult>>(`${this.base}/quotes/${quoteId}/margin`);
