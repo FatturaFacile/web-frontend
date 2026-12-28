@@ -1,9 +1,11 @@
+import { ExpensePoliciesResourceService } from '@core/api/expense-policies-resource.service';
 import { col, cols, ResourcePageConfig, tagCol } from '@shared';
 import { EXPENSE_MANAGEMENT_MODULE } from './expense-management.util';
 
 /** Expense policies in force with their limits (read only: the API has no endpoint to change them). */
 export const EXPENSE_POLICIES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.EXPENSE_POLICIES',
+  api: ExpensePoliciesResourceService,
   tabs: [
     {
       id: 'expense-policies',

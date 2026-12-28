@@ -52,6 +52,12 @@ describe('ResourceGateway', () => {
     expect(service.calls[0].query).toEqual({ page: 2 });
   });
 
+  it('moves a query written in the path to the query parameters', () => {
+    service.request('GET', '/samples?owner=a%20b', undefined, { page: 1 }).subscribe();
+    http.expectOne(`${environment.apiBaseUrl}/samples`).flush({ data: [] });
+    expect(service.calls[0].query).toEqual({ owner: 'a b', page: 1 });
+  });
+
   it('unwraps the envelope and passes parameters and body on', () => {
     let result: unknown;
     service

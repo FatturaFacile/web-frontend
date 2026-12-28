@@ -1,3 +1,4 @@
+import { AiToolsResourceService } from '@core/api/ai-tools-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
 const SUGGESTION_STATUSES = [
@@ -37,6 +38,7 @@ const isFactMap = (value: unknown): boolean => {
 /** Tools of the cognitive engine: proposals from texts and movements, the ERP copilot and its knowledge index. */
 export const AI_TOOLS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.AI_TOOLS',
+  api: AiToolsResourceService,
   tabs: [
     {
       id: 'ai-suggestions',

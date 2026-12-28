@@ -81,10 +81,15 @@ export abstract class ResourceGateway {
     body: object | undefined,
     query: object | undefined,
   ): Observable<unknown> {
+    // A page may fix a query parameter in its path (`/balance?employee_id={id}`).
+    const [plainPath, search] = path.split('?');
+    const fullQuery = search
+      ? { ...Object.fromEntries(new URLSearchParams(search)), ...query }
+      : query;
     for (const route of this.routes) {
-      const params = route.method === method ? matchTemplate(route.template, path) : null;
+      const params = route.method === method ? matchTemplate(route.template, plainPath) : null;
       if (params) {
-        return route.call({ params, query, body });
+        return route.call({ params, query: fullQuery, body });
       }
     }
     return throwError(() => new Error(`No typed operation for ${method} ${path}`));

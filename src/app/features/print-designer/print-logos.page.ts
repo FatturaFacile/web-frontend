@@ -1,8 +1,10 @@
+import { PrintLogosResourceService } from '@core/api/print-logos-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req } from '@shared';
 
 /** Logo files the letterhead profiles can use. */
 export const PRINT_LOGOS_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PRINT_LOGOS',
+  api: PrintLogosResourceService,
   tabs: [
     {
       id: 'print-logos',

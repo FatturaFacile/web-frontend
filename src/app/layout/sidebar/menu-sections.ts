@@ -42,6 +42,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         icon: 'fa-solid fa-table-list',
         route: '/platform/data',
       },
+      {
+        key: 'NAV.PLATFORM_FIGURES',
+        route: '/platform/figures',
+        icon: 'fa-solid fa-chart-column',
+        module: 'platform_scale',
+      },
     ],
   },
   {
@@ -1059,6 +1065,18 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         module: 'ocr_inbox',
       },
       {
+        key: 'NAV.OCR_INTAKE',
+        route: '/ocr-inbox/intake',
+        icon: 'fa-solid fa-camera',
+        module: 'ocr_inbox',
+      },
+      {
+        key: 'NAV.OCR_SETTINGS',
+        route: '/ocr-inbox/settings',
+        icon: 'fa-solid fa-sliders',
+        module: 'ocr_settings',
+      },
+      {
         key: 'KPI_DASHBOARDS.NAV',
         icon: 'fa-solid fa-gauge-high',
         route: '/kpi-dashboards',
@@ -1074,6 +1092,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'AI_COG.NAV_WORKBENCH',
         icon: 'fa-solid fa-user-check',
         route: '/ai/workbench',
+        module: 'ai_review',
+      },
+      {
+        key: 'NAV.AI_TOOLS',
+        route: '/ai/tools',
+        icon: 'fa-solid fa-robot',
         module: 'ai_review',
       },
       {
@@ -2244,6 +2268,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.EXPENSE_MANAGEMENT_VIOLATIONS',
             route: '/expense-management/violations',
             icon: 'fa-solid fa-triangle-exclamation',
+            module: 'expense_management',
+          },
+          {
+            key: 'NAV.EXPENSE_MANAGEMENT_POLICIES',
+            route: '/expense-management/policies',
+            icon: 'fa-solid fa-file-shield',
             module: 'expense_management',
           },
         ],
@@ -6392,6 +6422,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             route: '/print-designer/letterheads',
             icon: 'fa-solid fa-stamp',
           },
+          {
+            key: 'NAV.PRINT_DESIGNER_LOGOS',
+            route: '/print-designer/logos',
+            icon: 'fa-solid fa-images',
+            module: 'print_designer',
+          },
         ],
       },
       {
@@ -6524,6 +6560,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'NAV.ACCESS_AUDIT',
             route: '/settings/access/audit',
             icon: 'fa-solid fa-clock-rotate-left',
+            module: 'system',
+          },
+          {
+            key: 'NAV.ACCESS_REVIEW',
+            route: '/settings/access/review',
+            icon: 'fa-solid fa-user-check',
             module: 'system',
           },
           {

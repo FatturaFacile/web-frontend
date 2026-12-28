@@ -12,7 +12,11 @@ import { TERRITORY_ACCOUNTS_PAGE } from './crm/territory-accounts.page';
 import { LOTS_PAGE, STOCK_REPORTS_PAGE } from './inventory/wms/lots-reports.page';
 import { INVENTORY_SERVICES_PAGE, STOCK_ITEMS_PAGE } from './inventory/wms/items-service.page';
 import { OUTBOUND_PAGE } from './inventory/wms/outbound.page';
-import { COUNTING_PAGE, REPLENISHMENT_PAGE, TRANSFERS_PAGE } from './inventory/wms/stock-flows.page';
+import {
+  COUNTING_PAGE,
+  REPLENISHMENT_PAGE,
+  TRANSFERS_PAGE,
+} from './inventory/wms/stock-flows.page';
 import { TERMINAL_PAGE } from './inventory/wms/terminal-service.page';
 import { WAREHOUSE_PAGE } from './inventory/wms/warehouse.page';
 import { MFG_ENGINEERING_PAGE } from './manufacturing/engineering.page';
@@ -51,6 +55,13 @@ import { ANALYTICAL_DRIVERS_PAGE } from './analytical-accounting/analytical-driv
 import { GELATO_CATALOG_PAGE } from './gelato/gelato-catalog.page';
 import { MARGIN_OVERRIDES_PAGE } from './pricing/margin-overrides.page';
 import { WMS_PACKING_SESSIONS_PAGE } from './wms-picking/packing-sessions.page';
+import { AI_TOOLS_PAGE } from './ai-cognitive/ai-tools.page';
+import { OCR_INTAKE_PAGE } from './ocr-inbox/ocr-intake.page';
+import { PRESERVATION_EVIDENCE_PAGE } from './digital-preservation/preservation-evidence.page';
+import { PRINT_LOGOS_PAGE } from './print-designer/print-logos.page';
+import { PLATFORM_FIGURES_PAGE } from './platform-data/platform-figures.page';
+import { EXPENSE_POLICIES_PAGE } from './expense-management/expense-policies.page';
+import { ACCESS_REVIEW_PAGE } from './settings/pages/access/access-review.page';
 
 const PAGES: Record<string, ResourcePageConfig> = {
   WAREHOUSE_PAGE,
@@ -106,6 +117,13 @@ const PAGES: Record<string, ResourcePageConfig> = {
   GELATO_CATALOG_PAGE,
   MARGIN_OVERRIDES_PAGE,
   WMS_PACKING_SESSIONS_PAGE,
+  AI_TOOLS_PAGE,
+  OCR_INTAKE_PAGE,
+  PRESERVATION_EVIDENCE_PAGE,
+  PRINT_LOGOS_PAGE,
+  PLATFORM_FIGURES_PAGE,
+  EXPENSE_POLICIES_PAGE,
+  ACCESS_REVIEW_PAGE,
 };
 
 const dictionaries = seededDictionaries;
@@ -162,7 +180,8 @@ describe('resource page configs', () => {
           expect(action.path.includes('/v1/')).toBe(false);
         }
         for (const tab of page.tabs) {
-          expect(tab.list.path.startsWith('/')).toBe(true);
+          // An empty path is a panel that only offers its toolbar actions.
+          expect(tab.list.path === '' || tab.list.path.startsWith('/')).toBe(true);
         }
       });
 
@@ -171,13 +190,19 @@ describe('resource page configs', () => {
         TestBed.configureTestingModule({
           providers: [provideHttpClient(), provideHttpClientTesting()],
         });
-        const routes = TestBed.inject(page.api).routes.map((route) => `${route.method} ${route.template}`);
+        const shape = (method: string, path: string) =>
+          `${method} ${path.split('?')[0].replace(/\{\w+}/g, '{}')}`;
+        const routes = TestBed.inject(page.api).routes.map((route) =>
+          shape(route.method, route.template),
+        );
         const calls = [
-          ...page.tabs.filter((tab) => tab.list.path).map((tab) => `GET ${tab.list.path}`),
-          ...page.tabs.filter((tab) => tab.detailPath).map((tab) => `GET ${tab.detailPath}`),
+          ...page.tabs.filter((tab) => tab.list.path).map((tab) => shape('GET', tab.list.path)),
+          ...page.tabs
+            .filter((tab) => tab.detailPath)
+            .map((tab) => shape('GET', tab.detailPath ?? '')),
           ...[...actionsOf(page)]
             .filter((action) => !action.download && !action.signable)
-            .map((action) => `${action.method} ${action.path}`),
+            .map((action) => shape(action.method, action.path)),
         ];
         expect(calls.filter((call) => !routes.includes(call))).toEqual([]);
       });

@@ -1,3 +1,4 @@
+import { OcrIntakeResourceService } from '@core/api/ocr-intake-resource.service';
 import { act, ResourcePageConfig, rf, req } from '@shared';
 
 const DOCUMENT_CATEGORIES = [
@@ -11,6 +12,7 @@ const DOCUMENT_CATEGORIES = [
 /** Sends a picture or a document of the document manager to the extraction queue; the queue itself is the AI inbox. */
 export const OCR_INTAKE_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.OCR_INTAKE',
+  api: OcrIntakeResourceService,
   tabs: [
     {
       id: 'ocr-capture',

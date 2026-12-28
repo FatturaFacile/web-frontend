@@ -1,8 +1,10 @@
+import { AccessReviewResourceService } from '@core/api/access-review-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, tagCol } from '@shared';
 
 /** Periodic review of who has access, and the audit entries carried by the restored backups. */
 export const ACCESS_REVIEW_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.ACCESS_REVIEW',
+  api: AccessReviewResourceService,
   tabs: [
     {
       id: 'access-review',

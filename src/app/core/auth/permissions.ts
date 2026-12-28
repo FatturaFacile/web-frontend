@@ -1894,6 +1894,44 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       write: ['sovereignty.policy.manage', 'sovereignty.*'],
     },
   },
+  ai_copilot: {
+    read: ANY_MEMBER,
+    write: ANY_MEMBER,
+    grants: { read: ['ai.copilot.use', 'ai.*'], write: ['ai.copilot.use', 'ai.*'] },
+  },
+  ai_admin: {
+    read: ['owner', 'admin'],
+    write: ['owner', 'admin'],
+    grants: { read: ['ai.admin.configure', 'ai.*'], write: ['ai.admin.configure', 'ai.*'] },
+  },
+  ocr_capture: {
+    read: ANY_MEMBER,
+    write: ANY_MEMBER,
+  },
+  ocr_settings: {
+    read: ['owner', 'admin'],
+    write: ['owner', 'admin'],
+  },
+  print_designer: {
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+      'sales_manager',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager'],
+    grants: {
+      read: ['print_designer.read', 'print_designer.write', 'print_designer.*'],
+      write: ['print_designer.write', 'print_designer.*'],
+    },
+  },
+  platform_scale: {
+    read: ANY_MEMBER,
+    write: ANY_MEMBER,
+  },
 };
 
 /** Members with these roles can never write, on any route. */

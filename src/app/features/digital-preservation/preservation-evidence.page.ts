@@ -1,3 +1,4 @@
+import { PreservationEvidenceResourceService } from '@core/api/preservation-evidence-resource.service';
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const MODULE = 'digital_preservation';
@@ -7,6 +8,7 @@ const DOSSIER_TEXT = { maxLength: 20000 } as const;
 /** Evidence of the preserved archive: the GeBueV manifests, the Merkle proofs and the procedure dossiers. */
 export const PRESERVATION_EVIDENCE_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.PRESERVATION_EVIDENCE',
+  api: PreservationEvidenceResourceService,
   tabs: [
     {
       id: 'preservation-manifests',
@@ -15,7 +17,8 @@ export const PRESERVATION_EVIDENCE_PAGE: ResourcePageConfig = {
       list: {
         path: '/preservation/batches',
         columns: [
-          ...cols('batch_number', 'jurisdiction', 'document_category'),
+          col('batch_number', undefined, 'RES.F.preservation_batch'),
+          ...cols('jurisdiction', 'document_category'),
           tagCol('status'),
           ...cols('item_count'),
           col('sealed_at', 'datetime'),
@@ -38,7 +41,8 @@ export const PRESERVATION_EVIDENCE_PAGE: ResourcePageConfig = {
         path: '/preservation/items',
         filters: [rf.text('search')],
         columns: [
-          ...cols('batch_number', 'file_name', 'document_number', 'counterpart_name'),
+          col('batch_number', undefined, 'RES.F.preservation_batch'),
+          ...cols('file_name', 'document_number', 'counterpart_name'),
           col('document_date', 'date'),
           tagCol('batch_status'),
         ],
