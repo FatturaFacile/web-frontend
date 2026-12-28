@@ -1,4 +1,5 @@
 import { Service } from '@angular/core';
+import { loadPdfJs } from '@shared/utils/pdfjs-loader';
 
 /** Size in CSS pixels of the page as drawn (after zoom and rotation). */
 export interface RenderedPage {
@@ -48,11 +49,7 @@ export class DocumentPageRenderer {
     const type = mimeType ?? response.headers.get('Content-Type') ?? '';
 
     if (type.includes('pdf')) {
-      const pdfjs = await import('pdfjs-dist');
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-        'assets/pdfjs/pdf.worker.min.mjs',
-        document.baseURI,
-      ).toString();
+      const pdfjs = await loadPdfJs();
       const data = new Uint8Array(await response.arrayBuffer());
       this.pdf = (await pdfjs.getDocument({ data }).promise) as unknown as PdfDocument;
 

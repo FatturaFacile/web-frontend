@@ -6350,6 +6350,28 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             icon: 'fa-solid fa-file-invoice',
           },
           { key: 'NAV.TOOL_PDF', route: '/tools/pdf-editor', icon: 'fa-solid fa-file-pdf' },
+          {
+            key: 'NAV.TOOL_PAYMENT_SLIP',
+            route: '/tools/qr-payment-slip',
+            icon: 'fa-solid fa-receipt',
+          },
+          { key: 'NAV.TOOL_QUOTE', route: '/tools/quote', icon: 'fa-solid fa-file-signature' },
+          {
+            key: 'NAV.TOOL_MAIL_MERGE',
+            route: '/tools/mail-merge',
+            icon: 'fa-solid fa-envelopes-bulk',
+          },
+          {
+            key: 'NAV.TOOL_NET_SALARY',
+            route: '/tools/net-salary',
+            icon: 'fa-solid fa-money-bill-wave',
+          },
+          {
+            key: 'NAV.TOOL_EMPLOYER_COST',
+            route: '/tools/employer-cost',
+            icon: 'fa-solid fa-user-tie',
+          },
+          { key: 'NAV.TOOL_TELEWORK', route: '/tools/telework', icon: 'fa-solid fa-house-laptop' },
         ],
       },
       {
