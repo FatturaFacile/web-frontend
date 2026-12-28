@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@env';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { TEST_PASSWORD } from '../../../testing/credentials';
 import { FPA_STATUSES, FpaDocumentsApiService } from './fpa-documents-api.service';
 
 describe('FpaDocumentsApiService', () => {
@@ -41,6 +42,21 @@ describe('FpaDocumentsApiService', () => {
     const req = httpMock.expectOne(`${base}/sdi/invoices/inv-1/preflight`);
     expect(req.request.method).toBe('POST');
     req.flush({ data: { valid: true } });
+  });
+
+  it('saves the SDI settings with the certificate as a multipart PUT', () => {
+    const certificate = new File(['p12'], 'sdi.p12');
+    service
+      .saveSettingsWithCertificate({ is_active: true, notes: null }, certificate, TEST_PASSWORD)
+      .subscribe();
+    const req = httpMock.expectOne(`${base}/settings/sdi`);
+    const body = req.request.body as FormData;
+    expect(req.request.method).toBe('PUT');
+    expect(body.get('is_active')).toBe('1');
+    expect(body.has('notes')).toBe(false);
+    expect(body.has('_method')).toBe(false);
+    expect(body.get('certificate_password')).toBe(TEST_PASSWORD);
+    req.flush({ data: {} });
   });
 
   it('knows the 15 envelope statuses', () => {

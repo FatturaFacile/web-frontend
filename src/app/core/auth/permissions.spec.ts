@@ -63,6 +63,20 @@ describe('canAccessModule', () => {
     }
   });
 
+  it('opens the RMA engine to every reader and to the writers of the API', () => {
+    expect(canAccessModule('rma_engine', 'read', ['production'])).toBe(true);
+    expect(canAccessModule('rma_engine', 'write', ['warehouse'])).toBe(true);
+    expect(canAccessModule('rma_engine', 'write', ['production'])).toBe(false);
+  });
+
+  it('reserves the setup of the adventure parks to the managers or to an explicit grant', () => {
+    expect(canAccessModule('adventure_parks_manage', 'write', ['manager'])).toBe(true);
+    expect(canAccessModule('adventure_parks_manage', 'write', ['operator'])).toBe(false);
+    expect(
+      canAccessModule('adventure_parks_manage', 'write', ['operator'], ['adventure_parks.write']),
+    ).toBe(true);
+  });
+
   it('lets every member read the receivables but only credit managers write them', () => {
     expect(canAccessModule('receivables', 'read', ['sales'])).toBe(true);
     expect(canAccessModule('receivables', 'read', ['accountant_readonly'])).toBe(true);

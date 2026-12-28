@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
+import { moduleGuard } from '@core';
 import { ItalianVatStore } from './italian-vat.store';
+import { ITALIAN_VAT_SECTIONS_PAGE } from './italian-vat-sections.page';
+import { SELF_INVOICE_RULES_PAGE } from '../esterometro/self-invoice-rules.page';
 
 export const ITALIAN_VAT_ROUTES: Routes = [
   {
@@ -39,6 +42,25 @@ export const ITALIAN_VAT_ROUTES: Routes = [
         data: { breadcrumb: 'NAV.ITALIAN_VAT_CU', title: 'PAGE_TITLE.ITALIAN_VAT_CU' },
         loadComponent: () =>
           import('./italian-vat-cu.component').then((m) => m.ItalianVatCuComponent),
+      },
+      {
+        path: 'sections',
+        data: {
+          breadcrumb: 'NAV.ITALIAN_VAT_SECTIONS',
+          title: 'PAGE_TITLE.ITALIAN_VAT_SECTIONS',
+          page: ITALIAN_VAT_SECTIONS_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
+      },
+      {
+        path: 'self-invoice-rules',
+        canActivate: [moduleGuard('esterometro')],
+        data: {
+          breadcrumb: 'NAV.ESTEROMETRO_RULES',
+          title: 'PAGE_TITLE.ESTEROMETRO_RULES',
+          page: SELF_INVOICE_RULES_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'esterometro',

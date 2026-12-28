@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { FxTreasuryStore } from './fx-treasury.store';
+import { FX_MARKET_RATES_PAGE } from './fx-market-rates.page';
 
 export const FX_TREASURY_ROUTES: Routes = [
   {
@@ -39,6 +40,15 @@ export const FX_TREASURY_ROUTES: Routes = [
         },
         loadComponent: () =>
           import('./fx-cash-pools.component').then((m) => m.FxCashPoolsComponent),
+      },
+      {
+        path: 'market-rates',
+        data: {
+          breadcrumb: 'NAV.FX_TREASURY_MARKET_RATES',
+          title: 'PAGE_TITLE.FX_TREASURY_MARKET_RATES',
+          page: FX_MARKET_RATES_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'compliance',

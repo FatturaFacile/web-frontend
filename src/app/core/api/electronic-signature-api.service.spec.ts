@@ -133,8 +133,9 @@ describe('ElectronicSignatureApiService', () => {
 
     service.updateProvider('p-1', payload).subscribe();
     const updated = httpTesting.expectOne(`${base}/providers/p-1`);
-    expect(updated.request.method).toBe('POST');
-    expect((updated.request.body as FormData).get('_method')).toBe('PUT');
+    expect(updated.request.method).toBe('PUT');
+    expect(updated.request.body).toBeInstanceOf(FormData);
+    expect((updated.request.body as FormData).has('_method')).toBe(false);
     updated.flush({ data: {} });
 
     service.testProvider('p-1').subscribe();
@@ -266,11 +267,6 @@ describe('esigFormData', () => {
     expect(form.get('credentials[client_id]')).toBe('abc');
     expect(form.get('list[1]')).toBe('2');
     expect(form.get('file')).toBeInstanceOf(File);
-  });
-
-  it('adds the method override only when asked', () => {
-    expect(esigFormData({ a: 1 }).has('_method')).toBe(false);
-    expect(esigFormData({ a: 1 }, 'PUT').get('_method')).toBe('PUT');
   });
 
   it('appends a single value', () => {

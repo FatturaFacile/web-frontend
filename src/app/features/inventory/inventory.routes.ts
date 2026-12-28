@@ -6,6 +6,7 @@ import { COUNTING_PAGE, REPLENISHMENT_PAGE, TRANSFERS_PAGE } from './wms/stock-f
 import { VALUATION_COSTING_PAGE } from './wms/valuation-costing.page';
 import { TERMINAL_PAGE } from './wms/terminal-service.page';
 import { WAREHOUSE_PAGE } from './wms/warehouse.page';
+import { TRANSFER_DISCREPANCIES_PAGE } from './wms/transfer-discrepancies.page';
 
 const wmsRoute = (path: string, breadcrumb: string, page: object) => ({
   path,
@@ -128,6 +129,15 @@ export const INVENTORY_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.SHELF_LIFE', title: 'PAGE_TITLE.SHELF_LIFE_DASHBOARD' },
     loadChildren: () =>
       import('../shelf-life/shelf-life.routes').then((m) => m.SHELF_LIFE_ROUTES),
+  },
+  {
+    path: 'transfer-discrepancies',
+    data: {
+      breadcrumb: 'NAV.INVENTORY_TRANSFER_DISCREPANCIES',
+      title: 'PAGE_TITLE.INVENTORY_TRANSFER_DISCREPANCIES',
+      page: TRANSFER_DISCREPANCIES_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
   {
     path: 'period-closing',

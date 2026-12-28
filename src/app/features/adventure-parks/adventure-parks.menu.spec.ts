@@ -11,20 +11,22 @@ const PAGES = [
   '/adventure-parks/ppe',
   '/adventure-parks/school-trips',
 ];
+const SETUP_PAGE = '/adventure-parks/setup';
 
 describe('adventure parks navigation', () => {
   const group = MENU_SECTIONS.flatMap((section) => section.items).find(
     (item) => item.key === 'NAV.ADVENTURE_PARKS',
   );
 
-  it('has a menu group with the four pages, each with a translated name', () => {
+  it('has a menu group with the pages of the module, each with a translated name', () => {
     expect(group?.module).toBe(ADVENTURE_PARKS_MODULE);
-    expect(group?.children?.map((child) => child.route)).toEqual(PAGES);
+    expect(group?.children?.map((child) => child.route)).toEqual([...PAGES, SETUP_PAGE]);
     expect(group?.children?.map((child) => child.key)).toEqual([
       'NAV.ADVENTURE_PARKS_DASHBOARD',
       'NAV.ADVENTURE_PARKS_DRESSING_DESK',
       'NAV.ADVENTURE_PARKS_PPE',
       'NAV.ADVENTURE_PARKS_SCHOOL_TRIPS',
+      'NAV.ADVENTURE_PARKS_SETUP',
     ]);
   });
 
@@ -33,6 +35,12 @@ describe('adventure parks navigation', () => {
       expect(isUrlOfEnabledMenuRoute(page), page).toBe(true);
       expect(moduleOfUrl(page), page).toBe(ADVENTURE_PARKS_MODULE);
     }
+  });
+
+  it('guards the setup page with the management module', () => {
+    expect(moduleOfUrl(SETUP_PAGE)).toBe('adventure_parks_manage');
+    expect(canAccessModule('adventure_parks_manage', 'write', ['manager'], [])).toBe(true);
+    expect(canAccessModule('adventure_parks_manage', 'read', ['operator'], [])).toBe(false);
   });
 
   it('puts the module behind its feature flag, as the other tracked modules', () => {

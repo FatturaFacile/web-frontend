@@ -16,6 +16,7 @@ describe('PAYABLES_ROUTES', () => {
       'batches',
       'batches/new',
       'batches/:id',
+      'ledger',
       'aging',
     ]);
   });

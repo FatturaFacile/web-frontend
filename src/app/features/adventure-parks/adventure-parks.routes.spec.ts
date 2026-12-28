@@ -8,6 +8,7 @@ describe('ADVENTURE_PARKS_ROUTES', () => {
       '',
       'dressing-desk',
       'ppe',
+      'setup',
       'school-trips',
     ]);
   });

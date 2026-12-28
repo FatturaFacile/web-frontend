@@ -132,7 +132,7 @@ export class PagoPaEbillApiService {
   }
 
   ingestReceipt(payload: PagoPaPayloadImport): Envelope<PagoPaReceipt> {
-    return this.http.post<PeEnvelope<PagoPaReceipt>>(`${this.pagopa}/rt-receipts/ingest`, payload);
+    return this.http.post<PeEnvelope<PagoPaReceipt>>(`${this.pagopa}/rt-receipts`, payload);
   }
 
   listFlows(filters: { page?: number; per_page?: number } = {}): Envelope<PagoPaFlow[]> {

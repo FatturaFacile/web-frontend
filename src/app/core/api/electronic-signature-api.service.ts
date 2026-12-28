@@ -54,13 +54,10 @@ export function appendFormValue(form: FormData, key: string, value: unknown): vo
 }
 
 /** A multipart body from a flat payload; the keys that hold arrays or objects are expanded. */
-export function esigFormData(payload: object, spoofMethod?: 'PUT'): FormData {
+export function esigFormData(payload: object): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries(payload)) {
     appendFormValue(form, key, value);
-  }
-  if (spoofMethod) {
-    form.append('_method', spoofMethod);
   }
   return form;
 }
@@ -196,11 +193,11 @@ export class ElectronicSignatureApiService {
     );
   }
 
-  /** Multipart with a method override: PHP does not read a multipart body on PUT. */
+  /** Multipart, so that a new PKCS#12 certificate can be sent; what is not sent is kept. */
   updateProvider(id: string, payload: EsigProviderPayload): Envelope<EsigProviderConfig> {
-    return this.http.post<EsigApiEnvelope<EsigProviderConfig>>(
+    return this.http.put<EsigApiEnvelope<EsigProviderConfig>>(
       `${this.base}/providers/${id}`,
-      esigFormData(payload, 'PUT'),
+      esigFormData(payload),
     );
   }
 

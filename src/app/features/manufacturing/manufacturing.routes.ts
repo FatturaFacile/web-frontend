@@ -3,6 +3,7 @@ import { moduleGuard } from '@core/auth/auth.guard';
 import { MFG_ENGINEERING_PAGE } from './engineering.page';
 import { MFG_PLANNING_PAGE, MFG_QUALITY_PAGE } from './planning-quality.page';
 import { MFG_PRODUCTION_PAGE } from './production.page';
+import { MACHINE_SIGNALS_PAGE } from './machine-signals.page';
 
 const manufacturingRoute = (path: string, breadcrumb: string, page: object) => ({
   path,
@@ -71,6 +72,15 @@ export const MANUFACTURING_ROUTES: Routes = [
   bomRoute('genealogy', 'MFG_CC.GENEALOGY_TITLE', () =>
     import('./command-center/genealogy-inspector.page').then((m) => m.GenealogyInspectorComponent),
   ),
+  {
+    path: 'machine-signals',
+    data: {
+      breadcrumb: 'NAV.MFG_MACHINE_SIGNALS',
+      title: 'PAGE_TITLE.MFG_MACHINE_SIGNALS',
+      page: MACHINE_SIGNALS_PAGE,
+    },
+    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
+  },
   {
     path: 'mrp',
     data: { breadcrumb: 'MRP.NAV', title: 'MRP.TITLE' },

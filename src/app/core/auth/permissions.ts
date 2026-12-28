@@ -1144,6 +1144,19 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
       'member',
     ],
   },
+  // RMA engine (Mod 089): same members as `rma_engine` of the API permission table.
+  rma_engine: {
+    read: ANY_MEMBER,
+    write: [
+      ...FINANCE,
+      'sales',
+      'sales_manager',
+      'warehouse',
+      'service_manager',
+      'technician',
+      'member',
+    ],
+  },
   'credit-management': {
     read: [...FINANCE_READERS, 'sales', 'sales_manager'],
     write: [...FINANCE, 'sales_manager'],
@@ -1318,6 +1331,15 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     write: ['owner', 'admin', 'accountant', 'manager', 'operator'],
     grants: {
       read: ['adventure_parks.read', 'adventure_parks.write', 'adventure_parks.*'],
+      write: ['adventure_parks.write', 'adventure_parks.*'],
+    },
+  },
+  // Setup of the park (slots, workshops): reserved to the managers, as `adventure_parks_manage` of the API.
+  adventure_parks_manage: {
+    read: [...FINANCE, 'manager'],
+    write: [...FINANCE, 'manager'],
+    grants: {
+      read: ['adventure_parks.write', 'adventure_parks.*'],
       write: ['adventure_parks.write', 'adventure_parks.*'],
     },
   },

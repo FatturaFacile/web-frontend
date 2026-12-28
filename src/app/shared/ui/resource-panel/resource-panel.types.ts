@@ -39,7 +39,13 @@ export type ResourceLookupName =
   | 'escalationChains'
   | 'constructionSites'
   | 'hospitalityRooms'
-  | 'equipmentPassports';
+  | 'equipmentPassports'
+  | 'costCenters'
+  | 'analyticalCenters'
+  | 'bankAccounts'
+  | 'machines'
+  | 'members'
+  | 'employees';
 
 export interface ResourceField {
   key: string;

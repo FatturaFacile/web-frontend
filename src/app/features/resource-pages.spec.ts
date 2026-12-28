@@ -30,6 +30,21 @@ import { PAYROLL_TOOLS_PAGE } from './hr/payroll/payroll-tools.page';
 import { HOSPITALITY_FLOOR_PAGE } from './hospitality/back-office/floor.page';
 import { CONSTRUCTION_TRADES_PAGE } from './construction/back-office/trades.page';
 import { PURCHASE_INVOICES_PAGE, PURCHASE_ORDERS_PAGE } from './purchases/purchases-ledger.page';
+import { PAYABLES_LEDGER_PAGE } from './payables/payables-ledger.page';
+import { VERRECHNUNGSSTEUER_PAGE } from './tax-payments/verrechnungssteuer.page';
+import { CONTROLLING_SETUP_PAGE } from './controlling/controlling-setup.page';
+import { LEAVE_APPROVALS_PAGE } from './leave-management/leave-approvals.page';
+import { PLANNING_HOLIDAYS_PAGE } from './resource-planning/planning-holidays.page';
+import { ADVENTURE_PARKS_SETUP_PAGE } from './adventure-parks/adventure-parks-setup.page';
+import { SUBSCRIPTIONS_INDEXATION_PAGE } from './subscriptions/subscriptions-indexation.page';
+import { ITALIAN_VAT_SECTIONS_PAGE } from './italian-vat/italian-vat-sections.page';
+import { SELF_INVOICE_RULES_PAGE } from './esterometro/self-invoice-rules.page';
+import { FX_MARKET_RATES_PAGE } from './fx-treasury/fx-market-rates.page';
+import { TRANSFER_DISCREPANCIES_PAGE } from './inventory/wms/transfer-discrepancies.page';
+import { MACHINE_SIGNALS_PAGE } from './manufacturing/machine-signals.page';
+import { RMA_POLICIES_PAGE } from './returns/rma/rma-policies.page';
+import { HCM_DOSSIER_PAGE } from './hr/dossier/hcm-dossier.page';
+import { ANALYTICAL_DRIVERS_PAGE } from './analytical-accounting/analytical-drivers.page';
 
 const PAGES: Record<string, ResourcePageConfig> = {
   WAREHOUSE_PAGE,
@@ -67,6 +82,21 @@ const PAGES: Record<string, ResourcePageConfig> = {
   PAYROLL_TOOLS_PAGE,
   HOSPITALITY_FLOOR_PAGE,
   CONSTRUCTION_TRADES_PAGE,
+  PAYABLES_LEDGER_PAGE,
+  VERRECHNUNGSSTEUER_PAGE,
+  CONTROLLING_SETUP_PAGE,
+  LEAVE_APPROVALS_PAGE,
+  PLANNING_HOLIDAYS_PAGE,
+  ADVENTURE_PARKS_SETUP_PAGE,
+  SUBSCRIPTIONS_INDEXATION_PAGE,
+  ITALIAN_VAT_SECTIONS_PAGE,
+  SELF_INVOICE_RULES_PAGE,
+  FX_MARKET_RATES_PAGE,
+  TRANSFER_DISCREPANCIES_PAGE,
+  MACHINE_SIGNALS_PAGE,
+  RMA_POLICIES_PAGE,
+  HCM_DOSSIER_PAGE,
+  ANALYTICAL_DRIVERS_PAGE,
 };
 
 const dictionaries = seededDictionaries;
