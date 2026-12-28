@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdventureParksApiService, I18nService } from '@core';
+import { AdventureParksApiService, AuthStore, I18nService } from '@core';
 import { participant, refusal, ticket, translateSpy, wrap } from './adventure-parks.testing';
 import { DressingDeskComponent } from './dressing-desk.component';
 
@@ -16,6 +16,7 @@ describe('DressingDeskComponent', () => {
     api = {
       getTicketByCode: vi.fn(() => of(wrap(ticket()))),
       assignPpe: vi.fn(),
+      recordBriefing: vi.fn(),
       startCourse: vi.fn(),
       markNoShow: vi.fn(),
       returnPpe: vi.fn(),
@@ -24,6 +25,7 @@ describe('DressingDeskComponent', () => {
       providers: [
         { provide: AdventureParksApiService, useValue: api },
         { provide: I18nService, useValue: translateSpy() },
+        { provide: AuthStore, useValue: { user: () => ({ id: 'u-1' }) } },
       ],
     });
   });
@@ -63,6 +65,27 @@ describe('DressingDeskComponent', () => {
     expect(text(fixture)).toContain('adventureParks.desk.waiverSigned');
     expect(text(fixture)).toContain('adventureParks.wristband.BLUE');
     expect(text(fixture)).toContain('Visitor p-1');
+  });
+
+  it('records the safety briefing with the user at the desk as instructor', async () => {
+    api['recordBriefing'].mockReturnValue(of(wrap(ticket({ briefing_completed: true }))));
+    const fixture = await render();
+    await scan(fixture, 'ADV-0001');
+    const button = () =>
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-test="record-briefing"]',
+      ) as HTMLButtonElement;
+    expect(button().disabled).toBe(false);
+
+    button().click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(api['recordBriefing']).toHaveBeenCalledWith('t-1', 'u-1');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-test="briefing-ok"]'),
+    ).not.toBeNull();
+    expect(button().disabled).toBe(true);
   });
 
   it('warns when the waiver of the ticket is not signed', async () => {

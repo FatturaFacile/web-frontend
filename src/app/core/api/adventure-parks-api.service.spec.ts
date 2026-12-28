@@ -88,6 +88,40 @@ describe('AdventureParksApiService', () => {
     ppe.flush({ data: [] });
   });
 
+  it('records the safety briefing of a ticket', () => {
+    service.recordBriefing('t-1', 'u-1').subscribe();
+    const request = httpTesting.expectOne(`${base}/tickets/t-1/briefing`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ instructor_id: 'u-1' });
+    request.flush({ data: {} });
+  });
+
+  it('updates and deletes a school booking', () => {
+    const payload = {
+      institute_name: 'IC Verdi',
+      ipa_office_code: 'UF1A2B',
+      split_payment: false,
+      visit_date: '2026-10-15',
+      start_time: '09:00',
+      end_time: '13:00',
+      workshop_ids: ['w-1'],
+      picnic_reserved: false,
+      paying_students: 20,
+      disabled_students: 0,
+      accompanying_teachers: 2,
+    };
+    service.updateSchoolBooking('b-1', payload).subscribe();
+    const update = httpTesting.expectOne(`${base}/school-bookings/b-1`);
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.body).toEqual(payload);
+    update.flush({ data: {} });
+
+    service.deleteSchoolBooking('b-1').subscribe();
+    const remove = httpTesting.expectOne(`${base}/school-bookings/b-1`);
+    expect(remove.request.method).toBe('DELETE');
+    remove.flush(null);
+  });
+
   it('generates the FatturaPA of a booking', () => {
     service.generateFatturaPa('b-1').subscribe();
     const request = httpTesting.expectOne(`${base}/school-bookings/b-1/generate-fattura-pa`);

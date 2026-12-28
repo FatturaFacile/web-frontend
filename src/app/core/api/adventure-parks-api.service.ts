@@ -84,6 +84,14 @@ export class AdventureParksApiService {
     );
   }
 
+  /** Records the safety briefing given by an instructor; the waiver has to be signed first. */
+  recordBriefing(ticketId: string, instructorId: string): Envelope<ApTicket> {
+    return this.http.post<AdventureParksEnvelope<ApTicket>>(
+      `${this.base}/tickets/${ticketId}/briefing`,
+      { instructor_id: instructorId },
+    );
+  }
+
   startCourse(ticketId: string): Envelope<ApTicket> {
     return this.http.post<AdventureParksEnvelope<ApTicket>>(
       `${this.base}/tickets/${ticketId}/start-course`,
@@ -203,6 +211,18 @@ export class AdventureParksApiService {
       `${this.base}/school-bookings`,
       payload,
     );
+  }
+
+  updateSchoolBooking(id: string, payload: ApSchoolBookingPayload): Envelope<ApSchoolBooking> {
+    return this.http.put<AdventureParksEnvelope<ApSchoolBooking>>(
+      `${this.base}/school-bookings/${id}`,
+      payload,
+    );
+  }
+
+  /** Only a draft can be deleted. */
+  deleteSchoolBooking(id: string): Observable<unknown> {
+    return this.http.delete(`${this.base}/school-bookings/${id}`);
   }
 
   confirmSchoolBooking(id: string): Envelope<ApSchoolBooking> {

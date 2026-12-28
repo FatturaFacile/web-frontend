@@ -11,6 +11,9 @@ import {
 /** Module key of the access map (`MODULE_ACCESS`): the dressing desk, the PPE register and the school bookings. */
 export const ADVENTURE_PARKS_MODULE = 'adventure_parks';
 
+/** Module of the setup, the PPE registry changes and the changes to a school booking. */
+export const ADVENTURE_PARKS_MANAGE_MODULE = 'adventure_parks_manage';
+
 /** Module key of the `invoice` ability: generating the FatturaPA of a school trip. */
 export const ADVENTURE_PARKS_INVOICE_MODULE = 'adventure_parks_invoice';
 

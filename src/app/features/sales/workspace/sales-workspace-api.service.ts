@@ -9,6 +9,7 @@ import {
   BackorderMonitorRow,
   BlanketAgreement,
   BlanketAgreementPayload,
+  BlanketAgreementUpdatePayload,
   CallOffPayload,
   CreateDdtPayload,
   DataEnvelope,
@@ -130,6 +131,14 @@ export class SalesWorkspaceApiService {
 
   createAgreement(payload: BlanketAgreementPayload): Observable<DataEnvelope<BlanketAgreement>> {
     return this.http.post<DataEnvelope<BlanketAgreement>>(this.agreements, payload);
+  }
+
+  /** Changes the terms of a draft agreement. */
+  updateAgreement(
+    id: string,
+    payload: BlanketAgreementUpdatePayload,
+  ): Observable<DataEnvelope<BlanketAgreement>> {
+    return this.http.put<DataEnvelope<BlanketAgreement>>(`${this.agreements}/${id}`, payload);
   }
 
   activateAgreement(id: string): Observable<DataEnvelope<BlanketAgreement>> {

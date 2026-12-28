@@ -94,6 +94,13 @@ export class FiscalPrintersApiService {
     return this.http.get<FpEnvelope<FpReceipt>>(`${this.base}/receipts/${id}`);
   }
 
+  /** Records the answer of the device for a receipt still pending (local bridge or unknown outcome). */
+  confirmReceipt(id: string, rawDeviceResponse: string): Envelope<FpReceipt> {
+    return this.http.post<FpEnvelope<FpReceipt>>(`${this.base}/receipts/${id}/confirm`, {
+      raw_device_response: rawDeviceResponse,
+    });
+  }
+
   voidReceipt(id: string, payload: FpReversalPayload = {}): Envelope<FpReceipt> {
     return this.http.post<FpEnvelope<FpReceipt>>(`${this.base}/receipts/${id}/void`, payload);
   }
