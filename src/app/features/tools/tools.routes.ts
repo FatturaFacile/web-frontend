@@ -18,8 +18,17 @@ export const TOOLS_ROUTES: Routes = [
       ),
   },
   placeholderRoute('commercial-letter', 'NAV.TOOL_LETTER'),
-  placeholderRoute('vcard-qr', 'NAV.TOOL_VCARD'),
-  placeholderRoute('qr-generator', 'NAV.TOOL_QR'),
+  {
+    path: 'vcard-qr',
+    data: { breadcrumb: 'NAV.TOOL_VCARD', titleKey: 'NAV.TOOL_VCARD' },
+    loadComponent: () => import('./vcard-qr/vcard-qr.component').then((m) => m.VcardQrComponent),
+  },
+  {
+    path: 'qr-generator',
+    data: { breadcrumb: 'NAV.TOOL_QR', titleKey: 'NAV.TOOL_QR' },
+    loadComponent: () =>
+      import('./qr-generator/qr-generator.component').then((m) => m.QrGeneratorComponent),
+  },
   {
     path: 'working-hours',
     data: { breadcrumb: 'NAV.TOOL_HOURS', titleKey: 'NAV.TOOL_HOURS' },
@@ -29,7 +38,12 @@ export const TOOLS_ROUTES: Routes = [
   placeholderRoute('camt-statement', 'NAV.TOOL_CAMT'),
   placeholderRoute('qr-invoice', 'NAV.TOOL_QR_INVOICE'),
   placeholderRoute('pdf-editor', 'NAV.TOOL_PDF'),
-  placeholderRoute('qr-payment-slip', 'NAV.TOOL_PAYMENT_SLIP'),
+  {
+    path: 'qr-payment-slip',
+    data: { breadcrumb: 'NAV.TOOL_PAYMENT_SLIP', titleKey: 'NAV.TOOL_PAYMENT_SLIP' },
+    loadComponent: () =>
+      import('./qr-payment-slip/qr-payment-slip.component').then((m) => m.QrPaymentSlipComponent),
+  },
   placeholderRoute('quote', 'NAV.TOOL_QUOTE'),
   placeholderRoute('mail-merge', 'NAV.TOOL_MAIL_MERGE'),
   placeholderRoute('net-salary', 'NAV.TOOL_NET_SALARY'),

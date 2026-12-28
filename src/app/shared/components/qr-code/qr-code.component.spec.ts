@@ -3,7 +3,14 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QrCodeComponent } from './qr-code.component';
-import { buildQrSvg, buildQrSymbol, downloadQrPng, downloadQrSvg } from './qr-code.util';
+import {
+  buildQrSvg,
+  buildQrSymbol,
+  downloadQrPng,
+  downloadQrSvg,
+  qrLogoBox,
+  renderQrPng,
+} from './qr-code.util';
 
 const TOO_LONG = 'x'.repeat(5000);
 
@@ -84,6 +91,42 @@ describe('QR helpers', () => {
   });
 });
 
+describe('QR logo', () => {
+  const logo = 'data:image/png;base64,AA==';
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('covers about a fifth of the side, in the middle', () => {
+    const { start, side } = qrLogoBox(29);
+
+    expect(side).toBeCloseTo(21 * 0.22);
+    expect(start + side / 2).toBeCloseTo(29 / 2);
+  });
+
+  it('puts the picture on a light square of the SVG', () => {
+    const svg = buildQrSvg('hello', { logo, errorCorrection: 'H' });
+
+    expect(svg).toContain(`href="${logo}"`);
+    expect(buildQrSvg('hello')).not.toContain('<image');
+  });
+
+  it('draws the picture into the PNG, and nothing when it cannot be read', async () => {
+    const context = { fillRect: vi.fn(), drawImage: vi.fn(), fillStyle: '' };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) =>
+      done(new Blob(['png'])),
+    );
+    const decode = vi.fn(() => Promise.resolve());
+    HTMLImageElement.prototype.decode = decode;
+
+    await expect(renderQrPng('hello', { logo })).resolves.toBeInstanceOf(Blob);
+    expect(context.drawImage).toHaveBeenCalled();
+
+    decode.mockReturnValue(Promise.reject(new Error('broken')));
+    await expect(renderQrPng('hello', { logo })).resolves.toBeNull();
+  });
+});
+
 describe('QrCodeComponent', () => {
   const render = async (value: string) => {
     await TestBed.configureTestingModule({
@@ -106,6 +149,15 @@ describe('QrCodeComponent', () => {
     expect(svg?.getAttribute('width')).toBe('180');
     expect(svg?.getAttribute('aria-label')).toBe('TOOLS.COMMON.QR_LABEL');
     expect(svg?.querySelector('path')?.getAttribute('fill')).toBe('#123456');
+  });
+
+  it('shows a logo over the symbol', async () => {
+    const fixture = await render('hello');
+    fixture.componentRef.setInput('logo', 'data:image/png;base64,AA==');
+    fixture.detectChanges();
+
+    const picture = (fixture.nativeElement as HTMLElement).querySelector('svg image');
+    expect(picture?.getAttribute('href')).toBe('data:image/png;base64,AA==');
   });
 
   it('draws nothing for an empty text', async () => {

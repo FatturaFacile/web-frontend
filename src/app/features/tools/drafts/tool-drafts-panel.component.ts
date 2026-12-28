@@ -79,8 +79,9 @@ export class ToolDraftsPanelComponent implements OnInit {
     void this.store.open(id);
   }
 
-  protected close(): void {
-    void this.store.flush().then(() => this.store.close());
+  /** Saves what is pending and leaves the open draft, so that a tool can start afresh without overwriting it. */
+  close(): Promise<void> {
+    return this.store.flush().then(() => this.store.close());
   }
 
   protected reload(): void {

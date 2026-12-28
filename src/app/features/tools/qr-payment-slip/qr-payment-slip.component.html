@@ -1,0 +1,233 @@
+<app-page-header
+  [title]="'NAV.TOOL_PAYMENT_SLIP' | translate"
+  [subtitle]="'TOOLS.PAYMENT_SLIP.SUBTITLE' | translate"
+/>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="12">
+    <form nz-form nzLayout="vertical">
+      @for (party of parties; track party.role) {
+        <nz-card class="block" [nzTitle]="party.key | translate">
+          @if (party.hintKey) {
+            <p class="note">{{ party.hintKey | translate }}</p>
+          }
+          <div nz-row [nzGutter]="16">
+            @for (item of partyFields; track item.field) {
+              <div nz-col nzXs="24" [nzSm]="item.span">
+                <nz-form-item>
+                  <nz-form-label [nzFor]="'slip-' + party.role + '-' + item.field">{{
+                    item.key | translate
+                  }}</nz-form-label>
+                  <nz-form-control>
+                    <input
+                      nz-input
+                      autocomplete="off"
+                      [id]="'slip-' + party.role + '-' + item.field"
+                      [name]="party.role + '-' + item.field"
+                      [attr.maxlength]="item.maxLength"
+                      [ngModel]="state()[party.role][item.field]"
+                      (ngModelChange)="patchParty(party.role, item.field, $event)"
+                    />
+                  </nz-form-control>
+                </nz-form-item>
+              </div>
+            }
+            <div nz-col nzXs="24">
+              <nz-form-item>
+                <nz-form-label [nzFor]="'slip-' + party.role + '-country'">{{
+                  'TOOLS.PAYMENT_SLIP.COUNTRY' | translate
+                }}</nz-form-label>
+                <nz-form-control>
+                  <nz-select
+                    class="field"
+                    nzShowSearch
+                    [nzId]="'slip-' + party.role + '-country'"
+                    [name]="party.role + '-country'"
+                    [ngModel]="state()[party.role].country"
+                    (ngModelChange)="patchParty(party.role, 'country', $event)"
+                  >
+                    @for (option of countries(); track option.code) {
+                      <nz-option [nzValue]="option.code" [nzLabel]="option.label" />
+                    }
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          </div>
+        </nz-card>
+      }
+
+      <nz-card class="block">
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-iban">{{
+                'TOOLS.PAYMENT_SLIP.IBAN' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="slip-iban"
+                  name="iban"
+                  maxlength="42"
+                  autocomplete="off"
+                  [ngModel]="state().iban"
+                  (ngModelChange)="patch({ iban: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="16">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-amount">{{
+                'TOOLS.PAYMENT_SLIP.AMOUNT' | translate
+              }}</nz-form-label>
+              <nz-form-control [nzExtra]="'TOOLS.PAYMENT_SLIP.AMOUNT_HINT' | translate">
+                <input
+                  nz-input
+                  id="slip-amount"
+                  name="amount"
+                  inputmode="decimal"
+                  [attr.aria-invalid]="invalidAmount()"
+                  [ngModel]="state().amount"
+                  (ngModelChange)="patch({ amount: $event })"
+                />
+                @if (invalidAmount()) {
+                  <span class="error" role="alert">{{
+                    'TOOLS.CALCULATION.INVALID_AMOUNT' | translate
+                  }}</span>
+                }
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-currency">{{
+                'TOOLS.PAYMENT_SLIP.CURRENCY' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="slip-currency"
+                  name="currency"
+                  [ngModel]="state().currency"
+                  (ngModelChange)="patch({ currency: $event })"
+                >
+                  <nz-option nzValue="CHF" nzLabel="CHF" />
+                  <nz-option nzValue="EUR" nzLabel="EUR" />
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-reference">{{
+                'TOOLS.PAYMENT_SLIP.REFERENCE' | translate
+              }}</nz-form-label>
+              <nz-form-control [nzExtra]="'TOOLS.PAYMENT_SLIP.REFERENCE_HINT' | translate">
+                <input
+                  nz-input
+                  id="slip-reference"
+                  name="reference"
+                  maxlength="40"
+                  autocomplete="off"
+                  [ngModel]="state().reference"
+                  (ngModelChange)="patch({ reference: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-message">{{
+                'TOOLS.PAYMENT_SLIP.MESSAGE' | translate
+              }}</nz-form-label>
+              <nz-form-control
+                [nzExtra]="
+                  'TOOLS.PAYMENT_SLIP.MESSAGE_COUNT' | translate: { count: state().message.length }
+                "
+              >
+                <textarea
+                  nz-input
+                  id="slip-message"
+                  name="message"
+                  rows="2"
+                  [attr.maxlength]="messageLimit"
+                  [ngModel]="state().message"
+                  (ngModelChange)="patchMessage($event)"
+                ></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="slip-language">{{
+                'TOOLS.PAYMENT_SLIP.LANGUAGE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="slip-language"
+                  name="language"
+                  [ngModel]="language()"
+                  (ngModelChange)="patch({ language: $event })"
+                >
+                  @for (option of languages; track option.language) {
+                    <nz-option [nzValue]="option.language" [nzLabel]="option.key | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <button nz-button type="button" data-testid="slip-new" (click)="startNew(drafts)">
+          {{ 'TOOLS.PAYMENT_SLIP.NEW' | translate }}
+        </button>
+      </nz-card>
+    </form>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="12">
+    <nz-card class="block">
+      <div aria-live="polite">
+        @if (issueKeys().length > 0) {
+          <ul class="issues" role="alert">
+            @for (key of issueKeys(); track key) {
+              <li>{{ key | translate }}</li>
+            }
+          </ul>
+        }
+        @if (calculation.result()?.reference; as reference) {
+          <p data-testid="slip-reference-printed">
+            {{ 'TOOLS.PAYMENT_SLIP.REFERENCE_PRINTED' | translate: { reference: reference } }}
+          </p>
+        }
+        @if (!calculation.result()) {
+          <p class="note">{{ 'TOOLS.PAYMENT_SLIP.EMPTY' | translate }}</p>
+        }
+      </div>
+      @if (calculation.error(); as error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        [disabled]="!ready()"
+        (exportRequested)="exportPdf()"
+      />
+      @if (exportFailed() || preview.error()) {
+        <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+      }
+    </nz-card>
+    <nz-card class="block">
+      <app-pdf-preview [source]="preview.result()" />
+    </nz-card>
+  </div>
+</div>
+
+<app-tool-drafts-panel
+  #drafts
+  tool="qr-payment-slip"
+  [value]="state()"
+  (restore)="restore($event)"
+/>

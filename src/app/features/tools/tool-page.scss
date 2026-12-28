@@ -13,6 +13,11 @@
   margin-top: var(--ff-space-3);
 }
 
+.block {
+  display: block;
+  margin-top: var(--ff-space-3);
+}
+
 .table-scroll {
   overflow-x: auto;
 }
@@ -42,4 +47,10 @@ table {
   margin-top: var(--ff-space-3);
   color: var(--ff-color-text-secondary);
   font-size: 12px;
+}
+
+.issues {
+  margin: var(--ff-space-3) 0 0;
+  padding-left: var(--ff-space-5);
+  color: var(--ff-color-danger);
 }

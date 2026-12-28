@@ -1,0 +1,474 @@
+<app-page-header
+  [title]="'NAV.TOOL_QR' | translate"
+  [subtitle]="'TOOLS.QR_GENERATOR.SUBTITLE' | translate"
+/>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="14">
+    <nz-card>
+      <form nz-form nzLayout="vertical">
+        <nz-form-item>
+          <nz-form-label nzFor="qr-kind">{{ 'TOOLS.QR_GENERATOR.TYPE' | translate }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              class="field"
+              nzId="qr-kind"
+              name="kind"
+              data-testid="qr-kind"
+              [ngModel]="state().kind"
+              (ngModelChange)="patch({ kind: $event })"
+            >
+              @for (option of kinds; track option.kind) {
+                <nz-option [nzValue]="option.kind" [nzLabel]="option.key | translate" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        @switch (state().kind) {
+          @case ('url') {
+            <nz-form-item>
+              <nz-form-label nzFor="qr-address">{{
+                'TOOLS.QR_GENERATOR.ADDRESS' | translate
+              }}</nz-form-label>
+              <nz-form-control [nzExtra]="'TOOLS.QR_GENERATOR.HINT_URL' | translate">
+                <input
+                  nz-input
+                  id="qr-address"
+                  name="webAddress"
+                  data-testid="qr-address"
+                  inputmode="url"
+                  maxlength="2000"
+                  placeholder="https://"
+                  [ngModel]="state().webAddress"
+                  (ngModelChange)="patch({ webAddress: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          }
+          @case ('text') {
+            <nz-form-item>
+              <nz-form-label nzFor="qr-text">{{
+                'TOOLS.QR_GENERATOR.TEXT' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <textarea
+                  nz-input
+                  id="qr-text"
+                  name="text"
+                  rows="5"
+                  maxlength="3000"
+                  [ngModel]="state().text"
+                  (ngModelChange)="patch({ text: $event })"
+                ></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          }
+          @case ('wifi') {
+            <nz-form-item>
+              <nz-form-label nzFor="qr-ssid">{{
+                'TOOLS.QR_GENERATOR.SSID' | translate
+              }}</nz-form-label>
+              <nz-form-control [nzExtra]="'TOOLS.QR_GENERATOR.HINT_WIFI' | translate">
+                <input
+                  nz-input
+                  id="qr-ssid"
+                  name="ssid"
+                  maxlength="64"
+                  autocomplete="off"
+                  [ngModel]="state().ssid"
+                  (ngModelChange)="patch({ ssid: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-security">{{
+                'TOOLS.QR_GENERATOR.SECURITY' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="qr-security"
+                  name="security"
+                  [ngModel]="state().security"
+                  (ngModelChange)="patch({ security: $event })"
+                >
+                  <nz-option nzValue="WPA" nzLabel="WPA / WPA2 / WPA3" />
+                  <nz-option nzValue="WEP" nzLabel="WEP" />
+                  <nz-option
+                    nzValue="nopass"
+                    [nzLabel]="'TOOLS.QR_GENERATOR.SECURITY_NONE' | translate"
+                  />
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+            @if (state().security !== 'nopass') {
+              <nz-form-item>
+                <nz-form-label nzFor="qr-password">{{
+                  'TOOLS.QR_GENERATOR.PASSWORD' | translate
+                }}</nz-form-label>
+                <nz-form-control [nzExtra]="'TOOLS.QR_GENERATOR.PASSWORD_NOT_SAVED' | translate">
+                  <input
+                    nz-input
+                    id="qr-password"
+                    name="password"
+                    type="password"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    [ngModel]="state().password"
+                    (ngModelChange)="patch({ password: $event })"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            }
+            <label
+              nz-checkbox
+              nzId="qr-hidden"
+              for="qr-hidden"
+              name="hidden"
+              [ngModel]="state().hidden"
+              (ngModelChange)="patch({ hidden: $event })"
+            >
+              {{ 'TOOLS.QR_GENERATOR.HIDDEN' | translate }}
+            </label>
+          }
+          @case ('email') {
+            <nz-form-item>
+              <nz-form-label nzFor="qr-recipient">{{
+                'TOOLS.QR_GENERATOR.RECIPIENT' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-recipient"
+                  name="recipient"
+                  type="email"
+                  maxlength="254"
+                  [ngModel]="state().recipient"
+                  (ngModelChange)="patch({ recipient: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-subject">{{
+                'TOOLS.QR_GENERATOR.SUBJECT' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-subject"
+                  name="subject"
+                  maxlength="200"
+                  [ngModel]="state().subject"
+                  (ngModelChange)="patch({ subject: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-body">{{
+                'TOOLS.QR_GENERATOR.BODY' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <textarea
+                  nz-input
+                  id="qr-body"
+                  name="body"
+                  rows="4"
+                  maxlength="3000"
+                  [ngModel]="state().text"
+                  (ngModelChange)="patch({ text: $event })"
+                ></textarea>
+              </nz-form-control>
+            </nz-form-item>
+          }
+          @case ('epc') {
+            <p class="note">{{ 'TOOLS.QR_GENERATOR.HINT_EPC' | translate }}</p>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-name">{{
+                'TOOLS.QR_GENERATOR.NAME' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-name"
+                  name="name"
+                  maxlength="70"
+                  [ngModel]="state().name"
+                  (ngModelChange)="patch({ name: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-iban">{{
+                'TOOLS.QR_GENERATOR.IBAN' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-iban"
+                  name="iban"
+                  maxlength="42"
+                  autocomplete="off"
+                  [ngModel]="state().iban"
+                  (ngModelChange)="patch({ iban: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-bic">{{
+                'TOOLS.QR_GENERATOR.BIC' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-bic"
+                  name="bic"
+                  maxlength="11"
+                  [ngModel]="state().bic"
+                  (ngModelChange)="patch({ bic: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-amount">{{
+                'TOOLS.QR_GENERATOR.AMOUNT' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-amount"
+                  name="amount"
+                  inputmode="decimal"
+                  [attr.aria-invalid]="invalidAmount()"
+                  [ngModel]="state().amount"
+                  (ngModelChange)="patch({ amount: $event })"
+                />
+                @if (invalidAmount()) {
+                  <span class="error" role="alert">{{
+                    'TOOLS.CALCULATION.INVALID_AMOUNT' | translate
+                  }}</span>
+                }
+              </nz-form-control>
+            </nz-form-item>
+            <nz-form-item>
+              <nz-form-label nzFor="qr-remittance">{{
+                'TOOLS.QR_GENERATOR.REMITTANCE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-remittance"
+                  name="remittance"
+                  maxlength="140"
+                  [ngModel]="state().remittance"
+                  (ngModelChange)="patch({ remittance: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          }
+          @default {
+            <nz-form-item>
+              <nz-form-label nzFor="qr-phone">{{
+                'TOOLS.QR_GENERATOR.PHONE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-phone"
+                  name="phone"
+                  type="tel"
+                  maxlength="40"
+                  [ngModel]="state().phone"
+                  (ngModelChange)="patch({ phone: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+            @if (state().kind === 'sms') {
+              <nz-form-item>
+                <nz-form-label nzFor="qr-sms">{{
+                  'TOOLS.QR_GENERATOR.BODY' | translate
+                }}</nz-form-label>
+                <nz-form-control>
+                  <textarea
+                    nz-input
+                    id="qr-sms"
+                    name="sms"
+                    rows="3"
+                    maxlength="3000"
+                    [ngModel]="state().text"
+                    (ngModelChange)="patch({ text: $event })"
+                  ></textarea>
+                </nz-form-control>
+              </nz-form-item>
+            }
+          }
+        }
+
+        <div nz-row [nzGutter]="16" class="actions">
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="qr-level">{{
+                'TOOLS.QR_GENERATOR.ECL' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="qr-level"
+                  name="errorCorrection"
+                  [nzDisabled]="levelLocked()"
+                  [ngModel]="level()"
+                  (ngModelChange)="patch({ errorCorrection: $event })"
+                >
+                  @for (option of levels; track option.level) {
+                    <nz-option [nzValue]="option.level" [nzLabel]="option.key | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="qr-size">{{
+                'TOOLS.QR_GENERATOR.SIZE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="qr-size"
+                  name="size"
+                  [ngModel]="state().size"
+                  (ngModelChange)="patch({ size: $event })"
+                >
+                  @for (size of sizes; track size) {
+                    <nz-option [nzValue]="size" [nzLabel]="size + ' px'" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="12">
+            <nz-form-item>
+              <nz-form-label nzFor="qr-foreground">{{
+                'TOOLS.QR_GENERATOR.FOREGROUND' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-foreground"
+                  name="foreground"
+                  type="color"
+                  [ngModel]="state().foreground"
+                  (ngModelChange)="patch({ foreground: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="12">
+            <nz-form-item>
+              <nz-form-label nzFor="qr-background">{{
+                'TOOLS.QR_GENERATOR.BACKGROUND' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="qr-background"
+                  name="background"
+                  type="color"
+                  [ngModel]="state().background"
+                  (ngModelChange)="patch({ background: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+
+        @if (state().kind !== 'epc') {
+          <p>{{ 'TOOLS.QR_GENERATOR.LOGO' | translate }}</p>
+          <app-file-dropzone
+            [accept]="logoTypes"
+            [maxSize]="logoMaxBytes"
+            (filesSelected)="chooseLogo($event)"
+          />
+          <p class="note">{{ 'TOOLS.QR_GENERATOR.LOGO_HINT' | translate }}</p>
+          @if (logoFailed()) {
+            <p class="error" role="alert">{{ 'TOOLS.QR_GENERATOR.LOGO_ERROR' | translate }}</p>
+          }
+        }
+
+        <div class="actions">
+          @if (state().logo && state().kind !== 'epc') {
+            <button nz-button type="button" (click)="patch({ logo: '' })">
+              {{ 'TOOLS.QR_GENERATOR.LOGO_REMOVE' | translate }}
+            </button>
+          }
+          <button nz-button type="button" data-testid="qr-new" (click)="startNew(drafts)">
+            {{ 'TOOLS.QR_GENERATOR.NEW' | translate }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="10">
+    <nz-card [nzTitle]="'TOOLS.QR_GENERATOR.PREVIEW' | translate">
+      <div aria-live="polite">
+        @if (payload(); as content) {
+          <app-qr-code
+            data-testid="qr-preview"
+            [value]="content"
+            [errorCorrection]="level()"
+            [size]="280"
+            [foreground]="state().foreground"
+            [background]="state().background"
+            [logo]="options().logo ?? null"
+          />
+          @if (warningKey(); as warning) {
+            <nz-alert nzType="warning" nzShowIcon [nzMessage]="warning | translate" />
+          }
+        } @else if (issueKeys().length === 0) {
+          <p class="note">{{ 'TOOLS.QR_GENERATOR.EMPTY' | translate }}</p>
+        }
+        @if (issueKeys().length > 0) {
+          <ul class="issues" role="alert">
+            @for (key of issueKeys(); track key) {
+              <li>{{ key | translate }}</li>
+            }
+          </ul>
+        }
+      </div>
+      @if (calculation.error(); as error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <div class="actions">
+        <app-export-buttons
+          [formats]="exportFormats"
+          [disabled]="!payload() || stale()"
+          (exportRequested)="exportAs($event)"
+        />
+        @if (canCopyImage) {
+          <button
+            nz-button
+            type="button"
+            data-testid="qr-copy"
+            [disabled]="!payload() || stale()"
+            (click)="copyImage()"
+          >
+            {{
+              (copied() ? 'TOOLS.QR_GENERATOR.COPIED' : 'TOOLS.QR_GENERATOR.COPY_IMAGE') | translate
+            }}
+          </button>
+        }
+      </div>
+      @if (exportFailed()) {
+        <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+      }
+    </nz-card>
+  </div>
+</div>
+
+<app-tool-drafts-panel
+  #drafts
+  tool="qr-generator"
+  [value]="draftValue()"
+  (restore)="restore($event)"
+/>

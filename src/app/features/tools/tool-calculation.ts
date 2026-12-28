@@ -1,4 +1,4 @@
-import { Signal, signal } from '@angular/core';
+import { linkedSignal, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, map, Observable, of, switchMap, tap } from 'rxjs';
 import type { ApiResponse } from '@core/models';
@@ -12,6 +12,49 @@ export interface ToolCalculation<T> {
   loading: Signal<boolean>;
   /** A translation key when the latest calculation failed. */
   error: Signal<string | null>;
+}
+
+/** Compares two inputs by content, so that an unrelated change does not send the same one again. */
+export function sameInput<T>(previous: T, next: T): boolean {
+  return JSON.stringify(previous) === JSON.stringify(next);
+}
+
+/** Keeps with an answer the input it answers, so that a tool can tell a stale answer from a current one. */
+export function answering<I, T>(
+  call: (input: I) => Observable<ApiResponse<T>>,
+): (input: I) => Observable<ApiResponse<T & { input: I }>> {
+  return (input) =>
+    call(input).pipe(map((response) => ({ ...response, data: { ...response.data, input } })));
+}
+
+/** Adapts a file request to a calculation, so that a preview follows the input like any result. */
+export function fileAnswer<I>(
+  call: (input: I) => Observable<Blob>,
+): (input: I) => Observable<ApiResponse<Blob>> {
+  return (input) => call(input).pipe(map((data) => ({ success: true, message: '', data })));
+}
+
+/**
+ * The input of a preview document: built from a current answer only, and kept while a newer input is still being
+ * checked so that the preview does not blink. `build` returns null when there is nothing to preview.
+ */
+export function previewInput<I, R extends { input: I }, P>(
+  input: Signal<I | null>,
+  answer: Signal<R | null>,
+  build: (answer: R) => P | null,
+): Signal<P | null> {
+  return linkedSignal<P | null | undefined, P | null>({
+    source: () => {
+      const typed = input();
+      const latest = answer();
+      if (typed === null) {
+        return null;
+      }
+      return latest !== null && latest.input === typed ? build(latest) : undefined;
+    },
+    computation: (next, previous) => (next === undefined ? (previous?.value ?? null) : next),
+    equal: sameInput,
+  });
 }
 
 /**

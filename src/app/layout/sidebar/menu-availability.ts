@@ -669,8 +669,11 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/talent-learning/surveys',
   '/tessera-sanitaria',
   '/tools/margin-calculator',
+  '/tools/qr-generator',
+  '/tools/qr-payment-slip',
   '/tools/telework',
   '/tools/vat-calculator',
+  '/tools/vcard-qr',
   '/tools/working-hours',
   '/transportation',
   '/transportation/audit',
@@ -732,8 +735,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/docs/intro', '/docs/labels', '/docs/use-cases'
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
-  // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr'
-  // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/qr-payment-slip', '/tools/quote'
+  // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-invoice'
+  // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/quote'
   '/payables/ledger',
   '/tax-payments/verrechnungssteuer',
   '/controlling/setup',
@@ -782,11 +785,8 @@ export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
   '/tools/mail-merge',
   '/tools/net-salary',
   '/tools/pdf-editor',
-  '/tools/qr-generator',
   '/tools/qr-invoice',
-  '/tools/qr-payment-slip',
   '/tools/quote',
-  '/tools/vcard-qr',
 ];
 
 export function isMenuRouteTested(
