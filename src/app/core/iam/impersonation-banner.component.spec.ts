@@ -1,28 +1,27 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthApiService } from '../api/auth-api.service';
-import { AuthStore } from '../auth/auth.store';
 import { I18nService } from '../i18n';
 import { ImpersonationBannerComponent } from './impersonation-banner.component';
 import { PermissionStore } from './permission.store';
+import { SessionRestartService } from './session-restart.service';
 
 describe('ImpersonationBannerComponent', () => {
   const impersonation = signal<{ active: boolean; actor_id: string | null; expires_at: string | null } | null>(null);
-  const logout = vi.fn();
-  const navigate = vi.fn().mockResolvedValue(true);
-  const apiLogout = vi.fn(() => of({}));
+  const restart = vi.fn();
+  const leaveImpersonation = vi.fn();
+
+  beforeEach(() => vi.clearAllMocks());
 
   function render() {
     TestBed.configureTestingModule({
       providers: [
         { provide: PermissionStore, useValue: { impersonation } },
         { provide: I18nService, useValue: { translate: (key: string) => key } },
-        { provide: AuthApiService, useValue: { logout: apiLogout } },
-        { provide: AuthStore, useValue: { logout } },
-        { provide: Router, useValue: { navigate } },
+        { provide: AuthApiService, useValue: { leaveImpersonation } },
+        { provide: SessionRestartService, useValue: { restart } },
       ],
     });
     const fixture = TestBed.createComponent(ImpersonationBannerComponent);
@@ -35,7 +34,11 @@ describe('ImpersonationBannerComponent', () => {
     expect(render().nativeElement.querySelector('[data-testid="impersonation-banner"]')).toBeNull();
   });
 
-  it('shows the banner during an impersonation and leaving signs out', () => {
+  it.each([
+    ['ends it', () => of(undefined)],
+    ['restarts even when it is over already', () => throwError(() => new Error('401'))],
+  ])('shows the banner during an impersonation and leaving %s', (_case, answer) => {
+    leaveImpersonation.mockImplementation(answer);
     impersonation.set({ active: true, actor_id: 'owner-1', expires_at: '2026-11-21T10:30:00Z' });
     const fixture = render();
     const el: HTMLElement = fixture.nativeElement;
@@ -43,8 +46,7 @@ describe('ImpersonationBannerComponent', () => {
     expect(el.querySelector('[data-testid="impersonation-banner"]')?.textContent).toContain('IAM.IMPERSONATION_BANNER');
 
     el.querySelector<HTMLButtonElement>('button')?.click();
-    expect(apiLogout).toHaveBeenCalled();
-    expect(logout).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(['/login']);
+    expect(leaveImpersonation).toHaveBeenCalledTimes(1);
+    expect(restart).toHaveBeenCalledTimes(1);
   });
 });

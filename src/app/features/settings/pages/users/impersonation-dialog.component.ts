@@ -1,7 +1,6 @@
-import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { I18nService, IamApiService, UserResource } from '@core';
+import { I18nService, IamApiService, SessionRestartService, UserResource } from '@core';
 import { TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -18,12 +17,11 @@ export const IMPERSONATION_MAX_MINUTES = 30;
 
 /**
  * Opens and closes the audited impersonation of a member. The consent of the member must be referenced and the grant
- * lasts 30 minutes at most. Only the expiry of the grant is shown: its token never reaches this component.
+ * lasts 30 minutes at most. Once it starts the app restarts as the member; the banner of the app shows its end and leaves it.
  */
 @Component({
   selector: 'app-impersonation-dialog',
   imports: [
-    DatePipe,
     ReactiveFormsModule,
     NzAlertModule,
     NzButtonModule,
@@ -47,15 +45,6 @@ export const IMPERSONATION_MAX_MINUTES = 30;
           nzShowIcon
           [nzMessage]="'IAM.IMPERSONATE_WARNING' | translate"
         />
-        @if (expiresAt(); as until) {
-          <nz-alert
-            class="mb-3"
-            nzType="success"
-            nzShowIcon
-            data-test="impersonation-expiry"
-            [nzMessage]="('IAM.IMPERSONATION_UNTIL' | translate) + ' ' + (until | date: 'HH:mm')"
-          />
-        }
         <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="confirmStart()">
           <nz-form-item>
             <nz-form-label nzFor="impersonation-consent" nzRequired>{{
@@ -111,6 +100,7 @@ export const IMPERSONATION_MAX_MINUTES = 30;
 })
 export class ImpersonationDialogComponent {
   private readonly iam = inject(IamApiService);
+  private readonly session = inject(SessionRestartService);
   private readonly modals = inject(NzModalService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
@@ -122,7 +112,6 @@ export class ImpersonationDialogComponent {
 
   protected readonly maxMinutes = IMPERSONATION_MAX_MINUTES;
   protected readonly busy = signal(false);
-  protected readonly expiresAt = signal<string | null>(null);
   protected readonly form = this.fb.group({
     consent: this.fb.control('', [
       Validators.required,
@@ -142,7 +131,6 @@ export class ImpersonationDialogComponent {
     effect(() => {
       this.member();
       this.form.reset();
-      this.expiresAt.set(null);
     });
   }
 
@@ -160,14 +148,13 @@ export class ImpersonationDialogComponent {
       nzOkDanger: true,
       nzOnOk: () =>
         this.run(async () => {
-          const grant = await firstValueFrom(
+          await firstValueFrom(
             this.iam.startImpersonation(member.id, {
               consent_reference: consent.trim(),
               ttl_minutes: minutes,
             }),
           );
-          this.expiresAt.set(grant.expires_at);
-          this.message.success(this.i18n.translate('IAM.IMPERSONATE_STARTED'));
+          this.session.restart();
         }),
     });
   }
@@ -185,7 +172,6 @@ export class ImpersonationDialogComponent {
       nzOnOk: () =>
         this.run(async () => {
           await firstValueFrom(this.iam.endImpersonation(member.id));
-          this.expiresAt.set(null);
           this.message.success(this.i18n.translate('IAM.IMPERSONATE_ENDED'));
         }),
     });

@@ -1,14 +1,13 @@
 /** Kinds of periodic check of the GeBüV rule set (`PeriodicCheckType`). */
-export const SWISS_CHECK_TYPES = ['availability', 'readability', 'integrity'] as const;
-export type SwissCheckType = (typeof SWISS_CHECK_TYPES)[number];
+export type SwissCheckType = 'availability' | 'readability' | 'integrity';
 
 /** Status of a procedure documentation version (`DossierStatus`). */
 export type SwissDossierStatus = 'draft' | 'approved' | 'superseded';
 
-/** One recorded periodic check of a batch (`PeriodicCheckResource`). */
+/** One recorded periodic check of a batch (`PreservationPeriodicCheckDto`). */
 export interface SwissPeriodicCheck {
   id: string;
-  preservation_batch_id: string;
+  batch_id: string;
   check_type: SwissCheckType;
   passed: boolean;
   files_checked: number;
@@ -18,45 +17,29 @@ export interface SwissPeriodicCheck {
   performed_by: string | null;
 }
 
-/** Last run of one periodic check type inside the audit report. */
-export interface SwissCheckSummary {
-  last_performed_at: string | null;
-  last_passed: boolean | null;
-  due: boolean;
-}
-
-export interface SwissVerificationFailure {
-  type: string;
-  reference: string;
-  expected: string | null;
-  actual: string | null;
-}
-
-/** Live verification of the batch (`PreservationIntegrityVerifier::verifyBatch`). */
-export interface SwissVerification {
-  ok: boolean;
-  checked_files: number;
-  failures: SwissVerificationFailure[];
-  chain: { ok: boolean };
-  timestamp: { valid: boolean | null };
-  audit_chain: { ok: boolean };
-  verified_at: string;
-}
-
-/** Response of `GET batches/{id}/integrity-audit-report` (`SwissIntegrityAuditHandler::report`). */
+/**
+ * Response of `GET batches/{id}/integrity-audit-report` (`IntegrityAuditReportDto`): what the sealed hashes, the chain and
+ * the recorded checks say.
+ */
 export interface SwissIntegrityReport {
   batch_number: string;
+  status: string;
   jurisdiction: string;
-  compliant: boolean;
-  retention: { ok: boolean; retention_until: string | null; minimum_until: string; years: number };
-  procedure_documentation: { ok: boolean; version: number | null; content_sha256: string | null };
-  periodic_checks: { ok: boolean; interval_days: number } & Record<SwissCheckType, SwissCheckSummary>;
-  verification: SwissVerification;
-  manifest_sha256: string;
   generated_at: string;
+  item_count: number;
+  merkle_root_sha256: string | null;
+  merkle_valid: boolean;
+  chain_valid: boolean;
+  timestamped: boolean;
+  checks_total: number;
+  checks_passed: number;
+  checks_failed: number;
+  last_check_at: string | null;
+  last_check_passed: boolean | null;
+  accesses: number;
 }
 
-/** One version of the procedure documentation (`ProcedureDossierResource`). */
+/** One version of the procedure documentation (`ProcedureDossierDto`). */
 export interface SwissProcedureDossier {
   id: string;
   version: number;
@@ -72,10 +55,4 @@ export interface SwissProcedureDossier {
   content_sha256: string | null;
   approved_by: string | null;
   approved_at: string | null;
-}
-
-/** Response of `GET gebuev/dossiers`: the version in force and the whole history, newest first. */
-export interface SwissDossierList {
-  active: SwissProcedureDossier | null;
-  versions: SwissProcedureDossier[];
 }

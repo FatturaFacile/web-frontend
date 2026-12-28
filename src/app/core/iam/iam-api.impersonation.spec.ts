@@ -26,13 +26,13 @@ describe('IamApiService impersonation', () => {
       .startImpersonation('u2', { consent_reference: 'TICKET-1', ttl_minutes: 15 })
       .subscribe((res) => (grant = res));
 
-    const req = http.expectOne(url);
+    const req = http.expectOne(`${url}?useCookies=true`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ consent_reference: 'TICKET-1', ttl_minutes: 15 });
     req.flush({
       success: true,
       message: '',
-      data: { token: 'x', expires_at: '2026-01-01T10:15:00Z' },
+      data: { token: null, expires_at: '2026-01-01T10:15:00Z' },
     });
     expect(grant).toEqual({ expires_at: '2026-01-01T10:15:00Z' });
   });

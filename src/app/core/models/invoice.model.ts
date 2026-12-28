@@ -280,17 +280,15 @@ export interface InvoiceInstallment {
   status: 'unpaid' | 'paid' | 'overdue' | string;
 }
 
-export type DocumentEmailType = 'invoice' | 'quote' | 'order' | 'delivery_note' | 'work_order';
+export type DocumentEmailType = 'invoice' | 'quote' | 'delivery_note';
 
-/** One e-mail sent for a document (`GET /documents/{type}/{id}/emails`). */
+/** One attempt to e-mail a document (`/documents/{type}/{id}/email` and `/emails`); its text is never stored. */
 export interface DocumentEmailRecord {
   id: string;
   recipient: string;
   subject: string | null;
-  message: string | null;
-  status: string;
+  /** `simulated`: nothing left the application, because the company has no e-mail channel configured. */
+  status: 'sent' | 'simulated' | 'failed';
   error: string | null;
-  sent_at: string | null;
-  attachment_name: string | null;
-  created_at?: string | null;
+  created_at: string | null;
 }

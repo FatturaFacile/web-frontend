@@ -143,12 +143,13 @@ describe('TenderManagementApiService', () => {
     request.flush({ success: true, message: 'ok', data: {} });
   });
 
-  it('updates a vault document through a method override because PHP does not parse multipart PUT', () => {
+  it('updates a vault document with a multipart PUT', () => {
     service.updateVaultDocument('d-1', { doc_type: 'IT_DURC', notes: 'n' }).subscribe();
 
     const request = http.expectOne(`${base}/vault/documents/d-1`);
-    expect(request.request.method).toBe('POST');
-    expect((request.request.body as FormData).get('_method')).toBe('PUT');
+    expect(request.request.method).toBe('PUT');
+    expect((request.request.body as FormData).get('notes')).toBe('n');
+    expect((request.request.body as FormData).has('_method')).toBe(false);
     request.flush({ success: true, message: 'ok', data: {} });
   });
 

@@ -78,11 +78,32 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   procurement: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'accountant', 'purchasing', 'procurement_manager', 'member'],
+    write: [
+      'owner',
+      'admin',
+      'accountant',
+      'purchasing',
+      'procurement_manager',
+      'department_manager',
+      'division_director',
+      'cfo',
+      'ceo',
+      'member',
+    ],
   },
   inventory: {
     read: ANY_MEMBER,
     write: ['owner', 'admin', 'warehouse', 'purchasing', 'technician', 'member'],
+    grants: {
+      read: [],
+      write: [
+        'inventory.valuation.manage',
+        'inventory.valuation.*',
+        'inventory.book.export',
+        'inventory.book.*',
+        'inventory.*',
+      ],
+    },
   },
   customs: {
     read: ['owner', 'admin', 'accountant', 'customs', 'warehouse', 'sales'],
@@ -90,7 +111,18 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   documents: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'accountant', 'sales', 'purchasing', 'hr', 'member'],
+    write: [
+      'owner',
+      'admin',
+      'accountant',
+      'sales',
+      'sales_manager',
+      'purchasing',
+      'procurement_manager',
+      'service_manager',
+      'hr',
+      'member',
+    ],
   },
   contracts: { read: CONTRACT_MANAGERS, write: CONTRACT_MANAGERS },
   assistant: { read: ANY_MEMBER, write: ANY_MEMBER },
@@ -176,8 +208,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   fiscal_retail: { read: FINANCE_READERS, write: ['owner', 'admin', 'accountant', 'sales'] },
   // Fiscal printers, Italian RT / Swiss EFT receipts and daily Z closures (Mod 086): the same roles as the fiscal till.
   fiscal_printers: {
-    read: FINANCE_READERS,
-    write: ['owner', 'admin', 'accountant', 'sales'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'sales',
+      'sales_manager',
+    ],
+    write: ['owner', 'admin', 'accountant', 'sales', 'sales_manager'],
     grants: {
       read: ['fiscal_printers.read', 'fiscal_printers.write', 'fiscal_printers.*'],
       write: ['fiscal_printers.write', 'fiscal_printers.*'],
@@ -216,8 +256,17 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   visitors: { read: ANY_MEMBER, write: ANY_MEMBER },
   supplier_portal: {
-    read: [...FINANCE_READERS, 'purchasing', 'procurement_manager'],
-    write: [...FINANCE, 'purchasing', 'procurement_manager'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'purchasing',
+      'procurement_manager',
+      'quality',
+    ],
+    write: ['owner', 'admin', 'accountant', 'purchasing', 'procurement_manager', 'quality'],
   },
   travel: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Expense and travel management (Mod 075): every member files their own reports, the API decides who approves.
@@ -225,12 +274,8 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   expense_management: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Tender management (Mod 169): bids, vault documents and offers are commercial and finance work.
   tender_management: {
-    read: FINANCE_READERS,
-    write: [...FINANCE],
-    grants: {
-      read: ['tender_management.read', 'tender_management.*'],
-      write: ['tender_management.write', 'tender_management.*'],
-    },
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
   },
   expense_management_finance: {
     read: FINANCE_READERS,
@@ -258,11 +303,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Statutory financial statements (Mod 167): finance roles prepare, validate and file the dossier; auditors read it.
   statutory_financials: {
-    read: FINANCE_READERS,
-    write: [...FINANCE],
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
     grants: {
-      read: ['statutory_financials.read', 'statutory_financials.write', 'statutory_financials.*'],
-      write: ['statutory_financials.write', 'statutory_financials.*'],
+      read: [
+        'statutory_financials.read',
+        'statutory_financials.write',
+        'statutory_financials.file',
+        'statutory_financials.*',
+      ],
+      write: ['statutory_financials.write', 'statutory_financials.file', 'statutory_financials.*'],
     },
   },
   gdo_trade_terms_finance: {
@@ -431,10 +481,6 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   industrial_iot: {
     read: ANY_MEMBER,
     write: ['owner', 'admin', 'production', 'technician', 'member'],
-    grants: {
-      read: ['industrial_iot.read', 'industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
-      write: ['industrial_iot.write', 'industrial_iot.*', 'manufacturing.*'],
-    },
   },
   // Responsibility center accounting (Mod 226): finance works the centers and internal transfers; the read-only roles consult them.
   responsibility_centers: {
@@ -561,26 +607,40 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Dock scheduling and yard management (Mod 237): operations managers plan and run the gate; sales and members read.
   dock_scheduling: {
-    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'member'],
-    write: [...FINANCE, 'operations_manager'],
+    read: ANY_MEMBER,
+    write: [
+      'owner',
+      'admin',
+      'accountant',
+      'manager',
+      'operator',
+      'production',
+      'warehouse',
+      'technician',
+      'procurement_manager',
+      'purchasing',
+      'member',
+    ],
     grants: {
-      read: ['dock_scheduling.read', 'dock_scheduling.write', 'dock_scheduling.*'],
-      write: ['dock_scheduling.write', 'dock_scheduling.*'],
+      read: [
+        'dock_scheduling.read',
+        'dock_scheduling.write',
+        'dock_scheduling.manage',
+        'dock_scheduling.*',
+      ],
+      write: ['dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
     },
   },
   // CMMS (issue 202): operations managers and technicians write; finance and members read.
   cmms: {
-    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],
-    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
-    grants: {
-      read: ['cmms.read', 'cmms.write', 'cmms.*'],
-      write: ['cmms.write', 'cmms.*'],
-    },
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'operations_manager', 'service_manager', 'technician'],
+    grants: { read: ['cmms.read', 'cmms.write', 'cmms.*'], write: ['cmms.write', 'cmms.*'] },
   },
   // Industrial EAM / CMMS (Mod 149): operations managers and technicians write; finance and members read.
   industrial_eam: {
-    read: [...FINANCE_READERS, 'operations_manager', 'service_manager', 'technician', 'member'],
-    write: [...FINANCE, 'operations_manager', 'service_manager', 'technician'],
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'operations_manager', 'service_manager', 'technician', 'production'],
     grants: {
       read: ['industrial_eam.read', 'industrial_eam.write', 'industrial_eam.*'],
       write: ['industrial_eam.write', 'industrial_eam.*'],
@@ -724,8 +784,17 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Official statistical surveys, UST/BFS and ISTAT (Mod 360): finance roles compile and register the receipt; the readers of the books read.
   statistical_surveys: {
-    read: FINANCE_READERS,
-    write: [...FINANCE],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+      'hr',
+      'member',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager'],
     grants: {
       read: ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
       write: ['statistical_surveys.write', 'statistical_surveys.*'],
@@ -733,12 +802,19 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Software house, system integrator and MSP (Mod 281): service desk and finance roles write; sales and technicians read.
   msp: {
-    read: [...FINANCE_READERS, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
-    write: [...FINANCE, 'operations_manager', 'service_manager'],
-    grants: {
-      read: ['msp.read', 'msp.write', 'msp.*'],
-      write: ['msp.write', 'msp.*'],
-    },
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+      'service_manager',
+      'sales',
+      'technician',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager', 'service_manager', 'technician'],
+    grants: { read: ['msp.read', 'msp.write', 'msp.*'], write: ['msp.write', 'msp.*'] },
   },
   // University and higher education student information system (Mod 400): the registrar office (finance and operations roles) writes, teachers
   // (permission `university_sis.teacher`) grade their sessions, students (role member) reach the student endpoints only.
@@ -915,8 +991,17 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // PagoPA national node and Swiss eBill hub (Mod 351): finance and operations managers write; finance readers read.
   pagopa_ebill: {
-    read: [...FINANCE_READERS, 'operations_manager'],
-    write: [...FINANCE, 'operations_manager'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+      'sales',
+      'sales_manager',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager'],
     grants: {
       read: ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
       write: ['pagopa_ebill.write', 'pagopa_ebill.*'],
@@ -994,7 +1079,16 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Distribution, multi-warehouse and transfers (DRP, Issue #271): every member reads; the warehouse and purchasing roles plan and move stock.
   distribution: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'warehouse', 'purchasing', 'operations_manager', 'member'],
+    write: [
+      'owner',
+      'admin',
+      'warehouse',
+      'purchasing',
+      'operations_manager',
+      'sales_manager',
+      'technician',
+      'member',
+    ],
     grants: {
       read: ['distribution.read', 'distribution.write', 'distribution.*'],
       write: ['distribution.write', 'distribution.*'],
@@ -1105,15 +1199,11 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   cpq_configurator: {
     read: ANY_MEMBER,
-    write: ['owner', 'admin', 'accountant', 'sales', 'sales_manager'],
+    write: ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'production'],
   },
   cpq_configurator_admin: {
     read: ['owner', 'admin', 'sales_manager'],
     write: ['owner', 'admin', 'sales_manager'],
-    grants: {
-      read: ['cpq_configurator.manage', 'cpq_configurator.*'],
-      write: ['cpq_configurator.manage', 'cpq_configurator.*'],
-    },
   },
   facility: { read: ANY_MEMBER, write: ANY_MEMBER },
   governance: { read: ANY_MEMBER, write: ANY_MEMBER },
@@ -1173,7 +1263,11 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   payables: { read: FINANCE_READERS, write: FINANCE },
   payables_approval: { read: FINANCE_READERS, write: MANAGERS },
   // Cash flow forecasting and liquidity planning (Mod 017): finance reads and plans, the crisis indicators are board matter.
-  liquidity_planning: { read: FINANCE_READERS, write: FINANCE },
+  liquidity_planning: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
+    grants: { read: ['liquidity_planning.*'], write: ['liquidity_planning.*'] },
+  },
   // Debt, leasing and bank guarantees (Mod 147): finance reads and maintains loans, mortgages, leases, guarantees and the PFN
   // (the grants mirror config/permissions.php of the API).
   debt_and_leasing: {
@@ -1185,7 +1279,11 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     },
   },
   // Corporate crisis monitoring and DSCR (Mod 357): finance reads, computes and maintains the profile.
-  crisis_monitoring: { read: FINANCE_READERS, write: FINANCE },
+  crisis_monitoring: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
+    grants: { read: ['crisis_monitoring.*'], write: ['crisis_monitoring.*'] },
+  },
   // Advanced industrial cost accounting (Mod 148): finance reads and runs the BAB allocation, ABC costing and the inventory valuation; operations
   // and production managers read the results.
   industrial_costing: {
@@ -1258,15 +1356,31 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   },
   // Certified mail gateway (Mod 306): PEC / IncaMail / PrivaSphere legal acts, peremptory deadlines and certified replies.
   certified_mail: {
-    read: [...FINANCE_READERS, 'operations_manager'],
-    write: [...FINANCE, 'operations_manager'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager'],
+    grants: {
+      read: [
+        'certified_mail.read',
+        'certified_mail.write',
+        'certified_mail.manage',
+        'certified_mail.*',
+      ],
+      write: ['certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+    },
   },
   // Sales commissions and agent management (Mod 041): commissions are part of someone's pay. Owners, administrators,
   // accountants and sales managers read and maintain the conditions; the approval, invoicing and payment of a statement,
   // the fiscal parameters and the compliance exports are the `settle` ability, reserved to finance.
   agent_commissions: {
-    read: [...FINANCE_READERS, 'sales_manager'],
-    write: [...FINANCE, 'sales_manager'],
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'sales_manager'],
+    write: ['owner', 'admin', 'accountant', 'sales_manager'],
     grants: {
       read: [
         'agent_commissions.read',
@@ -1373,8 +1487,17 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Solar PV and BESS O&M (Mod 397): finance, operations managers, technicians and members read and maintain plants,
   // telemetry, thermography, washing and the regulatory calendar; invoices are the `bill` ability (finance only).
   solar_om: {
-    read: [...FINANCE, 'accountant_readonly', 'operations_manager', 'technician', 'member'],
-    write: [...FINANCE, 'operations_manager', 'technician', 'member'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'external_fiduciary',
+      'operations_manager',
+      'technician',
+      'member',
+    ],
+    write: ['owner', 'admin', 'accountant', 'operations_manager', 'technician', 'member'],
     grants: {
       read: ['solar_om.read', 'solar_om.write', 'solar_om.bill', 'solar_om.*'],
       write: ['solar_om.write', 'solar_om.bill', 'solar_om.*'],
@@ -1391,8 +1514,8 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   // Dunning and debt collection (Mod 014): finance and sales managers read the proposals and the notices; sending, the
   // legal escalation (Betreibung dossier, messa in mora) and the settings are write abilities.
   debt_collection: {
-    read: [...FINANCE_READERS, 'sales_manager'],
-    write: [...FINANCE],
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'sales_manager'],
+    write: ['owner', 'admin', 'accountant'],
     grants: {
       read: [
         'debt_collection.read',
@@ -1427,14 +1550,25 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
   attendance_self: { read: ANY_MEMBER, write: ANY_MEMBER },
   // Resource planning and capacity saturation (Mod 079): planners write; members and accountants read the plan.
   resource_planning: {
-    read: ['owner', 'admin', 'hr', 'project_manager', 'production', 'member', 'accountant'],
-    write: ['owner', 'admin', 'hr', 'project_manager', 'production'],
+    read: ANY_MEMBER,
+    write: ['owner', 'admin', 'hr', 'production', 'project_manager'],
+    grants: { read: ['resource_planning.*'], write: ['resource_planning.*'] },
   },
   // Dairy, cooperative creamery and alpine pasture vertical (Mod 298): production and quality staff keep the milk intake, the vat
   // batches and the cellar; settlements (`settle`) and the DBMilch.ch / SIAN filings (`regulatory`) are narrower abilities.
   dairy_cheese: {
-    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-    write: ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+    read: [
+      'owner',
+      'admin',
+      'accountant',
+      'accountant_readonly',
+      'production',
+      'warehouse',
+      'quality',
+      'technician',
+      'member',
+    ],
+    write: ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
     grants: {
       read: [
         'dairy_cheese.read',
@@ -1443,7 +1577,12 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
         'dairy_cheese.regulatory',
         'dairy_cheese.*',
       ],
-      write: ['dairy_cheese.write', 'dairy_cheese.*'],
+      write: [
+        'dairy_cheese.write',
+        'dairy_cheese.settle',
+        'dairy_cheese.regulatory',
+        'dairy_cheese.*',
+      ],
     },
   },
   dairy_cheese_settle: {
@@ -1594,7 +1733,11 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     ],
   },
   leases: { read: FINANCE_READERS, write: FINANCE },
-  italian_vat: { read: FINANCE_READERS, write: FINANCE },
+  italian_vat: {
+    read: ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary'],
+    write: ['owner', 'admin', 'accountant'],
+    grants: { read: ['italian_vat.*'], write: ['italian_vat.*'] },
+  },
   intrastat: {
     read: [...FINANCE_READERS, 'customs'],
     write: [...FINANCE, 'customs'],
@@ -1647,12 +1790,8 @@ export const MODULE_ACCESS: Readonly<Record<string, ModuleAccess>> = {
     },
   },
   sandbox_admin: {
-    read: MANAGERS,
-    write: MANAGERS,
-    grants: {
-      read: ['sandbox_admin.read', 'sandbox_admin.view', 'sandbox_admin.manage', 'sandbox_admin.*'],
-      write: ['sandbox_admin.manage', 'sandbox_admin.*'],
-    },
+    read: ['owner', 'admin'],
+    write: ['owner', 'admin'],
   },
   esterometro: {
     read: FINANCE_READERS,
