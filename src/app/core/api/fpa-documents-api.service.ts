@@ -148,14 +148,13 @@ export class FpaDocumentsApiService {
     return this.http.post<ApiResponse<unknown>>(`${this.base}/sdi/invoices/${invoiceId}/send`, {});
   }
 
-  /** Saves the settings and, when given, the PKCS#12 certificate (multipart; the method is spoofed as PUT). */
+  /** Saves the settings and, when given, the PKCS#12 certificate (multipart). */
   saveSettingsWithCertificate(
     body: Partial<Record<string, string | boolean | null>>,
     certificate: File,
     password: string,
   ): Observable<ApiResponse<SdiConfiguration>> {
     const form = new FormData();
-    form.append('_method', 'PUT');
     for (const [key, value] of Object.entries(body)) {
       if (value !== null && value !== undefined) {
         form.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : value);
@@ -164,7 +163,7 @@ export class FpaDocumentsApiService {
     form.append('certificate', certificate, certificate.name);
     form.append('certificate_password', password);
 
-    return this.http.post<ApiResponse<SdiConfiguration>>(`${this.base}/settings/sdi`, form);
+    return this.http.put<ApiResponse<SdiConfiguration>>(`${this.base}/settings/sdi`, form);
   }
 
   /** "Fix & resubmit": creates the linked revision of a rejected envelope, keeping the original number and date. */

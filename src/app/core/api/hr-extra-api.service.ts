@@ -151,9 +151,9 @@ export class HrExtraApiService {
     return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/rate-sets`, payload);
   }
 
-  /** GET /payroll/withholding-tariffs */
+  /** GET /payroll/withholding-tax-tariffs */
   listPayrollWithholdingTariffs(filters?: Filters): Observable<ListResponse<Row>> {
-    return this.http.get<ListResponse<Row>>(`${this.base}/payroll/withholding-tariffs`, { params: filters ? toHttpParams(filters) : undefined });
+    return this.http.get<ListResponse<Row>>(`${this.base}/payroll/withholding-tax-tariffs`, { params: filters ? toHttpParams(filters) : undefined });
   }
 
   /** POST /payroll/withholding-tariffs */
@@ -161,19 +161,19 @@ export class HrExtraApiService {
     return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/withholding-tariffs`, payload);
   }
 
-  /** POST /payroll/withholding-tariffs/import */
+  /** POST /payroll/withholding-tax-tariffs/import */
   importPayrollWithholdingTariff(payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/withholding-tariffs/import`, payload);
+    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/withholding-tax-tariffs/import`, payload);
   }
 
-  /** GET /payroll/employees/{}/profile */
+  /** GET /payroll/employee-profiles/{} */
   getPayrollEmployeeProfile(employeeId: string, filters?: Filters): Observable<ApiResponse<Row>> {
-    return this.http.get<ApiResponse<Row>>(`${this.base}/payroll/employees/${employeeId}/profile`, { params: filters ? toHttpParams(filters) : undefined });
+    return this.http.get<ApiResponse<Row>>(`${this.base}/payroll/employee-profiles/${employeeId}`, { params: filters ? toHttpParams(filters) : undefined });
   }
 
-  /** PUT /payroll/employees/{}/profile */
+  /** PUT /payroll/employee-profiles/{} */
   updatePayrollEmployeeProfile(employeeId: string, payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.put<ApiResponse<Row>>(`${this.base}/payroll/employees/${employeeId}/profile`, payload);
+    return this.http.put<ApiResponse<Row>>(`${this.base}/payroll/employee-profiles/${employeeId}`, payload);
   }
 
   /** GET /payroll/runs */
@@ -196,9 +196,9 @@ export class HrExtraApiService {
     return this.http.put<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}`, payload);
   }
 
-  /** POST /payroll/runs/{}/calculate */
-  calculatePayrollRun(runId: string, payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}/calculate`, payload);
+  /** POST /payroll/runs/calculate: the run is the one of the `year` and `month` of the payload. */
+  calculatePayrollRun(payload: Payload = {}): Observable<ApiResponse<Row>> {
+    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/calculate`, payload);
   }
 
   /** POST /payroll/runs/{}/approve */
@@ -206,9 +206,9 @@ export class HrExtraApiService {
     return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}/approve`, payload);
   }
 
-  /** POST /payroll/runs/{}/close */
+  /** POST /payroll/runs/{}/finalize */
   closePayrollRun(runId: string, payload: Payload = {}): Observable<ApiResponse<Row>> {
-    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}/close`, payload);
+    return this.http.post<ApiResponse<Row>>(`${this.base}/payroll/runs/${runId}/finalize`, payload);
   }
 
   /** GET /payroll/runs/{}/payslips */

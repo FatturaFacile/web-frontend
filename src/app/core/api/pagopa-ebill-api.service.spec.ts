@@ -76,7 +76,7 @@ describe('PagoPaEbillApiService', () => {
     [
       'ingest receipt',
       'POST',
-      `${pagopa}/rt-receipts/ingest`,
+      `${pagopa}/rt-receipts`,
       () => service.ingestReceipt({ payload: '<rt/>', format: 'xml' }),
     ],
     [
