@@ -731,6 +731,21 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
   // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr', '/tools/working-hours'
+  '/payables/ledger',
+  '/tax-payments/verrechnungssteuer',
+  '/controlling/setup',
+  '/analytical-accounting/drivers',
+  '/leave-management/approvals',
+  '/hr/dossiers',
+  '/resource-planning/holidays',
+  '/adventure-parks/setup',
+  '/subscriptions/indexation',
+  '/italian-vat/sections',
+  '/italian-vat/self-invoice-rules',
+  '/fx-treasury/market-rates',
+  '/inventory/transfer-discrepancies',
+  '/manufacturing/machine-signals',
+  '/returns/policies',
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [

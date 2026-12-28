@@ -1056,7 +1056,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'OCR_INBOX.NAV',
         icon: 'fa-solid fa-file-invoice',
         route: '/ocr-inbox',
-        module: 'ocr_extraction',
+        module: 'ocr_inbox',
       },
       {
         key: 'KPI_DASHBOARDS.NAV',
@@ -1074,13 +1074,13 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
         key: 'AI_COG.NAV_WORKBENCH',
         icon: 'fa-solid fa-user-check',
         route: '/ai/workbench',
-        module: 'ai_cognitive',
+        module: 'ai_review',
       },
       {
         key: 'AI_COG.NAV_INSIGHTS',
         icon: 'fa-solid fa-lightbulb',
         route: '/ai/insights',
-        module: 'ai_cognitive',
+        module: 'ai_review',
       },
       {
         key: 'NAV.TREASURY_OPERATIONS',
@@ -6565,7 +6565,7 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             key: 'DATA_SOVEREIGNTY.NAV',
             route: '/data-sovereignty',
             icon: 'fa-solid fa-globe-europe',
-            module: 'data_residency',
+            module: 'sovereignty_policy',
           },
           {
             key: 'AI_COG.NAV_SETTINGS',
