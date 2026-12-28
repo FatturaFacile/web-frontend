@@ -39,6 +39,27 @@ describe('ItalianVatApiService', () => {
     expect(print.request.body).toEqual({ year: 2026, period_to: '2026-03-31' });
   });
 
+  it('records and deletes a register entry', () => {
+    api.createRegisterEntry({ section_id: 's1', taxable_amount: '100.00' }).subscribe();
+    const create = http.expectOne(`${base}/register-entries`);
+    expect(create.request.method).toBe('POST');
+    expect(create.request.body).toEqual({ section_id: 's1', taxable_amount: '100.00' });
+    api.deleteRegisterEntry('e1').subscribe();
+    expect(http.expectOne(`${base}/register-entries/e1`).request.method).toBe('DELETE');
+  });
+
+  it('saves the pro-rata of a year and exports the annual summary', () => {
+    api.saveProRata(2026, { total_operations: '1000.00', definitive: true }).subscribe();
+    const save = http.expectOne(`${base}/pro-rata/2026`);
+    expect(save.request.method).toBe('PUT');
+    expect(save.request.body).toEqual({ total_operations: '1000.00', definitive: true });
+
+    api.exportAnnual(2025, 'pdf').subscribe();
+    const file = http.expectOne((r) => r.url === `${base}/annual-vat/2025/export`);
+    expect(file.request.params.get('format')).toBe('pdf');
+    expect(file.request.responseType).toBe('blob');
+  });
+
   it('verifies and downloads a print', () => {
     api.verifyPrint('p1').subscribe();
     http.expectOne(`${base}/register-prints/p1/verify`);

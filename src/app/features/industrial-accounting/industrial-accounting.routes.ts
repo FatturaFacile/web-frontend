@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { IndustrialAccountingStore } from './industrial-accounting.store';
+import { INDUSTRIAL_DRIVERS_PAGE } from './industrial-drivers.page';
 
 export const INDUSTRIAL_ACCOUNTING_ROUTES: Routes = [
   {
@@ -35,6 +36,15 @@ export const INDUSTRIAL_ACCOUNTING_ROUTES: Routes = [
         data: { breadcrumb: 'ica.nav.abc', title: 'PAGE_TITLE.INDUSTRIAL_ACCOUNTING' },
         loadComponent: () =>
           import('./ia-abc-costing.component').then((m) => m.IaAbcCostingComponent),
+      },
+      {
+        path: 'drivers',
+        data: {
+          breadcrumb: 'NAV.INDUSTRIAL_DRIVERS',
+          title: 'PAGE_TITLE.INDUSTRIAL_DRIVERS',
+          page: INDUSTRIAL_DRIVERS_PAGE,
+        },
+        loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
       },
       {
         path: 'wip-valuation',

@@ -44,6 +44,13 @@ describe('ArubaApiService', () => {
     ['sync', 'POST', `${base}/sync`, () => service.sync()],
     ['getInvoice out', 'GET', `${base}/invoices-out/i1`, () => service.getInvoice('out', 'i1')],
     ['getInvoice in', 'GET', `${base}/invoices-in/i1`, () => service.getInvoice('in', 'i1')],
+    [
+      'invoiceNotifications',
+      'GET',
+      `${base}/invoices-in/i1/notifications`,
+      () => service.invoiceNotifications('in', 'i1'),
+    ],
+    ['simulatorTypes', 'GET', `${base}/simulator/types`, () => service.simulatorTypes()],
     ['xml', 'GET', `${base}/invoices-in/i1/xml`, () => service.xml('in', 'i1')],
     ['zip', 'GET', `${base}/invoices-out/i1/zip`, () => service.zip('out', 'i1')],
     ['pdd', 'GET', `${base}/invoices-out/i1/pdd`, () => service.pdd('out', 'i1')],

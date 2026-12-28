@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -10,8 +10,12 @@ import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 import { IcEliminationEntry, PermissionsService } from '@core';
-import { MoneyPipe, TranslatePipe } from '@shared';
+import { MoneyPipe, ResourcePanelComponent, TranslatePipe } from '@shared';
 import { GlConsolidationPeriodStore } from '../general-ledger/consolidation/gl-consolidation-period.store';
+import {
+  MANUAL_ADJUSTMENTS_PANEL,
+  MANUAL_ADJUSTMENTS_READONLY_PANEL,
+} from './intercompany-adjustments.panel';
 import { IntercompanyContextStore } from './intercompany-context.store';
 import { IntercompanyNotifier } from './intercompany-notifier.service';
 import { IntercompanyReasonDialogComponent } from './intercompany-reason-dialog.component';
@@ -46,6 +50,7 @@ import {
     NzTimelineModule,
     IntercompanyReasonDialogComponent,
     MoneyPipe,
+    ResourcePanelComponent,
     TranslatePipe,
   ],
   template: `
@@ -57,7 +62,7 @@ import {
           class="select-md"
           nzShowSearch
           [ngModel]="periodId()"
-          (ngModelChange)="periodId.set($event)"
+          (ngModelChange)="periodId.set($event); store.clearPrecheck()"
         >
           @for (period of periods.periods(); track period.id) {
             <nz-option [nzValue]="period.id" [nzLabel]="period.label" />
@@ -72,7 +77,37 @@ import {
         >
           {{ 'intercompany.run.start' | translate }}
         </button>
+        <button
+          nz-button
+          type="button"
+          data-testid="ic-check-scope"
+          [disabled]="!periodId() || !ctx.groupId()"
+          [nzLoading]="store.busy()"
+          (click)="checkScope()"
+        >
+          {{ 'intercompany.run.revalidate' | translate }}
+        </button>
       </div>
+      @if (store.precheck(); as precheck) {
+        <nz-alert
+          class="section"
+          [nzType]="precheck.ready ? 'success' : 'warning'"
+          nzShowIcon
+          [nzMessage]="
+            (precheck.ready ? 'intercompany.run.scopeReady' : 'intercompany.run.scopeNotReady')
+              | translate
+          "
+        />
+        @for (check of precheck.checks; track $index) {
+          @if (!check.passed) {
+            <p>
+              <nz-tag nzColor="red">{{ 'intercompany.run.failed' | translate }}</nz-tag>
+              {{ 'intercompany.run.checks.' + check.code | translate }}
+              {{ ctx.memberName(check.entity_tenant_id) }} {{ check.detail ?? '' }}
+            </p>
+          }
+        }
+      }
     }
 
     @if (!ctx.runId()) {
@@ -339,6 +374,8 @@ import {
                 }
               </nz-collapse>
             }
+            <h4>{{ 'RES.P.manual_adjustments' | translate }}</h4>
+            <app-resource-panel [config]="adjustmentsPanel()" [context]="adjustmentsContext()" />
             <div class="toolbar">
               <button nz-button type="button" (click)="store.goTo(1)">
                 {{ 'intercompany.common.back' | translate }}
@@ -483,6 +520,10 @@ export class IntercompanyRunComponent implements OnInit {
   protected readonly statusColor = runStatusColor;
   protected readonly periodId = signal<string | null>(null);
   protected readonly reopenOpen = signal(false);
+  protected readonly adjustmentsPanel = computed(() =>
+    this.store.closed() ? MANUAL_ADJUSTMENTS_READONLY_PANEL : MANUAL_ADJUSTMENTS_PANEL,
+  );
+  protected readonly adjustmentsContext = computed(() => ({ runId: this.runId() }));
 
   constructor() {
     effect(() => {
@@ -517,6 +558,19 @@ export class IntercompanyRunComponent implements OnInit {
 
   protected filterLedger(type: string | null): void {
     void this.store.filterLedger(this.runId(), type ?? '');
+  }
+
+  /** Reads the scope checks of the group for the chosen period without starting a run. */
+  protected async checkScope(): Promise<void> {
+    const groupId = this.ctx.groupId();
+    const periodId = this.periodId();
+    if (groupId === null || periodId === null) {
+      return;
+    }
+    const outcome = await this.store.checkScope(groupId, periodId);
+    if (!outcome.ok) {
+      this.notifier.report(outcome, 'intercompany.run.scopeReady');
+    }
   }
 
   protected async start(): Promise<void> {

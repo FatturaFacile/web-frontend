@@ -233,6 +233,14 @@ export class GroupConsolidationApiService {
     );
   }
 
+  /** Creates lots from the intragroup sales of the general ledger. */
+  importLots(perimeterId: string): Observable<ConsEnvelope<ConsLot[]>> {
+    return this.http.post<ConsEnvelope<ConsLot[]>>(
+      `${this.base}/perimeters/${perimeterId}/inventory-eliminations/import-sources`,
+      {},
+    );
+  }
+
   updateLot(lotId: string, payload: ConsLotPayload): Observable<ConsEnvelope<ConsLot>> {
     return this.http.put<ConsEnvelope<ConsLot>>(
       `${this.base}/inventory-eliminations/${lotId}`,

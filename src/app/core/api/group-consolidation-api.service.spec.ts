@@ -107,6 +107,14 @@ describe('GroupConsolidationApiService', () => {
     request.flush(new Blob(['<xbrl/>']));
   });
 
+  it('imports the lots of the intragroup sales', () => {
+    service.importLots('p1').subscribe();
+    const req = httpMock.expectOne(`${base}/perimeters/p1/inventory-eliminations/import-sources`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush(ok);
+  });
+
   it('calculates the unrealized profit and records an impairment', () => {
     service.calculateLots('p1').subscribe();
     expect(

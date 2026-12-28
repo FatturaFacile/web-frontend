@@ -22,6 +22,7 @@ import {
   ArubaSimulatedInvoiceInput,
   ArubaSimulatedNotification,
   ArubaSimulatedNotificationResult,
+  ArubaSimulatorTypes,
   ArubaSummary,
   ArubaTransmission,
   ArubaTransmissionQuery,
@@ -136,6 +137,16 @@ export class ArubaApiService {
     return this.http.post<ApiResponse<ArubaTransmission>>(
       `${this.base}/invoices-${direction}/${id}/refresh`,
       {},
+    );
+  }
+
+  /** Notifications of the SDI about one invoice, oldest first. */
+  invoiceNotifications(
+    direction: ArubaDirection,
+    id: string,
+  ): Observable<ApiResponse<ArubaNotification[]>> {
+    return this.http.get<ApiResponse<ArubaNotification[]>>(
+      `${this.base}/invoices-${direction}/${id}/notifications`,
     );
   }
 
@@ -351,6 +362,10 @@ export class ArubaApiService {
       `${this.base}/simulator/received-invoice`,
       input,
     );
+  }
+
+  simulatorTypes(): Observable<ApiResponse<ArubaSimulatorTypes>> {
+    return this.http.get<ApiResponse<ArubaSimulatorTypes>>(`${this.base}/simulator/types`);
   }
 
   simulateNotification(

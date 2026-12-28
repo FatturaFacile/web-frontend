@@ -11,7 +11,7 @@ export interface EbillIssuersState {
   error: string | null;
 }
 
-/** The eBill issuers of the tenant: list and creation. */
+/** The eBill issuers of the tenant: list, creation, changes and secret rotation. */
 export const EbillIssuersStore = signalStore(
   withState<EbillIssuersState>({ issuers: [], loading: false, saving: false, error: null }),
   withMethods((store, api = inject(SwissEbillApiService)) => ({
@@ -32,6 +32,24 @@ export const EbillIssuersStore = signalStore(
       } catch (error) {
         patchState(store, { saving: false });
         return failureOf(error);
+      }
+    },
+    /** Puts the saved issuer in the list, without the secret the answer may carry. */
+    replace: (issuer: EbillIssuer): void => {
+      patchState(store, {
+        issuers: store.issuers().map((item) => (item.id === issuer.id ? { ...issuer, webhook_secret: null } : item)),
+      });
+    },
+    /** Hands the new secret to the caller, which shows it once; the store never keeps it. */
+    rotateSecret: async (id: string): Promise<EbillOutcome & { secret: string | null }> => {
+      try {
+        const { data } = await firstValueFrom(api.rotateIssuerWebhookSecret(id));
+        patchState(store, {
+          issuers: store.issuers().map((item) => (item.id === id ? { ...item, has_webhook_secret: true } : item)),
+        });
+        return { ...EBILL_OK, secret: data.webhook_secret };
+      } catch (error) {
+        return { ...failureOf(error), secret: null };
       }
     },
     makeDefault: async (id: string): Promise<EbillOutcome> => {

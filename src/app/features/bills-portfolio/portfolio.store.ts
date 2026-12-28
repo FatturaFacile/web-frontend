@@ -1,6 +1,6 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable, tap } from 'rxjs';
 import {
   BankAccountResource,
   BillsPortfolioApiService,
@@ -8,6 +8,7 @@ import {
   BpDashboard,
   BpDictionary,
   BpEffect,
+  BpEffectDetailsPayload,
   BpEffectFilters,
   BpEffectPayload,
   BpEligibleInstallment,
@@ -215,6 +216,10 @@ export const PortfolioStore = signalStore(
             async () => (await firstValueFrom(api.registerEffect(payload))).data,
           );
           return { outcome, effect: result };
+        },
+        /** Saves the details of an effect; the form of the caller shows the refusals of the API. */
+        updateDetails(id: string, payload: BpEffectDetailsPayload): Observable<unknown> {
+          return api.updateEffect(id, payload).pipe(tap(() => void refresh()));
         },
         async endorse(id: string, payload: BpEndorsePayload): Promise<BpOutcome> {
           return (await write(() => firstValueFrom(api.endorse(id, payload)))).outcome;

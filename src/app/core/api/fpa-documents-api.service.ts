@@ -166,6 +166,14 @@ export class FpaDocumentsApiService {
     return this.http.put<ApiResponse<SdiConfiguration>>(`${this.base}/settings/sdi`, form);
   }
 
+  /** Corrects a rejected envelope and sends the invoice again in one step. */
+  resubmitAndSend(id: string): Observable<ApiResponse<FpaDocument>> {
+    return this.http.post<ApiResponse<FpaDocument>>(
+      `${this.base}/fpa-documents/${id}/resubmit-and-send`,
+      {},
+    );
+  }
+
   /** "Fix & resubmit": creates the linked revision of a rejected envelope, keeping the original number and date. */
   resubmit(id: string): Observable<ApiResponse<FpaDocument>> {
     return this.http.post<ApiResponse<FpaDocument>>(

@@ -1,4 +1,4 @@
-import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol } from '@shared';
+import { act, col, cols, ResourcePageConfig, ResourceRow, rf, req, tagCol, whenIn } from '@shared';
 
 const DOCUMENT_TYPES = ['TD16', 'TD17', 'TD18', 'TD19', 'TD20', 'TD21', 'TD27', 'TD28'] as const;
 const SUPPLIER_REGIONS = ['IT', 'EU', 'EXTRA_EU', 'SM', 'ANY'] as const;
@@ -30,10 +30,20 @@ const RULE_FIELDS = [
   rf.bool('is_active', { defaultValue: true }),
 ];
 
+/** The bare `NE` is left out: NEC1 and NEC2 say which outcome it carries. */
+const SDI_RECEIPT_TYPES = ['NS', 'RC', 'MC', 'DT', 'AT', 'MT', 'NEC1', 'NEC2', 'EC', 'SE'] as const;
+
+const SDI_RECEIPT_FIELDS = [
+  req(rf.select('notification_type', SDI_RECEIPT_TYPES)),
+  rf.text('sdi_identificativo', { maxLength: 64 }),
+  rf.text('error_code', { maxLength: 30 }),
+  rf.textarea('error_description', { maxLength: 2000 }),
+];
+
 /** Shared rules (`is_global`) belong to the platform and are read-only. */
 const isOwnRule = (row: ResourceRow): boolean => row['is_global'] !== true;
 
-/** Classification rules that choose the TD16-TD28 self-invoice type of the cross-border and reverse-charge purchases. */
+/** Classification rules that choose the TD16-TD28 self-invoice type of the cross-border and reverse-charge purchases, and the SDI receipts recorded by hand. */
 export const SELF_INVOICE_RULES_PAGE: ResourcePageConfig = {
   titleKey: 'RES.PAGE.SELF_INVOICE_RULES',
   tabs: [
@@ -67,6 +77,40 @@ export const SELF_INVOICE_RULES_PAGE: ResourcePageConfig = {
           danger: true,
           visible: isOwnRule,
         }),
+      ],
+    },
+    {
+      id: 'sdi-notifications',
+      titleKey: 'RES.P.self_invoice_receipts',
+      module: 'esterometro',
+      detailPath: '/esterometro/self-invoices/{id}',
+      list: {
+        path: '/esterometro/self-invoices',
+        columns: [
+          ...cols('document_number', 'supplier_name'),
+          tagCol('document_type'),
+          col('integration_date', 'date'),
+          col('transmission_deadline_date', 'date'),
+          tagCol('sdi_status'),
+        ],
+        filters: [rf.text('search')],
+      },
+      rowActions: [
+        act(
+          'POST',
+          'RES.A.record_sdi_receipt',
+          '/esterometro/self-invoices/{id}/sdi-notification',
+          {
+            fields: SDI_RECEIPT_FIELDS,
+            visible: whenIn(
+              'sdi_status',
+              'PENDING_SEND',
+              'SENT_TO_SDI',
+              'DELIVERED_RC',
+              'REJECTED_NS',
+            ),
+          },
+        ),
       ],
     },
   ],

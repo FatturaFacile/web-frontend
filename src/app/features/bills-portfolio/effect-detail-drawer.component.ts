@@ -1,15 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzTimelineModule } from 'ng-zorro-antd/timeline';
 import { NzUploadFile, NzUploadModule } from 'ng-zorro-antd/upload';
 import { BpAttachment, BpEffect, BpScanSide, TranslateService } from '@core';
-import { MoneyPipe, TranslatePipe } from '@shared';
+import { MoneyPipe, ResourceRow, TranslatePipe } from '@shared';
+import { ResourceFormComponent } from '@shared/ui/resource-panel/resource-form.component';
+import { Observable } from 'rxjs';
 import { reportOutcome } from './bills-portfolio.notify';
 import {
   actionsFor,
@@ -20,6 +31,7 @@ import {
   statusColor,
   toNumber,
 } from './bills-portfolio.util';
+import { EFFECT_DETAIL_FIELDS } from './effect-details-form';
 import { PortfolioStore } from './portfolio.store';
 
 /**
@@ -37,10 +49,12 @@ import { PortfolioStore } from './portfolio.store';
     NzButtonModule,
     NzDescriptionsModule,
     NzDrawerModule,
+    NzModalModule,
     NzTableModule,
     NzTagModule,
     NzTimelineModule,
     NzUploadModule,
+    ResourceFormComponent,
   ],
   template: `
     <nz-drawer
@@ -78,6 +92,11 @@ import { PortfolioStore } from './portfolio.store';
                   {{ 'portfolio.action.' + action | translate }}
                 </button>
               }
+            }
+            @if (e.status === 'IN_PORTAFOGLIO') {
+              <button nz-button type="button" data-test="effect-edit" (click)="editing.set(e)">
+                {{ 'RES.ACTION.EDIT' | translate }}
+              </button>
             }
             @if (e.direction === 'ATTIVO' && e.status === 'IN_PORTAFOGLIO') {
               <a
@@ -289,6 +308,26 @@ import { PortfolioStore } from './portfolio.store';
         }
       </ng-container>
     </nz-drawer>
+
+    <nz-modal
+      [nzVisible]="editing() !== null"
+      [nzTitle]="'RES.ACTION.EDIT' | translate"
+      [nzFooter]="null"
+      [nzWidth]="720"
+      (nzOnCancel)="editing.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (editing(); as e) {
+          <app-resource-form
+            [fields]="detailFields"
+            [initial]="rowOf(e)"
+            [saveFn]="saveDetails"
+            (saved)="onDetailsSaved()"
+            (cancelled)="editing.set(null)"
+          />
+        }
+      </ng-container>
+    </nz-modal>
   `,
   styles: `
     .tags,
@@ -315,11 +354,24 @@ export class EffectDetailDrawerComponent {
   protected readonly kindColor = kindColor;
   protected readonly recoveryColor = recoveryColor;
   protected readonly toNumber = toNumber;
+  protected readonly detailFields = EFFECT_DETAIL_FIELDS;
+  protected readonly editing = signal<BpEffect | null>(null);
+  protected readonly saveDetails = (body: Record<string, unknown>): Observable<unknown> =>
+    this.store.updateDetails(this.editing()?.id ?? '', body);
   protected readonly title = computed(() => this.effect()?.protocol_number ?? '');
   protected readonly actions = computed(() => {
     const effect = this.effect();
     return effect === null ? [] : actionsFor(effect);
   });
+
+  protected rowOf(effect: BpEffect): ResourceRow {
+    return { ...effect };
+  }
+
+  protected onDetailsSaved(): void {
+    this.editing.set(null);
+    this.message.success(this.translate.instant('RES.MSG.DONE'));
+  }
 
   protected beforeFront(effect: BpEffect): (file: NzUploadFile) => boolean {
     return (file) => this.upload(effect, 'FRONT', file);

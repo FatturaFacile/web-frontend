@@ -43,7 +43,8 @@ import {
   IntrastatSupplyKind,
   TranslateService,
 } from '@core';
-import { BaseTableComponent, MoneyPipe, PageHeaderComponent, TableColumnDef, TranslatePipe, IconActionDirective, ModalActionsDirective, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { BaseTableComponent, MoneyPipe, PageHeaderComponent, ResourcePanelComponent, TableColumnDef, TranslatePipe, IconActionDirective, ModalActionsDirective, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import { TRANSMISSIONS_PANEL, TRANSMIT_PANEL } from './intrastat-transmissions.panel';
 
 /** Mirrors `required_if:channel,customs`. */
 function requiredForCustoms(control: AbstractControl) {
@@ -71,6 +72,7 @@ const FALLBACK_TRANSPORT_MODES: Record<string, string> = {
     BaseTableComponent,
     GridExportDirective,
     GridSortPipe, GridFilterListPipe, GridFilterFnPipe,
+    ResourcePanelComponent,
     IconActionDirective,
     ModalActionsDirective,
     UpperCasePipe,
@@ -128,6 +130,11 @@ export class IntrastatComponent {
   readonly declarations = this.declarationsGrid.items;
   readonly selectedDeclaration = signal<IntrastatDeclaration | null>(null);
   readonly drawerVisible = signal<boolean>(false);
+  readonly transmissionsVisible = signal<boolean>(false);
+  readonly transmissionsPanel = computed(() =>
+    this.selectedDeclaration()?.status === 'validated' ? TRANSMIT_PANEL : TRANSMISSIONS_PANEL,
+  );
+  readonly transmissionsContext = computed(() => ({ id: this.selectedDeclaration()?.id }));
   readonly createModalVisible = signal<boolean>(false);
   readonly submitModalVisible = signal<boolean>(false);
   readonly lineModalVisible = signal<boolean>(false);
@@ -439,6 +446,10 @@ export class IntrastatComponent {
   closeDeclarationDrawer(): void {
     this.drawerVisible.set(false);
     this.selectedDeclaration.set(null);
+    if (this.transmissionsVisible()) {
+      this.transmissionsVisible.set(false);
+      this.loadDeclarations(); // a transmission changes the status of the declaration
+    }
   }
 
   // Lines

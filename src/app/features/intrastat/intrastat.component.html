@@ -528,8 +528,15 @@
         <div><strong>{{ d.model }}</strong> - {{ d.year }} / {{ d.periodicity }}{{ d.period }}</div>
         <div>
           <button nz-button nzType="primary" nzSize="small" (click)="openAddLineModal()" appIconAction="add"></button>
+          <button nz-button nzSize="small" type="button" data-testid="intrastat-transmissions" (click)="transmissionsVisible.set(!transmissionsVisible())">
+            {{ 'RES.P.intrastat_transmissions' | translate }}
+          </button>
         </div>
       </div>
+
+      @if (transmissionsVisible()) {
+        <app-resource-panel [config]="transmissionsPanel()" [context]="transmissionsContext()" />
+      }
 
       <nz-table appGridExport
         #linesTable
