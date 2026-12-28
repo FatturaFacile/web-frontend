@@ -669,7 +669,9 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/talent-learning/surveys',
   '/tessera-sanitaria',
   '/tools/margin-calculator',
+  '/tools/telework',
   '/tools/vat-calculator',
+  '/tools/working-hours',
   '/transportation',
   '/transportation/audit',
   '/transportation/carriers',
@@ -730,8 +732,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/docs/intro', '/docs/labels', '/docs/use-cases'
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
-  // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr', '/tools/working-hours'
-  // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/qr-payment-slip', '/tools/quote', '/tools/telework'
+  // '/tools/camt-statement', '/tools/commercial-letter', '/tools/pdf-editor', '/tools/qr-generator', '/tools/qr-invoice', '/tools/vcard-qr'
+  // '/tools/employer-cost', '/tools/mail-merge', '/tools/net-salary', '/tools/qr-payment-slip', '/tools/quote'
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
@@ -755,9 +757,7 @@ export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
   '/tools/qr-invoice',
   '/tools/qr-payment-slip',
   '/tools/quote',
-  '/tools/telework',
   '/tools/vcard-qr',
-  '/tools/working-hours',
 ];
 
 export function isMenuRouteTested(

@@ -1,0 +1,328 @@
+<app-page-header
+  [title]="'NAV.TOOL_TELEWORK' | translate"
+  [subtitle]="'TOOLS.TELEWORK.SUBTITLE' | translate"
+/>
+
+<nz-alert
+  nzType="info"
+  data-testid="telework-notice"
+  [nzMessage]="'TOOLS.TELEWORK.NOTICE' | translate"
+/>
+
+<nz-card class="actions">
+  <form nz-form nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col nzXs="24" nzSm="8" nzLg="4">
+        <nz-form-item>
+          <nz-form-label nzFor="telework-year">{{
+            'TOOLS.TELEWORK.YEAR' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="telework-year"
+              name="year"
+              [ngModel]="state().year"
+              (ngModelChange)="patch({ year: $event })"
+            >
+              @for (year of years; track year) {
+                <nz-option [nzValue]="year" [nzLabel]="'' + year" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="8" nzLg="4">
+        <nz-form-item>
+          <nz-form-label nzFor="telework-weekly">{{
+            'TOOLS.TELEWORK.WEEKLY_HOURS' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="telework-weekly"
+              name="weeklyHours"
+              inputmode="decimal"
+              [ngModel]="state().weeklyHours"
+              (ngModelChange)="patch({ weeklyHours: $event })"
+            />
+            @if (weeklyInvalid()) {
+              <span class="error" role="alert">{{
+                'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+              }}</span>
+            }
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="8" nzLg="4">
+        <nz-form-item>
+          <nz-form-label nzFor="telework-canton">{{
+            'TOOLS.TELEWORK.CANTON' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="telework-canton"
+              name="canton"
+              nzShowSearch
+              [ngModel]="state().canton"
+              (ngModelChange)="patch({ canton: $event })"
+            >
+              @for (canton of cantons; track canton) {
+                <nz-option [nzValue]="canton" [nzLabel]="canton" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="telework-name">{{
+            'TOOLS.TELEWORK.NAME' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="telework-name"
+              name="name"
+              maxlength="120"
+              [ngModel]="state().name"
+              (ngModelChange)="patch({ name: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <nz-form-item>
+          <nz-form-label nzFor="telework-employer">{{
+            'TOOLS.TELEWORK.EMPLOYER' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="telework-employer"
+              name="employer"
+              maxlength="120"
+              [ngModel]="state().employer"
+              (ngModelChange)="patch({ employer: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <div class="actions" role="group" [attr.aria-label]="'TOOLS.TELEWORK.WORKDAYS' | translate">
+      @for (weekday of weekdays(); track weekday.day) {
+        <label
+          nz-checkbox
+          [nzId]="'telework-workday-' + weekday.day"
+          [attr.for]="'telework-workday-' + weekday.day"
+          [name]="'workday' + weekday.day"
+          [ngModel]="state().workdays.includes(weekday.day)"
+          (ngModelChange)="toggleWorkday(weekday.day, $event)"
+        >
+          {{ weekday.name }}
+        </label>
+      }
+      <label
+        nz-checkbox
+        nzId="tool-excludeHolidays"
+        for="tool-excludeHolidays"
+        name="excludeHolidays"
+        [ngModel]="state().excludeHolidays"
+        (ngModelChange)="patch({ excludeHolidays: $event })"
+      >
+        {{ 'TOOLS.TELEWORK.EXCLUDE_HOLIDAYS' | translate }}
+      </label>
+    </div>
+    @if (state().workdays.length === 0) {
+      <p class="error" role="alert">{{ 'TOOLS.TELEWORK.NO_WORKDAYS' | translate }}</p>
+    }
+  </form>
+</nz-card>
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="telework-result">
+    <div nz-row [nzGutter]="[16, 16]" class="actions">
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.TELEWORK.SHARE"
+          [value]="result.totals.share_percent === null ? null : result.totals.share_percent + '%'"
+          [tone]="tones[result.totals.level]"
+          hintKey="TOOLS.TELEWORK.SHARE_HINT"
+          [hintParams]="{
+            tax: result.rules.tax_limit_percent,
+            social: result.rules.social_security_threshold_percent,
+          }"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          [labelKey]="
+            result.days_left >= 0 ? 'TOOLS.TELEWORK.DAYS_LEFT' : 'TOOLS.TELEWORK.DAYS_OVER'
+          "
+          [value]="result.days_left < 0 ? -result.days_left : result.days_left"
+          [tone]="result.days_left < 0 ? 'warning' : 'default'"
+          hintKey="TOOLS.TELEWORK.HOURS_HINT"
+          [hintParams]="{ hours: result.hours_left }"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.TELEWORK.HOME_TIME"
+          [value]="result.totals.home_hours"
+          hintKey="TOOLS.TELEWORK.WORK_HINT"
+          [hintParams]="{ hours: result.totals.work_hours, days: result.totals.work_days }"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.TELEWORK.TRIPS"
+          [value]="result.totals.trip_days + ' / ' + result.rules.maximum_non_return_days"
+          [tone]="result.trip_limit_exceeded ? 'danger' : 'default'"
+        />
+      </div>
+    </div>
+
+    <nz-alert
+      data-testid="telework-level"
+      [nzType]="
+        result.totals.level === 'ok'
+          ? 'success'
+          : result.totals.level === 'tax'
+            ? 'warning'
+            : 'error'
+      "
+      [nzMessage]="'TOOLS.TELEWORK.LEVEL_' + result.totals.level.toUpperCase() | translate"
+    />
+    @if (result.trip_limit_exceeded) {
+      <nz-alert nzType="warning" [nzMessage]="'TOOLS.TELEWORK.TRIPS_EXCEEDED' | translate" />
+    }
+
+    <nz-card class="actions" [nzTitle]="'TOOLS.TELEWORK.CALENDAR' | translate">
+      <div class="actions" role="group" [attr.aria-label]="'TOOLS.TELEWORK.BRUSH' | translate">
+        @for (option of brushes; track option) {
+          <button
+            nz-button
+            type="button"
+            [attr.data-brush]="option"
+            [nzType]="brush() === option ? 'primary' : 'default'"
+            [attr.aria-pressed]="brush() === option"
+            (click)="brush.set(option)"
+          >
+            {{ 'TOOLS.TELEWORK.KIND_' + option.toUpperCase() | translate }}
+          </button>
+        }
+      </div>
+
+      <div class="actions">
+        <nz-select
+          name="weekday"
+          class="weekday"
+          [attr.aria-label]="'TOOLS.TELEWORK.WEEKDAY' | translate"
+          [ngModel]="weekday()"
+          (ngModelChange)="weekday.set($event)"
+        >
+          @for (weekday of weekdays(); track weekday.day) {
+            <nz-option [nzValue]="weekday.day" [nzLabel]="weekday.name" />
+          }
+        </nz-select>
+        <button nz-button type="button" data-testid="telework-apply" (click)="paintWeekday()">
+          {{ 'TOOLS.TELEWORK.APPLY_WEEKDAY' | translate }}
+        </button>
+        <button nz-button type="button" data-testid="telework-clear" (click)="clearYear()">
+          {{ 'TOOLS.TELEWORK.CLEAR_YEAR' | translate }}
+        </button>
+      </div>
+
+      <div class="months">
+        @for (month of months(); track month.month) {
+          <section>
+            <h3>{{ month.label }}</h3>
+            <div class="month">
+              @for (weekday of weekdays(); track weekday.day) {
+                <span class="head">{{ weekday.name }}</span>
+              }
+              @for (blank of month.blanks; track blank) {
+                <span></span>
+              }
+              @for (day of month.days; track day.date) {
+                <button
+                  type="button"
+                  class="day"
+                  [class]="'day kind-' + day.kind"
+                  [class.holiday]="day.holiday"
+                  [attr.data-date]="day.date"
+                  [attr.aria-label]="
+                    day.date +
+                    ' ' +
+                    ('TOOLS.TELEWORK.KIND_' + day.kind.toUpperCase() | translate) +
+                    (day.holiday ? ' ' + ('TOOLS.TELEWORK.PUBLIC_HOLIDAY' | translate) : '')
+                  "
+                  (click)="paint(day)"
+                >
+                  <span>{{ day.day }}</span>
+                  <small>{{ 'TOOLS.TELEWORK.SHORT_' + day.kind.toUpperCase() | translate }}</small>
+                </button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </nz-card>
+
+    <nz-card class="actions" [nzTitle]="'TOOLS.TELEWORK.BY_MONTH' | translate">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'TOOLS.TELEWORK.COL_MONTH' | translate }}</th>
+              <th scope="col" class="number">{{ 'TOOLS.TELEWORK.COL_WORK' | translate }}</th>
+              @for (kind of kinds; track kind) {
+                <th scope="col" class="number">
+                  {{ 'TOOLS.TELEWORK.KIND_' + kind.toUpperCase() | translate }}
+                </th>
+              }
+              <th scope="col" class="number">{{ 'TOOLS.TELEWORK.COL_SHARE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (totals of result.months; track totals.month) {
+              <tr>
+                <td>{{ monthLabel(totals.month) }}</td>
+                <td class="number">{{ totals.work_days }}</td>
+                <td class="number">{{ totals.home_days }}</td>
+                <td class="number">{{ totals.half_days }}</td>
+                <td class="number">{{ totals.office_days }}</td>
+                <td class="number">{{ totals.trip_days }}</td>
+                <td class="number">{{ totals.off_days }}</td>
+                <td class="number">
+                  {{ totals.share_percent === null ? '—' : totals.share_percent + '%' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        {{ 'TOOLS.TELEWORK.RULES_VALID_FROM' | translate: { date: result.rules.valid_from } }}
+      </p>
+    </nz-card>
+
+    <div class="actions">
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        [disabled]="result.totals.work_days === 0"
+        (exportRequested)="exportPdf()"
+      />
+    </div>
+    @if (exportFailed()) {
+      <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+    }
+  </div>
+}
+
+<app-tool-drafts-panel tool="telework" [value]="state()" (restore)="restore($event)" />
