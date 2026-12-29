@@ -26,8 +26,8 @@ for (const page of PAGES) {
           );
           await p.route('**/api/v1/**', (route) => {
             const url = route.request().url();
-            const body = /\/i18n\/bundles\//.test(url)
-              ? { data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }
+            const body = /\/translations\/|\/i18n\/bundles\//.test(url)
+              ? { data: { locale: 'en', version_hash: 'a11y', translations: { 'a11y.skipToContent': 'Skip to content' } } }
               : { data: {} };
             return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
           });
@@ -54,8 +54,8 @@ test('keyboard: Tab reaches an interactive element with a visible focus ring', a
   // The shell does not start until the translations arrive: serve a minimal dictionary instead of the API's 404.
   await page.route('**/api/v1/**', (route) => {
     const url = route.request().url();
-    const body = /\/i18n\/bundles\//.test(url)
-      ? { data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }
+    const body = /\/translations\/|\/i18n\/bundles\//.test(url)
+      ? { data: { locale: 'en', version_hash: 'a11y', translations: { 'a11y.skipToContent': 'Skip to content' } } }
       : { data: {} };
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
