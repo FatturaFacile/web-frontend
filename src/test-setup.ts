@@ -56,6 +56,11 @@ globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise
   return new Response('Not Found', { status: 404 });
 };
 
+// Vitest 5 cannot read the bytes of a jsdom Blob to build its object URL: a download started by a test would throw
+// outside the test and fail the whole run. The specs that care about the URL replace these.
+URL.createObjectURL = (): string => 'blob:test';
+URL.revokeObjectURL = (): void => undefined;
+
 // jsdom does not expose crypto.subtle; borrow the Node implementation (browsers have it in secure contexts).
 if (!globalThis.crypto?.subtle) {
   const { webcrypto } = await import('node:crypto');
