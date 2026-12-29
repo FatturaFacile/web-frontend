@@ -34,7 +34,11 @@ export const TOOL_DRAFT_SCHEMA_VERSION = 1;
 export class ToolDraftsPanelComponent implements OnInit {
   readonly tool = input.required<DraftToolId>();
   readonly value = input.required<object>();
+  /** The title of a new draft when none is typed. */
+  readonly defaultTitle = input('');
   readonly restore = output<Record<string, unknown>>();
+  /** The list of drafts was read or changed. */
+  readonly changed = output<void>();
 
   protected readonly store = inject(ToolDraftsStore);
   protected readonly title = signal('');
@@ -53,6 +57,10 @@ export class ToolDraftsPanelComponent implements OnInit {
       const value = this.value();
       untracked(() => this.report(value));
     });
+    effect(() => {
+      this.store.items();
+      untracked(() => this.changed.emit());
+    });
   }
 
   ngOnInit(): void {
@@ -70,13 +78,27 @@ export class ToolDraftsPanelComponent implements OnInit {
   /** Stores the input as a new draft; with a draft already open this makes a copy. */
   protected async save(): Promise<void> {
     const value = this.value();
-    if (await this.store.create(this.draft(value))) {
+    const draft = this.draft(value);
+    if (await this.store.create({ ...draft, title: draft.title || this.defaultTitle().trim() })) {
       this.synced = JSON.stringify(value);
+      // A default title becomes the typed one, so that later saves keep it.
+      this.title.set(this.title().trim() || (this.store.current()?.title ?? ''));
     }
   }
 
-  protected open(id: string): void {
+  /** Opens a stored draft, saving the open one first. */
+  open(id: string): void {
     void this.store.open(id);
+  }
+
+  /** Stores the input, as a new draft when none is open; the identifier of the draft, or null if it failed. */
+  async ensureSaved(): Promise<string | null> {
+    if (this.store.current() === null) {
+      await this.save();
+    } else if (!(await this.store.flush())) {
+      return null;
+    }
+    return this.store.current()?.id ?? null;
   }
 
   /** Saves what is pending and leaves the open draft, so that a tool can start afresh without overwriting it. */

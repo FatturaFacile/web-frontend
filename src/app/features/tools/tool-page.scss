@@ -54,3 +54,8 @@ table {
   padding-left: var(--ff-space-5);
   color: var(--ff-color-danger);
 }
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

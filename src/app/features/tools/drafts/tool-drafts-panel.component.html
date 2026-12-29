@@ -16,7 +16,7 @@
       type="button"
       data-testid="draft-save"
       [nzLoading]="store.saving()"
-      [disabled]="title().trim() === ''"
+      [disabled]="title().trim() === '' && defaultTitle().trim() === ''"
       (click)="save()"
     >
       {{ (store.current() ? 'TOOLS.DRAFTS.SAVE_COPY' : 'TOOLS.DRAFTS.SAVE') | translate }}

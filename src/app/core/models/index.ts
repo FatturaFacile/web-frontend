@@ -260,3 +260,4 @@ export * from './ai-orchestrator.models';
 export * from './adr-load.model';
 export * from './fiscal-engine.model';
 export * from './tool-draft.model';
+export * from './tool-documents.model';

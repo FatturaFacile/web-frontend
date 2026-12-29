@@ -1,0 +1,309 @@
+<app-page-header
+  [title]="'NAV.TOOL_LETTER' | translate"
+  [subtitle]="'TOOLS.LETTER.SUBTITLE' | translate"
+/>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="14">
+    <form nz-form nzLayout="vertical">
+      <nz-card class="block">
+        <nz-form-item>
+          <nz-form-label nzFor="letter-template">{{
+            'TOOLS.LETTER.TEMPLATE' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              class="field"
+              nzId="letter-template"
+              name="template"
+              nzShowSearch
+              [ngModel]="template()"
+              (ngModelChange)="template.set($event)"
+            >
+              @for (item of catalog()?.templates ?? []; track item.id) {
+                <nz-option
+                  [nzValue]="item.id"
+                  [nzLabel]="templateKeys[item.id]?.title ?? item.id | translate"
+                />
+              }
+            </nz-select>
+            @if (template(); as chosen) {
+              <p class="note">{{ templateKeys[chosen]?.description ?? '' | translate }}</p>
+            }
+          </nz-form-control>
+        </nz-form-item>
+        <button
+          nz-button
+          type="button"
+          data-testid="letter-apply"
+          nz-popconfirm
+          [nzCondition]="!ownText()"
+          [nzPopconfirmTitle]="'TOOLS.LETTER.REPLACE_CONFIRM' | translate"
+          [disabled]="!template()"
+          (nzOnConfirm)="applyTemplate()"
+        >
+          {{ 'TOOLS.LETTER.APPLY_TEMPLATE' | translate }}
+        </button>
+      </nz-card>
+
+      <nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.SENDER' | translate">
+        <app-tool-party-fields
+          prefix="letter-sender"
+          [party]="state().sender"
+          (partyChange)="patch({ sender: $event })"
+        />
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-email">{{
+                'TOOLS.DOCUMENT.EMAIL' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="letter-email"
+                  name="senderEmail"
+                  maxlength="120"
+                  autocomplete="off"
+                  [ngModel]="state().senderEmail"
+                  (ngModelChange)="patch({ senderEmail: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-phone">{{
+                'TOOLS.DOCUMENT.PHONE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="letter-phone"
+                  name="senderPhone"
+                  maxlength="40"
+                  autocomplete="off"
+                  [ngModel]="state().senderPhone"
+                  (ngModelChange)="patch({ senderPhone: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <app-tool-logo-field [logo]="state().logo" (logoChange)="patch({ logo: $event })" />
+      </nz-card>
+
+      <nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.RECIPIENT' | translate">
+        <app-tool-contact-picker (picked)="patch({ recipient: $event })" />
+        <app-tool-party-fields
+          prefix="letter-recipient"
+          [party]="state().recipient"
+          (partyChange)="patch({ recipient: $event })"
+        />
+        <nz-form-item>
+          <nz-form-label nzFor="letter-window">{{
+            'TOOLS.LETTER.WINDOW' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              class="field"
+              nzId="letter-window"
+              name="window"
+              [ngModel]="state().window"
+              (ngModelChange)="patch({ window: $event })"
+            >
+              <nz-option nzValue="right" [nzLabel]="'TOOLS.LETTER.WINDOW_RIGHT' | translate" />
+              <nz-option nzValue="left" [nzLabel]="'TOOLS.LETTER.WINDOW_LEFT' | translate" />
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </nz-card>
+
+      <nz-card class="block">
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-place">{{
+                'TOOLS.LETTER.PLACE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="letter-place"
+                  name="place"
+                  maxlength="60"
+                  [ngModel]="state().place"
+                  (ngModelChange)="patch({ place: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-date">{{
+                'TOOLS.DOCUMENT.DATE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  type="date"
+                  id="letter-date"
+                  name="date"
+                  [ngModel]="state().date"
+                  (ngModelChange)="patch({ date: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-language">{{
+                'TOOLS.DOCUMENT.LANGUAGE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="letter-language"
+                  name="language"
+                  [ngModel]="language()"
+                  (ngModelChange)="setLanguage($event)"
+                >
+                  @for (option of languages; track option.language) {
+                    <nz-option [nzValue]="option.language" [nzLabel]="option.key | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <nz-form-item>
+          <nz-form-label nzFor="letter-subject">{{
+            'TOOLS.LETTER.SUBJECT' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="letter-subject"
+              name="subject"
+              maxlength="200"
+              [ngModel]="state().subject"
+              (ngModelChange)="patch({ subject: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzFor="letter-salutation">{{
+            'TOOLS.LETTER.SALUTATION' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="letter-salutation"
+              name="salutation"
+              maxlength="120"
+              [ngModel]="state().salutation"
+              (ngModelChange)="patch({ salutation: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzFor="letter-body">{{ 'TOOLS.LETTER.BODY' | translate }}</nz-form-label>
+          <nz-form-control [nzExtra]="'TOOLS.LETTER.BODY_HINT' | translate">
+            <textarea
+              nz-input
+              id="letter-body"
+              name="body"
+              rows="14"
+              maxlength="20000"
+              [ngModel]="state().body"
+              (ngModelChange)="patch({ body: $event })"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-closing">{{
+                'TOOLS.LETTER.CLOSING' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="letter-closing"
+                  name="closing"
+                  maxlength="120"
+                  [ngModel]="state().closing"
+                  (ngModelChange)="patch({ closing: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="letter-signature">{{
+                'TOOLS.LETTER.SIGNATURE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="letter-signature"
+                  name="signature"
+                  maxlength="120"
+                  [ngModel]="state().signature"
+                  (ngModelChange)="patch({ signature: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+        <button nz-button type="button" data-testid="letter-new" (click)="startNew()">
+          {{ 'TOOLS.DOCUMENT.NEW' | translate }}
+        </button>
+      </nz-card>
+    </form>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="10">
+    <nz-card class="block">
+      <div aria-live="polite">
+        @if (issueKeys().length > 0) {
+          <ul class="issues" role="alert">
+            @for (key of issueKeys(); track key) {
+              <li>{{ key | translate }}</li>
+            }
+          </ul>
+        }
+        @if (placeholdersLeft()) {
+          <p class="note" data-testid="letter-placeholders">
+            {{ 'TOOLS.LETTER.PLACEHOLDERS_LEFT' | translate }}
+          </p>
+        }
+        @if (!calculation.result()) {
+          <p class="note">{{ 'TOOLS.LETTER.EMPTY' | translate }}</p>
+        }
+      </div>
+      @if (calculation.error(); as error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        [disabled]="!ready()"
+        (exportRequested)="exportPdf()"
+      />
+      @if (exportFailed() || preview.error()) {
+        <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+      }
+    </nz-card>
+    <nz-card class="block">
+      <app-pdf-preview [source]="preview.result()" />
+    </nz-card>
+  </div>
+</div>
+
+<app-tool-drafts-panel
+  tool="commercial-letter"
+  [value]="state()"
+  [defaultTitle]="defaultTitle()"
+  (restore)="restore($event)"
+/>

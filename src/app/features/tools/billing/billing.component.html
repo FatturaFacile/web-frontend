@@ -1,0 +1,515 @@
+<app-page-header
+  [title]="(invoice ? 'NAV.TOOL_QR_INVOICE' : 'NAV.TOOL_QUOTE') | translate"
+  [subtitle]="
+    (invoice ? 'TOOLS.DOCUMENT.INVOICE_SUBTITLE' : 'TOOLS.DOCUMENT.QUOTE_SUBTITLE') | translate
+  "
+/>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="14">
+    <form nz-form nzLayout="vertical">
+      <nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.SENDER' | translate">
+        <app-tool-party-fields
+          prefix="billing-sender"
+          [party]="state().sender"
+          (partyChange)="patch({ sender: $event })"
+        />
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-email">{{
+                'TOOLS.DOCUMENT.EMAIL' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="billing-email"
+                  name="senderEmail"
+                  maxlength="120"
+                  autocomplete="off"
+                  [ngModel]="state().senderEmail"
+                  (ngModelChange)="patch({ senderEmail: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-phone">{{
+                'TOOLS.DOCUMENT.PHONE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="billing-phone"
+                  name="senderPhone"
+                  maxlength="40"
+                  autocomplete="off"
+                  [ngModel]="state().senderPhone"
+                  (ngModelChange)="patch({ senderPhone: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          @if (state().vatEnabled) {
+            <div nz-col nzXs="24" nzSm="12">
+              <nz-form-item>
+                <nz-form-label nzFor="billing-vat-number">{{
+                  'TOOLS.DOCUMENT.VAT_NUMBER' | translate
+                }}</nz-form-label>
+                <nz-form-control>
+                  <input
+                    nz-input
+                    id="billing-vat-number"
+                    name="vatNumber"
+                    maxlength="40"
+                    autocomplete="off"
+                    [ngModel]="state().vatNumber"
+                    (ngModelChange)="patch({ vatNumber: $event })"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+          @if (invoice) {
+            <div nz-col nzXs="24">
+              <nz-form-item>
+                <nz-form-label nzFor="billing-iban">{{
+                  'TOOLS.PAYMENT_SLIP.IBAN' | translate
+                }}</nz-form-label>
+                <nz-form-control>
+                  <input
+                    nz-input
+                    id="billing-iban"
+                    name="iban"
+                    maxlength="42"
+                    autocomplete="off"
+                    [ngModel]="state().iban"
+                    (ngModelChange)="patch({ iban: $event })"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+        </div>
+        <app-tool-logo-field [logo]="state().logo" (logoChange)="patch({ logo: $event })" />
+      </nz-card>
+
+      <nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.CUSTOMER' | translate">
+        <app-tool-contact-picker (picked)="patchCustomer($event)" />
+        <app-tool-party-fields
+          prefix="billing-customer"
+          [party]="state().customer"
+          (partyChange)="patchCustomer($event)"
+        />
+      </nz-card>
+
+      <nz-card class="block">
+        <div nz-row [nzGutter]="16">
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-number">{{
+                'TOOLS.DOCUMENT.NUMBER' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="billing-number"
+                  name="number"
+                  maxlength="30"
+                  autocomplete="off"
+                  [ngModel]="state().number"
+                  (ngModelChange)="patch({ number: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-date">{{
+                'TOOLS.DOCUMENT.DATE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  type="date"
+                  id="billing-date"
+                  name="date"
+                  [ngModel]="state().date"
+                  (ngModelChange)="patch({ date: $event })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-term">{{
+                (invoice ? 'TOOLS.DOCUMENT.TERM_DAYS' : 'TOOLS.DOCUMENT.VALIDITY_DAYS') | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-input-number
+                  class="field"
+                  nzId="billing-term"
+                  name="termDays"
+                  [nzMin]="0"
+                  [nzMax]="365"
+                  [nzPrecision]="0"
+                  [ngModel]="state().termDays"
+                  (ngModelChange)="patch({ termDays: $event ?? 0 })"
+                />
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-currency">{{
+                'TOOLS.PAYMENT_SLIP.CURRENCY' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="billing-currency"
+                  name="currency"
+                  [ngModel]="state().currency"
+                  (ngModelChange)="patch({ currency: $event })"
+                >
+                  <nz-option nzValue="CHF" nzLabel="CHF" />
+                  <nz-option nzValue="EUR" nzLabel="EUR" />
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <nz-form-item>
+              <nz-form-label nzFor="billing-language">{{
+                'TOOLS.DOCUMENT.LANGUAGE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="billing-language"
+                  name="language"
+                  [ngModel]="language()"
+                  (ngModelChange)="patch({ language: $event })"
+                >
+                  @for (option of languages; track option.language) {
+                    <nz-option [nzValue]="option.language" [nzLabel]="option.key | translate" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="8">
+            <label
+              nz-checkbox
+              nzId="billing-vat"
+              for="billing-vat"
+              data-testid="billing-vat"
+              name="vatEnabled"
+              [ngModel]="state().vatEnabled"
+              (ngModelChange)="patch({ vatEnabled: $event })"
+            >
+              {{ 'TOOLS.DOCUMENT.VAT_ENABLED' | translate }}
+            </label>
+          </div>
+          @if (invoice) {
+            <div nz-col nzXs="24">
+              <nz-form-item>
+                <nz-form-label nzFor="billing-reference">{{
+                  'TOOLS.PAYMENT_SLIP.REFERENCE' | translate
+                }}</nz-form-label>
+                <nz-form-control [nzExtra]="'TOOLS.DOCUMENT.REFERENCE_HINT' | translate">
+                  <input
+                    nz-input
+                    id="billing-reference"
+                    name="reference"
+                    maxlength="40"
+                    autocomplete="off"
+                    [ngModel]="state().reference"
+                    (ngModelChange)="patch({ reference: $event })"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+        </div>
+      </nz-card>
+
+      <nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.LINES' | translate">
+        @for (line of state().lines; track $index) {
+          <div nz-row [nzGutter]="8" data-testid="billing-line">
+            <div nz-col nzXs="24">
+              <textarea
+                nz-input
+                rows="2"
+                maxlength="1000"
+                [name]="'description-' + $index"
+                [attr.aria-label]="'TOOLS.DOCUMENT.LINE_DESCRIPTION' | translate"
+                [placeholder]="'TOOLS.DOCUMENT.LINE_DESCRIPTION' | translate"
+                [ngModel]="line.description"
+                (ngModelChange)="patchLine($index, { description: $event })"
+              ></textarea>
+            </div>
+            <div nz-col nzXs="12" nzSm="5">
+              <input
+                nz-input
+                inputmode="decimal"
+                [name]="'quantity-' + $index"
+                [attr.aria-label]="'TOOLS.DOCUMENT.LINE_QUANTITY' | translate"
+                [attr.aria-invalid]="unreadable(line.quantity)"
+                [placeholder]="'TOOLS.DOCUMENT.LINE_QUANTITY' | translate"
+                [ngModel]="line.quantity"
+                (ngModelChange)="patchLine($index, { quantity: $event })"
+              />
+            </div>
+            <div nz-col nzXs="12" nzSm="6">
+              <input
+                nz-input
+                inputmode="decimal"
+                [name]="'price-' + $index"
+                [attr.aria-label]="'TOOLS.DOCUMENT.LINE_PRICE' | translate"
+                [attr.aria-invalid]="unreadable(line.unitPrice)"
+                [placeholder]="'TOOLS.DOCUMENT.LINE_PRICE' | translate"
+                [ngModel]="line.unitPrice"
+                (ngModelChange)="patchLine($index, { unitPrice: $event })"
+              />
+            </div>
+            @if (state().vatEnabled) {
+              <div nz-col nzXs="12" nzSm="5">
+                <nz-select
+                  class="field"
+                  [name]="'vat-' + $index"
+                  [attr.aria-label]="'TOOLS.DOCUMENT.LINE_VAT' | translate"
+                  [ngModel]="line.vatRate ?? standardRate()"
+                  (ngModelChange)="patchLine($index, { vatRate: $event })"
+                >
+                  @for (rate of rates(); track rate) {
+                    <nz-option [nzValue]="rate" [nzLabel]="rate + ' %'" />
+                  }
+                </nz-select>
+              </div>
+            }
+            <div nz-col nzXs="12" nzSm="4" class="amount">
+              {{ calculation.result()?.line_amounts[$index] | appMoney: state().currency }}
+            </div>
+            <div nz-col nzXs="24" nzSm="4">
+              <button
+                nz-button
+                nzType="link"
+                nzDanger
+                type="button"
+                data-testid="line-remove"
+                [disabled]="state().lines.length === 1"
+                (click)="removeLine($index)"
+              >
+                {{ 'TOOLS.DOCUMENT.LINE_REMOVE' | translate }}
+              </button>
+            </div>
+            @if (unreadable(line.quantity) || unreadable(line.unitPrice)) {
+              <div nz-col nzXs="24">
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_AMOUNT' | translate
+                }}</span>
+              </div>
+            }
+          </div>
+        }
+        <button
+          nz-button
+          nzType="dashed"
+          type="button"
+          class="block"
+          data-testid="line-add"
+          [disabled]="state().lines.length >= 200"
+          (click)="addLine()"
+        >
+          {{ 'TOOLS.DOCUMENT.LINE_ADD' | translate }}
+        </button>
+        <nz-form-item class="block">
+          <nz-form-label nzFor="billing-notes">{{
+            'TOOLS.DOCUMENT.NOTES' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <textarea
+              nz-input
+              id="billing-notes"
+              name="notes"
+              rows="3"
+              maxlength="2000"
+              [ngModel]="state().notes"
+              (ngModelChange)="patch({ notes: $event })"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+      </nz-card>
+    </form>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="10">
+    <nz-card class="block">
+      <p data-testid="billing-status">{{ statusKeys[state().status] | translate }}</p>
+      <div aria-live="polite">
+        @if (issueKeys().length > 0) {
+          <ul class="issues" role="alert">
+            @for (key of issueKeys(); track key) {
+              <li>{{ key | translate }}</li>
+            }
+          </ul>
+        }
+        @if (calculation.result(); as result) {
+          <table data-testid="billing-totals">
+            <tbody>
+              @if (result.vat_rows.length > 0) {
+                <tr>
+                  <th scope="row">{{ 'TOOLS.DOCUMENT.NET_TOTAL' | translate }}</th>
+                  <td class="number">{{ result.net_total | appMoney: state().currency }}</td>
+                </tr>
+                @for (row of result.vat_rows; track row.rate) {
+                  <tr>
+                    <th scope="row">
+                      {{
+                        'TOOLS.DOCUMENT.VAT_AMOUNT'
+                          | translate
+                            : {
+                                rate: row.rate,
+                                taxable: (row.taxable | appMoney: state().currency),
+                              }
+                      }}
+                    </th>
+                    <td class="number">{{ row.tax | appMoney: state().currency }}</td>
+                  </tr>
+                }
+              }
+              <tr>
+                <th scope="row">{{ 'TOOLS.DOCUMENT.TOTAL' | translate }}</th>
+                <td class="number">{{ result.total | appMoney: state().currency }}</td>
+              </tr>
+            </tbody>
+          </table>
+          @if (result.due_date) {
+            <p>
+              {{
+                (invoice ? 'TOOLS.DOCUMENT.DUE_DATE' : 'TOOLS.DOCUMENT.VALID_UNTIL')
+                  | translate: { date: (result.due_date | appDate: 'regional') }
+              }}
+            </p>
+          }
+          @if (result.reference) {
+            <p data-testid="billing-reference-printed">
+              {{
+                'TOOLS.PAYMENT_SLIP.REFERENCE_PRINTED' | translate: { reference: result.reference }
+              }}
+            </p>
+          }
+        } @else {
+          <p class="note">{{ 'TOOLS.DOCUMENT.EMPTY' | translate }}</p>
+        }
+      </div>
+      @if (calculation.error(); as error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        [disabled]="!ready()"
+        (exportRequested)="exportPdf()"
+      />
+      @if (exportFailed() || preview.error()) {
+        <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+      }
+      <div class="actions">
+        @if (state().closedOn) {
+          <button nz-button type="button" data-testid="billing-reopen" (click)="reopenDocument()">
+            {{ 'TOOLS.DOCUMENT.REOPEN' | translate }}
+          </button>
+        } @else {
+          <button
+            nz-button
+            type="button"
+            data-testid="billing-close"
+            [disabled]="state().total <= 0"
+            (click)="closeDocument()"
+          >
+            {{
+              (invoice ? 'TOOLS.DOCUMENT.MARK_PAID' : 'TOOLS.DOCUMENT.MARK_ACCEPTED') | translate
+            }}
+          </button>
+        }
+        @if (!invoice) {
+          <button
+            nz-button
+            type="button"
+            data-testid="billing-create-invoice"
+            [nzLoading]="creating()"
+            [disabled]="state().total <= 0 || !state().customer.name.trim()"
+            (click)="createInvoice()"
+          >
+            {{ 'TOOLS.DOCUMENT.CREATE_INVOICE' | translate }}
+          </button>
+        }
+        <button nz-button type="button" data-testid="billing-new" (click)="startNew()">
+          {{ 'TOOLS.DOCUMENT.NEW' | translate }}
+        </button>
+      </div>
+      @if (createFailed()) {
+        <p class="error" role="alert">{{ 'TOOLS.DOCUMENT.CREATE_INVOICE_ERROR' | translate }}</p>
+      }
+    </nz-card>
+    <nz-card class="block">
+      <app-pdf-preview [source]="preview.result()" />
+    </nz-card>
+  </div>
+</div>
+
+<nz-card class="block" [nzTitle]="'TOOLS.DOCUMENT.SAVED_LIST' | translate">
+  @if (overview(); as list) {
+    @for (open of list.open_totals; track open.currency) {
+      <p data-testid="billing-open-total">
+        {{
+          (invoice ? 'TOOLS.DOCUMENT.OPEN_TOTAL_INVOICE' : 'TOOLS.DOCUMENT.OPEN_TOTAL_QUOTE')
+            | translate: { total: (open.total | appMoney: open.currency) }
+        }}
+      </p>
+    }
+    @if (list.documents.length > 0) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'TOOLS.DOCUMENT.NUMBER' | translate }}</th>
+              <th scope="col">{{ 'TOOLS.DOCUMENT.CUSTOMER' | translate }}</th>
+              <th scope="col">{{ 'TOOLS.DOCUMENT.DATE' | translate }}</th>
+              <th scope="col" class="number">{{ 'TOOLS.DOCUMENT.TOTAL' | translate }}</th>
+              <th scope="col">{{ 'TOOLS.DOCUMENT.STATUS' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of list.documents; track row.id) {
+              <tr>
+                <td>
+                  <button nz-button nzType="link" type="button" (click)="openDocument(row)">
+                    {{ row.number || '-' }}
+                  </button>
+                </td>
+                <td>{{ row.customer }}</td>
+                <td>{{ row.date | appDate: 'regional' }}</td>
+                <td class="number">{{ row.total | appMoney: row.currency }}</td>
+                <td>{{ statusKeys[row.status] | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="note">{{ 'TOOLS.DOCUMENT.SAVED_EMPTY' | translate }}</p>
+    }
+  }
+</nz-card>
+
+<app-tool-drafts-panel
+  [tool]="tool"
+  [value]="state()"
+  [defaultTitle]="defaultTitle()"
+  (restore)="restore($event)"
+  (changed)="refreshOverview()"
+/>
