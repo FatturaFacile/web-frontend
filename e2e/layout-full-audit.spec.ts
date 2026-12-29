@@ -8,6 +8,9 @@ import {
   hasValidI18nDictionary,
 } from './helpers/i18n-mock';
 
+// Traces of a crawl this long are huge. Playwright accepts this option only at the top level of a file.
+test.use({ trace: 'off' });
+
 function extractRouteArray(source: string, exportName: string): string[] {
   const regex = new RegExp(`export const ${exportName}[^=]*=\\s*\\[([\\s\\S]*?)\\];`);
   const match = source.match(regex);
@@ -521,7 +524,6 @@ async function auditCurrentPage(page: Page, route: string, viewportName: string)
 }
 
 test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler', () => {
-  test.use({ trace: 'off' });
   test.setTimeout(300_000);
 
   test('verifies all 17 placeholder routes are excluded from TESTED_MENU_ROUTES and blocked by menuEnabledGuard', async ({ page }) => {

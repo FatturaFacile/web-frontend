@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 const shards = Number.parseInt(process.env.VITEST_SHARDS ?? '4', 10);
@@ -41,6 +41,28 @@ const nodeOptions = existingNodeOptions.includes('--max-old-space-size')
   ? existingNodeOptions
   : `${existingNodeOptions} --max-old-space-size=4096`.trim();
 
+// The Angular plugin compiles its whole program before the first test, and the whole application no longer fits in
+// memory: each batch compiles only its own specs and what they import. Vitest's --shard does not tell which files a
+// batch holds before that compilation, so the split is made here.
+const batchTsconfig = 'tsconfig.vitest-batch.json';
+const rootFoldersWithoutSpecs = new Set(['coverage', 'dist', 'e2e', 'tests']);
+
+function findSpecs(folder = '') {
+  return readdirSync(folder || '.', { withFileTypes: true }).flatMap((entry) => {
+    const path = folder ? `${folder}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      const skipped =
+        entry.name === 'node_modules' ||
+        entry.name.startsWith('.') ||
+        (!folder && rootFoldersWithoutSpecs.has(entry.name));
+      return skipped ? [] : findSpecs(path);
+    }
+    return /\.(spec|test)\.[cm]?[jt]sx?$/.test(entry.name) ? [path] : [];
+  });
+}
+
+const specs = mergeOnly ? [] : findSpecs().sort();
+
 function mergeCoverageReports(reportPaths) {
   const merged = {};
   for (const reportPath of reportPaths) {
@@ -72,9 +94,14 @@ function mergeCoverageReports(reportPaths) {
   return merged;
 }
 
-function collectFailures(resultsFile, label) {
+function collectFailures(resultsFile, label, output) {
   if (!existsSync(resultsFile)) {
-    failures.push(`${label}: Vitest ended without a result file`);
+    // Vitest stopped before reporting (configuration, start-up or crash): its last words are the only clue
+    const reason = output.trim().split('\n').slice(-15).join('\n').slice(-1500);
+    // One start-up error repeats in every batch: report it once
+    if (!failures.some((failure) => failure.endsWith(reason))) {
+      failures.push(`${label}: Vitest ended without a result file\n${reason}`);
+    }
     return;
   }
 
@@ -120,13 +147,28 @@ function annotateFailures() {
 
 function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
   const resultsFile = resolve(coverageRoot, `results-${virtualShard}.json`);
+  const files = specs.filter((_, index) => index % totalVirtualShards === virtualShard - 1);
+  if (files.length === 0) {
+    return false;
+  }
+  writeFileSync(
+    batchTsconfig,
+    JSON.stringify({
+      extends: './tsconfig.spec.json',
+      include: [
+        'src/**/*.d.ts',
+        'src/test-setup.ts',
+        ...files.filter((file) => file.endsWith('.ts')),
+      ],
+    }),
+  );
   const result = spawnSync(
     process.execPath,
     [
       `--max-old-space-size=${mainHeapMb}`,
       vitestEntry,
       'run',
-      `--shard=${virtualShard}/${totalVirtualShards}`,
+      ...files,
       `--maxWorkers=${maxWorkers}`,
       '--coverage',
       '--coverage.reporter=json',
@@ -140,13 +182,22 @@ function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
         : []),
     ],
     {
-      stdio: 'inherit',
+      // In CI the output is captured as well, to quote it when Vitest dies without a report
+      stdio: inCi ? 'pipe' : 'inherit',
+      encoding: 'utf8',
+      maxBuffer: 512 * 1024 * 1024,
       env: {
         ...process.env,
         NODE_OPTIONS: nodeOptions,
+        VITEST_TSCONFIG: batchTsconfig,
       },
     },
   );
+
+  if (inCi) {
+    process.stdout.write(result.stdout ?? '');
+    process.stderr.write(result.stderr ?? '');
+  }
 
   if (result.error) {
     console.error(`Failed to spawn ${label}:`, result.error);
@@ -159,7 +210,11 @@ function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
       process.exit(result.status ?? 1);
     }
     // In CI keep running the other batches, so one run reports every failure
-    collectFailures(resultsFile, label);
+    const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`.replace(
+      /\u001b\[[0-9;]*m/g,
+      '',
+    );
+    collectFailures(resultsFile, label, output);
     return false;
   }
   return true;
@@ -199,6 +254,8 @@ for (const i of shardsToRun) {
     rmSync(resolve(shardDir, `sub-${sub}`), { recursive: true, force: true });
   }
 }
+
+rmSync(batchTsconfig, { force: true });
 
 if (failures.length > 0) {
   annotateFailures();
