@@ -117,7 +117,7 @@ describe('PdfEditorPageComponent', () => {
   });
 
   it('says when the page cannot be drawn', async () => {
-    renderer.render.mockReturnValue(Promise.reject(new Error('broken')));
+    renderer.render.mockImplementation(() => Promise.reject(new Error('broken')));
     const other = TestBed.createComponent(PdfEditorPageComponent);
     other.componentRef.setInput('page', sheet);
     other.detectChanges();
@@ -296,7 +296,7 @@ describe('PdfEditorPageComponent', () => {
   });
 
   it('shows no lines when they cannot be read', async () => {
-    renderer.textRuns.mockReturnValue(Promise.reject(new Error('broken')));
+    renderer.textRuns.mockImplementation(() => Promise.reject(new Error('broken')));
     store.choose('edit-text');
     await stable();
 

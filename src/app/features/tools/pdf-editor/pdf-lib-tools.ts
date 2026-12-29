@@ -195,6 +195,17 @@ function writeChoice(field: PDFDropdown | PDFOptionList, values: string[], font:
   store(values);
 }
 
+/**
+ * Ticks the widgets that stand for a state and clears the others. Set directly: pdf-lib only accepts the state of the
+ * first widget of a check box, and boxes of one field may have different ones.
+ */
+function setState(field: PDFCheckBox | PDFRadioGroup, state: PDFName): void {
+  field.acroField.dict.set(PDFName.of('V'), state);
+  for (const widget of field.acroField.getWidgets()) {
+    widget.setAppearanceState(widget.getOnValue() === state ? state : PDFName.of('Off'));
+  }
+}
+
 /** Writes one value; false when it cannot be written and the field keeps the old one. */
 function writeField(
   field: PDFField,
@@ -219,24 +230,19 @@ function writeField(
     writeChoice(field, values, font);
     return true;
   }
-  if (field instanceof PDFCheckBox) {
+  if (field instanceof PDFCheckBox || field instanceof PDFRadioGroup) {
+    let state: PDFName | null | undefined;
     if (value === false || value === '') {
-      field.acroField.setValue(PDFName.of('Off'));
-      return true;
+      state = PDFName.of('Off');
+    } else if (value === true) {
+      state = field.acroField.getWidgets()[0]?.getOnValue();
+    } else {
+      state = onState(field, String(value));
     }
-    const state = value === true ? field.acroField.getOnValue() : onState(field, String(value));
     if (!state) {
       return false;
     }
-    field.acroField.setValue(state);
-    return true;
-  }
-  if (field instanceof PDFRadioGroup) {
-    const state = value === '' ? PDFName.of('Off') : onState(field, String(value));
-    if (!state) {
-      return false;
-    }
-    field.acroField.setValue(state);
+    setState(field, state);
     return true;
   }
   return false;

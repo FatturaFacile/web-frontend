@@ -1,10 +1,12 @@
 import {
   degrees,
   PDFCheckBox,
+  PDFDict,
   PDFDocument,
   PDFName,
   PDFPage,
   PDFRawStream,
+  PDFRef,
   PDFTextField,
   decodePDFRawStream,
 } from 'pdf-lib';
@@ -124,6 +126,31 @@ describe('pdf-lib tools', () => {
     expect(filled.getRadioGroup('pay').getSelected()).toBe('card');
     expect(filled.getDropdown('country').getSelected()).toEqual(['IT']);
     expect(filled.getOptionList('list').getSelected()).toEqual(['a', 'b']);
+  });
+
+  it('ticks one of the check boxes that share a name but not a value', async () => {
+    const source = await PDFDocument.create();
+    const page = source.addPage([600, 800]);
+    const box = source.getForm().createCheckBox('size');
+    box.addToPage(page, { x: 10, y: 10, width: 15, height: 15 });
+    box.addToPage(page, { x: 40, y: 10, width: 15, height: 15 });
+    const states = box.acroField.getWidgets()[1].getAppearances()?.normal as PDFDict;
+    states.set(PDFName.of('L'), states.get(PDFName.of('Yes')) as PDFRef);
+    states.delete(PDFName.of('Yes'));
+
+    const result = await exportPdf(
+      await source.save({ updateFieldAppearances: false }),
+      plan({ fields: { size: 'L' } }),
+      renderLine,
+    );
+
+    const written = (await PDFDocument.load(result.bytes)).getForm().getCheckBox('size').acroField;
+    expect(result.failed).toEqual([]);
+    expect(written.dict.get(PDFName.of('V'))).toBe(PDFName.of('L'));
+    expect(written.getWidgets().map((widget) => widget.getAppearanceState())).toEqual([
+      PDFName.of('Off'),
+      PDFName.of('L'),
+    ]);
   });
 
   it('clears fields', async () => {
