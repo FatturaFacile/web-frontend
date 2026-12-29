@@ -42,6 +42,10 @@ const SOURCES = [
   './net-salary/net-salary.component.html',
   './employer-cost/employer-cost.component.ts',
   './employer-cost/employer-cost.component.html',
+  './pdf-editor/pdf-editor.component.ts',
+  './pdf-editor/pdf-editor.component.html',
+  './pdf-editor/pdf-editor-page.component.ts',
+  './pdf-editor/pdf-editor-page.component.html',
   './tools.routes.ts',
 ];
 
@@ -51,7 +55,7 @@ const keys = [
       // A key that ends in "_" is completed at run time and cannot be checked from the text.
       [
         ...readFileSync(resolve(__dirname, source), 'utf8').matchAll(
-          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK|QR_GENERATOR|VCARD|PAYMENT_SLIP|DOCUMENT|LETTER|CAMT|MAIL_MERGE|PAYROLL|NET_SALARY|EMPLOYER_COST)|NAV\.TOOL)[A-Z_.]*)['"]/g,
+          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK|QR_GENERATOR|VCARD|PAYMENT_SLIP|DOCUMENT|LETTER|CAMT|MAIL_MERGE|PAYROLL|NET_SALARY|EMPLOYER_COST|PDF_EDITOR)|NAV\.TOOL)[A-Z_.]*)['"]/g,
         ),
       ]
         .map((match) => match[1])

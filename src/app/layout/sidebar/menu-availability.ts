@@ -738,7 +738,6 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/docs/intro', '/docs/labels', '/docs/use-cases'
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
-  // '/tools/pdf-editor'
   '/payables/ledger',
   '/tax-payments/verrechnungssteuer',
   '/controlling/setup',
@@ -772,6 +771,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/tools/mail-merge',
   '/tools/employer-cost',
   '/tools/net-salary',
+  '/tools/pdf-editor',
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
@@ -785,7 +785,6 @@ export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
   '/sectors/craft-lab',
   '/sectors/mechanic',
   '/sectors/sme',
-  '/tools/pdf-editor',
 ];
 
 export function isMenuRouteTested(

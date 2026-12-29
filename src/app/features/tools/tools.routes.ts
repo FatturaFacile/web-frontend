@@ -1,5 +1,5 @@
 ﻿import { Routes } from '@angular/router';
-import { placeholderRoute } from '../placeholder';
+import { unsavedWorkGuard } from './pdf-editor/unsaved-work.guard';
 
 export const TOOLS_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'vat-calculator' },
@@ -57,7 +57,13 @@ export const TOOLS_ROUTES: Routes = [
     },
     loadComponent: () => import('./billing/billing.component').then((m) => m.BillingComponent),
   },
-  placeholderRoute('pdf-editor', 'NAV.TOOL_PDF'),
+  {
+    path: 'pdf-editor',
+    data: { breadcrumb: 'NAV.TOOL_PDF', titleKey: 'NAV.TOOL_PDF' },
+    canDeactivate: [unsavedWorkGuard],
+    loadComponent: () =>
+      import('./pdf-editor/pdf-editor.component').then((m) => m.PdfEditorComponent),
+  },
   {
     path: 'qr-payment-slip',
     data: { breadcrumb: 'NAV.TOOL_PAYMENT_SLIP', titleKey: 'NAV.TOOL_PAYMENT_SLIP' },

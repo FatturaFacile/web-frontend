@@ -97,3 +97,6 @@ plm[0-9]*.json
 
 # OpenAPI export of web-api, downloaded by scripts/fetch-api-spec.mjs
 /.api/
+
+# Written by scripts/test-ci-sharded.mjs for the batch it is running
+tsconfig.vitest-batch.json

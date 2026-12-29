@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
-import { loadPdfJs } from '../../utils/pdfjs-loader';
+import { loadPdfJs, pdfDocumentAssets } from '../../utils/pdfjs-loader';
 
 /** CSS pixels per PDF point. */
 const PREVIEW_SCALE = 1.25;
@@ -28,7 +28,7 @@ export class PdfPreviewRenderer {
     if (generation !== this.generation) {
       return 0;
     }
-    this.loadingTask = pdfjs.getDocument({ data });
+    this.loadingTask = pdfjs.getDocument({ data, ...pdfDocumentAssets() });
     const document = await this.loadingTask.promise;
     if (generation !== this.generation) {
       return 0;

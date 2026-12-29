@@ -2,8 +2,12 @@ import { configDefaults, defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 import angular from '@analogjs/vite-plugin-angular';
 
+// The CI runner narrows the Angular compilation to the specs of one batch: compiling the whole application, which the
+// plugin does before the first test, no longer fits in the memory of the runner
+const tsconfig = process.env['VITEST_TSCONFIG'];
+
 export default defineConfig({
-  plugins: [angular()],
+  plugins: [angular(tsconfig ? { tsconfig } : undefined)],
   test: {
     globals: true,
     pool: process.platform === 'linux' ? 'forks' : 'threads',

@@ -1,0 +1,169 @@
+// The page is paper: it stays light in both themes, so its colours are literals.
+:host {
+  display: block;
+  margin: 0 auto var(--ff-space-4);
+  max-width: 900px;
+}
+
+.sheet {
+  position: relative;
+  container-type: inline-size;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 1px var(--ff-color-border);
+}
+
+canvas,
+.surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.surface {
+  padding: 0;
+  background: transparent;
+  border: 0;
+
+  &.placing {
+    cursor: crosshair;
+  }
+}
+
+.field,
+.cover,
+.item,
+.run {
+  position: absolute;
+}
+
+.passive {
+  pointer-events: none;
+}
+
+.field {
+  input,
+  textarea,
+  select {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 0.2em;
+    font: inherit;
+    color: #000;
+    background: #eef4ff;
+    border: 1px solid #6b8fd6;
+    resize: none;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    padding: 0;
+  }
+}
+
+.cover {
+  pointer-events: none;
+}
+
+.item {
+  &.selected {
+    outline: 1px dashed #1677ff;
+  }
+
+  textarea {
+    display: block;
+    margin: 0;
+    overflow: hidden;
+    background: transparent;
+    border: 0;
+    outline: none;
+    resize: none;
+    field-sizing: content;
+    white-space: pre;
+  }
+
+  textarea::placeholder {
+    color: #8c8c8c;
+  }
+}
+
+.body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: move;
+  touch-action: none;
+
+  img,
+  svg,
+  .white {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .white {
+    background: #fff;
+  }
+
+  svg {
+    fill: none;
+    stroke: #000;
+    stroke-width: 11;
+    stroke-linecap: round;
+  }
+}
+
+.toolbar {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+
+  button {
+    min-width: 28px;
+    height: 28px;
+    background: var(--ff-color-surface);
+    color: var(--ff-color-text);
+    border: 1px solid var(--ff-color-border);
+    border-radius: 4px;
+    cursor: pointer;
+    touch-action: none;
+  }
+}
+
+.resize {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  background: #1677ff;
+  border: 1px solid #fff;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.run {
+  padding: 0;
+  background: rgb(22 119 255 / 8%);
+  border: 1px solid rgb(22 119 255 / 45%);
+  cursor: text;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(22 119 255 / 20%);
+  }
+}
+
+.error {
+  color: var(--ff-color-danger);
+}
