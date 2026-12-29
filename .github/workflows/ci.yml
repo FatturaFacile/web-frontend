@@ -52,9 +52,9 @@ jobs:
       VITEST_SHARDS: '12'
       # Split each CI shard into 12 sequential Vitest runs (~14 files each, ~7 per worker) so worker heaps stay small
       VITEST_SUB_SHARDS: '12'
-      # Memory budget: 4 GB for the Vitest main process, 4 GB for each of the 2 workers
+      # Memory budget: 6 GB for the Vitest main process (it compiles the specs of a batch), 4 GB for each of the 2 workers
       VITEST_MAX_WORKERS: '2'
-      VITEST_MAIN_HEAP_MB: '4096'
+      VITEST_MAIN_HEAP_MB: '6144'
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - name: Checkout
