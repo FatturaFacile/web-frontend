@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
-import { loadPdfJs } from '../../../shared/utils/pdfjs-loader';
+import { loadPdfJs, pdfDocumentAssets } from '../../../shared/utils/pdfjs-loader';
 import { renderLine } from './editor-images';
 import type { Box, FieldValue, FieldWidget, Matrix, PdfPage, TextRun } from './editor-model';
 import type { ExportPlan, ExportResult } from './pdf-lib-tools';
@@ -58,7 +58,7 @@ export class PdfEditorDocument {
     }
     const pdfjs = await loadPdfJs();
     // pdf.js takes ownership of the bytes it is given.
-    const task = pdfjs.getDocument({ data: data.slice() });
+    const task = pdfjs.getDocument({ data: data.slice(), ...pdfDocumentAssets() });
     try {
       const opened = await this.read(task, data);
       if (generation !== this.generation) {

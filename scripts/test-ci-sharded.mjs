@@ -97,7 +97,6 @@ function collectFailures(resultsFile, label) {
 }
 
 function firstLines(message) {
-  // eslint-disable-next-line no-control-regex
   const text = (message ?? '').replace(/\u001b\[[0-9;]*m/g, '');
   return text.split('\n').slice(0, 4).join(' ').slice(0, 500);
 }
@@ -113,7 +112,9 @@ function annotateFailures() {
   }
   chunks.slice(0, 10).forEach((chunk, index) => {
     const message = chunk.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
-    console.log(`::error title=Failed tests ${index + 1}/${chunks.length} (${failures.length} failures)::${message}`);
+    console.log(
+      `::error title=Failed tests ${index + 1}/${chunks.length} (${failures.length} failures)::${message}`,
+    );
   });
 }
 
@@ -134,7 +135,9 @@ function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
       '--coverage.thresholds.functions=0',
       '--coverage.thresholds.branches=0',
       '--coverage.thresholds.statements=0',
-      ...(inCi ? ['--reporter=default', '--reporter=json', `--outputFile.json=${resultsFile}`] : []),
+      ...(inCi
+        ? ['--reporter=default', '--reporter=json', `--outputFile.json=${resultsFile}`]
+        : []),
     ],
     {
       stdio: 'inherit',

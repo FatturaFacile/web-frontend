@@ -37,7 +37,15 @@ describe('PdfPreviewRenderer', () => {
 
     expect(await renderer.open(data)).toBe(3);
 
-    expect(pdfjs.getDocument).toHaveBeenCalledWith({ data });
+    expect(pdfjs.getDocument).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data,
+        cMapUrl: expect.stringContaining('assets/pdfjs/cmaps/'),
+        iccUrl: expect.stringContaining('assets/pdfjs/iccs/'),
+        standardFontDataUrl: expect.stringContaining('assets/pdfjs/standard_fonts/'),
+        wasmUrl: expect.stringContaining('assets/pdfjs/wasm/'),
+      }),
+    );
     expect(pdfjs.GlobalWorkerOptions.workerSrc).toContain('assets/pdfjs/pdf.worker.min.mjs');
   });
 
