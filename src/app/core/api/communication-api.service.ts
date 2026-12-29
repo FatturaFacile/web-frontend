@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
 import { Observable } from 'rxjs';
+import { handleErrorsLocally } from '../http/error-handling.context';
 import { toHttpParams } from '../http/http-params.utils';
 import {
   ApiResponse,
@@ -9,6 +10,9 @@ import {
   CommunicationTemplateFilterParams,
   PaginatedResponse,
   CommunicationCampaign,
+  CommunicationCampaignList,
+  CommunicationCampaignListInput,
+  CommunicationCampaignMessage,
   CommunicationCampaignPreview,
   CommunicationCampaignRecipient,
   CommunicationCampaignRequest,
@@ -176,6 +180,39 @@ export class CommunicationApiService {
 
   sendCampaign(id: string): Observable<{ data: CommunicationCampaign }> {
     return this.http.post<{ data: CommunicationCampaign }>(`${this.base}/campaigns/${id}/send`, {});
+  }
+
+  /** Reads a recipient list without storing it. */
+  parseCampaignList(input: CommunicationCampaignListInput): Observable<{ data: CommunicationCampaignList }> {
+    return this.http.post<{ data: CommunicationCampaignList }>(`${this.base}/campaigns/list/parse`, input, {
+      context: handleErrorsLocally(422),
+    });
+  }
+
+  saveCampaignList(id: string, input: CommunicationCampaignListInput): Observable<{ data: CommunicationCampaignList }> {
+    return this.http.put<{ data: CommunicationCampaignList }>(`${this.base}/campaigns/${id}/list`, input, {
+      context: handleErrorsLocally(422),
+    });
+  }
+
+  getCampaignList(id: string): Observable<{ data: CommunicationCampaignList }> {
+    return this.http.get<{ data: CommunicationCampaignList }>(`${this.base}/campaigns/${id}/list`);
+  }
+
+  getCampaignMessage(id: string, position: number): Observable<{ data: CommunicationCampaignMessage }> {
+    return this.http.get<{ data: CommunicationCampaignMessage }>(`${this.base}/campaigns/${id}/message`, {
+      params: toHttpParams({ position }),
+      context: handleErrorsLocally(422),
+    });
+  }
+
+  /** Sends the message of one recipient to the signed-in user only. */
+  testCampaign(id: string, position: number): Observable<{ data: CommunicationDeliveryLog }> {
+    return this.http.post<{ data: CommunicationDeliveryLog }>(
+      `${this.base}/campaigns/${id}/test`,
+      { position },
+      { context: handleErrorsLocally(422) },
+    );
   }
 
   cancelCampaign(id: string): Observable<{ data: CommunicationCampaign }> {

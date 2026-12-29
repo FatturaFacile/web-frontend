@@ -2,7 +2,9 @@ import { CommunicationChannelType } from './communication.model';
 
 export type CommunicationConversationStatus = 'open' | 'pending' | 'resolved' | 'closed';
 export type CommunicationCampaignStatus = 'draft' | 'scheduled' | 'sending' | 'completed' | 'cancelled';
-export type CommunicationCampaignPurpose = 'marketing' | 'newsletter';
+export type CommunicationCampaignPurpose = 'marketing' | 'newsletter' | 'service';
+/** A campaign goes to a CRM segment or to its own recipient list. */
+export type CommunicationCampaignAudienceSource = 'segment' | 'list';
 export type CommunicationRecipientStatus = 'pending' | 'sent' | 'failed' | 'suppressed';
 
 export interface CommunicationConversationMessage {
@@ -60,6 +62,7 @@ export interface CommunicationCampaign {
   channel: CommunicationChannelType;
   purpose: CommunicationCampaignPurpose;
   segment_id: string | null;
+  audience_source?: CommunicationCampaignAudienceSource;
   subject: string | null;
   body: string;
   status: CommunicationCampaignStatus;
@@ -82,6 +85,33 @@ export interface CommunicationCampaignRequest {
   segment_id?: string | null;
   subject?: string | null;
   body: string;
+}
+
+/** API `CampaignListInput`: CSV text or cells copied from a spreadsheet. */
+export interface CommunicationCampaignListInput {
+  text: string;
+  email_column?: string | null;
+}
+
+export interface CommunicationCampaignList {
+  columns: { name: string; header: string }[];
+  email_column: string;
+  count: number;
+  /** The first recipients, one value per column. */
+  sample: string[][];
+  invalid_count: number;
+  issues: { line: number; reason: string; value: string }[];
+  duplicates: number;
+}
+
+export interface CommunicationCampaignMessage {
+  position: number;
+  total: number;
+  address: string;
+  subject: string;
+  body: string;
+  suppression_reason: string | null;
+  empty_fields: string[];
 }
 
 export interface CommunicationCampaignPreview {

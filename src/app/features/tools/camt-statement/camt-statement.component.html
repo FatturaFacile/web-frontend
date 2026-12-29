@@ -1,0 +1,209 @@
+<app-page-header
+  [title]="'NAV.TOOL_CAMT' | translate"
+  [subtitle]="'TOOLS.CAMT.SUBTITLE' | translate"
+/>
+
+<nz-card class="block">
+  <app-file-dropzone
+    labelKey="TOOLS.CAMT.CHOOSE"
+    [accept]="accept"
+    [maxSize]="maxSize"
+    [multiple]="true"
+    [disabled]="loading()"
+    (filesSelected)="load($event)"
+  />
+  <p class="note">{{ 'TOOLS.CAMT.PRIVACY' | translate }}</p>
+  <nz-spin [nzSpinning]="loading()" />
+  @if (error() !== null) {
+    <p class="error" role="alert" data-testid="camt-error">
+      {{ error() || ('TOOLS.CAMT.LOAD_ERROR' | translate) }}
+    </p>
+  }
+</nz-card>
+
+@if (view(); as data) {
+  <div aria-live="polite">
+    <p data-testid="camt-count">
+      {{ 'TOOLS.CAMT.MOVEMENTS_READ' | translate: { count: data.movements.length } }}
+      @if (data.skipped_files > 0) {
+        <span class="error">{{
+          'TOOLS.CAMT.SKIPPED' | translate: { count: data.skipped_files }
+        }}</span>
+      }
+    </p>
+  </div>
+
+  <div class="actions">
+    <app-export-buttons
+      [formats]="exportFormats"
+      [busy]="exporting()"
+      [disabled]="rows().length === 0"
+      (exportRequested)="exportCsv()"
+    />
+    <button nz-button type="button" data-testid="camt-close" (click)="close()">
+      {{ 'TOOLS.CAMT.CLOSE' | translate }}
+    </button>
+  </div>
+  @if (exportFailed()) {
+    <p class="error" role="alert">{{ 'TOOLS.CAMT.EXPORT_ERROR' | translate }}</p>
+  }
+
+  <div nz-row [nzGutter]="[16, 16]" class="actions">
+    @for (statement of data.statements; track statement.index) {
+      <div nz-col nzXs="24" nzLg="12">
+        <nz-card [nzTitle]="statement.kind + (statement.id ? ' · ' + statement.id : '')">
+          <dl data-testid="camt-statement-card">
+            @if (statement.owner) {
+              <dt>{{ 'TOOLS.CAMT.OWNER' | translate }}</dt>
+              <dd>{{ statement.owner }}</dd>
+            }
+            <dt>{{ 'TOOLS.CAMT.ACCOUNT' | translate }}</dt>
+            <dd>{{ account(statement.account) }} {{ statement.currency }}</dd>
+            @if (statement.bank) {
+              <dt>{{ 'TOOLS.CAMT.BANK' | translate }}</dt>
+              <dd>{{ statement.bank }}</dd>
+            }
+            @if (statement.from || statement.to) {
+              <dt>{{ 'TOOLS.CAMT.PERIOD' | translate }}</dt>
+              <dd>
+                {{ statement.from | appDate: 'regional' }} –
+                {{ statement.to | appDate: 'regional' }}
+              </dd>
+            }
+            @if (statement.opening; as balance) {
+              <dt>{{ 'TOOLS.CAMT.OPENING' | translate }}</dt>
+              <dd>
+                {{ balance.amount | appMoney: balance.currency }}
+                ({{ balance.date | appDate: 'regional' }})
+              </dd>
+            }
+            @if (statement.closing; as balance) {
+              <dt>{{ 'TOOLS.CAMT.CLOSING' | translate }}</dt>
+              <dd>
+                {{ balance.amount | appMoney: balance.currency }}
+                ({{ balance.date | appDate: 'regional' }})
+              </dd>
+            }
+          </dl>
+        </nz-card>
+      </div>
+    }
+  </div>
+
+  <nz-card class="block">
+    <nz-radio-group
+      name="camt-direction"
+      [attr.aria-label]="'TOOLS.CAMT.FILTER' | translate"
+      [ngModel]="direction()"
+      (ngModelChange)="direction.set($event)"
+    >
+      @for (option of directions; track option.value) {
+        <label
+          appRadioControl
+          nz-radio-button
+          [attr.for]="'camt-direction-' + option.value"
+          [nzValue]="option.value"
+          >{{ option.key | translate }}</label
+        >
+      }
+    </nz-radio-group>
+    <input
+      nz-input
+      class="block"
+      name="camt-search"
+      autocomplete="off"
+      [placeholder]="'TOOLS.CAMT.SEARCH' | translate"
+      [attr.aria-label]="'TOOLS.CAMT.SEARCH' | translate"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+
+    <div class="block" data-testid="camt-totals">
+      <p>{{ 'TOOLS.CAMT.COUNT' | translate }}: {{ rows().length }}</p>
+      @for (total of totals(); track total.currency) {
+        <p>
+          {{ 'TOOLS.CAMT.TOTAL_IN' | translate: { currency: total.currency } }}:
+          {{ total.moneyIn | appMoney: total.currency }}
+          ·
+          {{ 'TOOLS.CAMT.TOTAL_OUT' | translate: { currency: total.currency } }}:
+          {{ total.moneyOut | appMoney: total.currency }}
+        </p>
+      }
+      <p class="note">{{ 'TOOLS.CAMT.TOTALS_NOTE' | translate }}</p>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'TOOLS.CAMT.DATE' | translate }}</th>
+            <th scope="col">{{ 'TOOLS.CAMT.COUNTERPARTY' | translate }}</th>
+            <th scope="col">{{ 'TOOLS.CAMT.REFERENCE' | translate }}</th>
+            <th scope="col" class="number">{{ 'TOOLS.CAMT.AMOUNT' | translate }}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (movement of rows(); track movement.row) {
+            <tr data-testid="camt-row">
+              <td>{{ movement.booking_date || movement.value_date | appDate: 'regional' }}</td>
+              <td>
+                <strong>{{ movement.counterparty }}</strong>
+                <div>{{ movement.description }}</div>
+                @if (movement.batch > 1) {
+                  <nz-tag>{{ 'TOOLS.CAMT.BATCH' | translate: { count: movement.batch } }}</nz-tag>
+                }
+                @if (movement.status === 'pending') {
+                  <nz-tag nzColor="orange">{{ 'TOOLS.CAMT.STATUS_PENDING' | translate }}</nz-tag>
+                }
+                @if (movement.status === 'info') {
+                  <nz-tag>{{ 'TOOLS.CAMT.STATUS_INFO' | translate }}</nz-tag>
+                }
+                @if (movement.reversal) {
+                  <nz-tag nzColor="red">{{ 'TOOLS.CAMT.REVERSAL' | translate }}</nz-tag>
+                }
+              </td>
+              <td>{{ formatReference(movement.reference ?? '') }}</td>
+              <td class="number">{{ movement.amount | appMoney: movement.currency }}</td>
+              <td>
+                <button
+                  nz-button
+                  nzType="link"
+                  type="button"
+                  [attr.aria-expanded]="expanded() === movement.row"
+                  (click)="toggle(movement)"
+                >
+                  {{ 'TOOLS.CAMT.DETAILS' | translate }}
+                </button>
+              </td>
+            </tr>
+            @if (expanded() === movement.row) {
+              <tr data-testid="camt-details">
+                <td colspan="5">
+                  <dl>
+                    <dt>{{ 'TOOLS.CAMT.COUNTERPARTY_IBAN' | translate }}</dt>
+                    <dd>{{ account(movement.counterparty_iban ?? '') }}</dd>
+                    <dt>{{ 'TOOLS.CAMT.VALUE_DATE' | translate }}</dt>
+                    <dd>{{ movement.value_date | appDate: 'regional' }}</dd>
+                    <dt>{{ 'TOOLS.CAMT.BANK_REFERENCE' | translate }}</dt>
+                    <dd>{{ movement.bank_reference }}</dd>
+                    @if (movement.original_amount !== null) {
+                      <dt>{{ 'TOOLS.CAMT.ORIGINAL_AMOUNT' | translate }}</dt>
+                      <dd>
+                        {{ movement.original_amount | appMoney: movement.original_currency }}
+                      </dd>
+                    }
+                  </dl>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="5">{{ 'TOOLS.CAMT.NO_MOVEMENTS' | translate }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </nz-card>
+}
