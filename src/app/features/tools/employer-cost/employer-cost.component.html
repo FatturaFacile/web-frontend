@@ -1,0 +1,132 @@
+<app-page-header
+  [title]="'NAV.TOOL_EMPLOYER_COST' | translate"
+  [subtitle]="'TOOLS.EMPLOYER_COST.SUBTITLE' | translate"
+/>
+
+<nz-alert
+  nzType="info"
+  data-testid="employer-cost-notice"
+  [nzMessage]="'TOOLS.PAYROLL.NOTICE' | translate"
+/>
+
+<nz-card class="actions">
+  <form nz-form nzLayout="vertical">
+    <app-salary-fields
+      [state]="state()"
+      [invalid]="invalidSalary()"
+      bvgLabelKey="TOOLS.EMPLOYER_COST.BVG_MONTHLY"
+      (changed)="patch($event)"
+    />
+
+    <div nz-row [nzGutter]="16">
+      @for (rate of rateFields; track rate.field) {
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label [nzFor]="'cost-' + rate.field">{{
+              rate.labelKey | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                [id]="'cost-' + rate.field"
+                [name]="rate.field"
+                [attr.data-testid]="'cost-' + rate.field"
+                inputmode="decimal"
+                autocomplete="off"
+                [ngModel]="state()[rate.field]"
+                (ngModelChange)="patchRate(rate.field, $event)"
+              />
+              @if (invalid()[rate.field]) {
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                }}</span>
+              }
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      }
+    </div>
+    <p class="note">{{ 'TOOLS.EMPLOYER_COST.RATES_HINT' | translate }}</p>
+
+    @if (canUseCompanyRates()) {
+      <button
+        nz-button
+        type="button"
+        data-testid="cost-company-rates"
+        [nzLoading]="loadingRates()"
+        (click)="useCompanyRates()"
+      >
+        {{ 'TOOLS.PAYROLL.USE_COMPANY_RATES' | translate }}
+      </button>
+      @if (ratesMessage(); as message) {
+        <p class="note" role="status">{{ message | translate }}</p>
+      }
+    }
+  </form>
+</nz-card>
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="employer-cost-result">
+    <div nz-row [nzGutter]="[16, 16]" class="actions">
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.EMPLOYER_COST.TOTAL"
+          [value]="result.total.year | appMoney: 'CHF'"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.EMPLOYER_COST.AVERAGE_MONTH"
+          [value]="result.average_month | appMoney: 'CHF'"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.EMPLOYER_COST.SURCHARGE_PERCENT"
+          [value]="result.surcharge_percent + ' %'"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.EMPLOYER_COST.EMPLOYEE_NET"
+          [value]="result.employee_net.month | appMoney: 'CHF'"
+        />
+      </div>
+    </div>
+
+    @if (result.warnings.length > 0) {
+      <ul class="issues" data-testid="employer-cost-warnings">
+        @for (warning of result.warnings; track warning) {
+          <li>{{ 'TOOLS.PAYROLL.WARN_' + warning.toUpperCase() | translate }}</li>
+        }
+      </ul>
+    }
+
+    <nz-card class="actions">
+      <app-payroll-table [rows]="rows()" />
+      <p class="note">
+        {{ 'TOOLS.PAYROLL.BVG_COORDINATED' | translate }}:
+        {{ result.bvg_coordinated_salary | appMoney: 'CHF' }} ·
+        {{ 'TOOLS.PAYROLL.BVG_LEGAL_MONTHLY' | translate }}:
+        {{ result.bvg_legal_monthly | appMoney: 'CHF' }}
+      </p>
+    </nz-card>
+
+    <div class="actions">
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        (exportRequested)="exportPdf()"
+      />
+    </div>
+    @if (exportFailed()) {
+      <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+    }
+  </div>
+}
+
+<app-tool-drafts-panel tool="employer-cost" [value]="state()" (restore)="restore($event)" />

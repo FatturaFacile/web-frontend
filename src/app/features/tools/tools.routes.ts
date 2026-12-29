@@ -1,5 +1,4 @@
 ﻿import { Routes } from '@angular/router';
-import { placeholderRoute } from '../placeholder';
 import { unsavedWorkGuard } from './pdf-editor/unsaved-work.guard';
 
 export const TOOLS_ROUTES: Routes = [
@@ -82,8 +81,18 @@ export const TOOLS_ROUTES: Routes = [
     loadComponent: () =>
       import('./mail-merge/mail-merge.component').then((m) => m.MailMergeComponent),
   },
-  placeholderRoute('net-salary', 'NAV.TOOL_NET_SALARY'),
-  placeholderRoute('employer-cost', 'NAV.TOOL_EMPLOYER_COST'),
+  {
+    path: 'net-salary',
+    data: { breadcrumb: 'NAV.TOOL_NET_SALARY', titleKey: 'NAV.TOOL_NET_SALARY' },
+    loadComponent: () =>
+      import('./net-salary/net-salary.component').then((m) => m.NetSalaryComponent),
+  },
+  {
+    path: 'employer-cost',
+    data: { breadcrumb: 'NAV.TOOL_EMPLOYER_COST', titleKey: 'NAV.TOOL_EMPLOYER_COST' },
+    loadComponent: () =>
+      import('./employer-cost/employer-cost.component').then((m) => m.EmployerCostComponent),
+  },
   {
     path: 'telework',
     data: { breadcrumb: 'NAV.TOOL_TELEWORK', titleKey: 'NAV.TOOL_TELEWORK' },

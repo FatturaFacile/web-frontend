@@ -1,0 +1,167 @@
+<div nz-row [nzGutter]="16">
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-year">{{ 'TOOLS.PAYROLL.YEAR' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="payroll-year"
+          name="year"
+          data-testid="payroll-year"
+          [ngModel]="state().year"
+          (ngModelChange)="changed.emit({ year: $event })"
+        >
+          @for (year of years; track year) {
+            <nz-option [nzValue]="year" [nzLabel]="'' + year" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-amount">{{ 'TOOLS.PAYROLL.AMOUNT' | translate }}</nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          id="payroll-amount"
+          name="amount"
+          data-testid="payroll-amount"
+          inputmode="decimal"
+          autocomplete="off"
+          [ngModel]="state().amount"
+          (ngModelChange)="changed.emit({ amount: $event })"
+        />
+        @if (invalid().amount) {
+          <span class="error" role="alert">{{
+            'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+          }}</span>
+        }
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-period">{{ 'TOOLS.PAYROLL.PERIOD' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="payroll-period"
+          name="period"
+          data-testid="payroll-period"
+          [ngModel]="state().period"
+          (ngModelChange)="changed.emit({ period: $event })"
+        >
+          <nz-option nzValue="month" [nzLabel]="'TOOLS.PAYROLL.PERIOD_MONTH' | translate" />
+          <nz-option nzValue="year" [nzLabel]="'TOOLS.PAYROLL.PERIOD_YEAR' | translate" />
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-salaries">{{
+        'TOOLS.PAYROLL.SALARIES' | translate
+      }}</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="payroll-salaries"
+          name="salaries"
+          data-testid="payroll-salaries"
+          [ngModel]="state().salaries"
+          (ngModelChange)="changed.emit({ salaries: $event })"
+        >
+          @for (count of salaries; track count) {
+            <nz-option [nzValue]="count" [nzLabel]="'' + count" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-birth-year">{{
+        'TOOLS.PAYROLL.BIRTH_YEAR' | translate
+      }}</nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          id="payroll-birth-year"
+          name="birthYear"
+          data-testid="payroll-birth-year"
+          inputmode="decimal"
+          autocomplete="off"
+          [ngModel]="state().birthYear"
+          (ngModelChange)="changed.emit({ birthYear: $event })"
+        />
+        @if (invalid().birthYear) {
+          <span class="error" role="alert">{{
+            'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+          }}</span>
+        }
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-canton">{{ 'TOOLS.PAYROLL.CANTON' | translate }}</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="payroll-canton"
+          name="canton"
+          data-testid="payroll-canton"
+          nzShowSearch
+          [ngModel]="state().canton"
+          (ngModelChange)="changed.emit({ canton: $event })"
+        >
+          @for (canton of cantons(); track canton) {
+            <nz-option [nzValue]="canton" [nzLabel]="canton" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-nbu">{{ 'TOOLS.PAYROLL.NBU_RATE' | translate }}</nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          id="payroll-nbu"
+          name="nbu"
+          data-testid="payroll-nbu"
+          inputmode="decimal"
+          autocomplete="off"
+          [ngModel]="state().nbu"
+          (ngModelChange)="changed.emit({ nbu: $event })"
+        />
+        @if (invalid().nbu) {
+          <span class="error" role="alert">{{
+            'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+          }}</span>
+        }
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <div nz-col nzXs="24" nzSm="12" nzLg="6">
+    <nz-form-item>
+      <nz-form-label nzFor="payroll-bvg">{{ bvgLabelKey() | translate }}</nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          id="payroll-bvg"
+          name="bvg"
+          data-testid="payroll-bvg"
+          inputmode="decimal"
+          autocomplete="off"
+          [ngModel]="state().bvg"
+          (ngModelChange)="changed.emit({ bvg: $event })"
+        />
+        @if (invalid().bvg) {
+          <span class="error" role="alert">{{
+            'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+          }}</span>
+        }
+        <span class="note">{{ 'TOOLS.PAYROLL.BVG_HINT' | translate }}</span>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+</div>
