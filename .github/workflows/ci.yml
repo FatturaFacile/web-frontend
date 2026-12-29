@@ -237,6 +237,8 @@ jobs:
     needs: validate
     # Accessibility audit (axe, WCAG AA) of the pages covered by tests/accessibility*.spec.ts
     runs-on: ubuntu-latest
+    # A page that never boots makes every test wait and retry: stop long before the six-hour default
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -50,7 +50,7 @@ async function stubSession(page: Page, theme: string, density: string): Promise<
     const url = route.request().url();
     // The app does not boot until translations arrive, so they must be served (a minimal dictionary is enough).
     const body = /\/translations\/|\/i18n\/(?:dictionary|bundles)\//.test(url)
-      ? { data: { locale: 'en', version_hash: 'a11y', entries: { 'a11y.skipToContent': 'Skip to content' } } }
+      ? { data: { locale: 'en', version_hash: 'a11y', translations: { 'a11y.skipToContent': 'Skip to content' } } }
       : /\/auth\/profile|\/auth\/me/.test(url)
         ? { data: PROFILE }
         : /\/custom-fields\/forms\//.test(url)
