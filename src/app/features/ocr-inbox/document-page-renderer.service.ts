@@ -1,5 +1,5 @@
 import { Service } from '@angular/core';
-import { loadPdfJs } from '@shared/utils/pdfjs-loader';
+import { loadPdfJs, pdfDocumentAssets } from '@shared/utils/pdfjs-loader';
 
 /** Size in CSS pixels of the page as drawn (after zoom and rotation). */
 export interface RenderedPage {
@@ -23,7 +23,6 @@ interface PdfPage {
 interface PdfDocument {
   numPages: number;
   getPage(page: number): Promise<PdfPage>;
-  destroy(): Promise<void>;
 }
 
 /**
@@ -34,6 +33,8 @@ interface PdfDocument {
 @Service()
 export class DocumentPageRenderer {
   private pdf: PdfDocument | null = null;
+  /** pdf.js releases a document through the task that loaded it, not through the document. */
+  private loadingTask: { destroy(): Promise<void> } | null = null;
   private image: ImageBitmap | HTMLImageElement | null = null;
   private renderTask: { cancel(): void } | null = null;
 
@@ -51,7 +52,9 @@ export class DocumentPageRenderer {
     if (type.includes('pdf')) {
       const pdfjs = await loadPdfJs();
       const data = new Uint8Array(await response.arrayBuffer());
-      this.pdf = (await pdfjs.getDocument({ data }).promise) as unknown as PdfDocument;
+      const task = pdfjs.getDocument({ data, ...pdfDocumentAssets() });
+      this.loadingTask = task;
+      this.pdf = (await task.promise) as unknown as PdfDocument;
 
       return this.pdf.numPages;
     }
@@ -122,7 +125,8 @@ export class DocumentPageRenderer {
   destroy(): void {
     this.renderTask?.cancel();
     this.renderTask = null;
-    void this.pdf?.destroy();
+    void this.loadingTask?.destroy();
+    this.loadingTask = null;
     this.pdf = null;
     if (this.image !== null && 'close' in this.image) {
       this.image.close();
