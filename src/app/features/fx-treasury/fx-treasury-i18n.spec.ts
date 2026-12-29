@@ -88,7 +88,7 @@ const ERROR_CODES = [
 ];
 
 /** Keys the code completes with a value at run time (the listed derived keys cover them). */
-const DYNAMIC_PREFIXES = ['FXH.ENUM.', 'FXH.ERR.', 'FXH.REPORT.FIELD.', 'FXH.MSG.'];
+const DYNAMIC_PREFIXES = ['FXH.ENUM.', 'FXH.ERR.', 'FXH.REPORT.FIELD.', 'FXH.MSG.', 'FXH.SEC.STATUS_'];
 
 /** Message keys built from an action name: FXH.MSG.CONTRACT_<ACTION> and FXH.MSG.POOL_<ACTION>. */
 const ACTION_MESSAGES = [
@@ -117,7 +117,7 @@ function literalKeys(): string[] {
     }
   }
 
-  return [...keys].filter((key) => !DYNAMIC_PREFIXES.some((prefix) => key === prefix.slice(0, -1)));
+  return [...keys].filter((key) => !DYNAMIC_PREFIXES.some((prefix) => key === prefix.slice(0, -1) || key === prefix));
 }
 
 function derivedKeys(): string[] {

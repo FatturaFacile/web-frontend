@@ -83,7 +83,7 @@ export const EBILL_HUB_TX_STATUSES = [
 ] as const;
 export type EbillHubTxStatus = (typeof EBILL_HUB_TX_STATUSES)[number];
 
-export const EBILL_HUB_PROVIDERS = ['sandbox', 'six_paynet', 'postfinance'] as const;
+export const EBILL_HUB_PROVIDERS = ['sandbox_simulator', 'six_paynet_direct', 'postfinance_ebill'] as const;
 export type EbillHubProvider = (typeof EBILL_HUB_PROVIDERS)[number];
 
 // --- Shared ---

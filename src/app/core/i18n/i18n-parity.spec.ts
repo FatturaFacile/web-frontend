@@ -7,7 +7,7 @@ type Language = 'it' | 'en' | 'de' | 'fr';
 const dictionaries = seededDictionaries as Record<Language, Record<string, string>>;
 
 /** Words that are spelled the same in English and French (loan words and cognates). */
-const SAME_IN_FRENCH = new Set(['NAV.DOCS']);
+const SAME_IN_FRENCH = new Set(['NAV.DOCS', 'TOOLS.DOCUMENT.PDF_LONG_DATE']);
 
 /**
  * Placeholders such as `{number}` must survive the translation. For an ICU argument such as

@@ -119,7 +119,13 @@ function collectFailures(resultsFile, label, output) {
     }
   }
   if (failures.length === found) {
-    failures.push(`${label}: failed outside the tests (unhandled error or crash), see the job log`);
+    // An unhandled error or a crash is only told in the output: quote it from where Vitest announces it
+    const announced = output.search(/Unhandled (Errors?|Rejection)|Uncaught Exception|Fatal process|heap out of memory/);
+    const reason =
+      announced < 0
+        ? output.trim().split('\n').slice(-15).join('\n').slice(-1200)
+        : output.slice(announced, announced + 1200);
+    failures.push(`${label}: failed outside the tests\n${reason}`);
   }
 }
 

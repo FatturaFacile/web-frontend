@@ -21,7 +21,10 @@ function literalKeys(): string[] {
     for (const match of readFileSync(file, 'utf8').matchAll(
       /'((?:ARUBA|NAV\.ARUBA|PAGE_TITLE\.ARUBA)[A-Za-z0-9_.]*)'/g,
     )) {
-      keys.add(match[1]);
+      // A literal ending with a dot or an underscore is the start of a family completed at run time
+      if (!/[._]$/.test(match[1])) {
+        keys.add(match[1]);
+      }
     }
   }
 

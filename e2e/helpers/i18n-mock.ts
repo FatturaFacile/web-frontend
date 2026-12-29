@@ -241,8 +241,7 @@ export function buildI18nBundleBody(url: string): string {
     message: 'ok',
     data: {
       locale,
-      version_hash: `e2e-mock-${locale}`,
-      entries: getMockDictionary(locale),
+      translations: getMockDictionary(locale),
     },
   });
 }
@@ -262,14 +261,10 @@ export function buildFeatureDictionaryBody(url: string): string {
 export function hasValidI18nDictionary(body: string): boolean {
   try {
     const parsed = JSON.parse(body) as {
-      data?: { entries?: unknown; translations?: unknown };
+      data?: { translations?: unknown };
       translations?: unknown;
     } | null;
-    const candidates = [
-      parsed?.data?.entries,
-      parsed?.data?.translations,
-      parsed?.translations,
-    ];
+    const candidates = [parsed?.data?.translations, parsed?.translations];
     return candidates.some(
       (candidate) =>
         candidate !== null &&

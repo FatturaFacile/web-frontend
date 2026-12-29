@@ -29,11 +29,12 @@ describe('Sidebar RBAC filtering', () => {
     return group?.children?.map((c) => c.route) ?? [];
   };
 
-  it('hides the whole logistics group without any logistics permission', () => {
+  it('keeps only the module entry without any logistics permission', () => {
     TestBed.inject(AuthStore).setUser(user([]));
     const component = TestBed.createComponent(SidebarComponent).componentInstance;
 
-    expect(logisticsChildren(component)).toEqual([]);
+    // Van selling is bound to a module of the tenant, not to a logistics permission
+    expect(logisticsChildren(component)).toEqual(['/van-selling']);
   });
 
   it('shows only the entries the role may open', () => {
@@ -43,6 +44,7 @@ describe('Sidebar RBAC filtering', () => {
     expect(logisticsChildren(component)).toEqual([
       '/logistics/delivery-notes',
       '/logistics/consignment',
+      '/van-selling',
     ]);
   });
 
