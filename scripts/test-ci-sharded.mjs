@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 const shards = Number.parseInt(process.env.VITEST_SHARDS ?? '4', 10);
 const subShards = Math.max(1, Number.parseInt(process.env.VITEST_SUB_SHARDS ?? '4', 10));
@@ -26,6 +26,9 @@ const thresholds = {
 };
 
 const coverageRoot = resolve('coverage');
+// In GitHub Actions every failure is also published as an annotation: annotations are readable without signing in
+const inCi = process.env.GITHUB_ACTIONS === 'true';
+const failures = [];
 const vitestEntry = resolve('node_modules/vitest/vitest.mjs');
 
 for (const i of shardsToRun) {
@@ -69,7 +72,53 @@ function mergeCoverageReports(reportPaths) {
   return merged;
 }
 
+function collectFailures(resultsFile, label) {
+  if (!existsSync(resultsFile)) {
+    failures.push(`${label}: Vitest ended without a result file`);
+    return;
+  }
+
+  const report = JSON.parse(readFileSync(resultsFile, 'utf8'));
+  const found = failures.length;
+  for (const suite of report.testResults ?? []) {
+    const file = relative(process.cwd(), suite.name).replaceAll('\\', '/');
+    const failed = (suite.assertionResults ?? []).filter((test) => test.status === 'failed');
+    for (const test of failed) {
+      failures.push(`${file} > ${test.fullName}: ${firstLines(test.failureMessages?.[0])}`);
+    }
+    // A suite can fail without a failing test: import or compile errors, failing hooks
+    if (suite.status === 'failed' && failed.length === 0) {
+      failures.push(`${file}: ${firstLines(suite.message)}`);
+    }
+  }
+  if (failures.length === found) {
+    failures.push(`${label}: failed outside the tests (unhandled error or crash), see the job log`);
+  }
+}
+
+function firstLines(message) {
+  // eslint-disable-next-line no-control-regex
+  const text = (message ?? '').replace(/\u001b\[[0-9;]*m/g, '');
+  return text.split('\n').slice(0, 4).join(' ').slice(0, 500);
+}
+
+// GitHub keeps 10 error annotations per step and cuts long messages: group the failures in a few large ones
+function annotateFailures() {
+  const chunks = [''];
+  for (const failure of failures) {
+    if (chunks.at(-1).length + failure.length > 3500) {
+      chunks.push('');
+    }
+    chunks[chunks.length - 1] += `${failure}\n`;
+  }
+  chunks.slice(0, 10).forEach((chunk, index) => {
+    const message = chunk.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    console.log(`::error title=Failed tests ${index + 1}/${chunks.length} (${failures.length} failures)::${message}`);
+  });
+}
+
 function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
+  const resultsFile = resolve(coverageRoot, `results-${virtualShard}.json`);
   const result = spawnSync(
     process.execPath,
     [
@@ -85,6 +134,7 @@ function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
       '--coverage.thresholds.functions=0',
       '--coverage.thresholds.branches=0',
       '--coverage.thresholds.statements=0',
+      ...(inCi ? ['--reporter=default', '--reporter=json', `--outputFile.json=${resultsFile}`] : []),
     ],
     {
       stdio: 'inherit',
@@ -102,8 +152,14 @@ function runVitestShard(virtualShard, totalVirtualShards, reportsDir, label) {
 
   if (result.status !== 0) {
     console.error(`Vitest ${label} failed with exit code ${result.status ?? 1}.`);
-    process.exit(result.status ?? 1);
+    if (!inCi) {
+      process.exit(result.status ?? 1);
+    }
+    // In CI keep running the other batches, so one run reports every failure
+    collectFailures(resultsFile, label);
+    return false;
   }
+  return true;
 }
 
 for (const i of shardsToRun) {
@@ -122,13 +178,15 @@ for (const i of shardsToRun) {
     console.log(
       `\n=== Running Vitest shard ${i}/${shards} batch ${sub}/${subShards} (virtual ${virtualShard}/${totalVirtualShards}, maxWorkers=${maxWorkers}) ===`,
     );
-    runVitestShard(
+    const passed = runVitestShard(
       virtualShard,
       totalVirtualShards,
       subDir,
       `shard ${i}/${shards} batch ${sub}/${subShards}`,
     );
-    subReportPaths.push(resolve(subDir, 'coverage-final.json'));
+    if (passed) {
+      subReportPaths.push(resolve(subDir, 'coverage-final.json'));
+    }
   }
 
   const shardMerged = mergeCoverageReports(subReportPaths);
@@ -137,6 +195,11 @@ for (const i of shardsToRun) {
   for (let sub = 1; sub <= subShards; sub += 1) {
     rmSync(resolve(shardDir, `sub-${sub}`), { recursive: true, force: true });
   }
+}
+
+if (failures.length > 0) {
+  annotateFailures();
+  process.exit(1);
 }
 
 if (shardOnly !== null) {
@@ -220,9 +283,9 @@ console.log(
   `Lines:      ${linesCovered}/${linesTotal} (${summary.lines.toFixed(2)}%, min ${thresholds.lines}%)`,
 );
 
-const failures = Object.entries(thresholds).filter(([metric, min]) => summary[metric] < min);
-if (failures.length > 0) {
-  for (const [metric, min] of failures) {
+const belowThreshold = Object.entries(thresholds).filter(([metric, min]) => summary[metric] < min);
+if (belowThreshold.length > 0) {
+  for (const [metric, min] of belowThreshold) {
     console.error(
       `ERROR: Coverage for ${metric} (${summary[metric].toFixed(2)}%) does not meet global threshold (${min}%)`,
     );
