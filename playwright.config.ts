@@ -9,7 +9,10 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 2 : 0,
   workers: process.env['CI'] ? 1 : undefined,
-  reporter: [['html', { open: 'never' }], ['list']],
+  // The GitHub reporter publishes each failure as an annotation, readable without the job log
+  reporter: process.env['CI']
+    ? [['github'], ['html', { open: 'never' }], ['list']]
+    : [['html', { open: 'never' }], ['list']],
   use: {
     baseURL: BASE_URL,
     ignoreHTTPSErrors: true,
