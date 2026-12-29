@@ -55,11 +55,11 @@ describe('SecuritySettingsComponent', () => {
       http
         .match((req) => req.url.includes('/translations/'))
         .forEach((req) => {
-          const locale = req.request.params.get('locale') ?? 'en';
+          const locale = req.request.url.split('/translations/')[1];
           req.flush({
             success: true,
             message: 'ok',
-            data: { locale, version_hash: 'seeded', entries: dictionary(locale.slice(0, 2)) },
+            data: { locale, translations: dictionary(locale.slice(0, 2)) },
           });
         });
     const loading = TestBed.inject(I18nService).setLanguage(language);

@@ -276,9 +276,10 @@ export class PdfEditorPageComponent {
     }
     event.preventDefault();
     const step = event.shiftKey ? 10 : 1;
+    const { x, y } = this.current(item);
     this.store.move(item.id, {
-      x: item.x + direction[0] * step,
-      y: item.y + direction[1] * step,
+      x: x + direction[0] * step,
+      y: y + direction[1] * step,
     });
   }
 
@@ -290,7 +291,13 @@ export class PdfEditorPageComponent {
     }
     event.preventDefault();
     const step = event.shiftKey ? 10 : 1;
-    this.store.resize(item.id, item.width + direction[0] * step, item.height + direction[1] * step);
+    const { width, height } = this.current(item) as typeof item;
+    this.store.resize(item.id, width + direction[0] * step, height + direction[1] * step);
+  }
+
+  /** The item as it is now: a key can repeat before the view has caught up with the previous one. */
+  private current(item: EditorItem): EditorItem {
+    return this.store.items().find((candidate) => candidate.id === item.id) ?? item;
   }
 
   private drawWhenNear(destroyRef: DestroyRef): void {

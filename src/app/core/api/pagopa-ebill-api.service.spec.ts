@@ -42,7 +42,7 @@ describe('PagoPaEbillApiService', () => {
     biller_id: '41100000000',
     biller_name: 'Muster SA',
     network_partner: 'six_paynet' as const,
-    provider: 'sandbox' as const,
+    provider: 'sandbox_simulator' as const,
     standing_approval_enabled: false,
     fallback_channel: 'email_qr_bill' as const,
     fallback_delay_hours: 48,

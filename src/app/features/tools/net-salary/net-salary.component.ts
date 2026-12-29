@@ -192,9 +192,12 @@ export class NetSalaryComponent {
     this.api.calculateNetSalary(input),
   );
 
+  /** Changes only with the year itself, so that the other fields do not read the list of tariffs again. */
+  private readonly year = computed(() => this.state().year);
+
   /** The cantons with an imported tariff for the chosen year; null when the list cannot be read. */
   protected readonly tariffs = toSignal(
-    toObservable(computed(() => ({ year: this.state().year, version: this.tariffVersion() }))).pipe(
+    toObservable(computed(() => ({ year: this.year(), version: this.tariffVersion() }))).pipe(
       switchMap(({ year }) =>
         this.api.netSalaryTariffs(year).pipe(
           map((response): NetSalaryTariff[] | null => response.data),

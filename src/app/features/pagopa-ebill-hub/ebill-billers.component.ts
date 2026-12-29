@@ -259,7 +259,7 @@ export class EbillBillersComponent {
     uid_che: ['', Validators.pattern(/^(CHE-\d{3}\.\d{3}\.\d{3})?$/)],
     vat_number_che: [''],
     network_partner: ['six_paynet' as (typeof EBILL_HUB_NETWORKS)[number], Validators.required],
-    provider: ['sandbox' as (typeof EBILL_HUB_PROVIDERS)[number], Validators.required],
+    provider: ['sandbox_simulator' as (typeof EBILL_HUB_PROVIDERS)[number], Validators.required],
     api_base_url: [''],
     default_iban: [''],
     default_qr_iban: [''],

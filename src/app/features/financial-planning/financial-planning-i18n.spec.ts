@@ -30,6 +30,7 @@ const DYNAMIC_PREFIXES = [
   'sfp.scenario.desc',
   'sfp.status',
   'sfp.stmt',
+  'sfp.stmt.section',
 ];
 
 const SOURCES = (): string[] =>

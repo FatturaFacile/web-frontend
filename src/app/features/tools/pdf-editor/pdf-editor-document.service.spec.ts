@@ -186,7 +186,8 @@ describe('PdfEditorDocument', () => {
     await service.export(plan);
 
     expect(tools.exportPdf).toHaveBeenCalledWith(
-      new TextEncoder().encode('%PDF-1.7'),
+      // Rebuilt with the global constructor: in jsdom the encoder returns an array of another realm
+      new Uint8Array(new TextEncoder().encode('%PDF-1.7')),
       plan,
       expect.any(Function),
     );

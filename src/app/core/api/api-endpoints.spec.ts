@@ -34,7 +34,7 @@ describe('API endpoints', () => {
   const flushInitialTranslations = () =>
     httpTesting
       .match((r) => r.url.startsWith(`${base}/translations/`))
-      .forEach((r) => r.flush({ data: { locale: 'en', version_hash: 'h', entries: { 'NAV.DASHBOARD': 'Dashboard' } } }));
+      .forEach((r) => r.flush({ data: { locale: 'en', translations: { 'NAV.DASHBOARD': 'Dashboard' } } }));
 
   afterEach(() => {
     httpTesting.verify();
@@ -57,7 +57,7 @@ describe('API endpoints', () => {
 
     const req = httpTesting.expectOne((r) => r.url === `${base}/translations/de-CH`);
     expect(req.request.method).toBe('GET');
-    req.flush({ data: { locale: 'de', version_hash: 'h', entries: { hello: 'Hallo' } } });
+    req.flush({ data: { locale: 'de', translations: { hello: 'Hallo' } } });
 
     expect(await loaded).toEqual({ hello: 'Hallo' });
   });

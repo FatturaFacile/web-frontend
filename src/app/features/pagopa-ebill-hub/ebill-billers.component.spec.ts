@@ -31,7 +31,7 @@ function biller(changes: Partial<EbillHubBiller> = {}): EbillHubBiller {
     uid_che: 'CHE-123.456.789',
     vat_number_che: null,
     network_partner: 'six_paynet',
-    provider: 'sandbox',
+    provider: 'sandbox_simulator',
     api_base_url: null,
     has_certificate: true,
     has_private_key: true,

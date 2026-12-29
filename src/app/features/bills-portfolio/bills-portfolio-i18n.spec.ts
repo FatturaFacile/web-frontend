@@ -34,6 +34,7 @@ const DYNAMIC_PREFIXES = [
   'portfolio.kpi',
   'portfolio.listStatus',
   'portfolio.listType',
+  'portfolio.message',
   'portfolio.normalBalance',
   'portfolio.recovery',
   'portfolio.role',
