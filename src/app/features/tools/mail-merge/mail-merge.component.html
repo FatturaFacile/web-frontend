@@ -1,0 +1,379 @@
+<app-page-header
+  [title]="'NAV.TOOL_MAIL_MERGE' | translate"
+  [subtitle]="'TOOLS.MAIL_MERGE.SUBTITLE' | translate"
+/>
+
+<p class="note">{{ 'TOOLS.MAIL_MERGE.NOTICE' | translate }}</p>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="12">
+    <form nz-form nzLayout="vertical">
+      <nz-card class="block">
+        <nz-form-item>
+          <nz-form-label nzFor="merge-campaign">{{
+            'TOOLS.MAIL_MERGE.CAMPAIGN' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              class="field"
+              nzId="merge-campaign"
+              name="campaign"
+              [ngModel]="selected() ?? ''"
+              (ngModelChange)="select($event || null)"
+            >
+              <nz-option nzValue="" [nzLabel]="'TOOLS.MAIL_MERGE.NEW' | translate" />
+              @for (campaign of campaigns(); track campaign.id) {
+                <nz-option [nzValue]="campaign.id" [nzLabel]="campaign.name" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="merge-name">{{
+            'TOOLS.MAIL_MERGE.NAME' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="merge-name"
+              name="name"
+              autocomplete="off"
+              maxlength="160"
+              [ngModel]="form().name"
+              (ngModelChange)="patch({ name: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzFor="merge-purpose">{{
+            'TOOLS.MAIL_MERGE.PURPOSE' | translate
+          }}</nz-form-label>
+          <nz-form-control
+            [nzExtra]="
+              (form().purpose === 'service'
+                ? 'TOOLS.MAIL_MERGE.PURPOSE_SERVICE_HINT'
+                : 'TOOLS.MAIL_MERGE.PURPOSE_CONSENT_HINT'
+              ) | translate
+            "
+          >
+            <nz-select
+              class="field"
+              nzId="merge-purpose"
+              name="purpose"
+              [ngModel]="form().purpose"
+              (ngModelChange)="patch({ purpose: $event })"
+            >
+              @for (purpose of purposes; track purpose.value) {
+                <nz-option [nzValue]="purpose.value" [nzLabel]="purpose.key | translate" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzFor="merge-subject">{{
+            'TOOLS.MAIL_MERGE.SUBJECT' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <input
+              nz-input
+              id="merge-subject"
+              name="subject"
+              autocomplete="off"
+              maxlength="255"
+              [ngModel]="form().subject"
+              (ngModelChange)="patch({ subject: $event })"
+            />
+          </nz-form-control>
+        </nz-form-item>
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="merge-body">{{
+            'TOOLS.MAIL_MERGE.BODY' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <textarea
+              #bodyField
+              nz-input
+              id="merge-body"
+              name="body"
+              rows="10"
+              maxlength="50000"
+              [ngModel]="form().body"
+              (ngModelChange)="patch({ body: $event })"
+            ></textarea>
+          </nz-form-control>
+        </nz-form-item>
+        <p class="note">{{ 'TOOLS.MAIL_MERGE.INSERT_FIELD' | translate }}</p>
+        <div class="actions" data-testid="merge-fields">
+          @for (field of fields(); track field) {
+            <button nz-button nzSize="small" type="button" (click)="insert(field)">
+              {{ field }}
+            </button>
+          }
+        </div>
+      </nz-card>
+
+      <nz-card class="block" [nzTitle]="'TOOLS.MAIL_MERGE.RECIPIENTS' | translate">
+        @if (stored(); as list) {
+          <p data-testid="merge-stored">
+            {{ 'TOOLS.MAIL_MERGE.STORED_LIST' | translate: { count: list.count } }}
+          </p>
+        }
+        <p class="note">{{ 'TOOLS.MAIL_MERGE.RECIPIENTS_HINT' | translate }}</p>
+        <textarea
+          nz-input
+          class="block"
+          name="list"
+          rows="6"
+          [attr.maxlength]="textLimit"
+          [attr.aria-label]="'TOOLS.MAIL_MERGE.RECIPIENTS' | translate"
+          [ngModel]="listText()"
+          (ngModelChange)="setListText($event)"
+        ></textarea>
+        <app-file-dropzone
+          labelKey="TOOLS.MAIL_MERGE.FILE"
+          [accept]="accept"
+          [maxSize]="maxSize"
+          [disabled]="busy()"
+          (filesSelected)="loadFile($event)"
+        />
+        <nz-form-item>
+          <nz-form-label nzFor="merge-email-column">{{
+            'TOOLS.MAIL_MERGE.EMAIL_COLUMN' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              class="field"
+              nzId="merge-email-column"
+              name="email-column"
+              [ngModel]="emailColumn()"
+              (ngModelChange)="setEmailColumn($event)"
+            >
+              <nz-option nzValue="" [nzLabel]="'TOOLS.MAIL_MERGE.EMAIL_COLUMN_AUTO' | translate" />
+              @for (column of list()?.columns ?? []; track column.name) {
+                <nz-option [nzValue]="column.name" [nzLabel]="column.header" />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+        <button
+          nz-button
+          type="button"
+          data-testid="merge-read"
+          [disabled]="busy() || !listText().trim()"
+          (click)="readList()"
+        >
+          {{ 'TOOLS.MAIL_MERGE.READ_LIST' | translate }}
+        </button>
+
+        @if (list(); as list) {
+          <div aria-live="polite" data-testid="merge-list">
+            <p>{{ 'TOOLS.MAIL_MERGE.RECIPIENT_COUNT' | translate: { count: list.count } }}</p>
+            @if (list.duplicates > 0) {
+              <p>
+                {{ 'TOOLS.MAIL_MERGE.DUPLICATE_COUNT' | translate: { count: list.duplicates } }}
+              </p>
+            }
+            @if (list.invalid_count > 0) {
+              <p class="error">
+                {{ 'TOOLS.MAIL_MERGE.INVALID_COUNT' | translate: { count: list.invalid_count } }}
+              </p>
+              <ul>
+                @for (issue of list.issues; track issue.line) {
+                  <li>
+                    {{
+                      'TOOLS.MAIL_MERGE.ISSUE_LINE'
+                        | translate: { line: issue.line, value: issue.value }
+                    }}
+                    ({{ issueKey(issue.reason) | translate }})
+                  </li>
+                }
+              </ul>
+            }
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    @for (column of list.columns; track column.name) {
+                      <th scope="col">{{ column.header }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of list.sample; track $index) {
+                    <tr>
+                      @for (value of row; track $index) {
+                        <td>{{ value }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </nz-card>
+
+      <div class="actions">
+        <button
+          nz-button
+          nzType="primary"
+          type="button"
+          data-testid="merge-save"
+          [disabled]="!canSave()"
+          (click)="save()"
+        >
+          {{ 'TOOLS.MAIL_MERGE.SAVE' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="12">
+    <nz-card class="block" [nzTitle]="'TOOLS.MAIL_MERGE.PREVIEW_TITLE' | translate">
+      @if (notice(); as current) {
+        <p
+          data-testid="merge-notice"
+          [class.error]="current.failed"
+          [attr.role]="current.failed ? 'alert' : 'status'"
+        >
+          {{ current.text || (current.key | translate: current.values) }}
+        </p>
+      }
+      @if (finished()) {
+        <a routerLink="/communication/campaigns">{{ 'TOOLS.MAIL_MERGE.SEND_LOG' | translate }}</a>
+      } @else if (!ready()) {
+        <p class="note">{{ 'TOOLS.MAIL_MERGE.SAVE_FIRST' | translate }}</p>
+      } @else {
+        <div class="actions">
+          <button
+            nz-button
+            type="button"
+            data-testid="merge-preview"
+            [disabled]="busy()"
+            (click)="preview(0)"
+          >
+            {{ 'TOOLS.MAIL_MERGE.SHOW_PREVIEW' | translate }}
+          </button>
+          <button nz-button type="button" [disabled]="busy()" (click)="checkAudience()">
+            {{ 'TOOLS.MAIL_MERGE.CHECK_AUDIENCE' | translate }}
+          </button>
+          <button
+            nz-button
+            type="button"
+            data-testid="merge-test"
+            [disabled]="busy()"
+            (click)="test()"
+          >
+            {{ 'TOOLS.MAIL_MERGE.TEST' | translate }}
+          </button>
+        </div>
+
+        @if (message(); as current) {
+          <div aria-live="polite" data-testid="merge-message">
+            <p>
+              {{
+                'TOOLS.MAIL_MERGE.POSITION'
+                  | translate: { position: current.position + 1, total: current.total }
+              }}
+            </p>
+            <dl>
+              <dt>{{ 'TOOLS.MAIL_MERGE.TO' | translate }}</dt>
+              <dd>{{ current.address }}</dd>
+              <dt>{{ 'TOOLS.MAIL_MERGE.SUBJECT' | translate }}</dt>
+              <dd>{{ current.subject }}</dd>
+              <dt>{{ 'TOOLS.MAIL_MERGE.BODY' | translate }}</dt>
+              <dd class="message-body">{{ current.body }}</dd>
+            </dl>
+            @if (current.suppression_reason) {
+              <p class="error">
+                {{
+                  'TOOLS.MAIL_MERGE.WILL_NOT_RECEIVE'
+                    | translate: { reason: reasonLabel(current.suppression_reason) }
+                }}
+              </p>
+            }
+            @if (current.empty_fields.length > 0) {
+              <p class="error">
+                {{
+                  'TOOLS.MAIL_MERGE.EMPTY_FIELDS'
+                    | translate: { fields: current.empty_fields.join(', ') }
+                }}
+              </p>
+            }
+            <div class="actions">
+              <button
+                nz-button
+                type="button"
+                [disabled]="busy() || current.position === 0"
+                (click)="preview(current.position - 1)"
+              >
+                {{ 'TOOLS.MAIL_MERGE.PREVIOUS' | translate }}
+              </button>
+              <button
+                nz-button
+                type="button"
+                [disabled]="busy() || current.position + 1 >= current.total"
+                (click)="preview(current.position + 1)"
+              >
+                {{ 'TOOLS.MAIL_MERGE.NEXT' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (audience(); as result) {
+          <div data-testid="merge-audience">
+            <p>
+              {{
+                'TOOLS.MAIL_MERGE.AUDIENCE'
+                  | translate: { deliverable: result.deliverable, total: result.total }
+              }}
+            </p>
+            @for (reason of suppressionReasons(result); track reason) {
+              <p>{{ reasonLabel(reason) }}: {{ result.suppressed[reason] }}</p>
+            }
+          </div>
+        }
+
+        <div class="actions">
+          <button
+            nz-button
+            nzType="primary"
+            type="button"
+            data-testid="merge-send"
+            nz-popconfirm
+            [disabled]="busy()"
+            [nzPopconfirmTitle]="
+              (form().purpose === 'service'
+                ? 'TOOLS.MAIL_MERGE.CONFIRM_SERVICE'
+                : 'TOOLS.MAIL_MERGE.CONFIRM_SEND'
+              ) | translate
+            "
+            (nzOnConfirm)="send()"
+          >
+            {{ 'TOOLS.MAIL_MERGE.SEND_NOW' | translate }}
+          </button>
+        </div>
+        <label for="merge-schedule">{{ 'TOOLS.MAIL_MERGE.SCHEDULED_AT' | translate }}</label>
+        <input
+          nz-input
+          class="block"
+          id="merge-schedule"
+          name="schedule"
+          type="datetime-local"
+          [ngModel]="scheduleAt()"
+          (ngModelChange)="scheduleAt.set($event)"
+        />
+        <button
+          nz-button
+          type="button"
+          data-testid="merge-schedule"
+          [disabled]="busy() || !scheduleAt()"
+          (click)="schedule()"
+        >
+          {{ 'TOOLS.MAIL_MERGE.SCHEDULE' | translate }}
+        </button>
+      }
+    </nz-card>
+  </div>
+</div>

@@ -738,8 +738,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   // '/docs/intro', '/docs/labels', '/docs/use-cases'
   // '/modules/agenda', '/modules/forms', '/modules/marketing', '/modules/products'
   // '/sectors/craft-lab', '/sectors/mechanic', '/sectors/sme'
-  // '/tools/camt-statement', '/tools/employer-cost', '/tools/mail-merge'
-  // '/tools/net-salary', '/tools/pdf-editor'
+  // '/tools/employer-cost', '/tools/net-salary', '/tools/pdf-editor'
   '/payables/ledger',
   '/tax-payments/verrechnungssteuer',
   '/controlling/setup',
@@ -769,6 +768,8 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/wms/packing/sessions',
   '/pricing/margin-overrides',
   '/gelato/catalog',
+  '/tools/camt-statement',
+  '/tools/mail-merge',
 ];
 
 export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
@@ -782,9 +783,7 @@ export const DISABLED_PLACEHOLDER_ROUTES: readonly string[] = [
   '/sectors/craft-lab',
   '/sectors/mechanic',
   '/sectors/sme',
-  '/tools/camt-statement',
   '/tools/employer-cost',
-  '/tools/mail-merge',
   '/tools/net-salary',
   '/tools/pdf-editor',
 ];

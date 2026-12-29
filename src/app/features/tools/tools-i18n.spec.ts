@@ -32,6 +32,10 @@ const SOURCES = [
   './documents/party-fields.component.ts',
   './documents/contact-picker.component.ts',
   './documents/logo-field.component.ts',
+  './camt-statement/camt-statement.component.ts',
+  './camt-statement/camt-statement.component.html',
+  './mail-merge/mail-merge.component.ts',
+  './mail-merge/mail-merge.component.html',
   './tools.routes.ts',
 ];
 
@@ -41,7 +45,7 @@ const keys = [
       // A key that ends in "_" is completed at run time and cannot be checked from the text.
       [
         ...readFileSync(resolve(__dirname, source), 'utf8').matchAll(
-          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK|QR_GENERATOR|VCARD|PAYMENT_SLIP|DOCUMENT|LETTER)|NAV\.TOOL)[A-Z_.]*)['"]/g,
+          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK|QR_GENERATOR|VCARD|PAYMENT_SLIP|DOCUMENT|LETTER|CAMT|MAIL_MERGE)|NAV\.TOOL)[A-Z_.]*)['"]/g,
         ),
       ]
         .map((match) => match[1])

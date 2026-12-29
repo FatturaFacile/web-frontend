@@ -190,4 +190,31 @@ describe('CommunicationApiService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({ data: [{ id: 'user-1', name: 'Agent One' }] });
   });
+
+  it('reads, stores and loads a recipient list', () => {
+    const input = { text: 'email', email_column: null };
+    service.parseCampaignList(input).subscribe();
+    service.saveCampaignList('c1', input).subscribe();
+    service.getCampaignList('c1').subscribe();
+
+    const parse = httpMock.expectOne((r) => r.url.endsWith('/communication/campaigns/list/parse'));
+    expect(parse.request.body).toEqual(input);
+    parse.flush({ data: {} });
+    const [save, load] = httpMock.match((r) => r.url.endsWith('/communication/campaigns/c1/list'));
+    expect([save.request.method, load.request.method]).toEqual(['PUT', 'GET']);
+    save.flush({ data: {} });
+    load.flush({ data: {} });
+  });
+
+  it('previews and tests the message of one recipient', () => {
+    service.getCampaignMessage('c1', 2).subscribe();
+    service.testCampaign('c1', 2).subscribe();
+
+    const preview = httpMock.expectOne((r) => r.url.endsWith('/communication/campaigns/c1/message'));
+    expect(preview.request.params.get('position')).toBe('2');
+    preview.flush({ data: {} });
+    const test = httpMock.expectOne((r) => r.url.endsWith('/communication/campaigns/c1/test'));
+    expect(test.request.body).toEqual({ position: 2 });
+    test.flush({ data: {} });
+  });
 });

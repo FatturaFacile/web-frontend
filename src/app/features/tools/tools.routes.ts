@@ -42,7 +42,12 @@ export const TOOLS_ROUTES: Routes = [
     loadComponent: () =>
       import('./working-hours/working-hours.component').then((m) => m.WorkingHoursComponent),
   },
-  placeholderRoute('camt-statement', 'NAV.TOOL_CAMT'),
+  {
+    path: 'camt-statement',
+    data: { breadcrumb: 'NAV.TOOL_CAMT', titleKey: 'NAV.TOOL_CAMT' },
+    loadComponent: () =>
+      import('./camt-statement/camt-statement.component').then((m) => m.CamtStatementComponent),
+  },
   {
     path: 'qr-invoice',
     data: {
@@ -64,7 +69,12 @@ export const TOOLS_ROUTES: Routes = [
     data: { breadcrumb: 'NAV.TOOL_QUOTE', titleKey: 'NAV.TOOL_QUOTE', tool: 'quote' },
     loadComponent: () => import('./billing/billing.component').then((m) => m.BillingComponent),
   },
-  placeholderRoute('mail-merge', 'NAV.TOOL_MAIL_MERGE'),
+  {
+    path: 'mail-merge',
+    data: { breadcrumb: 'NAV.TOOL_MAIL_MERGE', titleKey: 'NAV.TOOL_MAIL_MERGE' },
+    loadComponent: () =>
+      import('./mail-merge/mail-merge.component').then((m) => m.MailMergeComponent),
+  },
   placeholderRoute('net-salary', 'NAV.TOOL_NET_SALARY'),
   placeholderRoute('employer-cost', 'NAV.TOOL_EMPLOYER_COST'),
   {
