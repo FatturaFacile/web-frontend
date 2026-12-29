@@ -18,6 +18,12 @@ const SOURCES = [
   './margin-calculator/margin-calculator.component.html',
   './working-hours/working-hours.component.html',
   './telework/telework.component.html',
+  './qr-generator/qr-generator.component.ts',
+  './qr-generator/qr-generator.component.html',
+  './vcard-qr/vcard-qr.component.ts',
+  './vcard-qr/vcard-qr.component.html',
+  './qr-payment-slip/qr-payment-slip.component.ts',
+  './qr-payment-slip/qr-payment-slip.component.html',
   './tools.routes.ts',
 ];
 
@@ -27,7 +33,7 @@ const keys = [
       // A key that ends in "_" is completed at run time and cannot be checked from the text.
       [
         ...readFileSync(resolve(__dirname, source), 'utf8').matchAll(
-          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK)|NAV\.TOOL)[A-Z_.]*)['"]/g,
+          /['"]((?:TOOLS\.(?:COMMON|DRAFTS|CALCULATION|VAT_CALCULATOR|MARGIN_CALCULATOR|WORKING_HOURS|TELEWORK|QR_GENERATOR|VCARD|PAYMENT_SLIP)|NAV\.TOOL)[A-Z_.]*)['"]/g,
         ),
       ]
         .map((match) => match[1])

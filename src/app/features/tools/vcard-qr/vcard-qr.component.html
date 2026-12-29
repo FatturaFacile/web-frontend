@@ -1,0 +1,149 @@
+<app-page-header
+  [title]="'NAV.TOOL_VCARD' | translate"
+  [subtitle]="'TOOLS.VCARD.SUBTITLE' | translate"
+/>
+
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="14">
+    <nz-card>
+      <form nz-form nzLayout="vertical">
+        <div nz-row [nzGutter]="16">
+          @for (item of fields; track item.field) {
+            <div nz-col nzXs="24" [nzSm]="item.span">
+              <nz-form-item>
+                <nz-form-label [nzFor]="'vcard-' + item.field">{{
+                  item.key | translate
+                }}</nz-form-label>
+                <nz-form-control>
+                  <input
+                    nz-input
+                    autocomplete="off"
+                    [id]="'vcard-' + item.field"
+                    [name]="item.field"
+                    [type]="item.type"
+                    [attr.maxlength]="item.maxLength"
+                    [ngModel]="state()[item.field]"
+                    (ngModelChange)="patchField(item.field, $event)"
+                  />
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          }
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="vcard-country">{{
+                'TOOLS.VCARD.COUNTRY' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="vcard-country"
+                  name="country"
+                  nzShowSearch
+                  [ngModel]="state().country"
+                  (ngModelChange)="patch({ country: $event })"
+                >
+                  @for (option of countries(); track option.code) {
+                    <nz-option [nzValue]="option.code" [nzLabel]="option.label" />
+                  }
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+          <div nz-col nzXs="24" nzSm="12">
+            <nz-form-item>
+              <nz-form-label nzFor="vcard-format">{{
+                'TOOLS.VCARD.FORMAT' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <nz-select
+                  class="field"
+                  nzId="vcard-format"
+                  name="format"
+                  [ngModel]="state().format"
+                  (ngModelChange)="patch({ format: $event })"
+                >
+                  <nz-option nzValue="sheet" [nzLabel]="'TOOLS.VCARD.FORMAT_SHEET' | translate" />
+                  <nz-option nzValue="card" [nzLabel]="'TOOLS.VCARD.FORMAT_CARD' | translate" />
+                </nz-select>
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        </div>
+
+        <label
+          nz-checkbox
+          nzId="vcard-include-qr"
+          for="vcard-include-qr"
+          name="includeQr"
+          [ngModel]="state().includeQr"
+          (ngModelChange)="patch({ includeQr: $event })"
+        >
+          {{ 'TOOLS.VCARD.INCLUDE_QR' | translate }}
+        </label>
+
+        <p class="block">{{ 'TOOLS.VCARD.LOGO' | translate }}</p>
+        <app-file-dropzone
+          [accept]="logoTypes"
+          [maxSize]="logoMaxBytes"
+          (filesSelected)="chooseLogo($event)"
+        />
+        @if (logoFailed()) {
+          <p class="error" role="alert">{{ 'TOOLS.VCARD.LOGO_ERROR' | translate }}</p>
+        }
+
+        <div class="actions">
+          @if (state().logo) {
+            <button nz-button type="button" (click)="patch({ logo: '' })">
+              {{ 'TOOLS.VCARD.LOGO_REMOVE' | translate }}
+            </button>
+          }
+          <button nz-button type="button" data-testid="vcard-new" (click)="startNew(drafts)">
+            {{ 'TOOLS.VCARD.NEW' | translate }}
+          </button>
+        </div>
+      </form>
+    </nz-card>
+  </div>
+
+  <div nz-col nzXs="24" nzLg="10">
+    <nz-card [nzTitle]="'TOOLS.VCARD.QR_TITLE' | translate">
+      <div aria-live="polite">
+        @if (vcard(); as content) {
+          <app-qr-code data-testid="vcard-qr" [value]="content" />
+        } @else if (issueKeys().length === 0) {
+          <p class="note">{{ 'TOOLS.VCARD.EMPTY' | translate }}</p>
+        }
+        @if (issueKeys().length > 0) {
+          <ul class="issues" role="alert">
+            @for (key of issueKeys(); track key) {
+              <li>{{ key | translate }}</li>
+            }
+          </ul>
+        }
+        @if (unprintable()) {
+          <p class="error" role="alert">{{ 'TOOLS.VCARD.NOT_PRINTABLE' | translate }}</p>
+        }
+      </div>
+      @if (calculation.error(); as error) {
+        <p class="error" role="alert">{{ error | translate }}</p>
+      }
+      <div class="actions">
+        <app-export-buttons
+          [formats]="exportFormats()"
+          [busy]="exporting()"
+          [disabled]="!vcard() || stale()"
+          (exportRequested)="exportAs($event)"
+        />
+      </div>
+      @if (exportFailed() || preview.error()) {
+        <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+      }
+    </nz-card>
+    <nz-card class="block">
+      <app-pdf-preview [source]="preview.result()" />
+    </nz-card>
+  </div>
+</div>
+
+<app-tool-drafts-panel #drafts tool="vcard-qr" [value]="state()" (restore)="restore($event)" />
