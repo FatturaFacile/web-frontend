@@ -1,0 +1,395 @@
+<app-page-header
+  [title]="'NAV.TOOL_NET_SALARY' | translate"
+  [subtitle]="'TOOLS.NET_SALARY.SUBTITLE' | translate"
+/>
+
+<nz-alert
+  nzType="info"
+  data-testid="net-salary-notice"
+  [nzMessage]="'TOOLS.PAYROLL.NOTICE' | translate"
+/>
+
+<nz-card class="actions">
+  <form nz-form nzLayout="vertical">
+    <div nz-row [nzGutter]="16">
+      <div nz-col nzXs="24" nzLg="12">
+        <nz-form-item>
+          <nz-form-label nzFor="net-situation">{{
+            'TOOLS.NET_SALARY.SITUATION' | translate
+          }}</nz-form-label>
+          <nz-form-control>
+            <nz-select
+              nzId="net-situation"
+              name="situation"
+              data-testid="net-situation"
+              [ngModel]="state().situation"
+              (ngModelChange)="patch({ situation: $event })"
+            >
+              @for (situation of situations; track situation) {
+                <nz-option
+                  [nzValue]="situation"
+                  [nzLabel]="'TOOLS.NET_SALARY.SITUATION_' + situation.toUpperCase() | translate"
+                />
+              }
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </div>
+
+    <app-salary-fields
+      [state]="state()"
+      [invalid]="invalidSalary()"
+      [cantons]="cantons()"
+      bvgLabelKey="TOOLS.NET_SALARY.BVG_MONTHLY"
+      (changed)="patch($event)"
+    />
+
+    @if (taxedAtSource()) {
+      <div nz-row [nzGutter]="16" data-testid="net-source-fields">
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label nzFor="net-children">{{
+              'TOOLS.NET_SALARY.CHILDREN' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <nz-select
+                nzId="net-children"
+                name="children"
+                data-testid="net-children"
+                [ngModel]="state().children"
+                (ngModelChange)="patch({ children: $event })"
+              >
+                @for (count of children; track count) {
+                  <nz-option [nzValue]="count" [nzLabel]="'' + count" />
+                }
+              </nz-select>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label nzFor="net-manual-rate">{{
+              'TOOLS.NET_SALARY.MANUAL_RATE' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                id="net-manual-rate"
+                name="manualRate"
+                data-testid="net-manual-rate"
+                inputmode="decimal"
+                autocomplete="off"
+                [ngModel]="state().manualRate"
+                (ngModelChange)="patch({ manualRate: $event })"
+              />
+              @if (invalid().manualRate) {
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                }}</span>
+              }
+              <span class="note">{{ 'TOOLS.NET_SALARY.MANUAL_RATE_HINT' | translate }}</span>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label nzFor="net-workload-here">{{
+              'TOOLS.NET_SALARY.WORKLOAD_HERE' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                id="net-workload-here"
+                name="workloadHere"
+                data-testid="net-workload-here"
+                inputmode="decimal"
+                autocomplete="off"
+                [ngModel]="state().workloadHere"
+                (ngModelChange)="patch({ workloadHere: $event })"
+              />
+              @if (invalid().workloadHere) {
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                }}</span>
+              }
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label nzFor="net-workload-total">{{
+              'TOOLS.NET_SALARY.WORKLOAD_TOTAL' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                id="net-workload-total"
+                name="workloadTotal"
+                data-testid="net-workload-total"
+                inputmode="decimal"
+                autocomplete="off"
+                [ngModel]="state().workloadTotal"
+                (ngModelChange)="patch({ workloadTotal: $event })"
+              />
+              @if (invalid().workloadTotal) {
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                }}</span>
+              }
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </div>
+      <div class="actions">
+        <label
+          nz-checkbox
+          nzId="net-married"
+          for="net-married"
+          name="married"
+          [ngModel]="state().married"
+          (ngModelChange)="patch({ married: $event })"
+        >
+          {{ 'TOOLS.NET_SALARY.MARRIED' | translate }}
+        </label>
+        @if (state().married) {
+          <label
+            nz-checkbox
+            nzId="net-spouse-works"
+            for="net-spouse-works"
+            name="spouseWorks"
+            [ngModel]="state().spouseWorks"
+            (ngModelChange)="patch({ spouseWorks: $event })"
+          >
+            {{ 'TOOLS.NET_SALARY.SPOUSE_WORKS' | translate }}
+          </label>
+        }
+        <label
+          nz-checkbox
+          nzId="net-church"
+          for="net-church"
+          name="church"
+          [ngModel]="state().church"
+          (ngModelChange)="patch({ church: $event })"
+        >
+          {{ 'TOOLS.NET_SALARY.CHURCH' | translate }}
+        </label>
+      </div>
+    }
+
+    @if (crossBorder()) {
+      <div nz-row [nzGutter]="16" data-testid="net-cross-fields">
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <nz-form-item>
+            <nz-form-label nzFor="net-eur-rate">{{
+              'TOOLS.NET_SALARY.EUR_RATE' | translate
+            }}</nz-form-label>
+            <nz-form-control>
+              <input
+                nz-input
+                id="net-eur-rate"
+                name="eurRate"
+                data-testid="net-eur-rate"
+                inputmode="decimal"
+                autocomplete="off"
+                [ngModel]="state().eurRate"
+                (ngModelChange)="patch({ eurRate: $event })"
+              />
+              @if (invalid().eurRate) {
+                <span class="error" role="alert">{{
+                  'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                }}</span>
+              }
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        @if (state().situation === 'cross_new') {
+          <div nz-col nzXs="24" nzSm="12" nzLg="6">
+            <nz-form-item>
+              <nz-form-label nzFor="net-surcharge">{{
+                'TOOLS.NET_SALARY.SURCHARGE' | translate
+              }}</nz-form-label>
+              <nz-form-control>
+                <input
+                  nz-input
+                  id="net-surcharge"
+                  name="surcharge"
+                  data-testid="net-surcharge"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  [ngModel]="state().surcharge"
+                  (ngModelChange)="patch({ surcharge: $event })"
+                />
+                @if (invalid().surcharge) {
+                  <span class="error" role="alert">{{
+                    'TOOLS.CALCULATION.INVALID_NUMBER' | translate
+                  }}</span>
+                }
+              </nz-form-control>
+            </nz-form-item>
+          </div>
+        }
+      </div>
+    }
+  </form>
+</nz-card>
+
+@if (taxedAtSource()) {
+  <nz-card class="actions" [nzTitle]="'TOOLS.NET_SALARY.TARIFFS_TITLE' | translate">
+    @if (tariffs(); as list) {
+      <p data-testid="net-tariffs">
+        @if (list.length > 0) {
+          {{ 'TOOLS.NET_SALARY.TARIFFS_IMPORTED' | translate }}: {{ tariffCantons() }}
+        } @else {
+          {{ 'TOOLS.NET_SALARY.TARIFFS_NONE' | translate }}
+        }
+      </p>
+    }
+    @if (canImport()) {
+      <app-file-dropzone
+        [accept]="tariffFiles"
+        [maxSize]="tariffMaximumBytes"
+        [disabled]="importing()"
+        labelKey="TOOLS.NET_SALARY.TARIFFS_IMPORT"
+        (filesSelected)="importTariff($event)"
+      />
+      <p class="note">{{ 'TOOLS.NET_SALARY.TARIFFS_HINT' | translate }}</p>
+    }
+    @if (importResult() === 'done') {
+      <p role="status">{{ 'TOOLS.NET_SALARY.TARIFFS_IMPORT_DONE' | translate }}</p>
+    }
+    @if (importResult() === 'failed') {
+      <p class="error" role="alert">{{ 'TOOLS.NET_SALARY.TARIFFS_IMPORT_ERROR' | translate }}</p>
+    }
+  </nz-card>
+}
+
+@if (calculation.error(); as error) {
+  <p class="error" role="alert">{{ error | translate }}</p>
+}
+
+@if (calculation.result(); as result) {
+  <div aria-live="polite" data-testid="net-salary-result">
+    <div nz-row [nzGutter]="[16, 16]" class="actions">
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.PAYROLL.PER_INSTALMENT"
+          [value]="result.net.month | appMoney: 'CHF'"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.PAYROLL.PER_YEAR"
+          [value]="result.net.year | appMoney: 'CHF'"
+        />
+      </div>
+      <div nz-col nzXs="24" nzSm="12" nzLg="6">
+        <app-kpi-card
+          labelKey="TOOLS.NET_SALARY.DEDUCTIONS"
+          [value]="result.deductions.year | appMoney: 'CHF'"
+        />
+      </div>
+      @if (result.italy; as italy) {
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <app-kpi-card
+            labelKey="TOOLS.NET_SALARY.IT_NET_INSTALMENT"
+            [value]="italy.net_per_instalment | appMoney: 'EUR'"
+          />
+        </div>
+      } @else if (result.net_eur; as eur) {
+        <div nz-col nzXs="24" nzSm="12" nzLg="6">
+          <app-kpi-card labelKey="TOOLS.NET_SALARY.NET_EUR" [value]="eur.month | appMoney: 'EUR'" />
+        </div>
+      }
+    </div>
+
+    @if (result.warnings.length > 0) {
+      <ul class="issues" data-testid="net-salary-warnings">
+        @for (warning of result.warnings; track warning) {
+          <li>{{ 'TOOLS.PAYROLL.WARN_' + warning.toUpperCase() | translate }}</li>
+        }
+      </ul>
+    }
+
+    <nz-card class="actions">
+      <app-payroll-table [rows]="rows()" />
+      <p class="note">
+        {{ 'TOOLS.PAYROLL.BVG_COORDINATED' | translate }}:
+        {{ result.bvg_coordinated_salary | appMoney: 'CHF' }} ·
+        {{ 'TOOLS.PAYROLL.BVG_LEGAL_MONTHLY' | translate }}:
+        {{ result.bvg_legal_monthly | appMoney: 'CHF' }}
+      </p>
+      @if (result.source; as source) {
+        <p class="note" data-testid="net-source">
+          @if (source.tariff_code) {
+            {{ 'TOOLS.NET_SALARY.TARIFF_CODE' | translate }}: {{ source.tariff_code }} ·
+          }
+          @if (source.rate_percent !== null) {
+            {{ 'TOOLS.NET_SALARY.TAX_RATE' | translate }}: {{ source.rate_percent }} % ·
+          }
+          {{ 'TOOLS.NET_SALARY.DETERMINING_INCOME' | translate }}:
+          {{ source.determining_income | appMoney: 'CHF' }}
+          @if (source.minimum_tax_applied) {
+            · {{ 'TOOLS.NET_SALARY.MINIMUM_TAX' | translate }}
+          }
+        </p>
+      }
+    </nz-card>
+
+    @if (result.italy; as italy) {
+      <nz-card class="actions" [nzTitle]="'TOOLS.NET_SALARY.IT_TITLE' | translate">
+        <div class="table-scroll">
+          <table data-testid="net-italy">
+            <tbody>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_TAXABLE' | translate }}</th>
+                <td class="number">{{ italy.taxable_income | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_GROSS_IRPEF' | translate }}</th>
+                <td class="number">{{ italy.gross_irpef | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_DEDUCTIONS' | translate }}</th>
+                <td class="number">{{ italy.deductions | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_SWISS_CREDIT' | translate }}</th>
+                <td class="number">{{ italy.swiss_tax_credit | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_RESIDUAL' | translate }}</th>
+                <td class="number">{{ italy.residual_irpef | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_SURCHARGES' | translate }}</th>
+                <td class="number">{{ italy.surcharges | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_DUE' | translate }}</th>
+                <td class="number">{{ italy.due | appMoney: 'EUR' }}</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ 'TOOLS.NET_SALARY.IT_NET_YEAR' | translate }}</th>
+                <td class="number">{{ italy.net_year | appMoney: 'EUR' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </nz-card>
+    }
+
+    <div class="actions">
+      <app-export-buttons
+        [formats]="exportFormats"
+        [busy]="exporting()"
+        (exportRequested)="exportPdf()"
+      />
+    </div>
+    @if (exportFailed()) {
+      <p class="error" role="alert">{{ 'TOOLS.CALCULATION.EXPORT_ERROR' | translate }}</p>
+    }
+  </div>
+}
+
+<app-tool-drafts-panel tool="net-salary" [value]="state()" (restore)="restore($event)" />
