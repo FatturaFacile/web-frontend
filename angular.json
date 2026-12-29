@@ -28,7 +28,7 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "allowedCommonJsDependencies": ["exceljs"],
+            "allowedCommonJsDependencies": ["exceljs", "pako"],
             "assets": [
               {
                 "glob": "**/*",

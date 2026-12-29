@@ -1,0 +1,224 @@
+<app-page-header
+  [title]="'NAV.TOOL_PDF' | translate"
+  [subtitle]="'TOOLS.PDF_EDITOR.SUBTITLE' | translate"
+/>
+
+<p class="note">{{ 'TOOLS.PDF_EDITOR.PRIVACY' | translate }}</p>
+
+@if (openError(); as failure) {
+  <nz-alert
+    class="block"
+    nzType="error"
+    nzShowIcon
+    data-testid="pdf-open-error"
+    [nzMessage]="failure.key | translate: { name: failure.name }"
+  />
+}
+
+<nz-spin [nzSpinning]="loading()">
+  @if (fileName(); as name) {
+    <div class="actions">
+      <button
+        nz-button
+        nzType="primary"
+        type="button"
+        data-testid="pdf-download"
+        [nzLoading]="saving()"
+        (click)="download()"
+      >
+        {{ 'TOOLS.PDF_EDITOR.DOWNLOAD' | translate }}
+      </button>
+      <button nz-button type="button" data-testid="pdf-open-other" (click)="replacement.click()">
+        {{ 'TOOLS.PDF_EDITOR.OPEN_OTHER' | translate }}
+      </button>
+      <button nz-button type="button" data-testid="pdf-close" (click)="close()">
+        {{ 'TOOLS.PDF_EDITOR.CLOSE' | translate }}
+      </button>
+      <input
+        #replacement
+        type="file"
+        hidden
+        tabindex="-1"
+        accept=".pdf,application/pdf"
+        data-testid="pdf-replacement"
+        (change)="openPicked($event)"
+      />
+    </div>
+
+    <p class="block" data-testid="pdf-summary">
+      <strong>{{ name }}</strong> ·
+      @if (store.fieldCount() > 0) {
+        {{ 'TOOLS.PDF_EDITOR.FIELDS_FOUND' | translate: { count: store.fieldCount() } }}
+      } @else {
+        {{ 'TOOLS.PDF_EDITOR.NO_FIELDS' | translate }}
+      }
+    </p>
+
+    @if (signed()) {
+      <nz-alert
+        class="block"
+        nzType="warning"
+        nzShowIcon
+        data-testid="pdf-signed"
+        [nzMessage]="'TOOLS.PDF_EDITOR.SIGNED_WARNING' | translate"
+      />
+    }
+
+    @if (store.fieldCount() > 0) {
+      <label
+        nz-checkbox
+        class="block"
+        nzId="pdf-flatten"
+        for="pdf-flatten"
+        data-testid="pdf-flatten"
+        name="flatten"
+        [ngModel]="flatten()"
+        (ngModelChange)="flatten.set($event)"
+        >{{ 'TOOLS.PDF_EDITOR.FLATTEN' | translate }}</label
+      >
+    }
+
+    @if (saveFailed()) {
+      <nz-alert
+        class="block"
+        nzType="error"
+        nzShowIcon
+        [nzMessage]="'TOOLS.PDF_EDITOR.SAVE_ERROR' | translate"
+      />
+    }
+    <div aria-live="polite">
+      @if (failedFields().length > 0) {
+        <nz-alert
+          class="block"
+          nzType="warning"
+          nzShowIcon
+          data-testid="pdf-failed-fields"
+          [nzMessage]="
+            'TOOLS.PDF_EDITOR.FIELDS_FAILED' | translate: { names: failedFields().join(', ') }
+          "
+        />
+      } @else if (downloaded()) {
+        <nz-alert
+          class="block"
+          nzType="success"
+          nzShowIcon
+          data-testid="pdf-downloaded"
+          [nzMessage]="'TOOLS.PDF_EDITOR.DOWNLOADED' | translate"
+        />
+      }
+    </div>
+
+    <div class="toolbar" role="toolbar" [attr.aria-label]="'TOOLS.PDF_EDITOR.TOOLBAR' | translate">
+      @for (option of tools; track option.tool) {
+        @let active = store.tool() === option.tool || (option.tool === 'signature' && signing());
+        <button
+          nz-button
+          type="button"
+          [nzType]="active ? 'primary' : 'default'"
+          [attr.aria-pressed]="active"
+          [attr.data-testid]="'pdf-tool-' + option.tool"
+          (click)="choose(option.tool, imagePicker)"
+        >
+          <i class="fa-solid" [class]="option.icon" aria-hidden="true"></i>
+          {{ option.key | translate }}
+        </button>
+      }
+      <input
+        #imagePicker
+        type="file"
+        hidden
+        tabindex="-1"
+        data-testid="pdf-image-picker"
+        [accept]="imageAccept"
+        (change)="pickImage($event)"
+      />
+
+      <div aria-live="polite">
+        @if (hint(); as key) {
+          <p class="hint" data-testid="pdf-hint">{{ key | translate }}</p>
+        }
+        @if (notice(); as key) {
+          <p class="error" data-testid="pdf-notice">{{ key | translate }}</p>
+        }
+      </div>
+
+      @if (store.tool() === 'data' && dataOptions(); as options) {
+        @if (options.length > 0) {
+          <label for="pdf-data">{{ 'TOOLS.PDF_EDITOR.DATA_LABEL' | translate }}</label>
+          <nz-select
+            class="data"
+            nzId="pdf-data"
+            name="data"
+            [ngModel]="store.prefill()"
+            (ngModelChange)="store.prefill.set($event)"
+          >
+            @for (option of options; track option.key) {
+              <nz-option
+                [nzValue]="option.value"
+                [nzLabel]="(option.key | translate) + ': ' + option.value"
+              />
+            }
+          </nz-select>
+        } @else {
+          <p class="error">{{ 'TOOLS.PDF_EDITOR.DATA_EMPTY' | translate }}</p>
+        }
+      }
+
+      @if (signing()) {
+        <nz-card class="signature" data-testid="pdf-signature">
+          <app-signature-pad (signatureChange)="drawn.set($event)" />
+          <div class="actions">
+            <button
+              nz-button
+              nzType="primary"
+              type="button"
+              data-testid="pdf-signature-use"
+              [disabled]="drawn() === null"
+              (click)="useSignature()"
+            >
+              {{ 'TOOLS.PDF_EDITOR.SIGNATURE_USE' | translate }}
+            </button>
+            @if (lastSignature() !== null) {
+              <button
+                nz-button
+                type="button"
+                data-testid="pdf-signature-previous"
+                (click)="usePreviousSignature()"
+              >
+                {{ 'TOOLS.PDF_EDITOR.SIGNATURE_PREVIOUS' | translate }}
+              </button>
+            }
+            <button nz-button type="button" (click)="signing.set(false)">
+              {{ 'COMMON.CANCEL' | translate }}
+            </button>
+          </div>
+        </nz-card>
+      }
+    </div>
+
+    <div class="pages">
+      @for (page of store.pages(); track page) {
+        <app-pdf-editor-page [page]="page" />
+      }
+    </div>
+  } @else {
+    <nz-card class="block">
+      <app-file-dropzone
+        labelKey="TOOLS.PDF_EDITOR.CHOOSE"
+        [accept]="accept"
+        [maxSize]="maxSize"
+        [disabled]="loading()"
+        (filesSelected)="open($event)"
+      />
+    </nz-card>
+  }
+</nz-spin>
+
+<details class="block">
+  <summary>{{ 'TOOLS.PDF_EDITOR.LIMITS' | translate }}</summary>
+  <ul data-testid="pdf-limits">
+    @for (key of limits; track key) {
+      <li>{{ key | translate }}</li>
+    }
+  </ul>
+</details>

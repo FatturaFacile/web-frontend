@@ -1,0 +1,262 @@
+@let size = page();
+
+<div #sheet class="sheet" [style.aspect-ratio]="size.width + ' / ' + size.height">
+  <canvas
+    #canvas
+    role="img"
+    [attr.aria-label]="'TOOLS.PDF_EDITOR.PAGE' | translate: { page: size.index + 1 }"
+  ></canvas>
+  <button
+    type="button"
+    class="surface"
+    data-testid="pdf-surface"
+    [class.placing]="passive()"
+    [attr.aria-label]="'TOOLS.PDF_EDITOR.PAGE_SURFACE' | translate: { page: size.index + 1 }"
+    (click)="clickPage($event)"
+  ></button>
+
+  @for (widget of widgets(); track widget.id) {
+    <div
+      class="field"
+      [class.passive]="passive()"
+      [style.left]="percent(widget.box.x, size.width)"
+      [style.top]="percent(widget.box.y, size.height)"
+      [style.width]="percent(widget.box.width, size.width)"
+      [style.height]="percent(widget.box.height, size.height)"
+      [style.font-size]="scaled(widget.fontSize ?? 10)"
+    >
+      @let label = 'TOOLS.PDF_EDITOR.FIELD' | translate: { name: widget.name };
+      @switch (widget.kind) {
+        @case ('text') {
+          @if (widget.multiline) {
+            <textarea
+              data-testid="pdf-field"
+              [attr.aria-label]="label"
+              [attr.maxlength]="widget.maxLength"
+              [readOnly]="widget.readOnly"
+              [value]="text(widget.name)"
+              (input)="type(widget.name, $event)"
+            ></textarea>
+          } @else {
+            <input
+              data-testid="pdf-field"
+              autocomplete="off"
+              [type]="widget.password ? 'password' : 'text'"
+              [attr.aria-label]="label"
+              [attr.maxlength]="widget.maxLength"
+              [readOnly]="widget.readOnly"
+              [value]="text(widget.name)"
+              (input)="type(widget.name, $event)"
+            />
+          }
+        }
+        @case ('choice') {
+          <select
+            data-testid="pdf-field"
+            [attr.aria-label]="label"
+            [multiple]="widget.multiple"
+            [disabled]="widget.readOnly"
+            (change)="select(widget, $event)"
+          >
+            @if (!widget.multiple) {
+              <option value="" [selected]="text(widget.name) === ''"></option>
+            }
+            @for (option of widget.options; track $index) {
+              <option [value]="option.value" [selected]="chosen(widget.name, option.value)">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        }
+        @case ('checkbox') {
+          <input
+            type="checkbox"
+            data-testid="pdf-field"
+            [attr.aria-label]="label"
+            [disabled]="widget.readOnly"
+            [checked]="ticked(widget.name)"
+            (change)="tick(widget.name, $event)"
+          />
+        }
+        @case ('radio') {
+          <input
+            type="radio"
+            data-testid="pdf-field"
+            [name]="'pdf-' + widget.name"
+            [attr.aria-label]="label"
+            [disabled]="widget.readOnly"
+            [checked]="chosen(widget.name, widget.onValue)"
+            (click)="pick(widget)"
+          />
+        }
+      }
+    </div>
+  }
+
+  @for (cover of covers(); track cover.id) {
+    <div
+      class="cover"
+      data-testid="pdf-run-cover"
+      [style.left]="percent(cover.x, size.width)"
+      [style.top]="percent(cover.y, size.height)"
+      [style.width]="percent(cover.width, size.width)"
+      [style.height]="percent(cover.height, size.height)"
+      [style.background]="cover.color"
+    ></div>
+  }
+
+  @for (item of items(); track item.id) {
+    @let selected = store.selectedId() === item.id;
+    <div
+      class="item"
+      data-testid="pdf-item"
+      [class.selected]="selected"
+      [class.passive]="passive()"
+      [style.left]="percent(item.x, size.width)"
+      [style.top]="percent(item.y, size.height)"
+      [style.width]="item.kind === 'text' ? 'max-content' : percent(item.width, size.width)"
+      [style.height]="item.kind === 'text' ? null : percent(item.height, size.height)"
+    >
+      @if (item.kind === 'text') {
+        <textarea
+          #textBox
+          wrap="off"
+          spellcheck="false"
+          [attr.data-item]="item.id"
+          [attr.aria-label]="itemKeys.text | translate"
+          [placeholder]="'TOOLS.PDF_EDITOR.TEXT_PLACEHOLDER' | translate"
+          [rows]="rows(item)"
+          [cols]="columns(item)"
+          [value]="item.text"
+          [style.padding]="'0 ' + scaled(inset)"
+          [style.line-height]="lineHeight"
+          [style.font-size]="scaled(item.size)"
+          [style.font-family]="fonts[item.family]"
+          [style.font-weight]="item.bold ? 'bold' : 'normal'"
+          [style.font-style]="item.italic ? 'italic' : 'normal'"
+          [style.color]="item.color"
+          (focus)="store.selectedId.set(item.id)"
+          (input)="store.setText(item.id, textBox.value)"
+          (blur)="store.leaveText(item.id)"
+        ></textarea>
+      } @else {
+        <button
+          type="button"
+          class="body"
+          [attr.aria-label]="itemKeys[item.kind] | translate"
+          [attr.aria-pressed]="selected"
+          (click)="store.selectedId.set(item.id)"
+          (keydown)="nudge($event, item)"
+          (pointerdown)="startDrag($event, item, 'move')"
+          (pointermove)="dragTo($event)"
+          (pointerup)="endDrag()"
+          (pointercancel)="endDrag()"
+        >
+          @switch (item.kind) {
+            @case ('image') {
+              <img [src]="item.src" alt="" draggable="false" />
+            }
+            @case ('cover') {
+              <span class="white"></span>
+            }
+            @case ('check') {
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M12 55 L40 82 L88 18" />
+              </svg>
+            }
+            @case ('cross') {
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M18 18 L82 82 M82 18 L18 82" />
+              </svg>
+            }
+          }
+        </button>
+      }
+
+      @if (selected && !passive()) {
+        <div class="toolbar">
+          <button
+            type="button"
+            data-testid="pdf-move"
+            [attr.aria-label]="'TOOLS.PDF_EDITOR.MOVE' | translate"
+            [title]="'TOOLS.PDF_EDITOR.MOVE' | translate"
+            (mousedown)="$event.preventDefault()"
+            (keydown)="nudge($event, item)"
+            (pointerdown)="startDrag($event, item, 'move')"
+            (pointermove)="dragTo($event)"
+            (pointerup)="endDrag()"
+            (pointercancel)="endDrag()"
+          >
+            <i class="fa-solid fa-up-down-left-right" aria-hidden="true"></i>
+          </button>
+          @if (item.kind === 'text') {
+            <button
+              type="button"
+              data-testid="pdf-smaller"
+              [attr.aria-label]="'TOOLS.PDF_EDITOR.SMALLER' | translate"
+              [title]="'TOOLS.PDF_EDITOR.SMALLER' | translate"
+              (mousedown)="$event.preventDefault()"
+              (click)="store.grow(item.id, -1)"
+            >
+              <i class="fa-solid fa-minus" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              data-testid="pdf-larger"
+              [attr.aria-label]="'TOOLS.PDF_EDITOR.LARGER' | translate"
+              [title]="'TOOLS.PDF_EDITOR.LARGER' | translate"
+              (mousedown)="$event.preventDefault()"
+              (click)="store.grow(item.id, 1)"
+            >
+              <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+          }
+          <button
+            type="button"
+            data-testid="pdf-delete"
+            [attr.aria-label]="'TOOLS.PDF_EDITOR.DELETE' | translate"
+            [title]="'TOOLS.PDF_EDITOR.DELETE' | translate"
+            (mousedown)="$event.preventDefault()"
+            (click)="store.remove(item.id)"
+          >
+            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+          </button>
+        </div>
+        @if (item.kind !== 'text') {
+          <button
+            type="button"
+            class="resize"
+            data-testid="pdf-resize"
+            [attr.aria-label]="'TOOLS.PDF_EDITOR.RESIZE' | translate"
+            [title]="'TOOLS.PDF_EDITOR.RESIZE' | translate"
+            (keydown)="stretch($event, item)"
+            (pointerdown)="startDrag($event, item, 'resize')"
+            (pointermove)="dragTo($event)"
+            (pointerup)="endDrag()"
+            (pointercancel)="endDrag()"
+          ></button>
+        }
+      }
+    </div>
+  }
+
+  @for (run of runs(); track run.id) {
+    <button
+      type="button"
+      class="run"
+      data-testid="pdf-run"
+      [style.left]="percent(run.x, size.width)"
+      [style.top]="percent(run.y, size.height)"
+      [style.width]="percent(run.width, size.width)"
+      [style.height]="percent(run.height, size.height)"
+      [attr.aria-label]="'TOOLS.PDF_EDITOR.EDIT_RUN' | translate: { text: run.text }"
+      (click)="rewrite(run)"
+    ></button>
+  }
+</div>
+
+@if (failed()) {
+  <p class="error" role="alert">
+    {{ 'TOOLS.PDF_EDITOR.RENDER_ERROR' | translate: { page: size.index + 1 } }}
+  </p>
+}
