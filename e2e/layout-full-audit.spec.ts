@@ -626,7 +626,8 @@ test.describe('Part 1: Automated Layout, Responsive & Visual Integrity Crawler',
     await page.setViewportSize({ width: 1920, height: 1080 });
     const requestedLocales = new Set<string>();
     await setupLiveAuthenticatedSession(page, {
-      onI18nBundleRequest: (locale) => requestedLocales.add(locale),
+      // The app asks for the regional locale (de-CH): what matters here is that every language was loaded
+      onI18nBundleRequest: (locale) => requestedLocales.add(locale.split('-')[0]),
     });
 
     const localeCases = [

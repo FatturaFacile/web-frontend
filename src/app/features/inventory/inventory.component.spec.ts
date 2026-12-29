@@ -237,6 +237,7 @@ describe('InventoryComponent', () => {
   };
 
   const mockAuthStore = {
+    activeTenantId: vi.fn().mockReturnValue('tenant-1'),
     activeJurisdiction: vi.fn().mockReturnValue('IT'),
     activeCurrency: vi.fn().mockReturnValue('EUR'),
     activeRoles: vi.fn().mockReturnValue(['owner']),

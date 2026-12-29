@@ -52,7 +52,7 @@ describe('EmployeeDetailComponent tabs', () => {
         { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: 'e1' })), queryParamMap: queryParams } },
         { provide: NzMessageService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: PermissionsService, useValue: { canWrite: () => false, canRead: () => false } },
-        { provide: AuthStore, useValue: { activeRole: () => 'admin' } },
+        { provide: AuthStore, useValue: { activeRole: () => 'admin', activeTenantId: () => 'tenant-1' } },
       ],
     });
     http = TestBed.inject(HttpTestingController);

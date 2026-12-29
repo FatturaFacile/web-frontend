@@ -14,7 +14,7 @@ describe('FiduciaryPortalComponent', () => {
         provideHttpClientTesting(),
         {
           provide: AuthStore,
-          useValue: { selectTenant: vi.fn() },
+          useValue: { selectTenant: vi.fn(), activeTenantId: () => 'tenant-1' },
         },
         {
           provide: I18nService,
