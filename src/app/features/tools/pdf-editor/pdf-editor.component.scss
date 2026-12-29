@@ -1,0 +1,37 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ff-space-2);
+  margin-top: var(--ff-space-3);
+  padding: var(--ff-space-2) 0;
+  background: var(--ff-color-surface);
+
+  > div[aria-live] {
+    flex-basis: 100%;
+
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.hint {
+  color: var(--ff-color-text-secondary);
+}
+
+.data {
+  min-width: 280px;
+}
+
+.signature {
+  flex-basis: 100%;
+}
+
+.pages {
+  margin-top: var(--ff-space-3);
+  overflow-x: auto;
+}

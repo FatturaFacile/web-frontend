@@ -59,6 +59,7 @@
     "echarts": "^6.1.0",
     "exceljs": "^4.4.0",
     "ng-zorro-antd": "^22.2.1",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1",
