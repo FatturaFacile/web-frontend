@@ -17,7 +17,14 @@ export const TOOLS_ROUTES: Routes = [
         (m) => m.MarginCalculatorComponent,
       ),
   },
-  placeholderRoute('commercial-letter', 'NAV.TOOL_LETTER'),
+  {
+    path: 'commercial-letter',
+    data: { breadcrumb: 'NAV.TOOL_LETTER', titleKey: 'NAV.TOOL_LETTER' },
+    loadComponent: () =>
+      import('./commercial-letter/commercial-letter.component').then(
+        (m) => m.CommercialLetterComponent,
+      ),
+  },
   {
     path: 'vcard-qr',
     data: { breadcrumb: 'NAV.TOOL_VCARD', titleKey: 'NAV.TOOL_VCARD' },
@@ -36,7 +43,15 @@ export const TOOLS_ROUTES: Routes = [
       import('./working-hours/working-hours.component').then((m) => m.WorkingHoursComponent),
   },
   placeholderRoute('camt-statement', 'NAV.TOOL_CAMT'),
-  placeholderRoute('qr-invoice', 'NAV.TOOL_QR_INVOICE'),
+  {
+    path: 'qr-invoice',
+    data: {
+      breadcrumb: 'NAV.TOOL_QR_INVOICE',
+      titleKey: 'NAV.TOOL_QR_INVOICE',
+      tool: 'qr-invoice',
+    },
+    loadComponent: () => import('./billing/billing.component').then((m) => m.BillingComponent),
+  },
   placeholderRoute('pdf-editor', 'NAV.TOOL_PDF'),
   {
     path: 'qr-payment-slip',
@@ -44,7 +59,11 @@ export const TOOLS_ROUTES: Routes = [
     loadComponent: () =>
       import('./qr-payment-slip/qr-payment-slip.component').then((m) => m.QrPaymentSlipComponent),
   },
-  placeholderRoute('quote', 'NAV.TOOL_QUOTE'),
+  {
+    path: 'quote',
+    data: { breadcrumb: 'NAV.TOOL_QUOTE', titleKey: 'NAV.TOOL_QUOTE', tool: 'quote' },
+    loadComponent: () => import('./billing/billing.component').then((m) => m.BillingComponent),
+  },
   placeholderRoute('mail-merge', 'NAV.TOOL_MAIL_MERGE'),
   placeholderRoute('net-salary', 'NAV.TOOL_NET_SALARY'),
   placeholderRoute('employer-cost', 'NAV.TOOL_EMPLOYER_COST'),
