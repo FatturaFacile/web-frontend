@@ -61,7 +61,7 @@ Single source of truth for AI coding agents working on the **FatturaFacile** ent
 
 ---
 
-## 3. Static Verification Gates & CI-Only Test Policy
+## 3. Static Verification Gates & Local Test Policy
 
 Run all frontend commands with `pnpm` (`pnpm.cmd` on Windows). Never use `npm` or `yarn`.
 
@@ -79,9 +79,12 @@ pnpm run format
 # Static Analysis & Linting (ESLint, angular-eslint, typescript-eslint — zero warnings)
 pnpm run lint
 
-# Type Checking (Application & Test Specs — verifies tests compile without executing them)
+# Type Checking (Application & Test Specs)
 pnpm exec tsc --noEmit -p tsconfig.app.json
 pnpm exec tsc --noEmit -p tsconfig.spec.json
+
+# Tests (run locally before merging)
+pnpm test
 
 # Backend OpenAPI Contract Synchronization & Design Tokens
 pnpm run api:contract
@@ -89,7 +92,7 @@ pnpm run tokens:check
 ```
 
 - **Code Coverage Target**: **>= 90% (targeting 100%)** across unit/component (Vitest) and E2E (Playwright) tests covering happy paths, edge cases, validation, and error branches.
-- **STRICT CI-Only Test Execution**: Agents must write thorough `.spec.ts` and E2E test files and verify they compile cleanly via `pnpm exec tsc --noEmit -p tsconfig.spec.json` and `pnpm run lint`, but **MUST NEVER execute test suites locally** (`pnpm test`, `pnpm run test:ci`, `ng test`, `vitest`, and `playwright` runs are strictly forbidden locally). All test execution is delegated exclusively to **GitHub Actions CI**.
+- **Run Tests Locally First**: Write thorough `.spec.ts` and E2E test files and, after type check and lint, **run them locally** (`pnpm test`, Playwright for E2E) before merging; **GitHub Actions CI** stays the final gate.
 
 ---
 

@@ -9,9 +9,9 @@ Canonical reference: see [AGENTS.md](../AGENTS.md) at repository root for comple
 - **Accessibility & Strict i18n**: 100% English code/comments, WCAG AA / AXE compliance, **zero static frontend `i18n` JSON files** — all translations come from `web-api` database seeders across the 5 supported locales (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`).
 - **Secret Hygiene**: Use `TEST_PASSWORD` from `src/testing/credentials.ts` in specs; never hardcode credentials.
 
-## Local Static Verification (CI-Only Test Execution)
+## Local Verification
 - Build: `pnpm run build`
 - Lint (zero warnings + Qodana Community): `pnpm run lint`
 - Type Check (App + Specs): `pnpm exec tsc --noEmit -p tsconfig.app.json` and `pnpm exec tsc --noEmit -p tsconfig.spec.json`
 - API Contracts: `pnpm run api:contract`
-- **Never run `pnpm test`, `vitest`, or `playwright` locally** (target >= 90%–100% coverage executed exclusively in GitHub Actions CI) and **never run `git push`**.
+- Tests: run `pnpm test` (and Playwright for E2E) locally before merging, targeting >= 90%–100% coverage; GitHub Actions CI stays the final gate. **Never run `git push`**.
