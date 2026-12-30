@@ -259,7 +259,7 @@ export interface LedgerAgingSummary {
   held_total: string;
   items_count: number;
   net_total: string;
-  over90: string;
+  over_90: string;
   suppliers_count: number;
 }
 
@@ -275,7 +275,7 @@ export interface LedgerAgingSupplier {
   items_count: number;
   items: LedgerAgingLine[];
   net_total: string;
-  over90: string;
+  over_90: string;
 }
 
 export interface LedgerAgingLine {
