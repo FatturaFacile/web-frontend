@@ -24,7 +24,7 @@ Shared engineering and workflow rules for **Claude Code** on **FatturaFacile** (
 - **Worktree Isolation:** Always work in an isolated **`git worktree`** branched from **`dev`** (`git worktree add ../wt-<slice> -b feat/<slice> dev`). Never work directly on `main` or `dev`.
 - **Local Merge, Zero PRs:** Never open Pull Requests; merge locally back into **`dev`** (`git merge --no-ff <branch>`), then remove the worktree and local feature branch.
 - **Never Run `git push`:** Never push automatically; the developer reviews and pushes manually.
-- **Never Execute Tests Locally:** Write thorough, compile-verified tests (`tsc --noEmit -p tsconfig.spec.json`), but **never run `pnpm test`, `ng test`, `vitest`, `playwright`, or `dotnet test` locally** — delegate all test execution to **GitHub Actions CI**.
+- **Run Tests Locally First:** Write thorough tests, type-check them (`tsc --noEmit -p tsconfig.spec.json`) and **run them locally** (`pnpm test`, `playwright`, and `dotnet test` for backend changes) before merging into `dev`; **GitHub Actions CI** stays the final gate.
 - **Issue Closure:** Close completed GitHub issues via `gh issue close <number>`.
 
 ## 5. Parallel Execution Protocol (Claude Code & Gemini CLI)

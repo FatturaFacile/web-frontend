@@ -3,4 +3,4 @@ description: FatturaFacile Frontend AI governance pointer
 globs: **/*
 alwaysApply: true
 ---
-- Refer to [AGENTS.md](../../AGENTS.md) at repository root as the canonical source of truth for **Angular latest** standalone architecture (no DDD), **NG-ZORRO-AntD**, **Signals** (`@ngrx/signals`), `pnpm`, GitHub Pages deployment, strict backend-seeded 5-locale i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), zero-warning `pnpm run lint` / `pnpm run build` / `tsc --noEmit` gates, CI-only test execution (never run `pnpm test` locally), and `dev` worktree git rules.
+- Refer to [AGENTS.md](../../AGENTS.md) at repository root as the canonical source of truth for **Angular latest** standalone architecture (no DDD), **NG-ZORRO-AntD**, **Signals** (`@ngrx/signals`), `pnpm`, GitHub Pages deployment, strict backend-seeded 5-locale i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), zero-warning `pnpm run lint` / `pnpm run build` / `tsc --noEmit` gates, tests run locally (`pnpm test`) before merging, and `dev` worktree git rules.
