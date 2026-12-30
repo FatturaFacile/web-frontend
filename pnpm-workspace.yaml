@@ -27,3 +27,10 @@ peerDependencyRules:
     '@emnapi/runtime': '2.0.0-alpha.6'
     '@opentelemetry/api': '1.10.0'
     'openapi-typescript>typescript': '6'
+# Accepted advisories. html-minifier-terser (<= 8.0.0) has no patched release, and only html-webpack-plugin pulls it
+# in, for the Storybook (webpack) build: it minifies this repository's own templates at build time and is not part of
+# the application bundle, which @angular/build produces. Remove both entries once a fixed release exists.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-8hjf-fpv2-qp3w # quadratic processing time on crafted input
+    - GHSA-fqqw-8w82-9whr # template injection through escaped delimiters
