@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ReopenPeriodDialogComponent } from './reopen-period-dialog.component';
@@ -98,6 +99,21 @@ describe('ReopenPeriodDialogComponent', () => {
     host.busy.set(true);
     await settle();
     okButton().click();
+
+    expect(host.confirmed).not.toHaveBeenCalled();
+  });
+
+  it('ignores a confirmation that gets past the button while invalid or busy', async () => {
+    const confirmFromModal = () =>
+      fixture.debugElement.query(By.css('nz-modal')).triggerEventHandler('nzOnOk');
+
+    await type('ab');
+    confirmFromModal();
+
+    await type('Late adjustment');
+    host.busy.set(true);
+    await settle();
+    confirmFromModal();
 
     expect(host.confirmed).not.toHaveBeenCalled();
   });
