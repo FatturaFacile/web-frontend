@@ -299,6 +299,14 @@
   </nz-tabs>
 </nz-card>
 
+<app-reopen-period-dialog
+  [visible]="reopenTarget() !== null"
+  [title]="'accounting.dlgRiaprireIlPeriodoFiscale' | translate: { name: reopenTarget()?.name ?? '' }"
+  [busy]="reopening()"
+  (confirmed)="confirmReopen($event)"
+  (cancelled)="reopenTarget.set(null)"
+/>
+
 <app-ledger-entry-form-drawer
   [open]="drawerOpen()"
   (openChange)="drawerOpen.set($event)"

@@ -109,10 +109,11 @@ export class AccountingApiService {
     );
   }
 
-  reopenFiscalPeriod(id: string): Observable<ApiResponse<FiscalPeriodResource>> {
+  /** The reason is mandatory (3 to 500 characters) and audited: without it the API answers 422. */
+  reopenFiscalPeriod(id: string, reason: string): Observable<ApiResponse<FiscalPeriodResource>> {
     return this.http.post<ApiResponse<FiscalPeriodResource>>(
       `${this.glBase}/fiscal-periods/${id}/reopen`,
-      {},
+      { reason },
     );
   }
 

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzModalRef } from 'ng-zorro-antd/modal';
@@ -239,7 +239,31 @@ describe('AccountingComponent', () => {
     expect(apiMock.closeFiscalPeriod).toHaveBeenCalledWith('fp-1');
 
     component.reopenPeriod(mockPeriod);
-    expect(apiMock.reopenFiscalPeriod).toHaveBeenCalledWith('fp-1');
+    expect(component['reopenTarget']()).toEqual(mockPeriod);
+    expect(apiMock.reopenFiscalPeriod).not.toHaveBeenCalled();
+
+    component.confirmReopen('Late supplier invoice');
+    expect(apiMock.reopenFiscalPeriod).toHaveBeenCalledWith('fp-1', 'Late supplier invoice');
+    expect(component['reopenTarget']()).toBeNull();
+    expect(component['reopening']()).toBe(false);
+  });
+
+  it('keeps the reason dialog open when the reopening is refused', () => {
+    apiMock.reopenFiscalPeriod = vi.fn().mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    messageMock.success = vi.fn();
+
+    component.reopenPeriod(mockPeriod);
+    component.confirmReopen('Late supplier invoice');
+
+    expect(component['reopenTarget']()).toEqual(mockPeriod);
+    expect(component['reopening']()).toBe(false);
+    expect(messageMock.success).not.toHaveBeenCalled();
+  });
+
+  it('reopens nothing without a target period', () => {
+    component.confirmReopen('Late supplier invoice');
+
+    expect(apiMock.reopenFiscalPeriod).not.toHaveBeenCalled();
   });
 
   it('generates, validates and submits Intrastat declaration', () => {

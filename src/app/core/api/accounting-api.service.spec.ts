@@ -113,6 +113,14 @@ describe('AccountingApiService', () => {
     const reqClose = httpTesting.expectOne(`${glBase}/fiscal-periods/fp-1/close`);
     expect(reqClose.request.method).toBe('POST');
     reqClose.flush({ success: true, message: 'Closed', data: { id: 'fp-1', status: 'closed' } });
+
+    service.reopenFiscalPeriod('fp-1', 'Late adjustment').subscribe((res) => {
+      expect(res.data.status).toBe('open');
+    });
+    const reqReopen = httpTesting.expectOne(`${glBase}/fiscal-periods/fp-1/reopen`);
+    expect(reqReopen.request.method).toBe('POST');
+    expect(reqReopen.request.body).toEqual({ reason: 'Late adjustment' });
+    reqReopen.flush({ success: true, message: 'Reopened', data: { id: 'fp-1', status: 'open' } });
   });
 
   it('manages tax and VAT settlements (calculate, post, pay)', () => {

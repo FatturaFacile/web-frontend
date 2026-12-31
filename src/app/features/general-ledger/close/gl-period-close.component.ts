@@ -21,7 +21,15 @@ import {
   I18nService,
   PermissionsService,
 } from '@core';
-import { TranslatePipe, IconActionDirective, GridExportDirective, GridSortPipe, GridFilterListPipe, GridFilterFnPipe } from '@shared';
+import {
+  TranslatePipe,
+  IconActionDirective,
+  GridExportDirective,
+  GridSortPipe,
+  GridFilterListPipe,
+  GridFilterFnPipe,
+  ReopenPeriodDialogComponent,
+} from '@shared';
 
 @Component({
   selector: 'app-gl-period-close',
@@ -40,6 +48,7 @@ import { TranslatePipe, IconActionDirective, GridExportDirective, GridSortPipe, 
     NzSelectModule,
     NzTableModule,
     NzTagModule,
+    ReopenPeriodDialogComponent,
     TranslatePipe,
   ],
   templateUrl: './gl-period-close.component.html',
@@ -57,6 +66,8 @@ export class GlPeriodCloseComponent implements OnInit {
   protected readonly loading = signal(false);
   protected readonly blockingMessage = signal<string | null>(null);
   protected readonly isClosed = computed(() => this.checklist()?.status === 'closed');
+  protected readonly reopenVisible = signal(false);
+  protected readonly reopening = signal(false);
 
   protected newTitle = '';
   protected newBlocking = true;
@@ -121,10 +132,24 @@ export class GlPeriodCloseComponent implements OnInit {
   }
 
   protected reopenPeriod(): void {
+    this.reopenVisible.set(true);
+  }
+
+  protected confirmReopen(reason: string): void {
     const id = this.periodId();
-    if (id) {
-      this.accountingApi.reopenFiscalPeriod(id).subscribe({ next: () => this.loadChecklist(id) });
+    if (!id) {
+      return;
     }
+    this.reopening.set(true);
+    this.accountingApi.reopenFiscalPeriod(id, reason).subscribe({
+      next: () => {
+        this.reopening.set(false);
+        this.reopenVisible.set(false);
+        this.loadChecklist(id);
+      },
+      // The error interceptor shows why: the dialog stays open with the typed reason.
+      error: () => this.reopening.set(false),
+    });
   }
 
   private loadChecklist(id: string): void {
