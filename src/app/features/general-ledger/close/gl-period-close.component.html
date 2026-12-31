@@ -110,3 +110,11 @@
     <nz-empty [nzNotFoundContent]="'GL.SELECT_PERIOD' | translate" />
   }
 </nz-card>
+
+<app-reopen-period-dialog
+  [visible]="reopenVisible()"
+  [title]="'GL.ACTION_REOPEN' | translate"
+  [busy]="reopening()"
+  (confirmed)="confirmReopen($event)"
+  (cancelled)="reopenVisible.set(false)"
+/>

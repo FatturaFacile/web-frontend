@@ -44,6 +44,20 @@ describe('GlPeriodCloseComponent', () => {
     selectPeriod(id: string): void;
     closePeriod(): void;
     blockingMessage(): string | null;
+    reopenPeriod(): void;
+    confirmReopen(reason: string): void;
+    reopenVisible(): boolean;
+    reopening(): boolean;
+  }
+
+  function openReopenDialog() {
+    const fixture = TestBed.createComponent(GlPeriodCloseComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance as unknown as Internals;
+    component.selectPeriod('p1');
+    component.reopenPeriod();
+    fixture.detectChanges();
+    return component;
   }
 
   it('loads the checklist of the selected period', () => {
@@ -64,5 +78,40 @@ describe('GlPeriodCloseComponent', () => {
     component.closePeriod();
     expect(component.blockingMessage()).toBe('No drafts (2).');
     expect(api.getCloseChecklist).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for the reason before reopening, then sends it and reloads the checklist', () => {
+    accountingApi.reopenFiscalPeriod.mockReturnValue(of({ data: { id: 'p1', status: 'open' } }));
+    const component = openReopenDialog();
+
+    expect(component.reopenVisible()).toBe(true);
+    expect(accountingApi.reopenFiscalPeriod).not.toHaveBeenCalled();
+
+    component.confirmReopen('Late supplier invoice');
+
+    expect(accountingApi.reopenFiscalPeriod).toHaveBeenCalledWith('p1', 'Late supplier invoice');
+    expect(component.reopenVisible()).toBe(false);
+    expect(component.reopening()).toBe(false);
+    expect(api.getCloseChecklist).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the reason dialog open when the reopening is refused', () => {
+    accountingApi.reopenFiscalPeriod.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    const component = openReopenDialog();
+
+    component.confirmReopen('Late supplier invoice');
+
+    expect(component.reopenVisible()).toBe(true);
+    expect(component.reopening()).toBe(false);
+    expect(api.getCloseChecklist).toHaveBeenCalledTimes(1);
+  });
+
+  it('reopens nothing without a selected period', () => {
+    const fixture = TestBed.createComponent(GlPeriodCloseComponent);
+    fixture.detectChanges();
+
+    (fixture.componentInstance as unknown as Internals).confirmReopen('Late supplier invoice');
+
+    expect(accountingApi.reopenFiscalPeriod).not.toHaveBeenCalled();
   });
 });

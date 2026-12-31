@@ -494,7 +494,7 @@ export class FxRevaluationWizardComponent implements OnInit {
       this.message.success(this.i18n.translate('FINANCE.FX_REVALUATION.MESSAGE.POSTED'));
       void this.loadHistory();
     } catch (error) {
-      if (isCurrencyFailure(error, 409)) {
+      if (isCurrencyFailure(error, 409) && !isCurrencyFailure(error, 409, 'period.locked')) {
         // Somebody (or an earlier attempt with another key) already posted this revaluation: show its real state.
         this.alreadyPosted.set(true);
         this.step.set(2);
@@ -520,7 +520,7 @@ export class FxRevaluationWizardComponent implements OnInit {
       this.message.success(this.i18n.translate('FINANCE.FX_REVALUATION.MESSAGE.REVERSED'));
       void this.loadHistory();
     } catch (error) {
-      if (isCurrencyFailure(error, 409)) {
+      if (isCurrencyFailure(error, 409) && !isCurrencyFailure(error, 409, 'period.locked')) {
         this.message.warning(this.i18n.translate('FINANCE.FX_REVALUATION.MESSAGE.NOT_POSTED'));
         await this.refreshRun(current.id);
       } else {

@@ -49,6 +49,7 @@ export * from './components/export-buttons/export-buttons.component';
 export * from './components/file-dropzone/file-dropzone.component';
 export * from './components/file-dropzone/file-dropzone.util';
 export * from './components/kpi-card/kpi-card.component';
+export * from './components/reopen-period/reopen-period-dialog.component';
 export * from './components/pdf-preview/pdf-preview.component';
 export * from './components/qr-code/qr-code.component';
 export * from './components/qr-code/qr-code.util';

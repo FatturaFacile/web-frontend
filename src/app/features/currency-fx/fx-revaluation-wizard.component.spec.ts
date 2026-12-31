@@ -189,6 +189,40 @@ describe('FxRevaluationWizardComponent', () => {
     expect(component.error()).toBeNull();
   });
 
+  const periodLocked = () =>
+    new HttpErrorResponse({
+      status: 409,
+      error: { code: 'period.locked', detail: 'The period is locked.' },
+    });
+
+  it('shows the refusal, not the already posted state, when the period is locked', async () => {
+    api['postRevaluation'].mockReturnValue(throwError(periodLocked));
+    const { fixture, component } = await render();
+    await simulate(fixture, component);
+    component.step.set(2);
+
+    await component.post();
+    await settle(fixture);
+
+    expect(component.alreadyPosted()).toBe(false);
+    expect(api['getRevaluation']).not.toHaveBeenCalled();
+    expect(component.error()).toBe('FINANCE.FX_REVALUATION.ERROR.POST_FAILED');
+    expect(component.detail()).toBe('The period is locked.');
+  });
+
+  it('shows the refusal when the period of the reversal is locked', async () => {
+    api['reverseRevaluation'].mockReturnValue(throwError(periodLocked));
+    const { fixture, component } = await render();
+    await simulate(fixture, component);
+    await component.post();
+
+    await component.reverse();
+
+    expect(message.warning).not.toHaveBeenCalled();
+    expect(component.error()).toBe('FINANCE.FX_REVALUATION.ERROR.REVERSE_FAILED');
+    expect(component.detail()).toBe('The period is locked.');
+  });
+
   it('reverses a posted revaluation', async () => {
     const { fixture, component, root } = await render();
     await simulate(fixture, component);

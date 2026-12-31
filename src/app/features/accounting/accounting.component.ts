@@ -64,6 +64,7 @@ import {
   GridSortPipe,
   GridFilterListPipe,
   GridFilterFnPipe,
+  ReopenPeriodDialogComponent,
 } from '@shared';
 import { notInFuture } from '@shared/utils/date-validators';
 import { validationTipKey } from '@shared/utils/validation-tip';
@@ -111,6 +112,7 @@ const INTRASTAT_FIRST_YEAR = 2022;
     BaseTableComponent,
     PageHeaderComponent,
     LedgerEntryFormDrawerComponent,
+    ReopenPeriodDialogComponent,
     TaxNavComponent,
     TranslatePipe,
   ],
@@ -136,6 +138,9 @@ export class AccountingComponent implements OnInit {
   protected readonly vatSettlements = signal<TaxSettlementResource[]>([]);
   protected readonly vatAnnualReconciliation = signal<Record<string, unknown> | null>(null);
   protected readonly fiscalPeriods = signal<FiscalPeriodResource[]>([]);
+  /** The closed period whose reopening reason is being asked. */
+  protected readonly reopenTarget = signal<FiscalPeriodResource | null>(null);
+  protected readonly reopening = signal(false);
   protected readonly intrastatDeclarations = signal<IntrastatDeclarationResource[]>([]);
   protected readonly trialBalance = signal<TrialBalanceReport | null>(null);
 
@@ -631,22 +636,26 @@ export class AccountingComponent implements OnInit {
   }
 
   reopenPeriod(period: FiscalPeriodResource): void {
-    this.modal.confirm({
-      nzTitle: this.translate.instant('accounting.dlgRiaprireIlPeriodoFiscale', {
-        name: period.name,
-      }),
-      nzOkText: this.translate.instant('accounting.dlgRiapriPeriodo'),
-      nzCancelText: this.translate.instant('accounting.dlgAnnulla'),
-      nzOnOk: () => {
-        this.api.reopenFiscalPeriod(period.id).subscribe({
-          next: () => {
-            this.message.success(
-              this.translate.instant('accounting.msgPeriodoRiaperto', { name: period.name }),
-            );
-            this.loadFiscalPeriods();
-          },
-        });
+    this.reopenTarget.set(period);
+  }
+
+  confirmReopen(reason: string): void {
+    const period = this.reopenTarget();
+    if (!period) {
+      return;
+    }
+    this.reopening.set(true);
+    this.api.reopenFiscalPeriod(period.id, reason).subscribe({
+      next: () => {
+        this.reopening.set(false);
+        this.reopenTarget.set(null);
+        this.message.success(
+          this.translate.instant('accounting.msgPeriodoRiaperto', { name: period.name }),
+        );
+        this.loadFiscalPeriods();
       },
+      // The error interceptor shows why: the dialog stays open with the typed reason.
+      error: () => this.reopening.set(false),
     });
   }
 
