@@ -1,6 +1,6 @@
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol } from '@shared';
 
-const QUALIFICATION_STATUSES = ['prospect', 'in_qualification', 'qualified', 'conditional', 'expired', 'disqualified'] as const;
+const QUALIFICATION_STATUSES = ['prospect', 'in_qualification', 'qualified', 'conditional', 'expired', 'suspended', 'disqualified'] as const;
 const RATINGS = ['A', 'B', 'C', 'D'] as const;
 const PERIOD_FILTERS = [rf.date('from'), rf.date('to', { notBefore: 'from' }), rf.select('dimension', ['supplier', 'category', 'cost_center'])];
 

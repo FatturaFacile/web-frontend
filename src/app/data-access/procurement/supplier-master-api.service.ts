@@ -31,7 +31,7 @@ import {
   ZefixResult,
 } from '@domain/procurement/supplier-master.models';
 import { environment } from '@env';
-import { map, Observable } from 'rxjs';
+import { forkJoin, map, Observable } from 'rxjs';
 
 /** Typed HTTP gateway of the supplier master, certifications, ESG onboarding and vendor rating (Mod 043). */
 @Injectable({ providedIn: 'root' })
@@ -185,15 +185,23 @@ export class SupplierMasterApiService {
       .pipe(map((res) => res.data.rated));
   }
 
+  /** Every purchase order stage of a supplier: the API answers one stage per call. */
   eligibility(supplierId: string): Observable<PoEligibility> {
-    return this.http
-      .get<DataEnvelope<PoEligibility>>(`${this.base}/suppliers/${supplierId}/po-eligibility`)
-      .pipe(map((res) => res.data));
+    return forkJoin({
+      create: this.stageEligibility(supplierId, 'create'),
+      approve: this.stageEligibility(supplierId, 'approve'),
+      issue: this.stageEligibility(supplierId, 'issue'),
+      payment: this.stageEligibility(supplierId, 'payment'),
+    });
   }
 
-  /** The evaluation of one stage, derived from the three-stage answer. */
+  /** The evaluation of one stage. */
   stageEligibility(supplierId: string, stage: PoStage): Observable<PoEvaluation> {
-    return this.eligibility(supplierId).pipe(map((all) => all[stage]));
+    return this.http
+      .get<DataEnvelope<PoEvaluation>>(`${this.base}/suppliers/${supplierId}/po-eligibility`, {
+        params: toHttpParams({ stage }),
+      })
+      .pipe(map((res) => res.data));
   }
 
   overrides(supplierId: string): Observable<PoOverride[]> {
