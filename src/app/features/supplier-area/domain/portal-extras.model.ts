@@ -35,6 +35,7 @@ export interface ComplianceUpload {
   reference: string | null;
   issued_at: string | null;
   expires_at: string | null;
+  notes?: string | null;
   file: File;
 }
 
@@ -48,6 +49,81 @@ export interface PortalProfile {
   sdi_code: string | null;
   country: string | null;
   iban_masked: string | null;
+}
+
+/** Where the onboarding of the supplier stands (`supplier_portal` vocabulary of the API). */
+export type PortalOnboardingStatus =
+  'invited' | 'registration_submitted' | 'documents_required' | 'under_review' | 'approved' | 'rejected' | 'blocked';
+
+export interface PortalRequirement {
+  id: string;
+  code: string;
+  name: string;
+  country: string | null;
+  is_mandatory: boolean;
+  requires_expiry: boolean;
+  legal_reference: string | null;
+  issuing_authority: string | null;
+}
+
+export interface PortalSubmission {
+  id: string;
+  requirement_id: string;
+  status: 'submitted' | 'accepted' | 'rejected' | 'superseded';
+  reference: string | null;
+  issued_at: string | null;
+  expires_at: string | null;
+  is_expired: boolean;
+  original_name: string | null;
+  rejection_reason: string | null;
+  created_at: string | null;
+}
+
+/** `GET /supplier-self-service/me`: the profile with the onboarding, the required documents and what was sent. */
+export interface PortalSelfView extends PortalProfile {
+  supplier_id: string;
+  qualification_status: string;
+  onboarding_status: PortalOnboardingStatus | null;
+  status_reason: string | null;
+  can_edit: boolean;
+  requirements: PortalRequirement[];
+  /** Newest first. */
+  documents: PortalSubmission[];
+}
+
+/** Body of `POST /supplier-self-service/registration`. */
+export interface PortalRegistration {
+  legal_name: string;
+  country: 'IT' | 'CH';
+  vat_number: string;
+  tax_code: string | null;
+  address_line: string;
+  postal_code: string;
+  city: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string | null;
+}
+
+export interface RegistrationReceipt {
+  status: PortalOnboardingStatus;
+  country: 'IT' | 'CH';
+}
+
+/** The newest version sent for a requirement, or null when none was sent. */
+export function latestSubmission(view: Pick<PortalSelfView, 'documents'>, requirementId: string): PortalSubmission | null {
+  return view.documents.find((document) => document.requirement_id === requirementId) ?? null;
+}
+
+/** Mandatory requirements without a usable version: the API refuses the review until there is none. */
+export function missingMandatory(view: Pick<PortalSelfView, 'documents' | 'requirements'>): PortalRequirement[] {
+  return view.requirements.filter((requirement) => {
+    if (!requirement.is_mandatory) {
+      return false;
+    }
+    const latest = latestSubmission(view, requirement.id);
+    return latest === null || latest.status === 'rejected' || latest.is_expired;
+  });
 }
 
 export type ProfileChangeField = 'company_name' | 'email' | 'phone' | 'pec' | 'sdi_code';
@@ -213,7 +289,7 @@ export function magicLandingPath(exchange: Pick<MagicExchange, 'purpose' | 'subj
   if (exchange.purpose === 'purchase_order' && exchange.subject_id) {
     return `orders/${exchange.subject_id}`;
   }
-  return 'home';
+  return 'onboarding';
 }
 
 /** Whether a state of the compliance matrix asks the supplier to act (send, renew or correct a document). */

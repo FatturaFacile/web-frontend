@@ -81,6 +81,9 @@ export interface SupplierDocumentRequirement {
   alert_days: number;
   is_active: boolean;
   sort_order: number;
+  criticality?: 'low' | 'medium' | 'high' | 'critical';
+  legal_reference?: string | null;
+  issuing_authority?: string | null;
 }
 
 export interface SupplierDocument {

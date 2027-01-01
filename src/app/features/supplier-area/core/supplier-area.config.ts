@@ -3,7 +3,7 @@ import { environment } from '@env';
 /** Front-end mount point of the external supplier self-service area (`/supplier-area/...`). */
 export const SUPPLIER_AREA_PATH = '/supplier-area';
 export const SUPPLIER_AREA_LOGIN_PATH = `${SUPPLIER_AREA_PATH}/login`;
-export const SUPPLIER_AREA_HOME_PATH = `${SUPPLIER_AREA_PATH}/dossier`;
+export const SUPPLIER_AREA_HOME_PATH = `${SUPPLIER_AREA_PATH}/onboarding`;
 
 /** API prefix of everything the supplier is allowed to call: the bearer session is never sent anywhere else. */
 export const SUPPLIER_API_PREFIX = '/supplier-self-service';

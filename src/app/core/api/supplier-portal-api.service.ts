@@ -122,6 +122,10 @@ export class SupplierPortalApiService {
     return this.http.post<ApiResponse<SupplierDocument>>(`${this.base}/documents/${id}/reject`, payload);
   }
 
+  previewDocument(id: string): Observable<Blob> {
+    return this.http.get(`${this.base}/documents/${id}/preview`, { responseType: 'blob' });
+  }
+
   downloadDocument(id: string): Observable<Blob> {
     return this.http.get(`${this.base}/documents/${id}/download`, { responseType: 'blob' });
   }

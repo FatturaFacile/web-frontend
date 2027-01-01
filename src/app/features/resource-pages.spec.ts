@@ -7,7 +7,6 @@ import { seededDictionaries } from '../../testing/seeded-dictionaries';
 import { PRESERVATION_PAGE } from './document-trust/preservation.page';
 import { SOD_RULES_PAGE } from './governance/sod-rules.page';
 import { PRIVACY_COMPLIANCE_PAGE } from './settings/pages/privacy/privacy-compliance.page';
-import { SUPPLIER_SELF_SERVICE_PAGE } from './supplier-portal/self-service.page';
 import { TERRITORY_ACCOUNTS_PAGE } from './crm/territory-accounts.page';
 import { LOTS_PAGE, STOCK_REPORTS_PAGE } from './inventory/wms/lots-reports.page';
 import { INVENTORY_SERVICES_PAGE, STOCK_ITEMS_PAGE } from './inventory/wms/items-service.page';
@@ -91,7 +90,6 @@ const PAGES: Record<string, ResourcePageConfig> = {
   PRESERVATION_PAGE,
   SOD_RULES_PAGE,
   PRIVACY_COMPLIANCE_PAGE,
-  SUPPLIER_SELF_SERVICE_PAGE,
   TERRITORY_ACCOUNTS_PAGE,
   CRM_PRM_CONFIG_PAGE,
   MOBILE_ADMIN_PAGE,

@@ -2234,12 +2234,6 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
-            key: 'NAV.SUPPLIER_PORTAL_SELF_SERVICE',
-            route: '/supplier-portal/self-service',
-            icon: 'fa-solid fa-store',
-            module: 'supplier_portal',
-          },
-          {
             key: 'NAV.SUPPLIER_PORTAL_RFQ_RESPONSES',
             route: '/supplier-portal/rfq-responses',
             icon: 'fa-solid fa-scale-balanced',

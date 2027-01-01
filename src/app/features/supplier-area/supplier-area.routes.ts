@@ -49,7 +49,12 @@ export const SUPPLIER_AREA_ROUTES: Routes = [
         loadComponent: () =>
           import('./shell/supplier-area-shell.component').then((m) => m.SupplierAreaShellComponent),
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'dossier' },
+          { path: '', pathMatch: 'full', redirectTo: 'onboarding' },
+          {
+            path: 'onboarding',
+            loadComponent: () =>
+              import('./pages/onboarding/supplier-onboarding.page').then((m) => m.SupplierOnboardingPageComponent),
+          },
           {
             path: 'dossier',
             loadComponent: () =>

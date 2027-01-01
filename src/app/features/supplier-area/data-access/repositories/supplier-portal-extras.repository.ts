@@ -14,9 +14,12 @@ import {
   PortalInvoiceRow,
   PortalProfile,
   PortalRfqDetail,
+  PortalRegistration,
   PortalRfqRow,
+  PortalSelfView,
   ProfileChange,
   ProfileChangeField,
+  RegistrationReceipt,
   RfqAttachment,
 } from '../../domain/portal-extras.model';
 
@@ -61,6 +64,22 @@ export class SupplierPortalExtrasRepository {
     return this.http.get<Data<ComplianceRow[]>>(this.url('/compliance')).pipe(map((response) => response.data));
   }
 
+  /** The profile with the onboarding, the required documents and what was sent. */
+  me(): Observable<PortalSelfView> {
+    return this.http.get<Data<PortalSelfView>>(this.url('/me')).pipe(map((response) => response.data));
+  }
+
+  register(registration: PortalRegistration): Observable<RegistrationReceipt> {
+    return this.http
+      .post<Data<RegistrationReceipt>>(this.url('/registration'), registration)
+      .pipe(map((response) => response.data));
+  }
+
+  /** Hands the onboarding to the buyer; refused while a mandatory document is missing. */
+  submitForReview(): Observable<unknown> {
+    return this.http.post(this.url('/submit-for-review'), {});
+  }
+
   uploadDocument(upload: ComplianceUpload): Observable<unknown> {
     return this.http.post(
       this.url('/documents'),
@@ -69,6 +88,7 @@ export class SupplierPortalExtrasRepository {
         reference: upload.reference,
         issued_at: upload.issued_at,
         expires_at: upload.expires_at,
+        notes: upload.notes,
         file: upload.file,
       }),
     );

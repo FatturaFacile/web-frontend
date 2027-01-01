@@ -15,6 +15,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { path: 'onboarding', labelKey: 'SUPPLIER_SELF.NAV.ONBOARDING' },
   { path: 'home', labelKey: 'SUPPLIER_SELF.NAV.HOME' },
   { path: 'dossier', labelKey: 'SUPPLIER_AREA.NAV.DOSSIER' },
   { path: 'rfqs', labelKey: 'SUPPLIER_SELF.NAV.RFQS' },

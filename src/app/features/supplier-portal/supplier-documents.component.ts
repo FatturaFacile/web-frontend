@@ -23,6 +23,9 @@ import {
 import { ModalActionsDirective, PageHeaderComponent, TranslatePipe } from '@shared';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { validationTipKey } from '@shared/utils/validation-tip';
+import { SupplierDocumentPreviewComponent } from './document-preview.component';
+import { SupplierDocumentUploadComponent } from './document-upload.component';
+import { RequirementEditorComponent } from './requirement-editor.component';
 import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './supplier-portal.utils';
 
 /** Supplier documents with their expiry: review (accept with the expiry date, or reject with a reason) and the catalogue of required types. */
@@ -42,6 +45,9 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
     NzTableModule,
     NzTagModule,
     PageHeaderComponent,
+    RequirementEditorComponent,
+    SupplierDocumentPreviewComponent,
+    SupplierDocumentUploadComponent,
     TranslatePipe,
   ],
   template: `
@@ -49,6 +55,7 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
 
     <nz-card [nzTitle]="'SUPPLIER_PORTAL.SUPPLIER_DOCUMENTS' | translate">
       <div class="toolbar">
+        <button nz-button nzType="primary" type="button" (click)="uploadVisible.set(true)">{{ 'SUPPLIER_PORTAL.UPLOAD_DOCUMENT' | translate }}</button>
         <nz-select [ngModel]="statusFilter()" (ngModelChange)="setStatusFilter($event)" nzAllowClear [nzPlaceHolder]="'SUPPLIER_PORTAL.ALL_STATUSES' | translate" class="filter">
           @for (status of statuses; track status) {
             <nz-option [nzValue]="status" [nzLabel]="statusLabels[status] | translate"></nz-option>
@@ -91,6 +98,7 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
               </td>
               <td class="row-actions">
                 @if (document.has_file) {
+                  <button nz-button nzSize="small" (click)="previewed.set(document)">{{ 'SUPPLIER_PORTAL.PREVIEW' | translate }}</button>
                   <button nz-button nzSize="small" (click)="download(document)">{{ 'SUPPLIER_PORTAL.DOWNLOAD' | translate }}</button>
                 }
                 @if (document.status === 'submitted') {
@@ -106,6 +114,7 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
 
     <nz-card [nzTitle]="'SUPPLIER_PORTAL.REQUIRED_DOCUMENT_TYPES' | translate" class="requirements-card">
       <div class="toolbar">
+        <button nz-button nzType="primary" type="button" (click)="openRequirement(null)">{{ 'SUPPLIER_PORTAL.NEW_REQUIREMENT' | translate }}</button>
         <button nz-button (click)="seedDefaults()">{{ 'SUPPLIER_PORTAL.CREATE_DEFAULT_TYPES' | translate }}</button>
       </div>
       <nz-table #typeTable [nzData]="requirements()" [nzShowPagination]="false" nzSize="small">
@@ -117,6 +126,7 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
             <th>{{ 'SUPPLIER_PORTAL.MANDATORY' | translate }}</th>
             <th>{{ 'SUPPLIER_PORTAL.VALIDITY_DAYS' | translate }}</th>
             <th>{{ 'SUPPLIER_PORTAL.ALERT_DAYS' | translate }}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -128,11 +138,24 @@ import { DOCUMENT_STATUS_COLORS, DOCUMENT_STATUS_LABELS, expiryColor } from './s
               <td>{{ (type.is_mandatory ? 'SUPPLIER_PORTAL.YES' : 'SUPPLIER_PORTAL.NO') | translate }}</td>
               <td>{{ type.validity_days }}</td>
               <td>{{ type.alert_days }}</td>
+              <td>
+                <button nz-button nzSize="small" type="button" (click)="openRequirement(type)">{{ 'SUPPLIER_PORTAL.EDIT' | translate }}</button>
+              </td>
             </tr>
           }
         </tbody>
       </nz-table>
     </nz-card>
+
+    @if (uploadVisible()) {
+      <app-supplier-document-upload [requirements]="requirements()" (closed)="uploadVisible.set(false)" (saved)="onUploaded()" />
+    }
+    @if (previewed(); as document) {
+      <app-supplier-document-preview [document]="document" (closed)="previewed.set(null)" />
+    }
+    @if (editorVisible()) {
+      <app-requirement-editor [requirement]="edited()" (closed)="editorVisible.set(false)" (saved)="onRequirementSaved()" />
+    }
 
     <nz-modal appModalActions
       [nzVisible]="acceptVisible()"
@@ -224,6 +247,10 @@ export class SupplierDocumentsComponent implements OnInit {
   readonly selected = signal<SupplierDocument | null>(null);
   readonly acceptVisible = signal(false);
   readonly rejectVisible = signal(false);
+  readonly uploadVisible = signal(false);
+  readonly editorVisible = signal(false);
+  readonly edited = signal<SupplierDocumentRequirement | null>(null);
+  readonly previewed = signal<SupplierDocument | null>(null);
 
   readonly acceptForm = this.fb.group({ reference: [''], issued_at: [''], expires_at: [''] });
   readonly rejectForm = this.fb.group({ reason: ['', Validators.required] });
@@ -263,6 +290,21 @@ export class SupplierDocumentsComponent implements OnInit {
 
   setExpiringFilter(days: number | null): void {
     this.expiringFilter.set(days);
+    this.load();
+  }
+
+  openRequirement(requirement: SupplierDocumentRequirement | null): void {
+    this.edited.set(requirement);
+    this.editorVisible.set(true);
+  }
+
+  onRequirementSaved(): void {
+    this.editorVisible.set(false);
+    this.loadRequirements();
+  }
+
+  onUploaded(): void {
+    this.uploadVisible.set(false);
     this.load();
   }
 
