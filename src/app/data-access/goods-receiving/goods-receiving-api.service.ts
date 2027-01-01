@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { handleErrorsLocally } from '@core/http/error-handling.context';
 import { toHttpParams } from '@core/http/http-params.utils';
 import {
+  EffectiveTolerance,
   GoodsReceipt,
   GR_EMPTY_META,
   GrItemOption,
@@ -111,7 +112,9 @@ function normalizeLookupLine(line: PoLookupLine): PoLookupLine {
   };
 }
 
-function normalizeSetting(setting: ToleranceSetting): ToleranceSetting {
+function normalizeSetting<
+  T extends Pick<ToleranceSetting, 'over_delivery_tolerance_pct' | 'under_delivery_tolerance_pct'>,
+>(setting: T): T {
   return {
     ...setting,
     over_delivery_tolerance_pct: toNum(setting.over_delivery_tolerance_pct),
@@ -237,18 +240,21 @@ export class GoodsReceivingApiService {
       );
   }
 
+  /** The settings are the data; the company default in force comes in the meta block. */
   toleranceSettings(): Observable<ToleranceSettingsData> {
-    return this.http.get<Envelope<ToleranceSettingsData | ToleranceSetting[]>>(`${this.base}/tolerance-settings`).pipe(
-      map((body) => {
-        const data = body.data;
-        const settings = Array.isArray(data) ? data : (data?.settings ?? []);
-        const effective = Array.isArray(data) ? null : (data?.effective_tenant_default ?? null);
-        return {
-          settings: settings.map(normalizeSetting),
-          effective_tenant_default: effective ? normalizeSetting(effective) : null,
-        };
-      }),
-    );
+    return this.http
+      .get<{ data: ToleranceSetting[]; meta?: { effective_tenant_default?: EffectiveTolerance | null } }>(
+        `${this.base}/tolerance-settings`,
+      )
+      .pipe(
+        map((body) => {
+          const effective = body.meta?.effective_tenant_default;
+          return {
+            settings: (body.data ?? []).map(normalizeSetting),
+            effective_tenant_default: effective ? normalizeSetting(effective) : null,
+          };
+        }),
+      );
   }
 
   saveToleranceSetting(payload: ToleranceSettingPayload): Observable<ToleranceSetting> {

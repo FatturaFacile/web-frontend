@@ -320,9 +320,17 @@ export interface ToleranceSetting {
   enforcement_mode: GrEnforcementMode;
 }
 
+/** The company default in force (`meta.effective_tenant_default`): a stored setting or the built-in one, named by `source`. */
+export interface EffectiveTolerance {
+  over_delivery_tolerance_pct: number;
+  under_delivery_tolerance_pct: number;
+  enforcement_mode: GrEnforcementMode;
+  source: string;
+}
+
 export interface ToleranceSettingsData {
   settings: ToleranceSetting[];
-  effective_tenant_default: ToleranceSetting | null;
+  effective_tenant_default: EffectiveTolerance | null;
 }
 
 export interface ToleranceSettingPayload {
