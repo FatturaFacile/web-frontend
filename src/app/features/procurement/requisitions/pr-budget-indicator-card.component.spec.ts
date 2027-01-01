@@ -127,4 +127,39 @@ describe('PrBudgetIndicatorCardComponent', () => {
     expect(el.textContent ?? '').toContain('PR.BUDGET.ALERT_HARD_BLOCK_TITLE');
     expect(el.querySelector('.balance-negative')).not.toBeNull();
   });
+
+  it('lists every cost center with the source of its budget', () => {
+    const costCenter = {
+      cost_center_id: 'cc-1',
+      cost_center_code: 'CC-OPS',
+      cost_center_name: 'Operations Lugano',
+      currency: 'CHF',
+      has_configured_budget: true,
+      allocated_budget: 20000,
+      available_budget: 8000,
+      requested_amount: 3000,
+      remaining_after_requisition: 5000,
+      is_over_budget: false,
+      source: 'mod_053_budgeting',
+    };
+    fixture.componentRef.setInput('hasCostCenter', true);
+    fixture.componentRef.setInput(
+      'preview',
+      buildSnapshot({
+        cost_centers: [
+          costCenter,
+          { ...costCenter, cost_center_id: 'cc-2', cost_center_code: 'CC-IT', source: 'none' },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const breakdown = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="pr-budget-breakdown"]',
+    );
+    expect(breakdown?.textContent).toContain('CC-OPS');
+    expect(breakdown?.textContent).toContain('CC-IT');
+    expect(breakdown?.textContent).toContain('PR.BUDGET.SOURCE_BUDGETING');
+    expect(breakdown?.textContent).toContain('PR.BUDGET.SOURCE_NONE');
+  });
 });

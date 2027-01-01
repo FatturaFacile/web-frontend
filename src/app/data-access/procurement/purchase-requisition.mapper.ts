@@ -8,6 +8,7 @@ import {
   PrApprovalStepStatus,
   PrBudgetCheckSnapshot,
   PrBudgetCheckStatus,
+  PrCostCenterBudget,
   PrCurrency,
   PrDocumentLink,
   PrLineMode,
@@ -28,6 +29,8 @@ const VALID_STATUSES: ReadonlySet<string> = new Set<PurchaseRequisitionStatus>([
   'budget_exceeded_blocked',
   'approved',
   'rejected',
+  'sourcing',
+  'ordered',
   'partially_converted',
   'converted',
   'cancelled',
@@ -127,9 +130,38 @@ function normalizeStepStatus(
   return 'pending';
 }
 
+/** The stored snapshot of a requisition arrives as a JSON string; the budget preview arrives as an object. */
+function parseSnapshot(raw: unknown): unknown {
+  if (typeof raw !== 'string') {
+    return raw;
+  }
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function mapCostCenterBudget(raw: unknown): PrCostCenterBudget {
+  const rec = asRecord(raw);
+  return {
+    cost_center_id: str(rec['cost_center_id']),
+    cost_center_code: nullableStr(rec['cost_center_code']),
+    cost_center_name: nullableStr(rec['cost_center_name']),
+    currency: str(rec['budget_currency']) || 'EUR',
+    has_configured_budget: rec['has_configured_budget'] !== false,
+    allocated_budget: toNumber(rec['allocated_budget']),
+    available_budget: toNumber(rec['residual_available']),
+    requested_amount: toNumber(rec['requested_amount']),
+    remaining_after_requisition: toNumber(rec['projected_residual']),
+    is_over_budget: Boolean(rec['is_over_budget']),
+    source: str(rec['source']) || 'none',
+  };
+}
+
 /** Normalizes a backend BudgetCheckResult / PrBudgetCheckSnapshot payload. */
 export function mapBudgetCheckSnapshot(raw: unknown): PrBudgetCheckSnapshot {
-  const rec = asRecord(raw);
+  const rec = asRecord(parseSnapshot(raw));
   const costCenters = Array.isArray(rec['cost_centers']) ? rec['cost_centers'] : [];
   const primaryCc = asOptionalRecord(costCenters[0]);
 
@@ -197,6 +229,7 @@ export function mapBudgetCheckSnapshot(raw: unknown): PrBudgetCheckSnapshot {
     policy_mode: policy,
     message: nullableStr(rec['message']),
     checked_at: nullableStr(rec['checked_at']),
+    cost_centers: costCenters.map(mapCostCenterBudget),
   };
 }
 
@@ -207,7 +240,8 @@ export function mapDocumentLink(raw: unknown): PrDocumentLink {
   const docId = str(rec['document_id'] ?? rec['target_document_id']);
   return {
     id: str(rec['id']),
-    document_type: rawType === 'po' ? 'po' : 'rfq',
+    // The API names the targets "po_mod_046" and "rfq_mod_045".
+    document_type: rawType.startsWith('po') ? 'po' : 'rfq',
     document_id: docId,
     document_number: str(rec['document_number'] ?? rec['target_document_number']) || docId,
     status: str(rec['status']),
@@ -334,6 +368,7 @@ export function mapRequisitionLine(raw: unknown): PurchaseRequisitionLine {
     project_id: nullableStr(rec['project_id']),
     project_name: nullableStr(rec['project_name'] ?? nestedProject?.['name']),
     notes: nullableStr(rec['notes']),
+    suggested_supplier_id: nullableStr(rec['suggested_supplier_id']),
   };
 }
 

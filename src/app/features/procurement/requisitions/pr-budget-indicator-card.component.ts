@@ -35,6 +35,21 @@ export class PrBudgetIndicatorCardComponent {
 
   readonly activeCurrency = computed(() => this.preview()?.currency || this.currency());
 
+  readonly costCenters = computed(() => this.preview()?.cost_centers ?? []);
+
+  sourceKey(source: string): string {
+    switch (source) {
+      case 'mod_053_budgeting':
+        return 'PR.BUDGET.SOURCE_BUDGETING';
+      case 'mod_064_controlling':
+        return 'PR.BUDGET.SOURCE_CONTROLLING';
+      case 'mod_022_gl_budget':
+        return 'PR.BUDGET.SOURCE_GENERAL_LEDGER';
+      default:
+        return 'PR.BUDGET.SOURCE_NONE';
+    }
+  }
+
   readonly isHardBlock = computed(() => {
     const p = this.preview();
     return Boolean(p && (p.status === 'hard_block' || p.is_hard_blocked));

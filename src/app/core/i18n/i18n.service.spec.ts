@@ -262,4 +262,15 @@ describe('I18nService', () => {
       expect(service.locale()).toBe('fr-CH');
     });
   });
+
+  it('saves a translation under its group and key', async () => {
+    const saving = service.saveTranslation('NAV.DASHBOARD.TITLE', 'Home');
+    const request = httpTesting.expectOne((req) => req.url.endsWith('/settings/translations/NAV/DASHBOARD.TITLE'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ locale: service.currentLanguage(), value: 'Home' });
+    request.flush({ success: true });
+    await saving;
+
+    expect(service.translate('NAV.DASHBOARD.TITLE')).toBe('Home');
+  });
 });

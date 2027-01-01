@@ -21,7 +21,7 @@
       />
     } @else if (preview(); as snap) {
       <div class="budget-meta">
-        @if (snap.cost_center_code || snap.cost_center_name) {
+        @if (costCenters().length < 2 && (snap.cost_center_code || snap.cost_center_name)) {
           <span class="budget-cc-name">
             {{ snap.cost_center_code }}
             @if (snap.cost_center_code && snap.cost_center_name) {
@@ -80,6 +80,36 @@
           [nzShowInfo]="false"
         />
       </div>
+
+      @if (costCenters().length > 0) {
+        <div class="budget-breakdown" data-testid="pr-budget-breakdown">
+          <strong class="metric-label">{{ 'PR.BUDGET.BY_COST_CENTER' | translate }}</strong>
+          <ul>
+            @for (cc of costCenters(); track cc.cost_center_id) {
+              <li [class.over-budget]="cc.is_over_budget">
+                <span class="budget-cc-name">
+                  @if (cc.cost_center_code || cc.cost_center_name) {
+                    {{ cc.cost_center_code }} {{ cc.cost_center_name }}
+                  } @else {
+                    {{ 'PR.BUDGET.UNASSIGNED' | translate }}
+                  }
+                </span>
+                <small>
+                  {{ 'PR.BUDGET.SOURCE' | translate }}: {{ sourceKey(cc.source) | translate }}
+                </small>
+                @if (cc.has_configured_budget) {
+                  <small>
+                    {{ 'PR.BUDGET.AVAILABLE_RESIDUAL' | translate }}:
+                    {{ cc.available_budget | money: cc.currency }} ·
+                    {{ 'PR.BUDGET.POST_PR_BALANCE' | translate }}:
+                    {{ cc.remaining_after_requisition | money: cc.currency }}
+                  </small>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
 
       <nz-alert
         [nzType]="alertType()"

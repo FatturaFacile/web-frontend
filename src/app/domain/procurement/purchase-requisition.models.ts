@@ -9,6 +9,8 @@ export type PurchaseRequisitionStatus =
   | 'budget_exceeded_blocked'
   | 'approved'
   | 'rejected'
+  | 'sourcing'
+  | 'ordered'
   | 'partially_converted'
   | 'converted'
   | 'cancelled';
@@ -38,6 +40,28 @@ export interface PrDocumentLink {
   created_at: string | null;
 }
 
+/** Which module the budget of a cost center came from ("none" when no budget is configured). */
+export type PrBudgetSource =
+  | 'mod_053_budgeting'
+  | 'mod_064_controlling'
+  | 'mod_022_gl_budget'
+  | 'none';
+
+/** The budget figures of one cost center, in the currency of its budget. */
+export interface PrCostCenterBudget {
+  cost_center_id: string;
+  cost_center_code: string | null;
+  cost_center_name: string | null;
+  currency: string;
+  has_configured_budget: boolean;
+  allocated_budget: number;
+  available_budget: number;
+  requested_amount: number;
+  remaining_after_requisition: number;
+  is_over_budget: boolean;
+  source: PrBudgetSource | string;
+}
+
 export interface PrBudgetCheckSnapshot {
   cost_center_id: string;
   cost_center_code?: string | null;
@@ -58,6 +82,7 @@ export interface PrBudgetCheckSnapshot {
   policy_mode?: 'none' | 'soft_warning' | 'hard_block' | string;
   message?: string | null;
   checked_at?: string | null;
+  cost_centers?: PrCostCenterBudget[];
 }
 
 export interface PrApprovalStep {
@@ -109,6 +134,7 @@ export interface PurchaseRequisitionLine {
   project_id?: string | null;
   project_name?: string | null;
   notes?: string | null;
+  suggested_supplier_id?: string | null;
 }
 
 export interface PurchaseRequisitionSummary {
@@ -171,6 +197,7 @@ export interface SavePurchaseRequisitionLinePayload {
   cost_center_id?: string | null;
   project_id?: string | null;
   notes?: string | null;
+  suggested_supplier_id?: string | null;
 }
 
 export interface SavePurchaseRequisitionPayload {

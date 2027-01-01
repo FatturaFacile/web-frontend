@@ -378,18 +378,13 @@ export class I18nService {
     const tenantId = this.currentTenantId();
 
     try {
+      // The API addresses a key by its group (the first segment) and the rest of the key.
+      const [group, ...rest] = key.split('.');
       await firstValueFrom(
-        this.http.post(
-          `${this.apiUrl}/translations`,
-          {
-            tenant_id: tenantId,
-            locale: lang,
-            key,
-            value,
-          },
-          {
-            headers: new HttpHeaders({ 'X-Tenant-ID': tenantId }),
-          }
+        this.http.put(
+          `${this.apiUrl}/settings/translations/${encodeURIComponent(group)}/${encodeURIComponent(rest.join('.'))}`,
+          { locale: lang, value },
+          { headers: new HttpHeaders({ 'X-Tenant-ID': tenantId }) }
         )
       );
 

@@ -28,6 +28,29 @@
           </div>
         }
 
+        @case ('confirm_approve') {
+          <div class="reject-confirm-box" data-testid="one-click-approve-form">
+            <h2>{{ 'PR.ONE_CLICK.APPROVE_TITLE' | translate }}</h2>
+            <p class="reject-hint">{{ 'PR.ONE_CLICK.APPROVE_HINT' | translate }}</p>
+
+            <div class="reject-actions">
+              <a nz-button routerLink="/procurement/requisitions">
+                {{ 'PR.ACTION_CANCEL' | translate }}
+              </a>
+              <button
+                nz-button
+                nzType="primary"
+                type="button"
+                [nzLoading]="submitting()"
+                (click)="confirmApproval()"
+                data-testid="one-click-confirm-approve-btn"
+              >
+                {{ 'PR.ONE_CLICK.CONFIRM_APPROVE' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
         @case ('confirm_reject') {
           <div class="reject-confirm-box" data-testid="one-click-reject-form">
             <h2>{{ 'PR.ONE_CLICK.REJECT_TITLE' | translate }}</h2>

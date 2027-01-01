@@ -132,6 +132,8 @@ export class PrListPageComponent implements OnInit {
     { value: 'budget_exceeded_blocked', labelKey: 'PR.STATUS_BUDGET_EXCEEDED_BLOCKED' },
     { value: 'approved', labelKey: 'PR.STATUS_APPROVED' },
     { value: 'rejected', labelKey: 'PR.STATUS_REJECTED' },
+    { value: 'sourcing', labelKey: 'PR.STATUS_SOURCING' },
+    { value: 'ordered', labelKey: 'PR.STATUS_ORDERED' },
     { value: 'partially_converted', labelKey: 'PR.STATUS_PARTIALLY_CONVERTED' },
     { value: 'converted', labelKey: 'PR.STATUS_CONVERTED' },
     { value: 'cancelled', labelKey: 'PR.STATUS_CANCELLED' },

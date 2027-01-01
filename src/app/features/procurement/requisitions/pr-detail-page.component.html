@@ -259,6 +259,20 @@
               </button>
             }
 
+            @if (canSubmit() && canAutoOrder()) {
+              <button
+                nz-button
+                type="button"
+                [disabled]="isSubmitHardBlocked()"
+                [nzLoading]="busy()"
+                (click)="submitForAutoOrder()"
+                data-testid="pr-detail-submit-auto-order-btn"
+              >
+                <span nz-icon nzType="shopping" aria-hidden="true"></span>
+                {{ 'PR.DETAIL.SUBMIT_AND_ORDER' | translate }}
+              </button>
+            }
+
             @if (canConvert()) {
               <button
                 nz-button
@@ -296,6 +310,19 @@
                 <span nz-icon nzType="thunderbolt" aria-hidden="true"></span>
                 {{ 'PR.DETAIL.ONE_CLICK_APPROVE' | translate }}
               </button>
+
+              @if (canAutoOrder()) {
+                <button
+                  nz-button
+                  type="button"
+                  [nzLoading]="busy()"
+                  (click)="approveAndOrder()"
+                  data-testid="pr-detail-approve-order-btn"
+                >
+                  <span nz-icon nzType="shopping" aria-hidden="true"></span>
+                  {{ 'PR.DETAIL.APPROVE_AND_ORDER' | translate }}
+                </button>
+              }
             }
           </div>
         </div>

@@ -67,7 +67,13 @@ export class PrApprovalTrackerComponent {
     ) {
       return 'error';
     }
-    if (current === 'approved' || current === 'partially_converted' || current === 'converted') {
+    if (
+      current === 'approved' ||
+      current === 'sourcing' ||
+      current === 'ordered' ||
+      current === 'partially_converted' ||
+      current === 'converted'
+    ) {
       return 'finish';
     }
     if (current === 'pending_approval') {

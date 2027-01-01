@@ -44,7 +44,7 @@ describe('PrOneClickActionComponent', () => {
     component = fixture.componentInstance;
   });
 
-  it('executes approve immediately on init when token and action=approve are present', () => {
+  it('does not approve when the link is only opened, and approves after the button click', () => {
     apiMock.oneClickAction.mockReturnValueOnce(
       of({
         data: {
@@ -59,6 +59,13 @@ describe('PrOneClickActionComponent', () => {
 
     fixture.componentRef.setInput('tokenInput', 'valid-token-123');
     fixture.componentRef.setInput('actionInput', 'approve');
+    fixture.detectChanges();
+
+    expect(apiMock.oneClickAction).not.toHaveBeenCalled();
+    expect(component.viewState()).toBe('confirm_approve');
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('[data-testid="one-click-confirm-approve-btn"]')
+      ?.click();
     fixture.detectChanges();
 
     expect(apiMock.oneClickAction).toHaveBeenCalledWith({
@@ -121,6 +128,8 @@ describe('PrOneClickActionComponent', () => {
     );
     freshFixture.componentRef.setInput('tokenInput', 'expired-token');
     freshFixture.componentRef.setInput('actionInput', 'approve');
+    freshFixture.detectChanges();
+    freshFixture.componentInstance.confirmApproval();
     freshFixture.detectChanges();
 
     expect(freshFixture.componentInstance.viewState()).toBe('error');

@@ -16,10 +16,11 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { extractApiErrorMessage, prStatusLabelKey, prStatusTagColor } from './pr-status.helpers';
 
-type OneClickViewState = 'loading' | 'confirm_reject' | 'success' | 'error';
+type OneClickViewState = 'loading' | 'confirm_approve' | 'confirm_reject' | 'success' | 'error';
 
 /**
  * Public / deep-link landing page for Email 1-Click Purchase Requisition approve/reject tokens.
+ * Opening the link never decides anything: a mail scanner that runs scripts would otherwise approve, so both actions need a button press.
  */
 @Component({
   selector: 'app-pr-one-click-action',
@@ -83,12 +84,14 @@ export class PrOneClickActionComponent implements OnInit {
     }
 
     this.action.set(rawAction);
+    this.viewState.set(rawAction === 'approve' ? 'confirm_approve' : 'confirm_reject');
+  }
 
-    if (rawAction === 'approve') {
-      this.executeAction('approve', null);
-    } else {
-      this.viewState.set('confirm_reject');
+  confirmApproval(): void {
+    if (this.submitting() || this.action() !== 'approve') {
+      return;
     }
+    this.executeAction('approve', null);
   }
 
   switchLanguage(lang: SupportedLanguage): void {
