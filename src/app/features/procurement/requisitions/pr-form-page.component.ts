@@ -77,6 +77,7 @@ export interface PrLineFormControls {
   cost_center_id: FormControl<string | null>;
   project_id: FormControl<string | null>;
   notes: FormControl<string>;
+  suggested_supplier_id: FormControl<string | null>;
 }
 
 export type PrLineFormGroup = FormGroup<PrLineFormControls>;
@@ -311,6 +312,7 @@ export class PrFormPageComponent implements OnInit {
         cost_center_id: null,
         project_id: null,
         notes: '',
+        suggested_supplier_id: null,
       });
     } else {
       this.linesArray.removeAt(index);
@@ -418,6 +420,7 @@ export class PrFormPageComponent implements OnInit {
       cost_center_id: line.cost_center_id || null,
       project_id: line.project_id || null,
       notes: line.notes.trim() || null,
+      suggested_supplier_id: line.suggested_supplier_id || null,
     }));
 
     return {
@@ -503,6 +506,7 @@ export class PrFormPageComponent implements OnInit {
             cost_center_id: line.cost_center_id ?? null,
             project_id: line.project_id ?? null,
             notes: line.notes ?? '',
+            suggested_supplier_id: line.suggested_supplier_id ?? null,
           }),
           { emitEvent: false },
         );
@@ -624,6 +628,7 @@ export class PrFormPageComponent implements OnInit {
     cost_center_id: string | null;
     project_id: string | null;
     notes: string;
+    suggested_supplier_id: string | null;
   }>): PrLineFormGroup {
     const group = this.fb.group<PrLineFormControls>({
       id: new FormControl<string | null>(initial?.id ?? null),
@@ -649,6 +654,7 @@ export class PrFormPageComponent implements OnInit {
       cost_center_id: new FormControl<string | null>(initial?.cost_center_id ?? null),
       project_id: new FormControl<string | null>(initial?.project_id ?? null),
       notes: this.fb.nonNullable.control<string>(initial?.notes ?? ''),
+      suggested_supplier_id: new FormControl<string | null>(initial?.suggested_supplier_id ?? null),
     });
 
     group.controls.mode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((mode) => {

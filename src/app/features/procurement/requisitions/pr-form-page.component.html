@@ -151,6 +151,8 @@
             </div>
           </ng-template>
 
+          <p class="supplier-hint">{{ 'PR.LINE.SUGGESTED_SUPPLIER_HINT' | translate }}</p>
+
           <div formArrayName="lines" class="lines-grid">
             @for (lineCtrl of linesArray.controls; track lineCtrl; let i = $index) {
               <div [formGroupName]="i" class="line-row-card" [attr.data-testid]="'pr-line-row-' + i">
@@ -284,6 +286,22 @@
                       [attr.data-testid]="'pr-line-price-' + i"
                       class="full-width"
                     />
+                  </div>
+
+                  <div class="line-field">
+                    <span class="inline-label">{{ 'PR.LINE.SUGGESTED_SUPPLIER' | translate }}</span>
+                    <nz-select
+                      nzShowSearch
+                      nzAllowClear
+                      formControlName="suggested_supplier_id"
+                      [nzPlaceHolder]="'PR.LINE.SUGGESTED_SUPPLIER' | translate"
+                      [attr.aria-label]="'PR.LINE.SUGGESTED_SUPPLIER' | translate"
+                      [attr.data-testid]="'pr-line-supplier-' + i"
+                    >
+                      @for (supplier of store.suppliers(); track supplier.id) {
+                        <nz-option [nzValue]="supplier.id" [nzLabel]="supplier.label" />
+                      }
+                    </nz-select>
                   </div>
 
                   <div class="line-field line-subtotal-box">

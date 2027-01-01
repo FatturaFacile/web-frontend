@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthStore } from '@core/auth/auth.store';
 import { I18nService } from '@core/i18n';
+import { ApiResponse } from '@core/models';
 import { PurchaseRequisitionApiService } from '@data-access/procurement/purchase-requisition-api.service';
 import {
   PrDocumentLink,
@@ -25,7 +26,7 @@ import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { map, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { PrApprovalTrackerComponent } from './pr-approval-tracker.component';
 import { PrBudgetIndicatorCardComponent } from './pr-budget-indicator-card.component';
 import {
@@ -139,6 +140,12 @@ export class PrDetailPageComponent {
     return Boolean(snap && (snap.status === 'hard_block' || snap.is_hard_blocked));
   });
 
+  /** The draft orders need a suggested supplier on every line. */
+  readonly canAutoOrder = computed(() => {
+    const lines = this.detail()?.lines ?? [];
+    return lines.length > 0 && lines.every((line) => Boolean(line.suggested_supplier_id));
+  });
+
   readonly canDelete = computed(() => this.detail()?.status === 'draft');
 
   readonly canConvert = computed(() => {
@@ -247,6 +254,14 @@ export class PrDetailPageComponent {
     });
   }
 
+  submitForAutoOrder(): void {
+    this.runAutoOrder((id) => this.api.submitForAutoOrder(id));
+  }
+
+  approveAndOrder(): void {
+    this.runAutoOrder((id) => this.api.approveAndOrder(id));
+  }
+
   deleteRequisition(): void {
     const req = this.detail();
     if (!req) {
@@ -269,6 +284,44 @@ export class PrDetailPageComponent {
         this.message.error(msg);
       },
     });
+  }
+
+  private runAutoOrder(
+    action: (id: string) => Observable<ApiResponse<PurchaseRequisitionDetail>>,
+  ): void {
+    const req = this.detail();
+    if (!req) {
+      return;
+    }
+    this.store.setBusy(true);
+    action(req.id).subscribe({
+      next: (res) => {
+        this.store.setSelectedRequisition(res.data);
+        this.store.setBusy(false);
+        this.reportAutoOrderOutcome(res.data.status);
+        this.store.loadPendingApprovalCount().subscribe();
+        this.actionCompleted.emit();
+      },
+      error: (err: unknown) => {
+        this.store.setBusy(false);
+        this.message.error(extractApiErrorMessage(err) || this.i18n.translate('PR.ACTION_ERROR'));
+      },
+    });
+  }
+
+  /** The legacy route also answers 200 when the budget blocks, so the message follows the resulting status. */
+  private reportAutoOrderOutcome(status: PurchaseRequisitionDetail['status']): void {
+    if (status === 'budget_exceeded_blocked') {
+      this.message.error(this.i18n.translate('PR.BUDGET.SUBMIT_BLOCKED_HINT'));
+      return;
+    }
+    const key =
+      status === 'ordered'
+        ? 'PR.DETAIL.AUTO_ORDER_SUCCESS'
+        : status === 'pending_approval'
+          ? 'PR.SUBMIT_SUCCESS'
+          : 'PR.DETAIL.APPROVE_SUCCESS';
+    this.message.success(this.i18n.translate(key));
   }
 
   editRequisition(req: PurchaseRequisitionDetail): void {

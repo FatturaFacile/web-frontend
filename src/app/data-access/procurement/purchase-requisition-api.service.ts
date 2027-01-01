@@ -29,7 +29,7 @@ import {
 } from '@domain/procurement/purchase-requisition.models';
 import { QualifiedSupplierOption } from '@domain/procurement/rfq.models';
 import { environment } from '@env';
-import { map, Observable } from 'rxjs';
+import { map, Observable, switchMap } from 'rxjs';
 import {
   mapBudgetCheckSnapshot,
   mapConversionResult,
@@ -118,6 +118,23 @@ export class PurchaseRequisitionApiService {
         channel: 'web',
       })
       .pipe(map((res) => ({ ...res, data: mapRequisitionDetail(res.data) })));
+  }
+
+  /**
+   * Submits through the legacy requisition route: once approved, the requisition becomes one draft order per suggested supplier.
+   * The requisition is read again because that route answers without the approval steps.
+   */
+  submitForAutoOrder(id: string): Observable<ApiResponse<PurchaseRequisitionDetail>> {
+    return this.http
+      .post<ApiResponse<unknown>>(`${this.apiBase}/procurement/requisitions/${id}/submit-approval`, {})
+      .pipe(switchMap(() => this.getById(id)));
+  }
+
+  /** Approves the current level through the legacy requisition route, which creates the draft orders after the last level. */
+  approveAndOrder(id: string): Observable<ApiResponse<PurchaseRequisitionDetail>> {
+    return this.http
+      .post<ApiResponse<unknown>>(`${this.apiBase}/procurement/requisitions/${id}/approve`, {})
+      .pipe(switchMap(() => this.getById(id)));
   }
 
   oneClickAction(payload: OneClickActionPayload): Observable<ApiResponse<OneClickActionResponse>> {

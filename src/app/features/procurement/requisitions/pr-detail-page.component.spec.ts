@@ -143,6 +143,7 @@ describe('PrDetailPageComponent', () => {
     getById: ReturnType<typeof vi.fn>;
     approve: ReturnType<typeof vi.fn>;
     reject: ReturnType<typeof vi.fn>;
+    approveAndOrder: ReturnType<typeof vi.fn>;
     listPendingApprovals: ReturnType<typeof vi.fn>;
   };
 
@@ -156,6 +157,7 @@ describe('PrDetailPageComponent', () => {
       reject: vi.fn().mockReturnValue(
         of({ data: buildRequisitionDetail({ status: 'rejected', can_approve: false }) }),
       ),
+      approveAndOrder: vi.fn(),
       listPendingApprovals: vi.fn().mockReturnValue(of({ data: [], meta: { total: 0 } })),
     };
 
@@ -237,5 +239,26 @@ describe('PrDetailPageComponent', () => {
       'Cost exceeds department quarterly allocation',
     );
     expect(component.detail()?.status).toBe('rejected');
+  });
+
+  it('offers the auto-order actions only when every line has a suggested supplier', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="pr-detail-approve-order-btn"]')).toBeNull();
+
+    const supplied = buildRequisitionDetail();
+    component.store.setSelectedRequisition({
+      ...supplied,
+      lines: supplied.lines.map((line) => ({ ...line, suggested_supplier_id: 'sup-1' })),
+    });
+    apiMock.approveAndOrder.mockReturnValue(
+      of({ data: buildRequisitionDetail({ status: 'ordered', can_approve: false }) }),
+    );
+    fixture.detectChanges();
+
+    el.querySelector<HTMLButtonElement>('[data-testid="pr-detail-approve-order-btn"]')?.click();
+    fixture.detectChanges();
+
+    expect(apiMock.approveAndOrder).toHaveBeenCalledWith('pr-1');
+    expect(component.detail()?.status).toBe('ordered');
   });
 });

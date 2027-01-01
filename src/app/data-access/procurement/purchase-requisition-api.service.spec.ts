@@ -455,4 +455,43 @@ describe('PurchaseRequisitionApiService', () => {
       expect.objectContaining({ id: 'cat-1', sku: 'SP-1', cost_price: 45.5 }),
     ]);
   });
+
+  it('auto-orders through the legacy requisition routes and reads the requisition again', () => {
+    let status = '';
+    api.submitForAutoOrder('pr-1').subscribe((res) => (status = res.data.status));
+
+    const submit = httpTesting.expectOne(`${base}/procurement/requisitions/pr-1/submit-approval`);
+    expect(submit.request.method).toBe('POST');
+    submit.flush({ data: {} });
+    httpTesting
+      .expectOne(`${base}/procurement/purchase-requisitions/pr-1`)
+      .flush({ data: { id: 'pr-1', status: 'ordered' } });
+    expect(status).toBe('ordered');
+
+    api.approveAndOrder('pr-2').subscribe();
+    httpTesting.expectOne(`${base}/procurement/requisitions/pr-2/approve`).flush({ data: {} });
+    httpTesting.expectOne(`${base}/procurement/purchase-requisitions/pr-2`).flush({ data: {} });
+  });
+
+  it('reads the stored budget snapshot, its cost centers and the order links of a requisition', () => {
+    api.getById('pr-1').subscribe((res) => {
+      expect(res.data.budget_check_snapshot?.requisition_amount).toBe(120);
+      expect(res.data.budget_check_snapshot?.cost_centers?.[0]?.source).toBe('mod_064_controlling');
+      expect(res.data.document_links[0]?.document_type).toBe('po');
+      expect(res.data.lines[0]?.suggested_supplier_id).toBe('sup-1');
+    });
+
+    httpTesting.expectOne(`${base}/procurement/purchase-requisitions/pr-1`).flush({
+      data: {
+        id: 'pr-1',
+        status: 'ordered',
+        budget_check_snapshot: JSON.stringify({
+          requested_amount: 120,
+          cost_centers: [{ cost_center_id: 'cc-1', source: 'mod_064_controlling' }],
+        }),
+        lines: [{ id: 'l-1', suggested_supplier_id: 'sup-1' }],
+        document_links: [{ id: 'k-1', target_document_type: 'po_mod_046', target_document_id: 'po-1' }],
+      },
+    });
+  });
 });
