@@ -126,6 +126,10 @@ export const SUPPLIER_AREA_ROUTES: Routes = [
               import('./pages/portal/supplier-profile.page').then((m) => m.SupplierProfilePageComponent),
           },
           {
+            path: 'bank',
+            loadComponent: () => import('./pages/portal/supplier-bank.page').then((m) => m.SupplierBankPageComponent),
+          },
+          {
             path: 'activity',
             loadComponent: () =>
               import('./pages/portal/supplier-activity.page').then((m) => m.SupplierActivityPageComponent),

@@ -142,6 +142,24 @@ export interface ProfileChange {
   created_at: string | null;
 }
 
+/** A bank detail change the supplier asked for; the IBAN comes back masked. */
+export interface OwnBankChange {
+  id: string;
+  status: 'pending' | 'applied' | 'rejected' | 'cancelled';
+  account_holder: string;
+  iban_masked: string | null;
+  created_at: string | null;
+  rejection_reason: string | null;
+}
+
+export interface BankChangeRequest {
+  account_holder: string;
+  iban: string;
+  bic: string | null;
+  bank_name: string | null;
+  reason: string | null;
+}
+
 export interface ActivityEntry {
   id: string;
   supplier_id: string | null;

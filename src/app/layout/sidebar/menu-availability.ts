@@ -638,6 +638,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/supplier-portal',
   '/supplier-portal/management',
   '/supplier-portal/bank-changes',
+  '/supplier-portal/compliance-review',
   '/supplier-portal/documents',
   '/supplier-portal/onboardings',
   '/supplier-portal/qualification',

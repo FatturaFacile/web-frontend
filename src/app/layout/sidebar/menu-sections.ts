@@ -2186,6 +2186,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
+            key: 'SUPPLIER_QUALIFICATION.REVIEW.TITLE',
+            route: '/supplier-portal/compliance-review',
+            icon: 'fa-solid fa-file-shield',
+            module: 'supplier_portal',
+          },
+          {
             key: 'VENDOR_RATING.PAGE.TITLE',
             route: '/supplier-portal/vendor-rating',
             icon: 'fa-solid fa-star-half-stroke',

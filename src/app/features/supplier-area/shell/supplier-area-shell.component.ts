@@ -25,6 +25,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { path: 'compliance', labelKey: 'SUPPLIER_SELF.NAV.COMPLIANCE' },
   { path: 'invoices', labelKey: 'SUPPLIER_SELF.NAV.INVOICES' },
   { path: 'profile', labelKey: 'SUPPLIER_SELF.NAV.PROFILE' },
+  { path: 'bank', labelKey: 'SUPPLIER_SELF.NAV.BANK' },
   { path: 'activity', labelKey: 'SUPPLIER_SELF.NAV.ACTIVITY' },
   { path: 'rating', labelKey: 'SUPPLIER_AREA.NAV.RATING' },
   { path: 'self-billing/agreements', labelKey: 'SUPPLIER_AREA.NAV.AGREEMENTS' },

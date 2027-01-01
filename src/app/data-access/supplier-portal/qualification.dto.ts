@@ -52,6 +52,28 @@ export interface ComplianceDocumentDto {
   created_at: string | null;
 }
 
+export interface ComplianceReviewDocumentDto extends ComplianceDocumentDto {
+  supplier_id: string;
+  supplier_name: string | null;
+  requirement_code: string | null;
+  requirement_name: string | null;
+  criticality: string | null;
+}
+
+export interface CatalogueEntryDto {
+  code: string;
+  name: string;
+  name_key: string | null;
+  country: string | null;
+  criticality: string;
+  is_mandatory: boolean;
+  requires_expiry: boolean;
+  validity_days: number | null;
+  legal_reference: string | null;
+  issuing_authority: string | null;
+  exists: boolean;
+}
+
 export interface ComplianceOverrideDto {
   id: string;
   supplier_id: string;

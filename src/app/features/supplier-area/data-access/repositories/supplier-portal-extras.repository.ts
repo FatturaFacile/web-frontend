@@ -4,11 +4,13 @@ import { map, Observable } from 'rxjs';
 import { supplierApiBase } from '../../core/supplier-area.config';
 import {
   ActivityEntry,
+  BankChangeRequest,
   BidInput,
   ComplianceRow,
   ComplianceUpload,
   InvoiceSubmission,
   MagicExchange,
+  OwnBankChange,
   PortalDashboard,
   PortalInvoiceDetail,
   PortalInvoiceRow,
@@ -104,6 +106,15 @@ export class SupplierPortalExtrasRepository {
 
   requestProfileChange(values: Partial<Record<ProfileChangeField, string | null>>, reason: string | null): Observable<ProfileChange> {
     return this.http.post<Data<ProfileChange>>(this.url('/profile-changes'), { ...values, reason }).pipe(map((response) => response.data));
+  }
+
+  bankChanges(): Observable<OwnBankChange[]> {
+    return this.http.get<Data<OwnBankChange[]>>(this.url('/bank-changes')).pipe(map((response) => response.data));
+  }
+
+  /** The buyer verifies the account by phone and two people approve it before it is used. */
+  requestBankChange(request: BankChangeRequest): Observable<OwnBankChange> {
+    return this.http.post<Data<OwnBankChange>>(this.url('/bank-changes'), request).pipe(map((response) => response.data));
   }
 
   activity(): Observable<ActivityEntry[]> {

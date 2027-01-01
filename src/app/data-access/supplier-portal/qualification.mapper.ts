@@ -1,8 +1,10 @@
 import {
   ApproveDocumentInput,
   BlockingIssue,
+  CatalogueEntry,
   ComplianceDocument,
   ComplianceOverride,
+  ComplianceReviewDocument,
   ComplianceSupplierSummary,
   CRITICALITIES,
   Dossier,
@@ -21,8 +23,10 @@ import {
 import {
   ApproveDocumentBody,
   BlockingIssueDto,
+  CatalogueEntryDto,
   ComplianceDocumentDto,
   ComplianceOverrideDto,
+  ComplianceReviewDocumentDto,
   ComplianceSupplierSummaryDto,
   DossierDto,
   DossierRequirementDto,
@@ -91,6 +95,33 @@ export function mapDocument(dto: ComplianceDocumentDto): ComplianceDocument {
     rejectionReason: dto.rejection_reason ?? null,
     reviewerNotes: dto.reviewer_notes ?? null,
     createdAt: dto.created_at ?? null,
+  };
+}
+
+export function mapReviewDocument(dto: ComplianceReviewDocumentDto): ComplianceReviewDocument {
+  return {
+    ...mapDocument(dto),
+    supplierId: dto.supplier_id,
+    supplierName: dto.supplier_name ?? '',
+    requirementCode: dto.requirement_code ?? '',
+    requirementName: dto.requirement_name ?? dto.requirement_code ?? '',
+    criticality: oneOf(CRITICALITIES, dto.criticality, 'WARNING'),
+  };
+}
+
+export function mapCatalogueEntry(dto: CatalogueEntryDto): CatalogueEntry {
+  return {
+    code: dto.code,
+    name: dto.name,
+    nameKey: dto.name_key ?? null,
+    country: dto.country ?? null,
+    criticality: oneOf(CRITICALITIES, dto.criticality, 'WARNING'),
+    isMandatory: dto.is_mandatory ?? false,
+    requiresExpiry: dto.requires_expiry ?? false,
+    validityDays: dto.validity_days ?? null,
+    legalReference: dto.legal_reference ?? null,
+    issuingAuthority: dto.issuing_authority ?? null,
+    exists: dto.exists ?? false,
   };
 }
 
