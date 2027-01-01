@@ -8,7 +8,6 @@ import {
 } from '@angular/forms';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzDrawerModule } from 'ng-zorro-antd/drawer';
@@ -36,7 +35,6 @@ import { activeFilters, isoDate, RtiProblem, unitStatusColor } from './rti.util'
     FormsModule,
     NzAlertModule,
     NzButtonModule,
-    NzCheckboxModule,
     NzDatePickerModule,
     NzDescriptionsModule,
     NzDrawerModule,
@@ -153,22 +151,6 @@ import { activeFilters, isoDate, RtiProblem, unitStatusColor } from './rti.util'
           }
         </nz-select>
       </label>
-      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-      <label
-        nz-checkbox
-        data-test="filter-adr"
-        [ngModel]="adrExpired()"
-        (ngModelChange)="adrExpired.set($event); apply()"
-        >{{ 'RTI.UI.filter_adr_expired' | translate }}</label
-      >
-      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-      <label
-        nz-checkbox
-        data-test="filter-sanitation"
-        [ngModel]="sanitationDue()"
-        (ngModelChange)="sanitationDue.set($event); apply()"
-        >{{ 'RTI.UI.filter_sanitation_due' | translate }}</label
-      >
       <button nz-button type="button" data-test="apply" (click)="apply()">
         {{ 'RTI.UI.apply' | translate }}
       </button>
@@ -519,8 +501,6 @@ export class RtiUnitsComponent implements OnInit {
   protected readonly typeId = signal<string | null>(null);
   protected readonly status = signal<string | null>(null);
   protected readonly holderType = signal<string | null>(null);
-  protected readonly adrExpired = signal(false);
-  protected readonly sanitationDue = signal(false);
 
   protected readonly feedback = signal<{
     type: 'success' | 'error';
@@ -571,8 +551,6 @@ export class RtiUnitsComponent implements OnInit {
         rti_container_type_id: this.typeId() ?? undefined,
         status: this.status() ?? undefined,
         holder_type: this.holderType() ?? undefined,
-        inspection_expired: this.adrExpired() || undefined,
-        sanitation_due: this.sanitationDue() || undefined,
       }),
     );
   }
@@ -619,9 +597,7 @@ export class RtiUnitsComponent implements OnInit {
         serial_number: raw.serial_number,
         qr_code: raw.qr_code === '' ? null : raw.qr_code,
         rfid_epc: raw.rfid_epc === '' ? null : raw.rfid_epc,
-        ...(editing === null
-          ? { warehouse_id: raw.warehouse_id }
-          : { current_warehouse_id: raw.warehouse_id }),
+        warehouse_id: raw.warehouse_id,
         last_inspection_at: raw.last_inspection_at ? isoDate(raw.last_inspection_at) : null,
         next_inspection_due_at: raw.next_inspection_due_at
           ? isoDate(raw.next_inspection_due_at)

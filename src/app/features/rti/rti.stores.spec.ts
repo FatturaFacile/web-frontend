@@ -11,6 +11,7 @@ import {
 } from '@core';
 import { Observable, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RtiDirectory } from './rti-directory';
 import {
   RtiBalancesStore,
   RtiBillingStore,
@@ -99,11 +100,25 @@ describe('RTI stores', () => {
     invoiceBilling: vi.fn(),
   };
 
+  /** The name resolution is covered by its own spec: here the rows pass through unchanged. */
+  const same = <T>(rows: T): Promise<T> => Promise.resolve(rows);
+  const directory: Partial<RtiDirectory> = {
+    rules: same,
+    units: same,
+    movements: same,
+    balances: same,
+    depositEntries: same,
+    depositBalances: same,
+    billings: same,
+    preview: same,
+  };
+
   beforeEach(() => {
     vi.resetAllMocks();
     TestBed.configureTestingModule({
       providers: [
         { provide: RtiApiService, useValue: api },
+        { provide: RtiDirectory, useValue: directory },
         RtiDashboardStore,
         RtiCatalogStore,
         RtiUnitsStore,
@@ -301,10 +316,13 @@ describe('RTI stores', () => {
       api.listBalances.mockReturnValueOnce(envelope([{ id: 'b1' }]));
       api.listPickups.mockReturnValueOnce(envelope([{ id: 'p1', status: 'pending' } as RtiPickup]));
 
-      await store.loadBalances({ overdue_only: true });
+      await store.loadBalances({ counterparty_type: 'customer' });
       await store.loadPickups();
 
-      expect(api.listBalances).toHaveBeenCalledWith({ per_page: 25, overdue_only: true });
+      expect(api.listBalances).toHaveBeenCalledWith({
+        per_page: 25,
+        counterparty_type: 'customer',
+      });
       expect(api.listPickups).toHaveBeenCalledWith({ per_page: 25, open_only: true });
       expect(store.balances()).toHaveLength(1);
       expect(store.pickups()).toHaveLength(1);

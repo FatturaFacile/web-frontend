@@ -3,6 +3,8 @@ import { Routes } from '@angular/router';
 /** Returnable transport items (Mod 234): dashboard, container types and rules, units, custody console, balances and pickups, sanitation and billing. The parent route guards the module (see `app.routes.ts`). */
 export const RTI_ROUTES: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  // The notification of a pickup asked on the portal links here: the queue is a tab of the balances screen.
+  { path: 'pickup-requests', redirectTo: '/rti/balances?tab=pickups' },
   {
     path: 'dashboard',
     data: { breadcrumb: 'NAV.RTI_DASHBOARD', title: 'PAGE_TITLE.RTI_DASHBOARD' },
