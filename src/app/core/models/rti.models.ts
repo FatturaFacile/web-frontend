@@ -149,14 +149,9 @@ export interface RtiContainerType {
   category: RtiCategory;
   tracking_mode: RtiTrackingMode;
   billing_cycle: RtiBillingCycle;
-  units_count: number | null;
-  created_at: string | null;
-  updated_at: string | null;
 }
 
-export type RtiContainerTypePayload = Partial<
-  Omit<RtiContainerType, 'id' | 'units_count' | 'created_at' | 'updated_at'>
->;
+export type RtiContainerTypePayload = Partial<Omit<RtiContainerType, 'id'>>;
 
 export interface RtiContainerTypeFilters {
   search?: string;
@@ -181,12 +176,14 @@ export interface RtiRule {
   counterparty_type: RtiCounterpartyType;
   valid_from: string | null;
   valid_to: string | null;
-  container_type_code: string | null;
-  container_type_name: string | null;
+  /** Resolved by the screens: the API sends the identifiers only. */
+  container_type_code?: string | null;
+  container_type_name?: string | null;
+  counterparty_name?: string | null;
 }
 
 export type RtiRulePayload = Partial<
-  Omit<RtiRule, 'id' | 'container_type_code' | 'container_type_name'>
+  Omit<RtiRule, 'id' | 'container_type_code' | 'container_type_name' | 'counterparty_name'>
 >;
 
 export interface RtiRuleFilters {
@@ -240,9 +237,9 @@ export interface RtiUnit {
   next_sanitation_due_at: string | null;
   last_inspection_at: string | null;
   last_movement_at: string | null;
-  created_at: string | null;
-  type: RtiContainerType | null;
-  inspection_expired: boolean;
+  /** Resolved by the screens from the catalog of the container types. */
+  type?: RtiContainerType | null;
+  inspection_expired?: boolean;
 }
 
 export interface RtiUnitFilters {
@@ -252,10 +249,6 @@ export interface RtiUnitFilters {
   holder_type?: string;
   holder_id?: string;
   warehouse_id?: string;
-  inspection_expired?: boolean;
-  inspection_due_before?: string;
-  sanitation_due?: boolean;
-  due_within_days?: number;
   page?: number;
   per_page?: number;
 }
@@ -266,7 +259,6 @@ export interface RtiUnitPayload {
   qr_code?: string | null;
   rfid_epc?: string | null;
   warehouse_id?: string | null;
-  current_warehouse_id?: string | null;
   status?: RtiUnitStatus;
   last_inspection_at?: string | null;
   next_inspection_due_at?: string | null;
@@ -384,7 +376,6 @@ export interface RtiMovementFilters {
   open_only?: boolean;
   from?: string;
   to?: string;
-  search?: string;
   page?: number;
   per_page?: number;
 }
@@ -474,8 +465,6 @@ export interface RtiBalanceFilters {
   counterparty_type?: string;
   counterparty_id?: string;
   rti_container_type_id?: string;
-  overdue_only?: boolean;
-  include_empty?: boolean;
   page?: number;
   per_page?: number;
 }
@@ -726,14 +715,11 @@ export interface RtiDashboard {
     quarantined: number;
     maintenance: number;
     lost_billed: number;
-    inspection_due_30_days: number;
     by_status: Record<string, number>;
   };
   custody: {
     quantity_out: number;
-    pool_quantity_out: number;
     overdue_quantity: number;
-    overdue_units: number;
     counterparties: number;
   };
   demurrage: {

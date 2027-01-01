@@ -147,7 +147,6 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
                 <th class="num">{{ 'RTI.UI.col_replacement_value' | translate }}</th>
                 <th class="num">{{ 'RTI.UI.col_deposit_amount' | translate }}</th>
                 <th>{{ 'RTI.UI.col_sanitation' | translate }}</th>
-                <th class="num">{{ 'RTI.UI.col_units' | translate }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -184,7 +183,6 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
                       >
                     }
                   </td>
-                  <td class="num">{{ type.units_count ?? 0 }}</td>
                   <td class="row-actions">
                     <button
                       nz-button
@@ -255,7 +253,7 @@ import { activeFilters, isoDate, RtiProblem } from './rti.util';
                   <td>
                     {{
                       rule.counterparty_id
-                        ? rule.counterparty_id.slice(0, 8)
+                        ? rule.counterparty_name || rule.counterparty_id.slice(0, 8)
                         : ('RTI.UI.all_counterparties' | translate)
                     }}
                   </td>

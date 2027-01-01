@@ -1,6 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
@@ -98,7 +99,7 @@ interface Feedback {
       ></nz-alert>
     }
 
-    <nz-tabs (nzSelectedIndexChange)="onTab($event)">
+    <nz-tabs [nzSelectedIndex]="initialTab" (nzSelectedIndexChange)="onTab($event)">
       <nz-tab [nzTitle]="'RTI.UI.tab_balances' | translate">
         <div class="toolbar" data-test="balance-filters">
           <label class="field">
@@ -125,14 +126,6 @@ interface Feedback {
               (valueChange)="typeId.set($event); applyBalances()"
             />
           </div>
-          <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
-          <label
-            nz-checkbox
-            data-test="balance-overdue"
-            [ngModel]="overdueOnly()"
-            (ngModelChange)="overdueOnly.set($event); applyBalances()"
-            >{{ 'RTI.UI.overdue_only' | translate }}</label
-          >
         </div>
         <nz-spin [nzSpinning]="store.loading()">
           <nz-table
@@ -518,6 +511,10 @@ interface Feedback {
 })
 export class RtiBalancesComponent implements OnInit {
   protected readonly store = inject(RtiBalancesStore);
+  private readonly route = inject(ActivatedRoute, { optional: true });
+
+  protected readonly initialTab =
+    this.route?.snapshot.queryParamMap.get('tab') === 'pickups' ? 1 : 0;
 
   protected readonly counterpartyTypes = RTI_COUNTERPARTY_TYPES;
   protected readonly buckets = RTI_AGING_BUCKETS;
@@ -528,7 +525,6 @@ export class RtiBalancesComponent implements OnInit {
 
   protected readonly kind = signal<string | null>(null);
   protected readonly typeId = signal<string | null>(null);
-  protected readonly overdueOnly = signal(false);
   protected readonly openOnly = signal(true);
 
   protected readonly statement = signal<RtiStatement | null>(null);
@@ -548,6 +544,7 @@ export class RtiBalancesComponent implements OnInit {
 
   ngOnInit(): void {
     void this.store.loadBalances();
+    this.onTab(this.initialTab);
   }
 
   protected label(value: number): string {
@@ -575,7 +572,6 @@ export class RtiBalancesComponent implements OnInit {
       activeFilters({
         counterparty_type: this.kind() ?? undefined,
         rti_container_type_id: this.typeId() ?? undefined,
-        overdue_only: this.overdueOnly() || undefined,
       }),
     );
   }

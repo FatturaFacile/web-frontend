@@ -1,4 +1,5 @@
 import {
+  CatalogItemOption,
   ConvertRequisitionLinesResponse,
   OneClickActionResponse,
   PrApprovalChannel,
@@ -441,5 +442,40 @@ export function mapConversionResult(raw: unknown): ConvertRequisitionLinesRespon
       typeof rec['converted_line_count'] === 'number'
         ? rec['converted_line_count']
         : (links?.length ?? undefined),
+  };
+}
+
+/** A supplier catalogue entry as `/procurement/catalogs` answers it (quantities and prices are decimal strings). */
+export interface SupplierCatalogEntry {
+  id: string;
+  supplier_part_number: string;
+  internal_sku: string | null;
+  name: string;
+  description: string | null;
+  uom: string;
+  is_active: boolean;
+  prices: {
+    min_quantity: string;
+    unit_price: string;
+    valid_from: string;
+    valid_to: string | null;
+  }[];
+}
+
+/** The picker option of a catalogue entry, priced with the valid tier of the smallest quantity (the rule of the API). */
+export function toCatalogOption(entry: SupplierCatalogEntry, today: string): CatalogItemOption {
+  const price = (entry.prices ?? [])
+    .filter((tier) => tier.valid_from <= today && (!tier.valid_to || tier.valid_to >= today))
+    .sort((a, b) => Number(a.min_quantity) - Number(b.min_quantity))[0];
+  const sku = entry.internal_sku || entry.supplier_part_number;
+
+  return {
+    id: entry.id,
+    sku,
+    name: entry.name,
+    description: entry.description,
+    unit_measure: entry.uom || 'PCS',
+    cost_price: Number(price?.unit_price ?? 0) || 0,
+    label: `${sku} — ${entry.name}`,
   };
 }

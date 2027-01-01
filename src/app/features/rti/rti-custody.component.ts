@@ -404,16 +404,6 @@ interface ScannedCode {
                 }
               </nz-select>
             </label>
-            <label class="field grow">
-              <span>{{ 'RTI.UI.search_number' | translate }}</span>
-              <input
-                nz-input
-                data-test="ledger-search"
-                [ngModel]="ledgerSearch()"
-                (ngModelChange)="ledgerSearch.set($event)"
-                (keyup.enter)="loadLedger()"
-              />
-            </label>
             <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
             <label
               nz-checkbox
@@ -510,7 +500,6 @@ export class RtiCustodyComponent implements OnInit {
   protected readonly result = signal<number | null>(null);
 
   protected readonly ledgerType = signal<string | null>(null);
-  protected readonly ledgerSearch = signal('');
   protected readonly ledgerOpen = signal(false);
 
   protected readonly blockedCodes = computed(() =>
@@ -701,7 +690,6 @@ export class RtiCustodyComponent implements OnInit {
     void this.store.load(
       activeFilters({
         movement_type: this.ledgerType() ?? undefined,
-        search: this.ledgerSearch(),
         open_only: this.ledgerOpen() || undefined,
       }),
     );

@@ -270,19 +270,19 @@ export class RfqWizardComponent implements OnInit {
           continue;
         }
         pickedRequisitionIds.add(req.id);
-        const requested = Number(line.quantity_requested ?? 0);
+        const requested = Number(line.quantity ?? 0);
         const quoted = Number(line.quantity_quoted ?? 0);
         const remaining = Math.max(1, requested - quoted);
 
         rawDrafts.push({
           localId: this.nextLocalId(),
           source_requisition_line_id: line.id,
-          item_id: line.item_id ?? null,
+          item_id: null,
           custom_item_code: '',
           description: line.description,
           technical_specifications: '',
           quantity: Number.isFinite(remaining) && remaining > 0 ? remaining : 1,
-          unit_of_measure: line.uom || 'PCS',
+          unit_of_measure: line.unit_of_measure || 'PCS',
           target_unit_price:
             line.estimated_unit_price !== undefined && line.estimated_unit_price !== null
               ? Number(line.estimated_unit_price)

@@ -501,7 +501,7 @@
                     (change)="onPrLineCheckboxChange(line.id, $event)"
                   />
                   <label [for]="'pr-line-select-' + line.id">
-                    {{ line.description }} ({{ line.quantity_requested }} {{ line.uom }})
+                    {{ line.description }} ({{ line.quantity }} {{ line.unit_of_measure }})
                   </label>
                 </div>
               }

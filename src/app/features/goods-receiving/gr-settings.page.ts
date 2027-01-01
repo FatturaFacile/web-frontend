@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { I18nService } from '@core';
 import { GoodsReceivingApiService } from '@data-access/goods-receiving/goods-receiving-api.service';
 import {
+  EffectiveTolerance,
   GR_ENFORCEMENT_MODES,
   GR_QC_SCOPES,
   GR_TOLERANCE_SCOPES,
@@ -299,7 +300,7 @@ export class GrSettingsPageComponent implements OnInit {
   protected readonly modeKey = modeKey;
 
   protected readonly toleranceSettings = signal<ToleranceSetting[]>([]);
-  protected readonly effectiveDefault = signal<ToleranceSetting | null>(null);
+  protected readonly effectiveDefault = signal<EffectiveTolerance | null>(null);
   protected readonly qcRules = signal<QcRule[]>([]);
   protected readonly targetOptions = signal<TargetOption[]>([]);
   protected readonly problem = signal<GrProblem | null>(null);

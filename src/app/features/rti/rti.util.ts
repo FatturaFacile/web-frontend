@@ -38,7 +38,8 @@ export function problemOf(error: unknown): RtiProblem {
   const text = [body?.detail, body?.message].find((value) => !!value?.trim()) ?? firstFieldError;
 
   return {
-    code: body?.code ?? null,
+    // The API prefixes the codes of the module ("rti.BLOCKED_IN_SANITATION"); the screens read them without it.
+    code: body?.code?.replace(/^rti\./, '') ?? null,
     detail: text ?? null,
     fields: fieldErrors.map(([field]) => field),
     context: body?.context ?? {},
@@ -50,10 +51,22 @@ export function isComplianceBlock(problem: RtiProblem | null): boolean {
   return problem?.code?.startsWith('BLOCKED_') ?? false;
 }
 
-/** Key of the status label shown beside a compliance refusal, when the API names the status of the unit. */
+/** Refusal codes that name the status of the unit that blocks the dispatch. */
+const BLOCKED_STATUSES: Readonly<Record<string, RtiUnitStatus>> = {
+  BLOCKED_IN_SANITATION: 'in_sanitation',
+  BLOCKED_INSPECTION_EXPIRED: 'inspection_expired',
+  BLOCKED_MAINTENANCE: 'maintenance',
+  BLOCKED_QUARANTINED_INCOMPATIBLE: 'quarantined_incompatible',
+  BLOCKED_RETURNED_PENDING_SANITATION: 'returned_pending_sanitation',
+};
+
+/** Key of the status label shown beside a compliance refusal, from the context of the refusal or from its code. */
 export function blockedStatusOf(problem: RtiProblem | null): RtiUnitStatus | null {
   const status = problem?.context['status'];
-  return typeof status === 'string' ? (status as RtiUnitStatus) : null;
+  if (typeof status === 'string') {
+    return status as RtiUnitStatus;
+  }
+  return BLOCKED_STATUSES[problem?.code ?? ''] ?? null;
 }
 
 // --- Dates ---

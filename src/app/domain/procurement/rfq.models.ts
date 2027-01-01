@@ -435,12 +435,12 @@ export interface ExternalBidSubmissionPayload {
 export interface ApprovedRequisitionLineOption {
   id: string;
   line_number?: number;
-  item_id?: string | null;
+  catalog_item_id?: string | null;
   description: string;
-  quantity_requested: string | number;
+  quantity: string | number;
   quantity_quoted?: string | number | null;
   quantity_ordered?: string | number | null;
-  uom: string;
+  unit_of_measure: string;
   estimated_unit_price?: string | number | null;
   sourcing_status?: string | null;
 }

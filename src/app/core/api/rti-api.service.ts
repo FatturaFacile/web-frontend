@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { toHttpParams } from '../http/http-params.utils';
 import {
   RtiAdjustPayload,
@@ -50,8 +50,29 @@ import {
   RtiUnitFilters,
   RtiUnitPayload,
 } from '../models';
+import {
+  RtiDashboardWire,
+  RtiPreviewGroupWire,
+  RtiStatementWire,
+  RtiTermsWire,
+  toBillingPreview,
+  toDashboard,
+  toPortalDictionary,
+  toStatement,
+  toTerms,
+} from './rti-wire';
 
 type Envelope<T> = Observable<RtiEnvelope<T>>;
+
+/** Replaces the data of an envelope with the model of the screens. */
+function mapData<W, T>(
+  convert: (data: W) => T,
+): (source: Observable<RtiEnvelope<W>>) => Envelope<T> {
+  return map((envelope) => ({
+    ...envelope,
+    data: envelope.data === null ? (null as T) : convert(envelope.data as unknown as W),
+  }));
+}
 
 /** Endpoints of the returnable transport items module (Mod 234): catalog, units, custody ledger, sanitation, billing, pickups and the public portal. */
 @Service()
@@ -61,7 +82,9 @@ export class RtiApiService {
   private readonly portal = `${environment.apiBaseUrl}/public/rti-portal`;
 
   getDashboard(): Envelope<RtiDashboard> {
-    return this.http.get<RtiEnvelope<RtiDashboard>>(`${this.base}/dashboard`);
+    return this.http
+      .get<RtiEnvelope<RtiDashboardWire>>(`${this.base}/dashboard`)
+      .pipe(mapData(toDashboard));
   }
 
   // --- Container types and rules ---
@@ -89,9 +112,11 @@ export class RtiApiService {
   }
 
   resolveTerms(filters: RtiResolveFilters): Envelope<RtiResolvedTerms> {
-    return this.http.get<RtiEnvelope<RtiResolvedTerms>>(`${this.base}/rules/resolve`, {
-      params: toHttpParams(filters),
-    });
+    return this.http
+      .get<RtiEnvelope<RtiTermsWire>>(`${this.base}/rules/resolve`, {
+        params: toHttpParams(filters),
+      })
+      .pipe(mapData((terms: RtiTermsWire) => toTerms(terms, filters.rti_container_type_id)));
   }
 
   saveRule(payload: RtiRulePayload, id: string | null): Envelope<RtiRule> {
@@ -123,7 +148,9 @@ export class RtiApiService {
   }
 
   generateUnits(payload: RtiGeneratePayload): Envelope<RtiGenerateResult> {
-    return this.http.post<RtiEnvelope<RtiGenerateResult>>(`${this.base}/units/generate`, payload);
+    return this.http
+      .post<RtiEnvelope<RtiUnit[]>>(`${this.base}/units/generate`, payload)
+      .pipe(mapData((units: RtiUnit[]) => ({ count: units.length, units })));
   }
 
   scanUnit(code: string): Envelope<RtiScanResult> {
@@ -134,6 +161,10 @@ export class RtiApiService {
 
   getTimeline(id: string): Envelope<RtiTimeline> {
     return this.http.get<RtiEnvelope<RtiTimeline>>(`${this.base}/units/${id}/timeline`);
+  }
+
+  getUnit(id: string): Envelope<RtiUnit> {
+    return this.http.get<RtiEnvelope<RtiUnit>>(`${this.base}/units/${id}`);
   }
 
   // --- Custody ledger ---
@@ -157,11 +188,18 @@ export class RtiApiService {
   }
 
   adjust(payload: RtiAdjustPayload): Envelope<RtiMovement[]> {
-    return this.http.post<RtiEnvelope<RtiMovement[]>>(`${this.base}/movements/adjust`, payload);
+    return this.http
+      .post<RtiEnvelope<RtiMovement>>(`${this.base}/movements/adjust`, payload)
+      .pipe(mapData((movement: RtiMovement) => [movement]));
   }
 
   declareLost(payload: RtiLostPayload): Envelope<RtiBilling[]> {
-    return this.http.post<RtiEnvelope<RtiBilling[]>>(`${this.base}/movements/lost`, payload);
+    return this.http
+      .post<RtiEnvelope<{ movements: RtiMovement[]; billings: RtiBilling[] }>>(
+        `${this.base}/movements/lost`,
+        payload,
+      )
+      .pipe(mapData((result: { billings: RtiBilling[] }) => result.billings));
   }
 
   // --- Deposits ---
@@ -187,7 +225,9 @@ export class RtiApiService {
   }
 
   getStatement(type: RtiCounterpartyType, id: string): Envelope<RtiStatement> {
-    return this.http.get<RtiEnvelope<RtiStatement>>(`${this.base}/statements/${type}/${id}`);
+    return this.http
+      .get<RtiEnvelope<RtiStatementWire>>(`${this.base}/statements/${type}/${id}`)
+      .pipe(mapData(toStatement));
   }
 
   downloadStatement(type: RtiCounterpartyType, id: string): Observable<Blob> {
@@ -246,7 +286,9 @@ export class RtiApiService {
   }
 
   previewBilling(payload: RtiBillingRunPayload): Envelope<RtiBillingPreview> {
-    return this.http.post<RtiEnvelope<RtiBillingPreview>>(`${this.base}/billings/preview`, payload);
+    return this.http
+      .post<RtiEnvelope<RtiPreviewGroupWire[]>>(`${this.base}/billings/preview`, payload)
+      .pipe(mapData((groups: RtiPreviewGroupWire[]) => toBillingPreview(groups, payload)));
   }
 
   generateBillings(payload: RtiBillingRunPayload): Envelope<RtiBilling[]> {
@@ -298,11 +340,15 @@ export class RtiApiService {
   // --- Public portal (the token of the e-mailed link is the credential) ---
 
   portalDictionary(): Envelope<RtiPortalDictionary> {
-    return this.http.get<RtiEnvelope<RtiPortalDictionary>>(`${this.portal}/dictionary`);
+    return this.http
+      .get<RtiEnvelope<Record<string, string>>>(`${this.portal}/dictionary`)
+      .pipe(mapData(toPortalDictionary));
   }
 
   portalStatement(token: string): Envelope<RtiStatement> {
-    return this.http.get<RtiEnvelope<RtiStatement>>(`${this.portal}/${encodeURIComponent(token)}`);
+    return this.http
+      .get<RtiEnvelope<RtiStatementWire>>(`${this.portal}/${encodeURIComponent(token)}`)
+      .pipe(mapData(toStatement));
   }
 
   portalPickups(token: string): Envelope<RtiPickup[]> {

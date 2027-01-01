@@ -48,6 +48,7 @@ import {
   RtiUnitFilters,
   RtiUnitPayload,
 } from '@core';
+import { RtiDirectory } from './rti-directory';
 import { problemOf, RtiProblem } from './rti.util';
 
 /** Outcome of a write: the screens show the localised refusal of the API instead of throwing into the template. */
@@ -120,7 +121,7 @@ export const RtiCatalogStore = signalStore(
     loading: false,
     error: null,
   }),
-  withMethods((store, api = inject(RtiApiService)) => ({
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => ({
     loadTypes: async (filters: RtiContainerTypeFilters = store.typeFilters()): Promise<void> => {
       patchState(store, { typeFilters: filters, loading: true, error: null });
       try {
@@ -149,14 +150,20 @@ export const RtiCatalogStore = signalStore(
       patchState(store, { ruleFilters: filters, loading: true, error: null });
       try {
         const page = await firstValueFrom(api.listRules({ per_page: 50, ...filters }));
-        patchState(store, { rules: page.data, rulesMeta: page.meta ?? null, loading: false });
+        patchState(store, {
+          rules: await directory.rules(page.data),
+          rulesMeta: page.meta ?? null,
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
     },
     saveRule: (payload: RtiRulePayload, id: string | null): Promise<RtiOutcome<RtiRule>> =>
       attempt(async () => {
-        const saved = (await firstValueFrom(api.saveRule(payload, id))).data;
+        const [saved] = await directory.rules([
+          (await firstValueFrom(api.saveRule(payload, id))).data,
+        ]);
         patchState(store, { rules: upsert(store.rules(), saved) });
         return saved;
       }),
@@ -183,19 +190,25 @@ export interface RtiUnitsState {
 
 export const RtiUnitsStore = signalStore(
   withState<RtiUnitsState>({ items: [], meta: null, filters: {}, loading: false, error: null }),
-  withMethods((store, api = inject(RtiApiService)) => ({
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => ({
     load: async (filters: RtiUnitFilters = store.filters()): Promise<void> => {
       patchState(store, { filters, loading: true, error: null });
       try {
         const page = await firstValueFrom(api.listUnits({ per_page: 25, ...filters }));
-        patchState(store, { items: page.data, meta: page.meta ?? null, loading: false });
+        patchState(store, {
+          items: await directory.units(page.data),
+          meta: page.meta ?? null,
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
     },
     save: (payload: RtiUnitPayload, id: string | null): Promise<RtiOutcome<RtiUnit>> =>
       attempt(async () => {
-        const saved = (await firstValueFrom(api.saveUnit(payload, id))).data;
+        const [saved] = await directory.units([
+          (await firstValueFrom(api.saveUnit(payload, id))).data,
+        ]);
         patchState(store, { items: upsert(store.items(), saved) });
         return saved;
       }),
@@ -208,11 +221,15 @@ export const RtiUnitsStore = signalStore(
     generate: (payload: RtiGeneratePayload): Promise<RtiOutcome<RtiGenerateResult>> =>
       attempt(async () => {
         const result = (await firstValueFrom(api.generateUnits(payload))).data;
-        patchState(store, { items: [...result.units, ...store.items()] });
+        patchState(store, { items: [...(await directory.units(result.units)), ...store.items()] });
         return result;
       }),
     timeline: (id: string): Promise<RtiOutcome<RtiTimeline>> =>
-      attempt(async () => (await firstValueFrom(api.getTimeline(id))).data),
+      attempt(async () => {
+        const timeline = (await firstValueFrom(api.getTimeline(id))).data;
+        const [unit] = await directory.units([timeline.unit]);
+        return { ...timeline, unit };
+      }),
     scan: (code: string): Promise<RtiOutcome<RtiScanResult>> =>
       attempt(async () => (await firstValueFrom(api.scanUnit(code))).data),
   })),
@@ -230,8 +247,9 @@ export interface RtiCustodyState {
 
 export const RtiCustodyStore = signalStore(
   withState<RtiCustodyState>({ items: [], meta: null, filters: {}, loading: false, error: null }),
-  withMethods((store, api = inject(RtiApiService)) => {
-    const prepend = (movements: RtiMovement[]): RtiMovement[] => {
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => {
+    const prepend = async (posted: RtiMovement[]): Promise<RtiMovement[]> => {
+      const movements = await directory.movements(posted);
       patchState(store, { items: [...movements, ...store.items()] });
       return movements;
     };
@@ -241,7 +259,11 @@ export const RtiCustodyStore = signalStore(
         patchState(store, { filters, loading: true, error: null });
         try {
           const page = await firstValueFrom(api.listMovements({ per_page: 25, ...filters }));
-          patchState(store, { items: page.data, meta: page.meta ?? null, loading: false });
+          patchState(store, {
+            items: await directory.movements(page.data),
+            meta: page.meta ?? null,
+            loading: false,
+          });
         } catch (error) {
           patchState(store, { loading: false, error: problemOf(error) });
         }
@@ -286,12 +308,16 @@ export const RtiBalancesStore = signalStore(
     loading: false,
     error: null,
   }),
-  withMethods((store, api = inject(RtiApiService)) => ({
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => ({
     loadBalances: async (filters: RtiBalanceFilters = store.filters()): Promise<void> => {
       patchState(store, { filters, loading: true, error: null });
       try {
         const page = await firstValueFrom(api.listBalances({ per_page: 25, ...filters }));
-        patchState(store, { balances: page.data, meta: page.meta ?? null, loading: false });
+        patchState(store, {
+          balances: await directory.balances(page.data),
+          meta: page.meta ?? null,
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
@@ -359,10 +385,10 @@ export const RtiSanitationStore = signalStore(
     loading: false,
     error: null,
   }),
-  withMethods((store, api = inject(RtiApiService)) => {
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => {
     const refresh = async (): Promise<void> => {
       const page = await firstValueFrom(api.listQueue({ per_page: 25, ...store.filters() }));
-      patchState(store, { queue: page.data, meta: page.meta ?? null });
+      patchState(store, { queue: await directory.units(page.data), meta: page.meta ?? null });
     };
 
     return {
@@ -426,8 +452,9 @@ export const RtiBillingStore = signalStore(
     loading: false,
     error: null,
   }),
-  withMethods((store, api = inject(RtiApiService)) => {
-    const replace = (billing: RtiBilling): RtiBilling => {
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => {
+    const replace = async (answer: RtiBilling): Promise<RtiBilling> => {
+      const [billing] = await directory.billings([answer]);
       patchState(store, { items: upsert(store.items(), billing) });
       return billing;
     };
@@ -437,7 +464,11 @@ export const RtiBillingStore = signalStore(
         patchState(store, { filters, loading: true, error: null });
         try {
           const page = await firstValueFrom(api.listBillings({ per_page: 25, ...filters }));
-          patchState(store, { items: page.data, meta: page.meta ?? null, loading: false });
+          patchState(store, {
+            items: await directory.billings(page.data),
+            meta: page.meta ?? null,
+            loading: false,
+          });
         } catch (error) {
           patchState(store, { loading: false, error: problemOf(error) });
         }
@@ -446,20 +477,26 @@ export const RtiBillingStore = signalStore(
         attempt(async () => (await firstValueFrom(api.getBilling(id))).data),
       runPreview: (payload: RtiBillingRunPayload): Promise<RtiOutcome<RtiBillingPreview>> =>
         attempt(async () => {
-          const preview = (await firstValueFrom(api.previewBilling(payload))).data;
+          const preview = await directory.preview(
+            (await firstValueFrom(api.previewBilling(payload))).data,
+          );
           patchState(store, { preview });
           return preview;
         }),
       clearPreview: (): void => patchState(store, { preview: null }),
       generate: (payload: RtiBillingRunPayload): Promise<RtiOutcome<RtiBilling[]>> =>
         attempt(async () => {
-          const created = (await firstValueFrom(api.generateBillings(payload))).data;
+          const created = await directory.billings(
+            (await firstValueFrom(api.generateBillings(payload))).data,
+          );
           patchState(store, { items: [...created, ...store.items()], preview: null });
           return created;
         }),
       buyout: (payload: RtiLostPayload): Promise<RtiOutcome<RtiBilling[]>> =>
         attempt(async () => {
-          const created = (await firstValueFrom(api.declareLost(payload))).data;
+          const created = await directory.billings(
+            (await firstValueFrom(api.declareLost(payload))).data,
+          );
           patchState(store, { items: [...created, ...store.items()] });
           return created;
         }),
@@ -494,15 +531,22 @@ export const RtiDepositsStore = signalStore(
     loading: false,
     error: null,
   }),
-  withMethods((store, api = inject(RtiApiService)) => ({
+  withMethods((store, api = inject(RtiApiService), directory = inject(RtiDirectory)) => ({
     load: async (filters: RtiDepositFilters = store.filters()): Promise<void> => {
       patchState(store, { filters, loading: true, error: null });
       try {
         const [entries, balances] = await Promise.all([
           firstValueFrom(api.listDeposits({ per_page: 25, ...filters })),
-          firstValueFrom(api.listDepositBalances({ ...filters, entry_type: undefined, page: undefined })),
+          firstValueFrom(
+            api.listDepositBalances({ ...filters, entry_type: undefined, page: undefined }),
+          ),
         ]);
-        patchState(store, { entries: entries.data, meta: entries.meta ?? null, balances: balances.data, loading: false });
+        patchState(store, {
+          entries: await directory.depositEntries(entries.data),
+          meta: entries.meta ?? null,
+          balances: await directory.depositBalances(balances.data),
+          loading: false,
+        });
       } catch (error) {
         patchState(store, { loading: false, error: problemOf(error) });
       }
