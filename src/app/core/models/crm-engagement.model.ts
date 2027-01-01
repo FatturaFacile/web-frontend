@@ -197,8 +197,10 @@ export interface CrmCampaign {
   status?: CrmCampaignStatus | string | null;
   start_date?: string | null;
   end_date?: string | null;
-  budgeted_cost?: string | null;
-  expected_revenue?: string | null;
+  budgeted_cost?: number | null;
+  actual_cost?: number | null;
+  expected_revenue?: number | null;
+  actual_revenue?: number | null;
   utm_source?: string | null;
   utm_medium?: string | null;
   utm_campaign?: string | null;
@@ -238,6 +240,14 @@ export interface CrmCampaignMemberPayload {
 }
 
 export type CrmCampaignRoi = Record<string, unknown>;
+
+/** Outcome of a campaign send: members already written to are skipped, the others are sent or suppressed. */
+export interface CrmCampaignSendResult {
+  sent: number;
+  suppressed: number;
+  already_sent: number;
+  reasons: Record<string, number>;
+}
 
 export interface CrmReportParams {
   from?: string | null;

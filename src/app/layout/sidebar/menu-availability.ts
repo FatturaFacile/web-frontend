@@ -122,6 +122,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/crm/engagement/accounts',
   '/crm/engagement/activities',
   '/crm/engagement/campaigns',
+  '/crm/engagement/consents',
   '/crm/engagement/reports',
   '/crm/engagement/scoring',
   '/crm/engagement/segments',

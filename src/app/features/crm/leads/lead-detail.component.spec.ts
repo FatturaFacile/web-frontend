@@ -33,6 +33,9 @@ describe('LeadDetailComponent', () => {
     addEvent: ReturnType<typeof vi.fn>;
     rescore: ReturnType<typeof vi.fn>;
     route: ReturnType<typeof vi.fn>;
+    merge: ReturnType<typeof vi.fn>;
+    recordBehavior: ReturnType<typeof vi.fn>;
+    listLeads: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(() => {
@@ -42,6 +45,9 @@ describe('LeadDetailComponent', () => {
       addEvent: vi.fn(),
       rescore: vi.fn(),
       route: vi.fn(),
+      merge: vi.fn().mockReturnValue(of(BASE)),
+      recordBehavior: vi.fn().mockReturnValue(of(BASE)),
+      listLeads: vi.fn().mockReturnValue(of({ data: [BASE, { ...BASE, id: 'lead-2' }] })),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -142,5 +148,23 @@ describe('LeadDetailComponent', () => {
     fixture.componentInstance.rescore();
     expect(api.rescore).toHaveBeenCalledWith('lead-1');
     expect(fixture.componentInstance.lead()?.rating).toBe('hot');
+  });
+
+  it('counts a behaviour and merges a chosen duplicate, offering every lead but this one', () => {
+    const fixture = TestBed.createComponent(LeadDetailComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    component.recordBehavior('site_visit');
+    expect(api.recordBehavior).toHaveBeenCalledWith('lead-1', 'site_visit');
+
+    component.searchDuplicates('ros');
+    expect(api.listLeads).toHaveBeenCalledWith({ search: 'ros', per_page: 20 });
+    expect(component.candidates().map((c) => c.id)).toEqual(['lead-2']);
+
+    component.duplicateId.set('lead-2');
+    component.mergeDuplicate();
+    expect(api.merge).toHaveBeenCalledWith('lead-1', 'lead-2');
+    expect(component.duplicateId()).toBeNull();
   });
 });
