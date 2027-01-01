@@ -15,6 +15,7 @@ describe('YardBoardComponent', () => {
     startOperations: vi.fn(),
     completeOperations: vi.fn(),
     gateExit: vi.fn(),
+    markForceMajeure: vi.fn(),
   };
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -97,6 +98,30 @@ describe('YardBoardComponent', () => {
     expect(api.getYardBoard).toHaveBeenCalledTimes(2);
     expect(root().querySelector('[data-test="feedback"]')?.textContent).toContain(
       'DOCK_SCHEDULING.UI.operations_started',
+    );
+  });
+
+  it('records a force majeure with its reason and reloads the board', async () => {
+    api.markForceMajeure.mockReturnValue(of(wrap(card('w1'))));
+    const page = fixture.componentInstance as unknown as {
+      reason: { set(value: string): void };
+      confirmForceMajeure(): Promise<void>;
+    };
+    expect(all('[data-test="col-waiting"] [data-test="force-majeure"]')).toHaveLength(2);
+    expect(all('[data-test="col-late"] [data-test="force-majeure"]')).toHaveLength(0);
+
+    all('[data-test="col-waiting"] [data-test="force-majeure"]')[0].click();
+    await page.confirmForceMajeure();
+    expect(api.markForceMajeure).not.toHaveBeenCalled();
+
+    page.reason.set('  Flooded motorway  ');
+    await page.confirmForceMajeure();
+    await settle();
+
+    expect(api.markForceMajeure).toHaveBeenCalledWith('w1', 'Flooded motorway');
+    expect(api.getYardBoard).toHaveBeenCalledTimes(2);
+    expect(root().querySelector('[data-test="feedback"]')?.textContent).toContain(
+      'DOCK_SCHEDULING.UI.saved',
     );
   });
 

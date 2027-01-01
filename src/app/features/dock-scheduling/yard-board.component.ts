@@ -6,6 +6,7 @@ import { NzBadgeModule } from 'ng-zorro-antd/badge';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
@@ -40,6 +41,7 @@ interface Feedback {
     NzButtonModule,
     NzCardModule,
     NzCheckboxModule,
+    NzInputModule,
     NzModalModule,
     NzSelectModule,
     NzSpinModule,
@@ -149,6 +151,7 @@ interface Feedback {
               (start)="start($event)"
               (finish)="finish($event)"
               (exit)="exit($event)"
+              (forceMajeure)="openForceMajeure($event)"
             />
           }
         </section>
@@ -167,6 +170,7 @@ interface Feedback {
               (start)="start($event)"
               (finish)="finish($event)"
               (exit)="exit($event)"
+              (forceMajeure)="openForceMajeure($event)"
             />
           }
         </section>
@@ -189,6 +193,7 @@ interface Feedback {
               (start)="start($event)"
               (finish)="finish($event)"
               (exit)="exit($event)"
+              (forceMajeure)="openForceMajeure($event)"
             />
           }
         </section>
@@ -207,11 +212,42 @@ interface Feedback {
               (start)="start($event)"
               (finish)="finish($event)"
               (exit)="exit($event)"
+              (forceMajeure)="openForceMajeure($event)"
             />
           }
         </section>
       </div>
     </nz-spin>
+
+    <nz-modal
+      [nzVisible]="excused() !== null"
+      [nzTitle]="'DOCK_SCHEDULING.UI.LIABILITY.force_majeure' | translate"
+      [nzOkText]="'DOCK_SCHEDULING.UI.save' | translate"
+      [nzCancelText]="'DOCK_SCHEDULING.UI.cancel' | translate"
+      [nzOkDisabled]="!reason().trim()"
+      (nzOnOk)="confirmForceMajeure()"
+      (nzOnCancel)="excused.set(null)"
+    >
+      <ng-container *nzModalContent>
+        @if (excused(); as card) {
+          <p>
+            <strong>{{ card.tractor_plate ?? card.booking_reference }}</strong>
+            {{ card.carrier_company_name ?? '' }}
+          </p>
+        }
+        <label class="field">
+          <span>{{ 'RES.F.reason' | translate }}</span>
+          <textarea
+            nz-input
+            rows="3"
+            maxlength="500"
+            data-test="force-majeure-reason"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+          ></textarea>
+        </label>
+      </ng-container>
+    </nz-modal>
 
     <nz-modal
       [nzVisible]="calling() !== null"
@@ -282,6 +318,8 @@ export class YardBoardComponent implements OnInit {
   protected readonly callChannels = signal<DockCallChannel[]>(['display']);
   protected readonly callBusy = signal(false);
   protected readonly callError = signal<DockProblem | null>(null);
+  protected readonly excused = signal<DockYardCard | null>(null);
+  protected readonly reason = signal('');
 
   ngOnInit(): void {
     void this.store.load();
@@ -350,6 +388,24 @@ export class YardBoardComponent implements OnInit {
     this.report(
       await this.store.gateExit(card.appointment_id),
       'DOCK_SCHEDULING.UI.gate_exit_confirmed',
+    );
+  }
+
+  protected openForceMajeure(card: DockYardCard): void {
+    this.reason.set('');
+    this.excused.set(card);
+  }
+
+  protected async confirmForceMajeure(): Promise<void> {
+    const card = this.excused();
+    const reason = this.reason().trim();
+    if (card === null || reason === '') {
+      return;
+    }
+    this.excused.set(null);
+    this.report(
+      await this.store.forceMajeure(card.appointment_id, reason),
+      'DOCK_SCHEDULING.UI.saved',
     );
   }
 

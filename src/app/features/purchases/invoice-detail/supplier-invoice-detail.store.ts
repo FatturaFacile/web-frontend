@@ -5,7 +5,7 @@ import { SupplierInvoice, SupplierInvoiceApproval } from '@core/models';
 import { InvoiceMatchingApiService } from '@data-access/procurement/invoice-matching-api.service';
 import { InvoiceMatchRun } from '@domain/procurement/invoice-matching.models';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { catchError, finalize, of, tap } from 'rxjs';
+import { catchError, finalize, map, Observable, of, tap } from 'rxjs';
 import { extractApiErrorMessage } from '../../procurement/requisitions/pr-status.helpers';
 
 /** Fiscal fields the invoice record carries beyond the common supplier invoice summary. */
@@ -23,6 +23,7 @@ export interface SupplierInvoiceDetailState {
   matchRuns: InvoiceMatchRun[];
   approval: SupplierInvoiceApproval | null;
   loading: boolean;
+  deciding: boolean;
   error: string | null;
 }
 
@@ -32,6 +33,7 @@ const initialState: SupplierInvoiceDetailState = {
   matchRuns: [],
   approval: null,
   loading: false,
+  deciding: false,
   error: null,
 };
 
@@ -93,6 +95,27 @@ export const SupplierInvoiceDetailStore = signalStore(
           .getSupplierInvoiceApproval(id)
           .pipe(catchError(() => of(null)))
           .subscribe((res) => patchState(store, { approval: res?.data ?? null }));
+      },
+      /** Approves or rejects the pending level; the invoice header follows the new approval state. */
+      decide(approve: boolean, comment: string): Observable<SupplierInvoiceApproval> {
+        const id = store.invoice()!.id;
+        const text = comment.trim() || undefined;
+        patchState(store, { deciding: true });
+        return (
+          approve
+            ? procurement.approveSupplierInvoice(id, text)
+            : procurement.rejectSupplierInvoice(id, text)
+        ).pipe(
+          map((res) => res.data),
+          tap((approval) => {
+            const invoice = store.invoice();
+            patchState(store, {
+              approval,
+              invoice: invoice && { ...invoice, approval_status: approval.approval_status },
+            });
+          }),
+          finalize(() => patchState(store, { deciding: false })),
+        );
       },
     }),
   ),

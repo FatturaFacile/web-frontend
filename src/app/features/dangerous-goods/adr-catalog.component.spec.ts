@@ -51,6 +51,7 @@ describe('AdrCatalogComponent', () => {
     listCatalog: vi.fn(),
     saveCatalogEntry: vi.fn(),
     deleteCatalogEntry: vi.fn(),
+    listMixedLoadingRules: vi.fn(),
   };
 
   const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
@@ -63,6 +64,9 @@ describe('AdrCatalogComponent', () => {
 
   beforeEach(async () => {
     vi.resetAllMocks();
+    api.listMixedLoadingRules.mockReturnValue(
+      envelope([{ id: 'r-1', class_a: '1', class_b: '3', rule: 'prohibited' }]),
+    );
     api.listCatalog.mockReturnValue(
       envelope([unEntry('1', { is_global: true }), unEntry('2')], {
         current_page: 1,

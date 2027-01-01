@@ -181,6 +181,16 @@ export class DockSchedulingApiService {
     );
   }
 
+  /** Records the force majeure that takes the visit out of the demurrage liability; the reason is mandatory. */
+  markForceMajeure(appointmentId: string, reason: string): Envelope<DockYardCard> {
+    return this.http.post<DockEnvelope<DockYardCard>>(
+      `${this.base}/yard/${appointmentId}/force-majeure`,
+      {
+        reason,
+      },
+    );
+  }
+
   getYardDisplay(): Envelope<DockYardDisplay> {
     return this.http.get<DockEnvelope<DockYardDisplay>>(`${this.base}/yard-display`);
   }

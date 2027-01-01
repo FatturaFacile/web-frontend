@@ -188,6 +188,20 @@ describe('ProcurementApiService', () => {
     reqGet.flush({ success: true, message: 'OK', data: { invoice_id: 'si-1', approval_status: 'match_blocked', steps: [] } });
   });
 
+  it('approves and rejects a supplier invoice, with and without a comment', () => {
+    service.approveSupplierInvoice('si-1').subscribe();
+    const approve = httpTesting.expectOne(`${baseUrl}/supplier-invoices/si-1/approve`);
+    expect(approve.request.method).toBe('POST');
+    expect(approve.request.body).toEqual({});
+    approve.flush({ success: true, message: 'OK', data: { invoice_id: 'si-1', approval_status: 'approved', steps: [] } });
+
+    service.rejectSupplierInvoice('si-1', 'wrong amount').subscribe();
+    const reject = httpTesting.expectOne(`${baseUrl}/supplier-invoices/si-1/reject`);
+    expect(reject.request.method).toBe('POST');
+    expect(reject.request.body).toEqual({ comment: 'wrong amount' });
+    reject.flush({ success: true, message: 'OK', data: { invoice_id: 'si-1', approval_status: 'rejected', steps: [] } });
+  });
+
   it('generates the integration self-invoice of a supplier invoice', () => {
     service.generateIntegrationInvoice('si-1', { supply_kind: 'services' }).subscribe();
     const req = httpTesting.expectOne(`${environment.apiBaseUrl}/sdi/supplier-invoices/si-1/generate-integration`);

@@ -78,6 +78,15 @@ export const PROCUREMENT_ADMIN_PAGE: ResourcePageConfig = {
           fields: [req(rf.uuid('id', { labelKey: 'RES.F.invoice_id' })), rf.uuid('cost_center_id')],
           showResult: true,
         }),
+        act('POST', 'RES.A.approve', '/procurement/supplier-invoices/{id}/approve', {
+          fields: [req(rf.uuid('id', { labelKey: 'RES.F.invoice_id' })), rf.textarea('comment', { maxLength: 2000 })],
+          showResult: true,
+        }),
+        act('POST', 'RES.A.reject', '/procurement/supplier-invoices/{id}/reject', {
+          fields: [req(rf.uuid('id', { labelKey: 'RES.F.invoice_id' })), rf.textarea('comment', { maxLength: 2000 })],
+          danger: true,
+          showResult: true,
+        }),
       ],
     },
   ],

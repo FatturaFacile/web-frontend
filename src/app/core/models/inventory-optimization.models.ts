@@ -104,6 +104,9 @@ export interface IoMatrix {
   totals: { items: number; stock_value: number; intermittent_count: number };
 }
 
+/** The matrix as the API sends it: the totals are fields of the matrix itself. */
+export type IoMatrixWire = Omit<IoMatrix, 'totals'> & IoMatrix['totals'];
+
 export interface IoClassification {
   id: string;
   stock_item_id: string;
@@ -113,7 +116,7 @@ export interface IoClassification {
   warehouse_name: string | null;
   abc_class: string;
   xyz_class: string;
-  combined_quadrant: IoQuadrant;
+  quadrant: IoQuadrant;
   metric_value: number;
   cumulative_share_pct: number;
   mean_demand: number;
@@ -188,6 +191,14 @@ export interface IoParameterDetail extends IoParameter {
     source: IoLeadTimeSource;
     samples: IoLeadTimeSample[];
   };
+}
+
+/** The detail as the API sends it: the calculation is nested; the gateway flattens it to `IoParameterDetail`. */
+export interface IoParameterDetailWire extends Pick<
+  IoParameterDetail,
+  'seasonality' | 'lead_time'
+> {
+  calculation: IoParameter;
 }
 
 export interface IoTransfer {

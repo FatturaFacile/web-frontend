@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { toHttpParams } from '../http/http-params.utils';
 import {
   IoAnalytics,
@@ -10,9 +10,11 @@ import {
   IoEnvelope,
   IoMatrix,
   IoMatrixItemFilters,
+  IoMatrixWire,
   IoPage,
   IoParameter,
   IoParameterDetail,
+  IoParameterDetailWire,
   IoParameterFilters,
   IoPolicies,
   IoPolicy,
@@ -50,9 +52,19 @@ export class InventoryOptimizationApiService {
   }
 
   getMatrix(warehouseId?: string | null): Envelope<IoMatrix> {
-    return this.http.get<IoEnvelope<IoMatrix>>(`${this.base}/matrix`, {
-      params: toHttpParams({ warehouse_id: warehouseId }),
-    });
+    return this.http
+      .get<IoEnvelope<IoMatrixWire>>(`${this.base}/matrix`, {
+        params: toHttpParams({ warehouse_id: warehouseId }),
+      })
+      .pipe(
+        map((response) => {
+          const { items, stock_value, intermittent_count, ...matrix } = response.data;
+          return {
+            ...response,
+            data: { ...matrix, totals: { items, stock_value, intermittent_count } },
+          };
+        }),
+      );
   }
 
   listMatrixItems(filters: IoMatrixItemFilters = {}): Page<IoClassification> {
@@ -77,7 +89,12 @@ export class InventoryOptimizationApiService {
   }
 
   getParameter(id: string): Envelope<IoParameterDetail> {
-    return this.http.get<IoEnvelope<IoParameterDetail>>(`${this.base}/parameters/${id}`);
+    return this.http.get<IoEnvelope<IoParameterDetailWire>>(`${this.base}/parameters/${id}`).pipe(
+      map((response) => {
+        const { calculation, seasonality, lead_time } = response.data;
+        return { ...response, data: { ...calculation, seasonality, lead_time } };
+      }),
+    );
   }
 
   listTransfers(filters: IoTransferFilters = {}): Page<IoTransfer> {

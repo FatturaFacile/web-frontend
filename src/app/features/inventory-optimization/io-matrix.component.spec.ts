@@ -36,7 +36,7 @@ function item(id: string, overrides: Partial<IoClassification> = {}): IoClassifi
     warehouse_name: null,
     abc_class: 'A',
     xyz_class: 'X',
-    combined_quadrant: 'AX',
+    quadrant: 'AX',
     metric_value: 1200,
     cumulative_share_pct: 35.5,
     mean_demand: 10,

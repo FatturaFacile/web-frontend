@@ -20,6 +20,7 @@ function setup(overrides: {
   lines?: unknown;
   history?: unknown;
   approval?: unknown;
+  decision?: unknown;
 }) {
   TestBed.configureTestingModule({
     providers: [
@@ -34,6 +35,12 @@ function setup(overrides: {
           getSupplierInvoiceLines: vi.fn(() => overrides.lines ?? of({ data: [{ id: 'l-1' }] })),
           getSupplierInvoiceApproval: vi.fn(
             () => overrides.approval ?? of({ data: { approval_status: 'approved', steps: [] } }),
+          ),
+          approveSupplierInvoice: vi.fn(
+            () => overrides.decision ?? of({ data: { approval_status: 'approved', steps: [] } }),
+          ),
+          rejectSupplierInvoice: vi.fn(
+            () => overrides.decision ?? of({ data: { approval_status: 'rejected', steps: [] } }),
           ),
         },
       },
@@ -113,5 +120,34 @@ describe('SupplierInvoiceDetailStore', () => {
     expect(store.matchRuns()).toEqual([]);
     expect(store.approval()).toBeNull();
     expect(store.error()).toBeNull();
+  });
+
+  it('approves the pending level and moves the invoice header to the new approval state', () => {
+    const store = setup({});
+    store.load('i-1');
+
+    store.decide(true, '  ok  ').subscribe();
+
+    expect(TestBed.inject(ProcurementApiService).approveSupplierInvoice).toHaveBeenCalledWith(
+      'i-1',
+      'ok',
+    );
+    expect(store.invoice()?.approval_status).toBe('approved');
+    expect(store.deciding()).toBe(false);
+  });
+
+  it('rejects without a comment and stops the spinner when the API refuses', () => {
+    const store = setup({ decision: throwError(() => new Error('403')) });
+    store.load('i-1');
+    let failed = false;
+
+    store.decide(false, '').subscribe({ error: () => (failed = true) });
+
+    expect(TestBed.inject(ProcurementApiService).rejectSupplierInvoice).toHaveBeenCalledWith(
+      'i-1',
+      undefined,
+    );
+    expect(failed).toBe(true);
+    expect(store.deciding()).toBe(false);
   });
 });

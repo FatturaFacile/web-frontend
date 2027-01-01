@@ -211,6 +211,14 @@
         {{ 'PURCHASES.SUBMIT_INVOICE_APPROVAL' | translate }}
       </button>
     }
+    @if (canDecideInvoiceApproval(inv)) {
+      <button nz-button nzSize="small" nzType="primary" data-testid="approve-invoice" (click)="approveInvoice(inv)">
+        {{ 'PURCHASES.LBL_APPROVA' | translate }}
+      </button>
+      <button nz-button nzSize="small" nzDanger data-testid="reject-invoice" (click)="rejectInvoice(inv)">
+        {{ 'PURCHASES.LBL_RIFIUTA' | translate }}
+      </button>
+    }
     <button nz-button nzSize="small" nzType="default" (click)="openCompetenceModal(inv)">
       <nz-icon nzType="calendar" /> {{ 'PURCHASES.COMPETENCE_ACTION' | translate }}
     </button>
@@ -571,10 +579,10 @@
   </ng-container>
 </nz-modal>
 
-<!-- Modal: motivo (rifiuto ordine, approvazione scostamento) -->
+<!-- Modal: reason (order or invoice rejection, variance approval) -->
 <nz-modal appModalActions
   [nzVisible]="reasonRequest() !== null"
-  [nzTitle]="(reasonRequest()?.kind === 'rejectOrder' ? 'PURCHASES.REJECT_ORDER_TITLE' : 'PURCHASES.APPROVE_VARIANCE_TITLE') | translate"
+  [nzTitle]="reasonTitleKey() | translate"
   [nzOkLoading]="saving()"
   [nzOkDisabled]="!reasonText().trim()"
   (nzOnCancel)="reasonRequest.set(null)"

@@ -401,6 +401,8 @@ export const YardBoardStore = signalStore(
         act(id, async () => (await firstValueFrom(api.completeOperations(id))).data),
       gateExit: (id: string): Promise<DockOutcome<DockYardCard>> =>
         act(id, async () => (await firstValueFrom(api.gateExit(id))).data),
+      forceMajeure: (id: string, reason: string): Promise<DockOutcome<DockYardCard>> =>
+        act(id, async () => (await firstValueFrom(api.markForceMajeure(id, reason))).data),
       docks: (): Promise<DockOutcome<LoadingDock[]>> =>
         attempt(async () => (await firstValueFrom(api.listDocks({ is_active: true }))).data),
     };

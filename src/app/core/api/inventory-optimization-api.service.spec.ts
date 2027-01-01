@@ -53,6 +53,13 @@ describe('InventoryOptimizationApiService', () => {
     expect(matrix.request.params.get('warehouse_id')).toBe('w-1');
     matrix.flush({ data: {} });
 
+    let totals: unknown;
+    service.getMatrix().subscribe((response) => (totals = response.data.totals));
+    httpTesting
+      .expectOne((req) => req.url === `${base}/matrix`)
+      .flush({ data: { quadrants: [], items: 7, stock_value: 5000, intermittent_count: 1 } });
+    expect(totals).toEqual({ items: 7, stock_value: 5000, intermittent_count: 1 });
+
     service.listMatrixItems({ quadrant: 'AX', page: 2, search: 'bolt' }).subscribe();
     const items = httpTesting.expectOne((req) => req.url === `${base}/matrix/items`);
     expect(items.request.params.get('quadrant')).toBe('AX');
@@ -73,8 +80,13 @@ describe('InventoryOptimizationApiService', () => {
     expect(list.request.params.get('quadrant')).toBe('BY');
     list.flush({ data: [], meta: {} });
 
-    service.getParameter('p-1').subscribe();
-    httpTesting.expectOne(`${base}/parameters/p-1`).flush({ data: {} });
+    let detail: { sku: string; seasonality: unknown[] } | undefined;
+    service.getParameter('p-1').subscribe((response) => (detail = response.data));
+    httpTesting
+      .expectOne(`${base}/parameters/p-1`)
+      .flush({ data: { calculation: { sku: 'BOLT' }, seasonality: [], lead_time: null } });
+    expect(detail?.sku).toBe('BOLT');
+    expect(detail?.seasonality).toEqual([]);
   });
 
   it('lists, approves, rejects and bulk approves the transfer proposals', () => {

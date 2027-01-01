@@ -138,6 +138,19 @@ export type YardCardKind = 'waiting' | 'dock' | 'expected' | 'late';
             {{ 'DOCK_SCHEDULING.UI.confirm_gate_exit' | translate }}
           </button>
         }
+        @if (showsGrace()) {
+          <button
+            nz-button
+            nzType="link"
+            nzSize="small"
+            type="button"
+            data-test="force-majeure"
+            [disabled]="busy()"
+            (click)="forceMajeure.emit(c)"
+          >
+            {{ 'DOCK_SCHEDULING.UI.LIABILITY.force_majeure' | translate }}
+          </button>
+        }
       </div>
     </article>
   `,
@@ -152,6 +165,7 @@ export class YardCardComponent {
   readonly start = output<DockYardCard>();
   readonly finish = output<DockYardCard>();
   readonly exit = output<DockYardCard>();
+  readonly forceMajeure = output<DockYardCard>();
 
   protected readonly statusColor = statusColor;
   protected readonly progress = progressStatus;

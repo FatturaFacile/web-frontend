@@ -9,6 +9,7 @@ import {
   AdrLanguage,
   AdrLedgerFilters,
   AdrManualSendPayload,
+  AdrMixedLoadingRule,
   AdrPageMeta,
   AdrProfile,
   AdrSdsAudience,
@@ -261,11 +262,20 @@ export interface AdrCatalogState {
   meta: AdrPageMeta | null;
   loading: boolean;
   error: AdrProblem | null;
+  rules: AdrMixedLoadingRule[];
 }
 
 export const AdrCatalogStore = signalStore(
-  withState<AdrCatalogState>({ items: [], meta: null, loading: false, error: null }),
+  withState<AdrCatalogState>({ items: [], meta: null, loading: false, error: null, rules: [] }),
   withMethods((store, api = inject(DangerousGoodsApiService)) => ({
+    /** The ADR 7.5.2 table is reference material: the catalogue stays usable when it cannot be read. */
+    loadRules: async (): Promise<void> => {
+      try {
+        patchState(store, { rules: (await firstValueFrom(api.listMixedLoadingRules())).data });
+      } catch {
+        patchState(store, { rules: [] });
+      }
+    },
     load: async (filters: AdrCatalogFilters = {}): Promise<void> => {
       patchState(store, { loading: true, error: null });
       try {

@@ -1,13 +1,16 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '@core/i18n';
 import { DocumentFlowDrawerComponent } from '../../procurement/srm/document-flow-drawer.component';
 import { DateFormatPipe, MoneyPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzEmptyModule } from 'ng-zorro-antd/empty';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTabsModule } from 'ng-zorro-antd/tabs';
@@ -22,6 +25,7 @@ import { ForeignVatSplitBadgeComponent } from '../../foreign-vat-refund/foreign-
 import { SelfInvoiceClassificationBadgeComponent } from '../../esterometro/self-invoice-classification-badge.component';
 import { SupplierInvoiceDetailStore } from './supplier-invoice-detail.store';
 import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.component';
+import { extractApiErrorMessage } from '../../procurement/requisitions/pr-status.helpers';
 
 /**
  * Standalone page of a supplier invoice (`/purchases/invoices/:id`): fiscal header (VAT, withholding tax, stamp duty),
@@ -46,6 +50,7 @@ import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.compone
     NzButtonModule,
     NzDescriptionsModule,
     NzEmptyModule,
+    NzInputModule,
     NzSpinModule,
     NzTableModule,
     NzTabsModule,
@@ -284,7 +289,7 @@ import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.compone
                   </tr>
                 </thead>
                 <tbody>
-                  @for (step of approval.steps; track step.id) {
+                  @for (step of approval.steps; track $index) {
                     <tr>
                       <td>{{ step.tier_level }}</td>
                       <td>{{ step.assigned_role || '-' }}</td>
@@ -293,6 +298,41 @@ import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.compone
                   }
                 </tbody>
               </nz-table>
+              @if (approval.approval_status === 'in_approval') {
+                <div class="decision" data-testid="invoice-decision">
+                  <label for="invoice-decision-comment">{{ 'RES.F.comment' | translate }}</label>
+                  <textarea
+                    nz-input
+                    id="invoice-decision-comment"
+                    rows="2"
+                    maxlength="2000"
+                    [value]="comment()"
+                    (input)="comment.set($any($event.target).value)"
+                  ></textarea>
+                  <div class="decision-actions">
+                    <button
+                      nz-button
+                      nzType="primary"
+                      type="button"
+                      data-testid="approve-invoice"
+                      [nzLoading]="store.deciding()"
+                      (click)="decide(true)"
+                    >
+                      {{ 'RES.A.approve' | translate }}
+                    </button>
+                    <button
+                      nz-button
+                      nzDanger
+                      type="button"
+                      data-testid="reject-invoice"
+                      [disabled]="store.deciding()"
+                      (click)="decide(false)"
+                    >
+                      {{ 'RES.A.reject' | translate }}
+                    </button>
+                  </div>
+                </div>
+              }
             } @else {
               <nz-empty [nzNotFoundContent]="'srm.invoice.noApprovalSteps' | translate" />
             }
@@ -313,11 +353,25 @@ import { EntityDossierComponent } from '../../dms/dossier/entity-dossier.compone
     .num {
       text-align: right;
     }
+    .decision {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 640px;
+      margin-top: 16px;
+    }
+    .decision-actions {
+      display: flex;
+      gap: 8px;
+    }
   `,
 })
 export class SupplierInvoiceDetailPageComponent {
   protected readonly store = inject(SupplierInvoiceDetailStore);
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly message = inject(NzMessageService);
+  private readonly i18n = inject(I18nService);
+  protected readonly comment = signal('');
 
   constructor() {
     effect(() => {
@@ -351,6 +405,25 @@ export class SupplierInvoiceDetailPageComponent {
 
   protected splitPayment(amount: string | null | undefined): boolean {
     return Number(amount ?? 0) > 0;
+  }
+
+  protected decide(approve: boolean): void {
+    this.store.decide(approve, this.comment()).subscribe({
+      next: () => {
+        this.comment.set('');
+        this.message.success(
+          this.i18n.instant(
+            approve
+              ? 'procurement.messages.supplier_invoice_approved'
+              : 'procurement.messages.supplier_invoice_rejected',
+          ),
+        );
+      },
+      error: (err: unknown) =>
+        this.message.error(
+          extractApiErrorMessage(err) || this.i18n.instant('common.errors.generic'),
+        ),
+    });
   }
 
   protected isBlocked(value: boolean | string): boolean {
