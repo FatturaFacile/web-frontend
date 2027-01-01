@@ -170,6 +170,38 @@ export interface ComplianceSuppliersQuery {
   perPage?: number;
 }
 
+/** A document of any supplier in the review list. */
+export interface ComplianceReviewDocument extends ComplianceDocument {
+  supplierId: string;
+  supplierName: string;
+  requirementCode: string;
+  requirementName: string;
+  criticality: Criticality;
+}
+
+export interface ComplianceDocumentsQuery {
+  verificationStatus?: VerificationStatus | null;
+  criticality?: Criticality | null;
+  expiringWithinDays?: number | null;
+  page?: number;
+  perPage?: number;
+}
+
+/** A standard compliance document and whether the company already requires it. */
+export interface CatalogueEntry {
+  code: string;
+  name: string;
+  nameKey: string | null;
+  country: string | null;
+  criticality: Criticality;
+  isMandatory: boolean;
+  requiresExpiry: boolean;
+  validityDays: number | null;
+  legalReference: string | null;
+  issuingAuthority: string | null;
+  exists: boolean;
+}
+
 /** True when a document of the dossier can still be reviewed (a first upload or a renewal waiting). */
 export function isReviewable(document: ComplianceDocument | null): document is ComplianceDocument {
   return document !== null && document.verificationStatus === 'PENDING_REVIEW';

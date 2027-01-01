@@ -34,6 +34,11 @@ export const SUPPLIER_PORTAL_ROUTES: Routes = [
     data: { breadcrumb: 'SUPPLIER_QUALIFICATION.DOSSIER.TITLE', title: 'SUPPLIER_QUALIFICATION.DOSSIER.TITLE' },
     loadComponent: () => import('./qualification/supplier-dossier.page').then((m) => m.SupplierDossierPageComponent),
   },
+  {
+    path: 'compliance-review',
+    data: { breadcrumb: 'SUPPLIER_QUALIFICATION.REVIEW.TITLE', title: 'SUPPLIER_QUALIFICATION.REVIEW.TITLE' },
+    loadComponent: () => import('./qualification/compliance-review.page').then((m) => m.ComplianceReviewPageComponent),
+  },
   // Vendor rating (pillar S3)
   {
     path: 'vendor-rating',

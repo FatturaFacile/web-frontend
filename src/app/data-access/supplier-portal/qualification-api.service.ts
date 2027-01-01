@@ -5,8 +5,11 @@ import { toHttpParams } from '@core/http/http-params.utils';
 import { Page } from '@domain/supplier-portal/common.models';
 import {
   ApproveDocumentInput,
+  CatalogueEntry,
   ComplianceDocument,
+  ComplianceDocumentsQuery,
   ComplianceOverride,
+  ComplianceReviewDocument,
   ComplianceSuppliersQuery,
   ComplianceSupplierSummary,
   Dossier,
@@ -18,17 +21,21 @@ import {
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
 import {
+  CatalogueEntryDto,
   ComplianceDocumentDto,
   ComplianceOverrideDto,
+  ComplianceReviewDocumentDto,
   ComplianceSupplierSummaryDto,
   DossierDto,
   PortalUserDto,
 } from './qualification.dto';
 import {
+  mapCatalogueEntry,
   mapDocument,
   mapDossier,
   mapOverride,
   mapPortalUser,
+  mapReviewDocument,
   mapSupplierSummary,
   toApproveBody,
   toGrantOverrideBody,
@@ -53,6 +60,33 @@ export class QualificationApiService {
         params: toHttpParams({ blocked, page: query.page, per_page: query.perPage }),
       })
       .pipe(map((body) => mapPage(body, mapSupplierSummary)));
+  }
+
+  /** The documents of every supplier, by verification status and criticality. */
+  documents(query: ComplianceDocumentsQuery = {}): Observable<Page<ComplianceReviewDocument>> {
+    return this.http
+      .get<WireList<ComplianceReviewDocumentDto>>(`${this.base}/compliance/documents`, {
+        params: toHttpParams({
+          verification_status: query.verificationStatus ?? undefined,
+          criticality: query.criticality ?? undefined,
+          expiring_within_days: query.expiringWithinDays ?? undefined,
+          page: query.page,
+          per_page: query.perPage,
+        }),
+      })
+      .pipe(map((body) => mapPage(body, mapReviewDocument)));
+  }
+
+  /** The standard documents of Italian and Swiss suppliers. */
+  catalogue(): Observable<CatalogueEntry[]> {
+    return this.http
+      .get<WireList<CatalogueEntryDto>>(`${this.base}/compliance/catalogue`)
+      .pipe(map((body) => (body.data ?? []).map(mapCatalogueEntry)));
+  }
+
+  /** Adds the standard documents of Italy and Switzerland that are not required yet. */
+  seedStandardDocuments(): Observable<void> {
+    return this.http.post(`${this.base}/document-requirements/seed-defaults`, {}, OWN_CONFLICTS).pipe(map(() => undefined));
   }
 
   dossier(supplierId: string): Observable<Dossier> {
