@@ -407,6 +407,14 @@ export interface AdrPoints {
   limited_quantity_limit_exceeded: boolean;
 }
 
+/** One cell of the ADR 7.5.2 mixed loading table: `allowed`, `prohibited` or `conditional_segregation`. */
+export interface AdrMixedLoadingRule {
+  id: string;
+  class_a: string;
+  class_b: string;
+  rule: string;
+}
+
 export interface AdrMixedViolation {
   line_a: string;
   line_b: string;

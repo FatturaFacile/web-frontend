@@ -43,6 +43,7 @@ describe('DangerousGoodsApiService', () => {
       () => service.saveCatalogEntry({ transport_category: 2 }, 'e1'),
     ],
     ['deleteCatalogEntry', 'DELETE', 'adr/un-catalog/e1', () => service.deleteCatalogEntry('e1')],
+    ['listMixedLoadingRules', 'GET', 'adr/mixed-loading-rules', () => service.listMixedLoadingRules()],
     ['getProfile', 'GET', 'products/p1/dangerous-profile', () => service.getProfile('p1')],
     [
       'saveProfile',

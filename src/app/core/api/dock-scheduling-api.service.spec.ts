@@ -129,6 +129,12 @@ describe('DockSchedulingApiService', () => {
       () => service.completeOperations('a1'),
     ],
     ['gateExit', 'POST', 'yard/a1/gate-exit', () => service.gateExit('a1')],
+    [
+      'markForceMajeure',
+      'POST',
+      'yard/a1/force-majeure',
+      () => service.markForceMajeure('a1', 'Flooded motorway'),
+    ],
     ['getYardDisplay', 'GET', 'yard-display', () => service.getYardDisplay()],
     [
       'listDwellRecords',

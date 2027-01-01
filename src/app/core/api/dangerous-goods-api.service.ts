@@ -8,6 +8,7 @@ import {
   AdrDriverCertificate,
   AdrDriverPayload,
   AdrEnvelope,
+  AdrMixedLoadingRule,
   AdrEvaluation,
   AdrLanguage,
   AdrLedgerFilters,
@@ -34,6 +35,10 @@ export class DangerousGoodsApiService {
   private readonly base = environment.apiBaseUrl;
 
   // --- UN catalogue ---
+
+  listMixedLoadingRules(): Envelope<AdrMixedLoadingRule[]> {
+    return this.http.get<AdrEnvelope<AdrMixedLoadingRule[]>>(`${this.base}/adr/mixed-loading-rules`);
+  }
 
   listCatalog(filters: AdrCatalogFilters = {}): Envelope<AdrUnEntry[]> {
     return this.http.get<AdrEnvelope<AdrUnEntry[]>>(`${this.base}/adr/un-catalog`, {

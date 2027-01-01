@@ -257,6 +257,40 @@ export function payloadOfEntry(draft: AdrEntryDraft): AdrUnEntryPayload {
       </nz-table>
     </nz-spin>
 
+    @if (store.rules().length > 0) {
+      <section data-test="mixed-rules">
+        <h3>{{ 'ADR.UI.mixed_title' | translate }}</h3>
+        <nz-table
+          #rulesTable
+          nzSize="small"
+          [nzData]="store.rules()"
+          [nzPageSize]="10"
+          [nzHideOnSinglePage]="true"
+        >
+          <thead>
+            <tr>
+              <th>{{ 'ADR.UI.col_class' | translate }}</th>
+              <th>{{ 'ADR.UI.col_class' | translate }}</th>
+              <th>{{ 'ADR.UI.col_status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rule of rulesTable.data; track rule.id) {
+              <tr>
+                <td>{{ rule.class_a }}</td>
+                <td>{{ rule.class_b }}</td>
+                <td>
+                  <nz-tag [nzColor]="ruleColor(rule.rule)">{{
+                    'ADR.V.RULE.' + rule.rule | translate
+                  }}</nz-tag>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </nz-table>
+      </section>
+    }
+
     <nz-modal
       [nzVisible]="draft() !== null"
       [nzTitle]="
@@ -415,6 +449,8 @@ export class AdrCatalogComponent implements OnInit {
   protected readonly languageKeys = ['it', 'de', 'fr', 'en'] as const;
   protected readonly classText = classText;
   protected readonly tunnelColor = tunnelColor;
+  protected readonly ruleColor = (rule: string): string =>
+    rule === 'prohibited' ? 'red' : rule === 'allowed' ? 'green' : 'orange';
 
   protected query = '';
   protected hazardClass: string | null = null;
@@ -428,6 +464,7 @@ export class AdrCatalogComponent implements OnInit {
   } | null>(null);
 
   ngOnInit(): void {
+    void this.store.loadRules();
     void this.reload();
   }
 
