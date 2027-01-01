@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { SUPPLIER_SELF_SERVICE_PAGE } from './self-service.page';
 import { SUPPLIER_BACK_OFFICE_PAGE } from './supplier-back-office.page';
 
 export const SUPPLIER_PORTAL_ROUTES: Routes = [
@@ -125,9 +124,6 @@ export const SUPPLIER_PORTAL_ROUTES: Routes = [
     data: { breadcrumb: 'RES.PAGE.SUPPLIER_BACK_OFFICE', title: 'RES.PAGE.SUPPLIER_BACK_OFFICE', page: SUPPLIER_BACK_OFFICE_PAGE },
     loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
   },
-  {
-    path: 'self-service',
-    data: { breadcrumb: 'RES.PAGE.SUPPLIER_SELF_SERVICE', title: 'RES.PAGE.SUPPLIER_SELF_SERVICE', page: SUPPLIER_SELF_SERVICE_PAGE },
-    loadComponent: () => import('@shared').then((m) => m.ResourcePageComponent),
-  },
+  // The supplier works in its own area, with its own session: the back office has no session to call its API with.
+  { path: 'self-service', pathMatch: 'full', redirectTo: '/supplier-area' },
 ];

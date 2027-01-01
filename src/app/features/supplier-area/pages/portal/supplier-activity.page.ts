@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NzTableModule } from 'ng-zorro-antd/table';
+import { supplierActivityKey } from '@shared/utils/supplier-activity-key';
 import { SupplierErrorFormatter } from '../../core/supplier-api-error';
 import { SupplierFormat } from '../../core/supplier-format';
 import { SupplierTranslatePipe } from '../../core/supplier-translator.service';
@@ -27,7 +28,7 @@ import { SupplierStateComponent } from '../../ui/supplier-ui.components';
           @for (entry of table.data; track entry.id) {
             <tr>
               <td>{{ fmt.dateTime(entry.created_at) }}</td>
-              <td>{{ 'SUPPLIER_SELF.ACTIVITY.ACTIONS.' + entry.action | st }}</td>
+              <td>{{ key(entry.action) | st }}</td>
               <td>{{ entry.ip_address }}</td>
             </tr>
           }
@@ -44,6 +45,8 @@ export class SupplierActivityPageComponent implements OnInit {
   protected readonly entries = signal<ActivityEntry[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  protected readonly key = supplierActivityKey;
 
   ngOnInit(): void {
     this.load();

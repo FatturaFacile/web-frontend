@@ -103,7 +103,7 @@ describe('SupplierLoginPageComponent', () => {
     expect(repository.requestLogin).toHaveBeenCalledWith('a@b.test', 'tenant-7');
   });
 
-  it('signs in with the code, applies the language of the user and goes to the dossier', async () => {
+  it('signs in with the code, applies the language of the user and goes to the onboarding', async () => {
     const fixture = await setup();
     type(fixture, '#supplier-login-email', 'giulia@fornitore.test');
     submit(fixture);
@@ -112,7 +112,7 @@ describe('SupplierLoginPageComponent', () => {
     expect(repository.verifyCode).toHaveBeenCalledWith('giulia@fornitore.test', '123456');
     expect(TestBed.inject(SupplierSessionService).token()).toBe('session-token');
     expect(i18n.currentLanguage()).toBe('de');
-    expect(navigateByUrl).toHaveBeenCalledWith('/supplier-area/dossier', { replaceUrl: true });
+    expect(navigateByUrl).toHaveBeenCalledWith('/supplier-area/onboarding', { replaceUrl: true });
   });
 
   it('refuses a malformed code without calling the API', async () => {
@@ -149,7 +149,7 @@ describe('SupplierLoginPageComponent', () => {
 
   it('ignores an open redirect in the return URL', async () => {
     await setup({ token: MAGIC_TOKEN, returnUrl: 'https://evil.test/' });
-    expect(navigateByUrl).toHaveBeenCalledWith('/supplier-area/dossier', { replaceUrl: true });
+    expect(navigateByUrl).toHaveBeenCalledWith('/supplier-area/onboarding', { replaceUrl: true });
   });
 
   it('refuses a malformed link without calling the API', async () => {

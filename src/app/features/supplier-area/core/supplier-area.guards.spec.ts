@@ -57,10 +57,10 @@ describe('supplier area guards', () => {
       expect(run(() => supplierAreaGuestGuard(route(), state('/supplier-area/login')))).toBe(true);
     });
 
-    it('sends a signed-in supplier to the dossier', () => {
+    it('sends a signed-in supplier to the onboarding', () => {
       session.start('tok', FUTURE_EXPIRY, portalUser());
       const result = run(() => supplierAreaGuestGuard(route(), state('/supplier-area/login'))) as UrlTree;
-      expect(router.serializeUrl(result)).toBe('/supplier-area/dossier');
+      expect(router.serializeUrl(result)).toBe('/supplier-area/onboarding');
     });
 
     it('lets a magic link replace the current session', () => {
@@ -77,15 +77,15 @@ describe('supplier area guards', () => {
       expect(run(() => guard(route(), state('/supplier-area/team')))).toBe(true);
     });
 
-    it('sends other roles to the dossier', () => {
+    it('sends other roles to the onboarding', () => {
       session.start('tok', FUTURE_EXPIRY, portalUser({ orgRole: 'QUALITY' }));
       const result = run(() => guard(route(), state('/supplier-area/team'))) as UrlTree;
-      expect(router.serializeUrl(result)).toBe('/supplier-area/dossier');
+      expect(router.serializeUrl(result)).toBe('/supplier-area/onboarding');
     });
 
-    it('sends a session without a known user to the dossier', () => {
+    it('sends a session without a known user to the onboarding', () => {
       const result = run(() => guard(route(), state('/supplier-area/team'))) as UrlTree;
-      expect(router.serializeUrl(result)).toBe('/supplier-area/dossier');
+      expect(router.serializeUrl(result)).toBe('/supplier-area/onboarding');
     });
   });
 });

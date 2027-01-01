@@ -22,7 +22,7 @@ describe('magic link landing', () => {
   it('lands on the record the link was sent for', () => {
     expect(magicLandingPath(EXCHANGE)).toBe('orders/po-1');
     expect(magicLandingPath({ purpose: 'rfq', subject_id: 'r1' })).toBe('rfqs/r1');
-    expect(magicLandingPath({ purpose: 'login', subject_id: null })).toBe('home');
+    expect(magicLandingPath({ purpose: 'login', subject_id: null })).toBe('onboarding');
   });
 
   it('gives the session the supplier company as its identity', () => {

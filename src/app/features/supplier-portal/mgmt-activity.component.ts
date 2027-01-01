@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { SupplierActivityEntry, SupplierPortalManagementApiService } from '@core';
 import { TranslatePipe } from '@shared';
+import { supplierActivityKey } from '@shared/utils/supplier-activity-key';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 
@@ -35,7 +36,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
           <tr>
             <td>{{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
             <td><nz-tag [nzColor]="entry.actor_type === 'buyer' ? 'purple' : 'blue'">{{ entry.actor_type }}</nz-tag></td>
-            <td>{{ entry.action }}</td>
+            <td>{{ key(entry.action) | translate }}</td>
             <td>
               @for (item of diff(entry); track item.field) {
                 <div>{{ item.field }}: {{ item.from }} → {{ item.to }}</div>
@@ -55,6 +56,7 @@ export class MgmtActivityComponent implements OnInit {
   readonly entries = signal<SupplierActivityEntry[]>([]);
   readonly loading = signal(true);
   readonly actor = signal('');
+  readonly key = supplierActivityKey;
 
   diff(entry: SupplierActivityEntry): { field: string; from: string; to: string }[] {
     return Object.entries(entry.diff ?? {}).map(([field, change]) => ({ field, from: String(change.from ?? '-'), to: String(change.to ?? '-') }));
