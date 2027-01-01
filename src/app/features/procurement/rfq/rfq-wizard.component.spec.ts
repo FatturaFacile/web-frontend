@@ -25,8 +25,8 @@ const REQUISITIONS: ApprovedRequisitionOption[] = [
     status: 'approved',
     currency: 'EUR',
     lines: [
-      { id: 'pr-1-l1', description: 'Ball bearing 6204', quantity_requested: 10, uom: 'PCS', estimated_unit_price: 5 },
-      { id: 'pr-1-l2', description: 'Servo motor', quantity_requested: 2, uom: 'PCS', estimated_unit_price: 300 },
+      { id: 'pr-1-l1', description: 'Ball bearing 6204', quantity: 10, unit_of_measure: 'PCS', estimated_unit_price: 5 },
+      { id: 'pr-1-l2', description: 'Servo motor', quantity: 2, unit_of_measure: 'PCS', estimated_unit_price: 300 },
     ],
   },
   {
@@ -34,7 +34,7 @@ const REQUISITIONS: ApprovedRequisitionOption[] = [
     requisition_number: 'PR-0002',
     status: 'approved',
     currency: 'EUR',
-    lines: [{ id: 'pr-2-l1', description: 'Ball bearing 6204', quantity_requested: 6, uom: 'PCS', estimated_unit_price: 5 }],
+    lines: [{ id: 'pr-2-l1', description: 'Ball bearing 6204', quantity: 6, unit_of_measure: 'PCS', estimated_unit_price: 5 }],
   },
 ];
 
