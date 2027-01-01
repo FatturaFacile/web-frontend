@@ -178,6 +178,8 @@ describe('PurchasesComponent', () => {
       getSupplierInvoices: vi.fn().mockReturnValue(of({ data: [mockInvoice], meta: { total: 1 } })),
       markSupplierInvoicePaid: vi.fn().mockReturnValue(of({ data: { ...mockInvoice, payment_status: 'paid' } })),
       submitSupplierInvoiceApproval: vi.fn().mockReturnValue(of({ data: { invoice_id: 'si-1', approval_status: 'pending' } })),
+      approveSupplierInvoice: vi.fn().mockReturnValue(of({ data: { invoice_id: 'si-1', approval_status: 'approved' } })),
+      rejectSupplierInvoice: vi.fn().mockReturnValue(of({ data: { invoice_id: 'si-1', approval_status: 'rejected' } })),
       generateIntegrationInvoice: vi.fn().mockReturnValue(of({ data: { id: 'td17-1' } })),
       getSupplierInvoiceLines: vi.fn().mockReturnValue(of({ data: [mockInvoiceLine] })),
       updateSupplierInvoiceLineCompetence: vi.fn().mockReturnValue(of({ data: mockInvoiceLine })),
@@ -750,7 +752,9 @@ describe('PurchasesComponent', () => {
     expect(component.isPaymentBlocked(blocked)).toBe(true);
     expect(component.canSubmitInvoiceApproval(blocked)).toBe(false);
     expect(component.isPaymentBlocked(mockInvoice)).toBe(false);
-    expect(component.canSubmitInvoiceApproval(mockInvoice)).toBe(true);
+    expect(component.canSubmitInvoiceApproval(mockInvoice)).toBe(false);
+    expect(component.canSubmitInvoiceApproval({ ...mockInvoice, approval_status: 'pending' })).toBe(true);
+    expect(component.canSubmitInvoiceApproval({ ...mockInvoice, approval_status: 'rejected' })).toBe(true);
     expect(component.canSubmitInvoiceApproval({ ...mockInvoice, payment_status: 'paid' })).toBe(false);
     expect(component.canSubmitInvoiceApproval({ ...mockInvoice, approval_status: undefined })).toBe(true);
 
@@ -762,6 +766,36 @@ describe('PurchasesComponent', () => {
     );
     component.submitInvoiceApproval(mockInvoice);
     expect(messageMock.error).toHaveBeenCalled();
+  });
+
+  describe('supplier invoice approval decisions', () => {
+    it('offers approve and reject only while the approval is running', () => {
+      expect(component.canDecideInvoiceApproval(mockInvoice)).toBe(false);
+      expect(component.canDecideInvoiceApproval({ ...mockInvoice, approval_status: 'in_approval' })).toBe(true);
+    });
+
+    it('approves an invoice and reports a refusal of the API', () => {
+      component.approveInvoice(mockInvoice);
+      expect(procurementApiMock.approveSupplierInvoice).toHaveBeenCalledWith('si-1');
+      expect(messageMock.success).toHaveBeenCalled();
+
+      (procurementApiMock.approveSupplierInvoice as ReturnType<typeof vi.fn>).mockReturnValueOnce(
+        throwError(() => new Error('')),
+      );
+      component.approveInvoice(mockInvoice);
+      expect(messageMock.error).toHaveBeenCalled();
+    });
+
+    it('rejects an invoice with the reason of the dialog', () => {
+      component.rejectInvoice(mockInvoice);
+      expect(component.reasonTitleKey()).toBe('RES.A.reject');
+
+      component.reasonText.set(' wrong amount ');
+      component.confirmReason();
+
+      expect(procurementApiMock.rejectSupplierInvoice).toHaveBeenCalledWith('si-1', 'wrong amount');
+      expect(component.reasonRequest()).toBeNull();
+    });
   });
 
   describe('integration self-invoice (TD17/TD18/TD19)', () => {

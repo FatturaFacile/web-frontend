@@ -73,7 +73,7 @@ const OPEN_MATCH_VARIANCES: readonly string[] = [
 
 /** A decision that needs a free-text reason before it is sent (reject an order, approve a match variance). */
 interface ReasonRequest {
-  kind: 'rejectOrder' | 'approveVariance';
+  kind: 'rejectOrder' | 'approveVariance' | 'rejectInvoice';
   id: string;
   title: string;
 }
@@ -423,8 +423,19 @@ export class PurchasesComponent implements OnInit {
     this.runOrderAction(this.procurementApi.submitApproval(order.id), 'purchases.messages.submitted', order);
   }
 
+  /** A multi-level approval leaves the order pending until its last level approves. */
   approve(order: PurchaseOrder): void {
-    this.runOrderAction(this.procurementApi.approvePurchaseOrder(order.id), 'purchases.messages.approved', order);
+    this.procurementApi.approvePurchaseOrder(order.id).subscribe({
+      next: (res) => {
+        const key =
+          res.data?.status === 'pending_approval'
+            ? 'purchases.messages.approval_recorded'
+            : 'procurement.messages.purchase_order_approved';
+        this.message.success(this.translate.instant(key, { number: order.po_number }));
+        this.loadOrders();
+      },
+      error: (err) => this.message.error(apiErrorText(err) || this.translate.instant('common.errors.generic')),
+    });
   }
 
   reject(order: PurchaseOrder): void {
@@ -736,6 +747,17 @@ export class PurchasesComponent implements OnInit {
 
   // --- Reason dialog ---
 
+  reasonTitleKey(): string {
+    switch (this.reasonRequest()?.kind) {
+      case 'rejectOrder':
+        return 'PURCHASES.REJECT_ORDER_TITLE';
+      case 'rejectInvoice':
+        return 'RES.A.reject';
+      default:
+        return 'PURCHASES.APPROVE_VARIANCE_TITLE';
+    }
+  }
+
   private askReason(request: ReasonRequest): void {
     this.reasonText.set('');
     this.reasonRequest.set(request);
@@ -766,6 +788,10 @@ export class PurchasesComponent implements OnInit {
       this.procurementApi
         .rejectPurchaseOrder(request.id, reason)
         .subscribe(done('purchases.messages.rejected', () => this.loadOrders()));
+    } else if (request.kind === 'rejectInvoice') {
+      this.procurementApi
+        .rejectSupplierInvoice(request.id, reason)
+        .subscribe(done('procurement.messages.supplier_invoice_rejected', () => this.loadSupplierInvoices()));
     } else {
       this.procurementApi.approveThreeWayMatchVariance(request.id, { reason }).subscribe(
         done('purchases.messages.varianceApproved', () => {
@@ -797,7 +823,26 @@ export class PurchasesComponent implements OnInit {
   }
 
   canSubmitInvoiceApproval(invoice: SupplierInvoice): boolean {
-    return invoice.payment_status !== 'paid' && ['not_required', 'rejected', ''].includes(invoice.approval_status ?? '');
+    return invoice.payment_status !== 'paid' && ['pending', 'rejected', ''].includes(invoice.approval_status ?? '');
+  }
+
+  /** An approval is running: the approver of the pending level can decide (the API refuses anyone else). */
+  canDecideInvoiceApproval(invoice: SupplierInvoice): boolean {
+    return invoice.approval_status === 'in_approval';
+  }
+
+  approveInvoice(invoice: SupplierInvoice): void {
+    this.procurementApi.approveSupplierInvoice(invoice.id).subscribe({
+      next: () => {
+        this.message.success(this.translate.instant('procurement.messages.supplier_invoice_approved'));
+        this.loadSupplierInvoices();
+      },
+      error: (err) => this.message.error(apiErrorText(err) || this.translate.instant('common.errors.generic')),
+    });
+  }
+
+  rejectInvoice(invoice: SupplierInvoice): void {
+    this.askReason({ kind: 'rejectInvoice', id: invoice.id, title: invoice.invoice_number });
   }
 
   submitInvoiceApproval(invoice: SupplierInvoice): void {

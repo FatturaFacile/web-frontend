@@ -196,6 +196,22 @@ export class ProcurementApiService {
     return this.http.get<ApiResponse<SupplierInvoiceApproval>>(`${this.baseUrl}/supplier-invoices/${id}/approval`);
   }
 
+  /** Approves the pending level (only its approver, never the submitter); the comment is optional. */
+  approveSupplierInvoice(id: string, comment?: string): Observable<ApiResponse<SupplierInvoiceApproval>> {
+    return this.http.post<ApiResponse<SupplierInvoiceApproval>>(
+      `${this.baseUrl}/supplier-invoices/${id}/approve`,
+      comment ? { comment } : {},
+    );
+  }
+
+  /** Rejects the running approval: the payment stays blocked until the invoice is submitted again. */
+  rejectSupplierInvoice(id: string, comment?: string): Observable<ApiResponse<SupplierInvoiceApproval>> {
+    return this.http.post<ApiResponse<SupplierInvoiceApproval>>(
+      `${this.baseUrl}/supplier-invoices/${id}/reject`,
+      comment ? { comment } : {},
+    );
+  }
+
   scanPassiveInvoiceQrBill(payload: { qr_payload: string; total_tax?: number | null }): Observable<ApiResponse<SupplierInvoice>> {
     return this.http.post<ApiResponse<SupplierInvoice>>(`${this.purchasesUrl}/passive-invoices/scan-qr-bill`, payload);
   }

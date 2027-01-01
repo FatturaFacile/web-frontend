@@ -465,13 +465,14 @@ export class ResourcePanelComponent implements OnInit {
           : status === 409
             ? 'RES.ERR.CONFLICT'
             : 'RES.ERR.REQUEST_FAILED';
-    const detail =
-      err instanceof Object &&
-      'error' in err &&
-      err.error instanceof Object &&
-      'message' in err.error
-        ? String(err.error.message)
-        : '';
+    const body =
+      err instanceof Object && 'error' in err && err.error instanceof Object
+        ? (err.error as { message?: unknown; errors?: Record<string, unknown> })
+        : null;
+    // A 422 states the refused rule in `errors`; its `message` only says that the data was invalid.
+    const first = status === 422 ? Object.values(body?.errors ?? {})[0] : undefined;
+    const rule: unknown = Array.isArray(first) ? first[0] : undefined;
+    const detail = typeof rule === 'string' ? rule : body?.message ? String(body.message) : '';
     this.message.error(detail && status !== 403 ? detail : this.labels.text(key));
   }
 }

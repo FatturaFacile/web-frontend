@@ -339,7 +339,8 @@ export interface SupplierInvoiceApproval {
   workflow_instance_id?: string | null;
   decided_at?: string | null;
   steps: {
-    id: string;
+    /** Null for a level that has no workflow step yet. */
+    id: string | null;
     tier_level: number;
     assigned_role: string | null;
     assigned_user_id: string | null;

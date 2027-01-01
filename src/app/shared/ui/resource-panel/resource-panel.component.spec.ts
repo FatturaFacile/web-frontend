@@ -85,6 +85,20 @@ describe('ResourcePanelComponent', () => {
     http.expectOne((r) => r.url === `${base}/inventory/waves`).flush({ data: [], meta: { total: 0 } });
   });
 
+  it('shows the rule a 422 refused instead of the generic invalid-data message', () => {
+    flushList();
+    const errSpy = vi.spyOn(TestBed.inject(NzMessageService), 'error');
+    const panel = fixture.componentInstance as unknown as { run: (a: unknown) => void };
+
+    panel.run(CONFIG.toolbar![0]);
+    http.expectOne(`${base}/inventory/abc-classification/run`).flush(
+      { message: 'The given data was invalid.', errors: { approval: ['Nobody can approve level 1.'] } },
+      { status: 422, statusText: 'Unprocessable Entity' },
+    );
+
+    expect(errSpy).toHaveBeenCalledWith('Nobody can approve level 1.');
+  });
+
   it('does not call any list endpoint for a toolbar-only panel and still runs its actions', () => {
     const toolbarOnly: ResourcePanelConfig = {
       id: 'imports',
