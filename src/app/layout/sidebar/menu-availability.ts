@@ -636,6 +636,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/subscriptions/billing',
   '/subscriptions/catalog',
   '/supplier-portal',
+  '/supplier-portal/back-office',
   '/supplier-portal/management',
   '/supplier-portal/bank-changes',
   '/supplier-portal/compliance-review',
