@@ -10,6 +10,9 @@ import { loadFullProfileIfNeeded } from './profile-loader';
 /** The home page: it is where the blocked pages send the user, so it must always be reachable. */
 const HOME_ROUTE = '/dashboard';
 
+/** The pages of the signed-in user: the header opens them, so they have no menu entry and no module. */
+const ACCOUNT_ROUTES: readonly string[] = ['/settings/profile', '/settings/security'];
+
 /** Pages that are not in the menu (it hides the settings group) but still belong to a module. */
 const PAGE_MODULES: readonly { route: string; module: string }[] = [
   { route: '/system', module: 'system' },
@@ -32,7 +35,7 @@ export function isUrlOfEnabledMenuRoute(url: string, enabledRoutes: readonly str
   if (prematureEntry && !isFeatureFlagEnabled(prematureEntry[0])) {
     return false;
   }
-  return [HOME_ROUTE, ...enabledRoutes].some((route) => path === route || path.startsWith(`${route}/`));
+  return [HOME_ROUTE, ...ACCOUNT_ROUTES, ...enabledRoutes].some((route) => path === route || path.startsWith(`${route}/`));
 }
 
 /**

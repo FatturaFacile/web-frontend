@@ -9,6 +9,12 @@ import { canAccessModule } from './permissions';
 beforeEach(() => TestBed.resetTestingModule());
 
 describe('isUrlOfEnabledMenuRoute', () => {
+  it('always opens the pages of the signed-in user, which have no menu entry', () => {
+    for (const page of ['/settings/profile', '/settings/profile/delegations', '/settings/security', '/settings/security/two-factor']) {
+      expect(isUrlOfEnabledMenuRoute(page, []), page).toBe(true);
+    }
+  });
+
   const enabled = ['/sales/invoices', '/crm/clients'];
 
   it('always allows the home page', () => {
