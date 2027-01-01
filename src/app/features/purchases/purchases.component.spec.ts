@@ -19,6 +19,7 @@ import {
   SupplierInvoice,
   SupplierInvoiceLine,
   ThreeWayMatchLog,
+  TranslateService,
 } from '@core';
 import { ParsedQrBill } from '@core/models/swiss-qr-bill.model';
 import { PurchaseOrderFulfilmentApiService } from '@data-access/procurement/purchase-order-fulfilment-api.service';
@@ -766,6 +767,20 @@ describe('PurchasesComponent', () => {
     );
     component.submitInvoiceApproval(mockInvoice);
     expect(messageMock.error).toHaveBeenCalled();
+  });
+
+  it('tells a partial approval apart from the one that approves the order', () => {
+    const approve = procurementApiMock.approvePurchaseOrder as ReturnType<typeof vi.fn>;
+    const translate = vi.spyOn(TestBed.inject(TranslateService), 'instant');
+
+    approve.mockReturnValueOnce(of({ data: { ...mockOrder, status: 'pending_approval' } }));
+    component.approve(mockOrder);
+    expect(translate).toHaveBeenCalledWith('purchases.messages.approval_recorded', { number: mockOrder.po_number });
+
+    component.approve(mockOrder);
+    expect(translate).toHaveBeenCalledWith('procurement.messages.purchase_order_approved', {
+      number: mockOrder.po_number,
+    });
   });
 
   describe('supplier invoice approval decisions', () => {

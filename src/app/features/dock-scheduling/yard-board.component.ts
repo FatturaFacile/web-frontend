@@ -403,7 +403,10 @@ export class YardBoardComponent implements OnInit {
       return;
     }
     this.excused.set(null);
-    this.report(await this.store.forceMajeure(card.appointment_id, reason), 'DOCK_SCHEDULING.UI.saved');
+    this.report(
+      await this.store.forceMajeure(card.appointment_id, reason),
+      'DOCK_SCHEDULING.UI.saved',
+    );
   }
 
   private report(outcome: { ok: boolean; problem: DockProblem | null }, successKey: string): void {

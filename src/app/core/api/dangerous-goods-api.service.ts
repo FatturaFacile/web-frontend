@@ -37,7 +37,9 @@ export class DangerousGoodsApiService {
   // --- UN catalogue ---
 
   listMixedLoadingRules(): Envelope<AdrMixedLoadingRule[]> {
-    return this.http.get<AdrEnvelope<AdrMixedLoadingRule[]>>(`${this.base}/adr/mixed-loading-rules`);
+    return this.http.get<AdrEnvelope<AdrMixedLoadingRule[]>>(
+      `${this.base}/adr/mixed-loading-rules`,
+    );
   }
 
   listCatalog(filters: AdrCatalogFilters = {}): Envelope<AdrUnEntry[]> {

@@ -128,7 +128,10 @@ describe('SupplierInvoiceDetailStore', () => {
 
     store.decide(true, '  ok  ').subscribe();
 
-    expect(TestBed.inject(ProcurementApiService).approveSupplierInvoice).toHaveBeenCalledWith('i-1', 'ok');
+    expect(TestBed.inject(ProcurementApiService).approveSupplierInvoice).toHaveBeenCalledWith(
+      'i-1',
+      'ok',
+    );
     expect(store.invoice()?.approval_status).toBe('approved');
     expect(store.deciding()).toBe(false);
   });
@@ -140,7 +143,10 @@ describe('SupplierInvoiceDetailStore', () => {
 
     store.decide(false, '').subscribe({ error: () => (failed = true) });
 
-    expect(TestBed.inject(ProcurementApiService).rejectSupplierInvoice).toHaveBeenCalledWith('i-1', undefined);
+    expect(TestBed.inject(ProcurementApiService).rejectSupplierInvoice).toHaveBeenCalledWith(
+      'i-1',
+      undefined,
+    );
     expect(failed).toBe(true);
     expect(store.deciding()).toBe(false);
   });

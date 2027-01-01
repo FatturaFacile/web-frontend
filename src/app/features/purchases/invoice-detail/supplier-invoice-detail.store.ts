@@ -102,7 +102,9 @@ export const SupplierInvoiceDetailStore = signalStore(
         const text = comment.trim() || undefined;
         patchState(store, { deciding: true });
         return (
-          approve ? procurement.approveSupplierInvoice(id, text) : procurement.rejectSupplierInvoice(id, text)
+          approve
+            ? procurement.approveSupplierInvoice(id, text)
+            : procurement.rejectSupplierInvoice(id, text)
         ).pipe(
           map((res) => res.data),
           tap((approval) => {

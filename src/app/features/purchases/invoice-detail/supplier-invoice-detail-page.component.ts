@@ -420,7 +420,9 @@ export class SupplierInvoiceDetailPageComponent {
         );
       },
       error: (err: unknown) =>
-        this.message.error(extractApiErrorMessage(err) || this.i18n.instant('common.errors.generic')),
+        this.message.error(
+          extractApiErrorMessage(err) || this.i18n.instant('common.errors.generic'),
+        ),
     });
   }
 
