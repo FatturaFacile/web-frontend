@@ -6,7 +6,6 @@ import {
   ApiResponse,
   CostCenterNode,
   PaginatedResponse,
-  ProductItem,
   ProjectResource,
   UserResource,
 } from '@core/models';
@@ -37,6 +36,8 @@ import {
   mapOneClickActionResponse,
   mapRequisitionDetail,
   mapRequisitionSummary,
+  SupplierCatalogEntry,
+  toCatalogOption,
 } from './purchase-requisition.mapper';
 
 /**
@@ -188,22 +189,22 @@ export class PurchaseRequisitionApiService {
       );
   }
 
+  /**
+   * Supplier catalogue entries that a requisition line can reference (`catalog_item_id`). The list has no free text search, so the term filters the
+   * page of entries here.
+   */
   listCatalogItems(search?: string): Observable<CatalogItemOption[]> {
+    const term = search?.trim().toLowerCase() ?? '';
     return this.http
-      .get<PaginatedResponse<ProductItem>>(`${this.apiBase}/inventory/products`, {
-        params: toHttpParams({ per_page: 50, search }),
+      .get<ApiResponse<SupplierCatalogEntry[]>>(`${this.apiBase}/procurement/catalogs`, {
+        params: toHttpParams({ per_page: 200 }),
       })
       .pipe(
         map((res) =>
-          (res.data ?? []).map((item) => ({
-            id: item.id,
-            sku: item.sku,
-            name: item.name,
-            description: item.description ?? null,
-            unit_measure: item.unit_measure || 'PCS',
-            cost_price: Number(item.cost_price ?? 0) || 0,
-            label: `${item.sku} — ${item.name}`,
-          })),
+          (res.data ?? [])
+            .filter((entry) => entry.is_active)
+            .map((entry) => toCatalogOption(entry, new Date().toISOString().slice(0, 10)))
+            .filter((option) => option.label.toLowerCase().includes(term)),
         ),
       );
   }

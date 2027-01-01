@@ -421,4 +421,38 @@ describe('PurchaseRequisitionApiService', () => {
       converted_line_count: 1,
     });
   });
+
+  it('offers the active supplier catalogue entries that match the term, priced at the smallest tier', () => {
+    let options: unknown;
+    api.listCatalogItems('toner').subscribe((res) => (options = res));
+
+    const request = httpTesting.expectOne((req) => req.url === `${base}/procurement/catalogs`);
+    const tier = (min: string, price: string) => ({
+      min_quantity: min,
+      unit_price: price,
+      valid_from: '2020-01-01',
+      valid_to: null,
+    });
+    const entry = {
+      id: 'cat-1',
+      supplier_part_number: 'SP-1',
+      internal_sku: null,
+      name: 'Toner black',
+      description: null,
+      uom: 'PCS',
+      is_active: true,
+      prices: [tier('10', '40.00'), tier('1', '45.50')],
+    };
+    request.flush({
+      data: [
+        entry,
+        { ...entry, id: 'cat-2', name: 'Paper' },
+        { ...entry, id: 'cat-3', is_active: false },
+      ],
+    });
+
+    expect(options).toEqual([
+      expect.objectContaining({ id: 'cat-1', sku: 'SP-1', cost_price: 45.5 }),
+    ]);
+  });
 });
