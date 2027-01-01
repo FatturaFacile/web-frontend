@@ -1,15 +1,18 @@
 import { act, col, cols, ResourcePageConfig, rf, req, tagCol, whenIn } from '@shared';
 
 const REQUIREMENT_FIELDS = [
-  req(rf.text('code', { maxLength: 50 })),
-  req(rf.text('name', { maxLength: 190 })),
+  req(rf.text('code', { maxLength: 40 })),
+  req(rf.text('name', { maxLength: 150 })),
   rf.select('country', ['IT', 'CH']),
   rf.bool('is_mandatory'),
   rf.bool('requires_expiry'),
   rf.integer('validity_days', { min: 1 }),
-  rf.integer('alert_days', { min: 0 }),
+  rf.integer('alert_days', { min: 1, max: 365 }),
   rf.bool('is_active'),
-  rf.integer('sort_order', { min: 0 }),
+  rf.integer('sort_order', { min: 0, max: 65000 }),
+  rf.select('criticality', ['low', 'medium', 'high', 'critical']),
+  rf.text('legal_reference', { maxLength: 255 }),
+  rf.text('issuing_authority', { maxLength: 150 }),
 ];
 
 /** Back office of the supplier portal: document requirements, qualification scoring, risk and bank change detail. */
