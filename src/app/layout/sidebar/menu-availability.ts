@@ -647,6 +647,7 @@ export const TESTED_MENU_ROUTES: readonly string[] = [
   '/supplier-portal/vendor-rating',
   '/supplier-portal/order-collaboration/proposals',
   '/supplier-portal/order-collaboration/asns',
+  '/supplier-portal/order-collaboration/attachments',
   '/supplier-portal/self-billing/agreements',
   '/supplier-portal/self-billing/runs',
   '/supplier-portal/self-billing/sources',

@@ -18,6 +18,16 @@ import {
 import { PageHeaderComponent, TranslatePipe } from '@shared';
 import { RISK_LEVEL_COLORS, RISK_LEVEL_LABELS } from './supplier-portal.utils';
 
+const RFQ_STATUS_LABELS: Readonly<Record<SupplierRfqSummary['status'], string>> = {
+  issued: 'RFQ.STATUS_ISSUED',
+  published: 'RFQ.STATUS_PUBLISHED',
+  bidding_open: 'RFQ.STATUS_BIDDING_OPEN',
+  under_evaluation: 'RFQ.STATUS_UNDER_EVALUATION',
+  awarded: 'RFQ.STATUS_AWARDED',
+  cancelled: 'RFQ.STATUS_CANCELLED',
+  expired: 'RFQ.STATUS_EXPIRED',
+};
+
 const INVITATION_COLORS: Readonly<Record<string, string>> = { invited: 'default', responded: 'green', declined: 'red' };
 const INVITATION_LABELS: Readonly<Record<string, string>> = {
   invited: 'SUPPLIER_PORTAL.INVITATION_INVITED',
@@ -53,6 +63,7 @@ const INVITATION_LABELS: Readonly<Record<string, string>> = {
               <td>{{ rfq.title }}</td>
               <td>{{ rfq.response_deadline | date: 'dd/MM/yyyy' }}</td>
               <td>
+                <nz-tag>{{ statusLabels[rfq.status] | translate }}</nz-tag>
                 <nz-tag [nzColor]="rfq.is_open ? 'green' : 'default'">{{ (rfq.is_open ? 'SUPPLIER_PORTAL.RFQ_OPEN' : 'SUPPLIER_PORTAL.RFQ_CLOSED') | translate }}</nz-tag>
               </td>
               <td>{{ rfq.invited_count }}</td>
@@ -207,6 +218,7 @@ export class SupplierRfqResponsesComponent implements OnInit {
   readonly levelColors = RISK_LEVEL_COLORS;
   readonly invitationColors = INVITATION_COLORS;
   readonly invitationLabels = INVITATION_LABELS;
+  readonly statusLabels = RFQ_STATUS_LABELS;
 
   ngOnInit(): void {
     this.loading.set(true);
