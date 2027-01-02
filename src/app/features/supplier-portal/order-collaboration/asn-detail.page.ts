@@ -3,6 +3,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { I18nService } from '@core';
+import { OrderCollaborationApiService } from '@data-access/supplier-portal/order-collaboration-api.service';
 import { canStartReceiving } from '@domain/supplier-portal/order-collaboration.models';
 import { DateFormatPipe, DecimalFormatPipe, PageHeaderComponent, TranslatePipe } from '@shared';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
@@ -80,6 +81,14 @@ import { OrderCollaborationStore } from './order-collaboration.store';
               <dd>{{ asn.notes }}</dd>
             }
           </dl>
+          <button nz-button type="button" class="doc" (click)="download(asn, 'packing-list')" data-testid="packing-list">
+            {{ 'SUPPLIER_ORDERS.ASN.DOWNLOAD_PACKING_LIST' | translate }}
+          </button>
+          @if (asn.units.length > 0) {
+            <button nz-button type="button" class="doc" (click)="download(asn, 'sscc-labels')" data-testid="sscc-labels">
+              {{ 'SUPPLIER_ORDERS.ASN.PRINT_SSCC_LABELS' | translate }}
+            </button>
+          }
           @if (canStart()) {
             <button nz-button nzType="primary" type="button" [disabled]="store.saving()" (click)="startReceiving()" data-testid="start-receiving">
               {{ 'SUPPLIER_ORDERS.ACTION.START_RECEIVING' | translate }}
@@ -221,6 +230,9 @@ import { OrderCollaborationStore } from './order-collaboration.store';
     dd {
       margin: 0;
     }
+    .doc {
+      margin-inline-end: 8px;
+    }
     .packed {
       display: inline-block;
       margin-inline-end: 12px;
@@ -255,6 +267,7 @@ export class AsnDetailPageComponent {
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly message = inject(NzMessageService);
+  private readonly api = inject(OrderCollaborationApiService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -284,6 +297,22 @@ export class AsnDetailPageComponent {
   /** Shows the receiving data of one pallet or box only. */
   useUnit(sscc: string): void {
     this.store.loadReceiving(this.asnId(), sscc);
+  }
+
+  download(asn: { id: string; asnNumber: string }, kind: 'packing-list' | 'sscc-labels'): void {
+    this.api
+      .asnDocument(asn.id, kind)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = `${kind}-${asn.asnNumber}.pdf`;
+          link.click();
+          URL.revokeObjectURL(link.href);
+        },
+        error: () => this.message.error(this.i18n.translate('SUPPLIER_AREA.ERROR.DOWNLOAD_FAILED')),
+      });
   }
 
   startReceiving(): void {

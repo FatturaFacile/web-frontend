@@ -4,6 +4,9 @@ import { toHttpParams } from '@core/http/http-params.utils';
 import { environment } from '@env';
 import { map, Observable } from 'rxjs';
 
+/** Order statuses in which the supplier sees the order, hence the files shared on it. */
+const SUPPLIER_VISIBLE_STATUSES = ['sent', 'confirmed', 'partially_received', 'received', 'closed', 'cancelled'] as const;
+
 export type OrderAttachmentKind = 'drawing' | 'specification' | 'certificate' | 'other';
 
 /** A technical file of a purchase order that its supplier can download in the portal. */
@@ -30,7 +33,7 @@ export class OrderAttachmentsApiService {
 
   /** The purchase orders to pick from, newest first, narrowed by a part of their number. */
   orders(search: string): Observable<OrderOption[]> {
-    const params = toHttpParams({ 'filter_like[order_number]': search.trim() || null, sort_by: 'date', sort_dir: 'desc', per_page: 100 });
+    const params = toHttpParams({ filter: { status: [...SUPPLIER_VISIBLE_STATUSES] }, 'filter_like[order_number]': search.trim() || null, sort_by: 'date', sort_dir: 'desc', per_page: 100 });
     return this.http.get<{ data: OrderOption[] }>(`${environment.apiBaseUrl}/purchases/orders`, { params }).pipe(map((body) => body.data));
   }
 

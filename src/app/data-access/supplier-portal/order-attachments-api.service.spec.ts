@@ -33,6 +33,8 @@ describe('OrderAttachmentsApiService', () => {
     const request = http.expectOne((candidate) => candidate.url === `${environment.apiBaseUrl}/purchases/orders`);
     expect(request.request.params.get('filter_like[order_number]')).toBe('PO-7');
     expect(request.request.params.get('per_page')).toBe('100');
+    expect(request.request.params.getAll('filter[status][]')).not.toContain('draft');
+    expect(request.request.params.getAll('filter[status][]')).toContain('sent');
     request.flush({ data: [] });
   });
 
