@@ -71,6 +71,9 @@ const KINDS: readonly OrderAttachmentKind[] = ['drawing', 'specification', 'cert
                 <td>{{ 'SUPPLIER_ORDERS.ATTACHMENTS.KIND_' + attachment.kind.toUpperCase() | translate }}</td>
                 <td>{{ attachment.shared_at | date: 'dd/MM/yyyy HH:mm' }}</td>
                 <td>
+                  <button nz-button nzSize="small" type="button" data-testid="attachment-reclassify" (click)="reclassify(attachment)">
+                    {{ 'SUPPLIER_ORDERS.ATTACHMENTS.RECLASSIFY' | translate }}
+                  </button>
                   <button nz-button nzDanger nzSize="small" type="button" nz-popconfirm [nzPopconfirmTitle]="'SUPPLIER_ORDERS.ATTACHMENTS.REMOVE_CONFIRM' | translate" (nzOnConfirm)="remove(attachment)">
                     {{ 'COMMON.DELETE' | translate }}
                   </button>
@@ -159,6 +162,18 @@ export class OrderAttachmentsPageComponent implements OnInit {
           this.fail();
         },
       });
+  }
+
+  /** Gives a file already shared the kind and name chosen above. */
+  reclassify(attachment: OrderAttachment): void {
+    const orderId = this.orderId();
+    if (orderId === null) {
+      return;
+    }
+    this.api
+      .share(orderId, attachment, this.kind, this.title || (attachment.title ?? ''))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: () => this.load(), error: () => this.fail() });
   }
 
   remove(attachment: OrderAttachment): void {

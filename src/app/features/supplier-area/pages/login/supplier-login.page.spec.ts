@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -204,5 +205,14 @@ describe('SupplierLoginPageComponent', () => {
     TestBed.inject(SupplierSessionService).expire();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('SUPPLIER_QUALIFICATION.PORTAL.LOGIN.SESSION_EXPIRED');
+  });
+
+  it('asks the second factor a magic link still needs', async () => {
+    TestBed.overrideProvider(Location, { useValue: { getState: () => ({ secondFactor: { token: 'pending-token', method: 'email' } }) } });
+
+    const fixture = await setup();
+
+    expect(step(fixture)).toBe('second-factor');
+    expect(repository.verifyLink).not.toHaveBeenCalled();
   });
 });

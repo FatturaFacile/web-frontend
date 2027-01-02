@@ -13,6 +13,7 @@ export type OrderAttachmentKind = 'drawing' | 'specification' | 'certificate' | 
 export interface OrderAttachment {
   id: string;
   purchase_order_id: string;
+  purchase_order_line_id?: string | null;
   kind: OrderAttachmentKind;
   title: string | null;
   file_name: string;
@@ -49,6 +50,12 @@ export class OrderAttachmentsApiService {
       form.append('title', title.trim());
     }
     return this.http.post<{ data: OrderAttachment }>(`${this.base}/purchase-orders/${orderId}/attachments`, form).pipe(map((body) => body.data));
+  }
+
+  /** Applies a kind and a name to a file already attached to the order, keeping the line it belongs to. */
+  share(orderId: string, attachment: Pick<OrderAttachment, 'id' | 'purchase_order_line_id'>, kind: OrderAttachmentKind, title: string): Observable<OrderAttachment> {
+    const body = { attachment_id: attachment.id, kind, title: title.trim() || null, purchase_order_line_id: attachment.purchase_order_line_id ?? null };
+    return this.http.post<{ data: OrderAttachment }>(`${this.base}/purchase-orders/${orderId}/attachments/share`, body).pipe(map((response) => response.data));
   }
 
   remove(id: string): Observable<unknown> {

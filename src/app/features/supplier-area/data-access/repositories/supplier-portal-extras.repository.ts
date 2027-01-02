@@ -10,6 +10,7 @@ import {
   ComplianceUpload,
   InvoiceSubmission,
   MagicExchange,
+  MagicSecondFactor,
   OwnBankChange,
   PortalDashboard,
   PortalInvoiceDetail,
@@ -54,8 +55,8 @@ export class SupplierPortalExtrasRepository {
   }
 
   /** Exchanges the single-use link of the mail for a session (public call, no token). */
-  exchange(token: string): Observable<MagicExchange> {
-    return this.http.post<Data<MagicExchange>>(this.url('/auth/exchange'), { token }).pipe(map((response) => response.data));
+  exchange(token: string): Observable<MagicExchange | MagicSecondFactor> {
+    return this.http.post<Data<MagicExchange | MagicSecondFactor>>(this.url('/auth/exchange'), { token }).pipe(map((response) => response.data));
   }
 
   dashboard(): Observable<PortalDashboard> {
