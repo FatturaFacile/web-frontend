@@ -1,0 +1,68 @@
+import { apiCaseBuilders, describeApiCases } from '../../../testing/api-cases';
+import { ManufacturingExtraApiService } from './manufacturing-extra-api.service';
+
+const { get, post, put, remove } = apiCaseBuilders<ManufacturingExtraApiService>('/manufacturing');
+
+const body = { code: 'X' };
+
+describeApiCases('ManufacturingExtraApiService routes', ManufacturingExtraApiService, [
+  get((s) => s.getBomList(), '/bom'),
+  put((s) => s.updateBom('b1', body), '/boms/b1', body),
+  post((s) => s.createItem(body), '/items', body),
+  get((s) => s.getItem('i1'), '/items/i1'),
+  put((s) => s.updateItem('i1', body), '/items/i1', body),
+  post((s) => s.rollupItemCost('i1'), '/items/i1/cost-rollup', {}),
+  get((s) => s.getItemWhereUsed('i1'), '/items/i1/where-used'),
+  get((s) => s.getRouting('r1'), '/routings/r1'),
+  get((s) => s.getKpis(), '/kpis'),
+  post((s) => s.createEngineeringChange(body), '/engineering-changes', body),
+  get((s) => s.getEngineeringChange('e1'), '/engineering-changes/e1'),
+  post((s) => s.submitEngineeringChange('e1'), '/engineering-changes/e1/submit', {}),
+  post((s) => s.rejectEngineeringChange('e1'), '/engineering-changes/e1/reject', {}),
+  post((s) => s.implementEngineeringChange('e1'), '/engineering-changes/e1/implement', {}),
+  get((s) => s.getMrpForecasts(), '/mrp/forecasts'),
+  post((s) => s.createMrpForecast(body), '/mrp/forecasts', body),
+  remove((s) => s.deleteMrpForecast('f1'), '/mrp/forecasts/f1'),
+  post((s) => s.linkPlannedOrderProcurement('p1'), '/mrp/planned-orders/p1/procurement-link', {}),
+  get((s) => s.getMrpPurchaseSuggestions(), '/mrp/purchase-suggestions'),
+  get((s) => s.getProductionOrderCostRollup('o1'), '/production-orders/o1/cost-rollup'),
+  get((s) => s.getProductionOrderTransactions('o1'), '/production-orders/o1/transactions'),
+  post((s) => s.issueMaterials('o1', body), '/production-orders/o1/issues', body),
+  post(
+    (s) => s.confirmOperation('o1', 'op1', body),
+    '/production-orders/o1/operations/op1/confirmations',
+    body,
+  ),
+  post((s) => s.receiveProduction('o1', body), '/production-orders/o1/receipts', body),
+  post((s) => s.rescheduleProductionOrder('o1', body), '/production-orders/o1/reschedule', body),
+  post(
+    (s) => s.createSubcontractOrder('o1', body),
+    '/production-orders/o1/subcontract-orders',
+    body,
+  ),
+  post((s) => s.trackStage('s1'), '/stages/s1/track', {}),
+  get((s) => s.getQualityInspections(), '/quality/inspections'),
+  post((s) => s.createQualityInspection(body), '/quality/inspections', body),
+  get((s) => s.getNonConformances(), '/quality/non-conformances'),
+  post((s) => s.createNonConformance(body), '/quality/non-conformances', body),
+  get((s) => s.getQualityPlans(), '/quality/plans'),
+  post((s) => s.createQualityPlan(body), '/quality/plans', body),
+  get((s) => s.getAccountingSettings(), '/settings/accounting'),
+  put((s) => s.updateAccountingSettings(body), '/settings/accounting', body),
+  get((s) => s.getShopFloorExecutions(), '/shop-floor/executions'),
+  post((s) => s.startShopFloorExecution(body), '/shop-floor/executions', body),
+  post((s) => s.completeShopFloorExecution('x1'), '/shop-floor/executions/x1/complete', {}),
+  post((s) => s.recordShopFloorDowntime('x1', body), '/shop-floor/executions/x1/downtime', body),
+  get((s) => s.getSubcontractOrders(), '/subcontract-orders'),
+  get((s) => s.getSubcontractOrder('c1'), '/subcontract-orders/c1'),
+  post((s) => s.cancelSubcontractOrder('c1'), '/subcontract-orders/c1/cancel', {}),
+  post((s) => s.receiveSubcontractOrder('c1', body), '/subcontract-orders/c1/receive', body),
+  get((s) => s.getWorkCenter('w1'), '/work-centers/w1'),
+  put((s) => s.updateWorkCenter('w1', body), '/work-centers/w1', body),
+  post(
+    (s) => s.addWorkCenterCalendarException('w1', body),
+    '/work-centers/w1/calendar-exceptions',
+    body,
+  ),
+  get((s) => s.getWorkCenterCapacity('w1'), '/work-centers/w1/capacity'),
+]);
