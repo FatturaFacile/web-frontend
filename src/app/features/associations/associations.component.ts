@@ -660,7 +660,7 @@ export class AssociationsComponent {
     const payload = approved ? { approved } : { approved, reason: this.translate.instant('ASSOCIATIONS.LBL_RIMBORSO_RESPINTO') };
     this.associationApi.decideReimbursement(reimb.id, payload).subscribe({
       next: () => {
-        this.message.success(approved ? 'Rimborso approvato' : 'Rimborso respinto');
+        this.message.success(this.translate.instant(approved ? 'ASSOCIATIONS.MSG_RIMBORSO_APPROVATO' : 'ASSOCIATIONS.MSG_RIMBORSO_RESPINTO'));
         this.loadReimbursements();
       },
       error: () => this.message.error(this.translate.instant('ASSOCIATIONS.MSG_ERRORE_DURANTE_LA_DECISIONE_SUL_RIMBORSO')),

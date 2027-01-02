@@ -175,7 +175,7 @@ const REIMBURSEMENTS_PANEL: ResourcePanelConfig = {
   list: {
     path: '/associations/reimbursements',
     filters: YEAR_FILTER,
-    columns: [tagCol('kind'), col('incurred_on', 'date'), ...cols('description'), col('amount', 'decimal'), tagCol('status')],
+    columns: [tagCol('kind'), col('incurred_on', 'date'), ...cols('description'), col('amount', 'decimal'), tagCol('status'), col('attachments.0.id', 'text', 'RES.F.attachment_id')],
   },
   toolbar: [
     act('GET', 'RES.A.download_attachment', '/associations/reimbursement-attachments/{attachment_id}/download', {

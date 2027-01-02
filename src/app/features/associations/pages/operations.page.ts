@@ -74,6 +74,7 @@ const SHIFTS_PANEL: ResourcePanelConfig = {
       col('coverage.covered', 'text', 'RES.F.covered'),
       col('coverage.missing', 'text', 'RES.F.missing'),
       col('coverage.substitutions_requested', 'text', 'RES.F.substitutions_requested'),
+      col('assignments.0.id', 'text', 'RES.F.assignment_id'),
     ],
   },
   toolbar: [
