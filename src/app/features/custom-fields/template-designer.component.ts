@@ -1238,6 +1238,8 @@ export function payloadOf(state: DesignerState): CfPrintTemplatePayload {
   `,
 })
 export class TemplateDesignerComponent implements OnInit {
+  private readonly lists = new WeakMap<object, string[]>();
+  private readonly emptyList: string[] = [];
   private readonly api = inject(CustomFieldsApiService);
   private readonly lookup = inject(CustomFieldsLookupStore);
   private readonly forms = inject(CustomFieldsFormStore);
@@ -1473,7 +1475,13 @@ export class TemplateDesignerComponent implements OnInit {
 
   protected propList(block: CfBlock, key: string): string[] {
     const value = block.props?.[key];
-    return Array.isArray(value) ? value.map(String) : [];
+    if (!Array.isArray(value)) {
+      return this.emptyList;
+    }
+    // One array per stored value: a multiple select given a new array on each check never settles.
+    const list = this.lists.get(value) ?? value.map(String);
+    this.lists.set(value, list);
+    return list;
   }
 
   protected styleText(block: CfBlock, key: string): string {

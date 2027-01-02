@@ -106,7 +106,7 @@ describe('wave picking pages', () => {
           distance_saved_percent: 50,
         },
         orders: [
-          { sales_order_id: 'so1', order_number: 'SO-1', customer: 'Rossi', lines: 1, units: '2' },
+          { sales_order_id: 'so1', order_number: 'SO-1', customer: 'Rossi', lines: 1, units: '2', shortages: [] },
         ],
         skipped: [{ sales_order_id: 'so2', order_number: 'SO-2', reason: 'no_stock' }],
       }),

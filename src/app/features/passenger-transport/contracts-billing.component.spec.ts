@@ -216,7 +216,7 @@ describe('ContractsBillingComponent', () => {
       route_code: 'MXP',
       pickup_datetime: new Date(2026, 4, 10, 9, 30),
       lead_passenger_name: ' Anna ',
-      flight_carrier_iata: ' lx ',
+      flight_carrier_iata: ' lx',
     });
 
     await component['bookConcierge']();
