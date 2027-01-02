@@ -49,3 +49,8 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.merge-select {
+  display: block;
+  margin-bottom: var(--space-3);
+}

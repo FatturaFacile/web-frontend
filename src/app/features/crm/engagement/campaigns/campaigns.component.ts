@@ -146,7 +146,12 @@ export class CampaignsComponent {
         customCellTemplate: this.memberNameTpl(),
       },
       { key: 'email', header: this.i18n.translate('CRMX.COMMON.EMAIL') },
-      { key: 'status', header: this.i18n.translate('CRMX.COMMON.STATUS') },
+      {
+        key: 'status',
+        header: this.i18n.translate('CRMX.COMMON.STATUS'),
+        valueGetter: (m) => (m.status ? this.i18n.translate('CRMX.MEMBER_STATUS_' + m.status) : ''),
+        valueLabel: (value) => this.i18n.translate('CRMX.MEMBER_STATUS_' + value),
+      },
     ];
   });
 
@@ -245,10 +250,16 @@ export class CampaignsComponent {
 
   protected send(campaign: CrmCampaign): void {
     this.api.sendCampaign(campaign.id, { subject: this.subject.trim(), body: this.body.trim() }).subscribe({
-      next: () => {
+      next: (res) => {
         this.sendOpen.set(false);
-        this.message.success(this.i18n.translate('CRMX.CAMPAIGNS.SENT'));
+        const result = res.data;
+        this.message.success(
+          result
+            ? this.i18n.translate('CRMX.CAMPAIGNS.SEND_SUMMARY', { sent: result.sent, suppressed: result.suppressed })
+            : this.i18n.translate('CRMX.CAMPAIGNS.SENT'),
+        );
         this.membersGrid.reload();
+        this.grid.reload();
       },
     });
   }

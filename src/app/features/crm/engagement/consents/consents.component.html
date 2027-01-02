@@ -1,0 +1,130 @@
+<app-page-header [title]="'CRMX.CONSENTS.TITLE' | translate" [subtitle]="'CRMX.CONSENTS.SUBTITLE' | translate" />
+
+<nz-card [nzTitle]="'CRMX.CONSENTS.REGISTER' | translate">
+  <div class="toolbar">
+    <nz-select class="filter" [ngModel]="subjectKind" (ngModelChange)="changeKind($event)" [attr.aria-label]="'CRMX.CONSENTS.SUBJECT_KIND' | translate">
+      <nz-option nzValue="contact" [nzLabel]="'CRMX.CAMPAIGNS.KIND_contact' | translate"></nz-option>
+      <nz-option nzValue="lead" [nzLabel]="'CRMX.CAMPAIGNS.KIND_lead' | translate"></nz-option>
+    </nz-select>
+    <nz-select
+      class="subject"
+      nzShowSearch
+      nzServerSearch
+      nzAllowClear
+      [nzLoading]="searching()"
+      [nzPlaceHolder]="'CRMX.CONSENTS.CHOOSE' | translate"
+      [attr.aria-label]="'CRMX.CONSENTS.CHOOSE' | translate"
+      [ngModel]="subjectId"
+      (ngModelChange)="selectSubject($event)"
+      (nzOnSearch)="search($event)"
+    >
+      @for (option of subjects(); track option.id) {
+        <nz-option [nzValue]="option.id" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+  </div>
+
+  @if (!subjectId) {
+    <p class="hint">{{ 'CRMX.CONSENTS.PICK_HINT' | translate }}</p>
+  } @else if (loading()) {
+    <p class="hint" role="status">{{ 'COMMON.LOADING' | translate }}</p>
+  } @else if (register(); as data) {
+    <h4>{{ 'CRMX.CONSENTS.IN_FORCE' | translate }}</h4>
+    @for (item of data.effective; track item.channel + item.purpose) {
+      <nz-tag [nzColor]="item.status === 'granted' ? 'green' : 'red'">
+        {{ 'CRMX.CONSENTS.CHANNEL_' + item.channel | translate }} / {{ 'CRMX.CONSENTS.PURPOSE_' + item.purpose | translate }}:
+        {{ 'CRMX.CONSENTS.STATUS_' + item.status | translate }}
+      </nz-tag>
+    } @empty {
+      <p class="hint">{{ 'CRMX.CONSENTS.NONE' | translate }}</p>
+    }
+
+    @if (data.history.length) {
+      <h4 class="section">{{ 'CRMX.CONSENTS.HISTORY' | translate }}</h4>
+      <ul>
+        @for (item of data.history; track item.id) {
+          <li>
+            {{ item.captured_at }} - {{ 'CRMX.CONSENTS.CHANNEL_' + item.channel | translate }} /
+            {{ 'CRMX.CONSENTS.PURPOSE_' + item.purpose | translate }}: {{ 'CRMX.CONSENTS.STATUS_' + item.status | translate }}
+            ({{ 'CRMX.CONSENTS.SOURCE_' + item.source | translate }}) {{ item.evidence }}
+          </li>
+        }
+      </ul>
+    }
+
+    @if (canWrite()) {
+      <h4 class="section">{{ 'CRMX.CONSENTS.RECORD' | translate }}</h4>
+      <div class="toolbar">
+        <nz-select class="filter" [(ngModel)]="channel" [attr.aria-label]="'CRMX.CONSENTS.CHANNEL' | translate">
+          @for (value of channels; track value) {
+            <nz-option [nzValue]="value" [nzLabel]="'CRMX.CONSENTS.CHANNEL_' + value | translate"></nz-option>
+          }
+        </nz-select>
+        <nz-select class="filter" [(ngModel)]="purpose" [attr.aria-label]="'CRMX.CONSENTS.PURPOSE' | translate">
+          @for (value of purposes; track value) {
+            <nz-option [nzValue]="value" [nzLabel]="'CRMX.CONSENTS.PURPOSE_' + value | translate"></nz-option>
+          }
+        </nz-select>
+        <nz-select class="filter" [(ngModel)]="status" [attr.aria-label]="'CRMX.COMMON.STATUS' | translate">
+          <nz-option nzValue="granted" [nzLabel]="'CRMX.CONSENTS.STATUS_granted' | translate"></nz-option>
+          <nz-option nzValue="withdrawn" [nzLabel]="'CRMX.CONSENTS.STATUS_withdrawn' | translate"></nz-option>
+        </nz-select>
+        <nz-select class="filter" [(ngModel)]="source" [attr.aria-label]="'CRMX.CONSENTS.SOURCE' | translate">
+          @for (value of sources; track value) {
+            <nz-option [nzValue]="value" [nzLabel]="'CRMX.CONSENTS.SOURCE_' + value | translate"></nz-option>
+          }
+        </nz-select>
+        <input
+          nz-input
+          class="subject"
+          maxlength="1000"
+          [attr.aria-label]="'CRMX.CONSENTS.EVIDENCE' | translate"
+          [placeholder]="'CRMX.CONSENTS.EVIDENCE' | translate"
+          [(ngModel)]="evidence"
+        />
+        <button nz-button nzType="primary" type="button" [nzLoading]="saving()" (click)="record()">
+          {{ 'CRMX.CONSENTS.RECORD' | translate }}
+        </button>
+      </div>
+    }
+  }
+</nz-card>
+
+<nz-card class="section" [nzTitle]="'CRMX.CONSENTS.MERGES' | translate">
+  <div class="toolbar">
+    <span class="spacer"></span>
+    @if (canWrite()) {
+      <button nz-button nzType="primary" type="button" (click)="openMerge()">
+        <nz-icon nzType="merge-cells" /> {{ 'CRMX.CONSENTS.MERGE' | translate }}
+      </button>
+    }
+  </div>
+  <app-base-table [grid]="merges" [columns]="mergeColumns()" exportFileName="contact-merges" />
+</nz-card>
+
+<nz-modal appModalActions
+  [nzVisible]="mergeOpen()"
+  [nzTitle]="'CRMX.CONSENTS.MERGE' | translate"
+  [nzOkLoading]="merging()"
+  [nzOkDisabled]="!validMerge()"
+  (nzOnCancel)="mergeOpen.set(false)"
+  (nzOnOk)="merge()"
+>
+  <ng-container *nzModalContent>
+    <p class="hint">{{ 'CRMX.CONSENTS.MERGE_HINT' | translate }}</p>
+    <label for="merge-survivor">{{ 'CRMX.CONSENTS.SURVIVOR' | translate }}</label>
+    <nz-select nzId="merge-survivor" class="field" nzShowSearch nzServerSearch [(ngModel)]="survivorId" (nzOnSearch)="searchContacts($event)">
+      @for (option of contacts(); track option.id) {
+        <nz-option [nzValue]="option.id" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+    <label for="merge-merged">{{ 'CRMX.CONSENTS.MERGED' | translate }}</label>
+    <nz-select nzId="merge-merged" class="field" nzShowSearch nzServerSearch [(ngModel)]="mergedId" (nzOnSearch)="searchContacts($event)">
+      @for (option of contacts(); track option.id) {
+        <nz-option [nzValue]="option.id" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+    <label for="merge-fill">{{ 'CRMX.CONSENTS.FILL_MISSING' | translate }}</label>
+    <nz-switch nzId="merge-fill" [(ngModel)]="fillMissing" />
+  </ng-container>
+</nz-modal>

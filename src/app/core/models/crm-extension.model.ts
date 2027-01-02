@@ -90,9 +90,9 @@ export interface CrmPartnerTier {
   code: string;
   name: string;
   rank: number;
-  min_annual_revenue: string;
-  discount_percent: string;
-  mdf_percent: string;
+  min_annual_revenue: number;
+  discount_percent: number;
+  mdf_percent: number;
 }
 
 export interface CrmPartnerTierRequest {
@@ -113,7 +113,7 @@ export interface CrmPartner {
   status: CrmPartnerStatus;
   contact_email: string | null;
   joined_on: string | null;
-  closed_revenue: string;
+  closed_revenue: number;
   tier?: CrmPartnerTier | null;
 }
 
@@ -131,7 +131,7 @@ export interface CrmDealRegistration {
   partner_id: string;
   opportunity_id: string | null;
   customer_name: string;
-  expected_amount: string;
+  expected_amount: number;
   currency: string;
   status: CrmDealRegistrationStatus;
   conflicts_with_id: string | null;
@@ -152,17 +152,17 @@ export interface CrmDealRegistrationRequest {
 }
 
 export interface CrmMdfSummary {
-  allocated: string;
-  committed: string;
-  pending: string;
-  remaining: string;
+  allocated: number;
+  committed: number;
+  pending: number;
+  remaining: number;
 }
 
 export interface CrmMdfFund {
   id: string;
   partner_id: string;
   fiscal_year: number;
-  allocated_amount: string;
+  allocated_amount: number;
   currency: string;
   summary?: CrmMdfSummary;
 }
@@ -178,7 +178,7 @@ export interface CrmMdfClaim {
   id: string;
   fund_id: string;
   activity: string;
-  amount: string;
+  amount: number;
   status: CrmMdfClaimStatus;
   activity_date: string | null;
   decision_reason: string | null;
