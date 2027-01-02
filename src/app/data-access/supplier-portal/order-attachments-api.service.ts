@@ -19,7 +19,7 @@ export interface OrderAttachment {
 
 export interface OrderOption {
   id: string;
-  po_number: string;
+  order_number: string;
 }
 
 /** Typed HTTP gateway of the technical files shared with a supplier on a purchase order. */
@@ -28,10 +28,10 @@ export class OrderAttachmentsApiService {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/supplier-portal`;
 
+  /** The purchase orders to pick from, newest first, narrowed by a part of their number. */
   orders(search: string): Observable<OrderOption[]> {
-    return this.http
-      .get<{ data: OrderOption[] }>(`${environment.apiBaseUrl}/procurement/purchase-orders`, { params: toHttpParams({ search: search || null, per_page: 100 }) })
-      .pipe(map((body) => body.data));
+    const params = toHttpParams({ 'filter_like[order_number]': search.trim() || null, sort_by: 'date', sort_dir: 'desc', per_page: 100 });
+    return this.http.get<{ data: OrderOption[] }>(`${environment.apiBaseUrl}/purchases/orders`, { params }).pipe(map((body) => body.data));
   }
 
   list(orderId: string): Observable<OrderAttachment[]> {

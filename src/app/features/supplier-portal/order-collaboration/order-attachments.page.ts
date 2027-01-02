@@ -34,7 +34,7 @@ const KINDS: readonly OrderAttachmentKind[] = ['drawing', 'specification', 'cert
           (nzOnSearch)="search($event)"
         >
           @for (order of orders(); track order.id) {
-            <nz-option [nzValue]="order.id" [nzLabel]="order.po_number" />
+            <nz-option [nzValue]="order.id" [nzLabel]="order.order_number" />
           }
         </nz-select>
       </div>

@@ -27,6 +27,15 @@ describe('OrderAttachmentsApiService', () => {
     expect(http.expectOne(`${base}/order-attachment-shares/s-1`).request.method).toBe('DELETE');
   });
 
+  it('searches the purchase orders by number', () => {
+    api.orders(' PO-7 ').subscribe();
+
+    const request = http.expectOne((candidate) => candidate.url === `${environment.apiBaseUrl}/purchases/orders`);
+    expect(request.request.params.get('filter_like[order_number]')).toBe('PO-7');
+    expect(request.request.params.get('per_page')).toBe('100');
+    request.flush({ data: [] });
+  });
+
   it('uploads the file with its kind and a trimmed title', () => {
     api.upload('po-1', new File(['x'], 'part.pdf'), 'drawing', '  Rev B ').subscribe();
 
