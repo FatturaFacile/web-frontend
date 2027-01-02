@@ -24,6 +24,14 @@ describe('OrderCollaborationApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('downloads the PDF documents of a notice', () => {
+    api.asnDocument('a-1', 'packing-list').subscribe();
+
+    const request = http.expectOne((candidate) => candidate.url.endsWith('/supplier-portal/asns/a-1/packing-list'));
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['pdf']));
+  });
+
   it('lists the proposals filtered by status', () => {
     api.proposals({ status: 'PENDING', page: 2, perPage: 10 }).subscribe();
 

@@ -91,6 +91,11 @@ export class OrderCollaborationApiService {
       .pipe(map((body) => mapReceiving(body.data)));
   }
 
+  /** PDF of a notice: the packing list or the GS1-128 SSCC labels. */
+  asnDocument(id: string, kind: 'packing-list' | 'sscc-labels'): Observable<Blob> {
+    return this.http.get(`${this.base}/asns/${id}/${kind}`, { responseType: 'blob' });
+  }
+
   startReceiving(id: string): Observable<Asn> {
     return this.http.post<WireItem<AsnDto>>(`${this.base}/asns/${id}/start-receiving`, {}, OWN_ERRORS).pipe(map((body) => mapAsn(body.data)));
   }
