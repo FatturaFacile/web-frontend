@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { isMagicSecondFactor } from '../../domain/portal-extras.model';
 import { SUPPLIER_TEST_BASE, useTestApiBase } from '../../testing/supplier-area-fixtures';
 import { SupplierPortalExtrasRepository, toFormData } from './supplier-portal-extras.repository';
 
@@ -24,7 +25,7 @@ describe('SupplierPortalExtrasRepository', () => {
 
   it('exchanges a magic link and unwraps the session', () => {
     let token = '';
-    repository.exchange('a'.repeat(64)).subscribe((exchange) => (token = exchange.token));
+    repository.exchange('a'.repeat(64)).subscribe((exchange) => (token = isMagicSecondFactor(exchange) ? '' : exchange.token));
     const req = http.expectOne(`${SUPPLIER_TEST_BASE}/auth/exchange`);
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ token: 'a'.repeat(64) });

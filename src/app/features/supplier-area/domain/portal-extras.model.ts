@@ -320,6 +320,19 @@ export interface MagicExchange {
   supplier: { id: string; company_name: string };
 }
 
+/** Answer of a magic link whose user has a second factor: no session until the second step succeeds. */
+export interface MagicSecondFactor {
+  status: 'SECOND_FACTOR_REQUIRED';
+  second_factor_token: string;
+  method: string;
+  purpose: MagicExchange['purpose'];
+  subject_id: string | null;
+}
+
+export function isMagicSecondFactor(answer: MagicExchange | MagicSecondFactor): answer is MagicSecondFactor {
+  return 'second_factor_token' in answer;
+}
+
 /** Where a magic link lands inside the supplier area. */
 export function magicLandingPath(exchange: Pick<MagicExchange, 'purpose' | 'subject_id'>): string {
   if (exchange.purpose === 'rfq' && exchange.subject_id) {

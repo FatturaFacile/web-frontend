@@ -8,7 +8,7 @@ import { SupplierSessionService } from '../../core/supplier-session.service';
 import { SupplierTranslatePipe } from '../../core/supplier-translator.service';
 import { SupplierPortalExtrasRepository } from '../../data-access/repositories/supplier-portal-extras.repository';
 import { SupplierPortalUser } from '../../domain/auth.model';
-import { magicLandingPath, MagicExchange } from '../../domain/portal-extras.model';
+import { isMagicSecondFactor, magicLandingPath, MagicExchange } from '../../domain/portal-extras.model';
 
 /** The session of a magic link has no portal user: the supplier company is the identity, with the rights of a team member. */
 export function magicSessionUser(exchange: MagicExchange): SupplierPortalUser {
@@ -67,6 +67,15 @@ export class SupplierMagicLinkPageComponent implements OnInit {
 
     this.repository.exchange(token).subscribe({
       next: (exchange) => {
+        if (isMagicSecondFactor(exchange)) {
+          // The login page asks the second step and then opens what the link was sent for.
+          void this.router.navigate([SUPPLIER_AREA_LOGIN_PATH], {
+            replaceUrl: true,
+            queryParams: { returnUrl: `${SUPPLIER_AREA_PATH}/${magicLandingPath(exchange)}` },
+            state: { secondFactor: { token: exchange.second_factor_token, method: exchange.method } },
+          });
+          return;
+        }
         this.session.start(exchange.token, exchange.expires_at, magicSessionUser(exchange));
         this.session.setSupplier({ id: exchange.supplier.id, companyName: exchange.supplier.company_name, tenantId: null });
         void this.router.navigateByUrl(`${SUPPLIER_AREA_PATH}/${magicLandingPath(exchange)}`, { replaceUrl: true });
