@@ -19,8 +19,11 @@ import {
   CrmAutomationSequence,
   CrmAutomationStep,
   CrmAutomationStepLog,
+  contactDisplayName,
+  CrmApiService,
   CrmAutomationTrigger,
   CrmExtensionApiService,
+  CrmSegment,
   I18nService,
   PermissionsService,
 } from '@core';
@@ -73,6 +76,10 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
               <td>
                 <button nz-button nzType="text" nzSize="small" type="button" (click)="showEnrollments(sequence)">{{ 'CRMEXT.AUTOMATION.ENROLLMENTS' | translate }}</button>
                 @if (canWrite()) {
+                  @if (sequence.is_active) {
+                    <button nz-button nzType="text" nzSize="small" type="button" (click)="openEnroll(sequence)">{{ 'CRMEXT.AUTOMATION.ENROLL' | translate }}</button>
+                  }
+                  <button nz-button nzType="text" nzSize="small" type="button" appIconAction="edit" (click)="openModal(sequence)"></button>
                   <button nz-button nzType="text" nzDanger nzSize="small" type="button" appIconAction="delete" nz-popconfirm [nzPopconfirmTitle]="'CRMEXT.COMMON.CONFIRM_DELETE' | translate" (nzOnConfirm)="remove(sequence)"></button>
                 }
               </td>
@@ -97,7 +104,7 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
           <tbody>
             @for (enrollment of enrollments(); track enrollment.id) {
               <tr>
-                <td>{{ enrollment.lead_id ?? enrollment.contact_id }}</td>
+                <td>{{ enrollment.subject_name || (enrollment.lead_id ?? enrollment.contact_id) }}</td>
                 <td><nz-tag>{{ 'CRMEXT.AUTOMATION.STATUS_' + enrollment.status | translate }}</nz-tag></td>
                 <td>{{ enrollment.next_run_at }}</td>
                 <td>{{ enrollment.exit_reason }}</td>
@@ -136,12 +143,12 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
       </nz-card>
     }
 
-    <nz-modal appModalActions okAction="save" [nzVisible]="modalOpen()" [nzTitle]="'CRMEXT.AUTOMATION.NEW' | translate" nzWidth="720px" [nzOkLoading]="saving()" [nzOkDisabled]="!valid()" (nzOnCancel)="modalOpen.set(false)" (nzOnOk)="save()">
+    <nz-modal appModalActions okAction="save" [nzVisible]="modalOpen()" [nzTitle]="(editing() ? 'CRMEXT.AUTOMATION.EDIT' : 'CRMEXT.AUTOMATION.NEW') | translate" nzWidth="720px" [nzOkLoading]="saving()" [nzOkDisabled]="!valid()" (nzOnCancel)="modalOpen.set(false)" (nzOnOk)="save()">
       <ng-container *nzModalContent>
         <label for="seq-name">{{ 'CRMEXT.COMMON.NAME' | translate }}</label>
         <input nz-input id="seq-name" maxlength="150" [(ngModel)]="name" />
         <label for="seq-entity">{{ 'CRMEXT.AUTOMATION.ENTITY' | translate }}</label>
-        <nz-select nzId="seq-entity" [(ngModel)]="entity">
+        <nz-select nzId="seq-entity" [(ngModel)]="entity" (ngModelChange)="segmentId = null">
           <nz-option nzValue="leads" [nzLabel]="'CRMEXT.AUTOMATION.ENTITY_leads' | translate"></nz-option>
           <nz-option nzValue="contacts" [nzLabel]="'CRMEXT.AUTOMATION.ENTITY_contacts' | translate"></nz-option>
         </nz-select>
@@ -157,6 +164,18 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
             <nz-option [nzValue]="value" [nzLabel]="'CRMEXT.AUTOMATION.EXIT_' + value | translate"></nz-option>
           }
         </nz-select>
+        <label for="seq-segment">{{ 'CRMEXT.AUTOMATION.SEGMENT' | translate }}</label>
+        <nz-select nzId="seq-segment" nzAllowClear [nzPlaceHolder]="'CRMEXT.AUTOMATION.NO_SEGMENT' | translate" [(ngModel)]="segmentId">
+          @for (segment of segments(); track segment.id) {
+            @if (segment.entity === entity) {
+              <nz-option [nzValue]="segment.id" [nzLabel]="segment.name"></nz-option>
+            }
+          }
+        </nz-select>
+        <label class="active-flag">
+          <input type="checkbox" [(ngModel)]="isActive" />
+          {{ 'CRMEXT.AUTOMATION.ACTIVE' | translate }}
+        </label>
         <h4>{{ 'CRMEXT.AUTOMATION.STEPS' | translate }}</h4>
         @for (step of steps; track $index; let i = $index) {
           <div class="step-row">
@@ -178,10 +197,22 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
         <button nz-button nzType="dashed" type="button" appIconAction="add" (click)="addStep()"></button>
       </ng-container>
     </nz-modal>
+
+    <nz-modal appModalActions okAction="confirm" [nzVisible]="enrolling() !== null" [nzTitle]="'CRMEXT.AUTOMATION.ENROLL' | translate" [nzOkLoading]="saving()" [nzOkDisabled]="subjectId === null" (nzOnCancel)="enrolling.set(null)" (nzOnOk)="enroll()">
+      <ng-container *nzModalContent>
+        <label for="enroll-subject">{{ 'CRMEXT.AUTOMATION.SUBJECT' | translate }}</label>
+        <nz-select nzId="enroll-subject" nzShowSearch nzServerSearch [nzPlaceHolder]="'CRMEXT.AUTOMATION.ENROLL_SEARCH' | translate" [(ngModel)]="subjectId" (nzOnSearch)="searchSubjects($event)">
+          @for (subject of subjects(); track subject.id) {
+            <nz-option [nzValue]="subject.id" [nzLabel]="subject.name"></nz-option>
+          }
+        </nz-select>
+      </ng-container>
+    </nz-modal>
   `,
 })
 export class AutomationComponent {
   private readonly api = inject(CrmExtensionApiService);
+  private readonly crm = inject(CrmApiService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionsService);
@@ -197,6 +228,13 @@ export class AutomationComponent {
   protected readonly triggers = CRM_AUTOMATION_TRIGGERS;
   protected readonly exitOptions = CRM_AUTOMATION_EXIT_CONDITIONS;
   protected readonly stepTypes = CRM_AUTOMATION_STEP_TYPES;
+  protected readonly editing = signal<CrmAutomationSequence | null>(null);
+  protected readonly segments = signal<CrmSegment[]>([]);
+  protected readonly enrolling = signal<CrmAutomationSequence | null>(null);
+  protected readonly subjects = signal<{ id: string; name: string }[]>([]);
+  protected segmentId: string | null = null;
+  protected isActive = true;
+  protected subjectId: string | null = null;
   protected name = '';
   protected entity: CrmAutomationEntity = 'leads';
   protected trigger: CrmAutomationTrigger = 'manual';
@@ -218,13 +256,60 @@ export class AutomationComponent {
     });
   }
 
-  protected openModal(): void {
-    this.name = '';
-    this.entity = 'leads';
-    this.trigger = 'manual';
-    this.exitConditions = ['lead_converted', 'consent_withdrawn'];
-    this.steps = [{ step_type: 'email', delay_days: 0, subject: '', body: '' }];
+  protected openModal(sequence: CrmAutomationSequence | null = null): void {
+    this.editing.set(sequence);
+    this.name = sequence?.name ?? '';
+    this.entity = sequence?.entity ?? 'leads';
+    this.trigger = sequence?.trigger_type ?? 'manual';
+    this.exitConditions = sequence ? [...sequence.exit_conditions] : ['lead_converted', 'consent_withdrawn'];
+    this.segmentId = sequence?.segment_id ?? null;
+    this.isActive = sequence?.is_active ?? true;
+    this.steps = sequence ? (sequence.steps ?? []).map((step) => ({ ...step })) : [{ step_type: 'email', delay_days: 0, subject: '', body: '' }];
     this.modalOpen.set(true);
+    this.crm.getSegments().subscribe({ next: (res) => this.segments.set(res.data ?? []) });
+  }
+
+  protected openEnroll(sequence: CrmAutomationSequence): void {
+    this.subjectId = null;
+    this.subjects.set([]);
+    this.enrolling.set(sequence);
+    this.searchSubjects('');
+  }
+
+  protected searchSubjects(search: string): void {
+    const sequence = this.enrolling();
+    if (sequence === null) {
+      return;
+    }
+
+    if (sequence.entity === 'leads') {
+      this.crm.getLeads({ search, per_page: 20 }).subscribe({
+        next: (res) => this.subjects.set((res.data ?? []).map((lead) => ({ id: lead.id, name: lead.company_name || lead.full_name }))),
+      });
+    } else {
+      this.crm.getContacts({ search, per_page: 20 }).subscribe({
+        next: (res) => this.subjects.set((res.data ?? []).map((contact) => ({ id: contact.id, name: contactDisplayName(contact) }))),
+      });
+    }
+  }
+
+  protected enroll(): void {
+    const sequence = this.enrolling();
+    const id = this.subjectId;
+    if (sequence === null || id === null) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.api.enrollInAutomation(sequence.id, sequence.entity === 'leads' ? { lead_id: id } : { contact_id: id }).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.enrolling.set(null);
+        this.message.success(this.i18n.translate('CRMEXT.COMMON.SAVED'));
+        this.showEnrollments(sequence);
+      },
+      error: () => this.saving.set(false),
+    });
   }
 
   protected addStep(): void {
@@ -245,19 +330,23 @@ export class AutomationComponent {
 
   protected save(): void {
     this.saving.set(true);
-    this.api
-      .createAutomationSequence({
-        name: this.name.trim(),
-        entity: this.entity,
-        trigger_type: this.trigger,
-        exit_conditions: this.exitConditions,
-        steps: this.steps.map((step) => ({
-          step_type: step.step_type,
-          delay_days: Number(step.delay_days) || 0,
-          subject: step.step_type === 'wait' ? null : step.subject || null,
-          body: step.step_type === 'email' ? step.body || null : null,
-        })),
-      })
+    const editing = this.editing();
+    const payload = {
+      name: this.name.trim(),
+      entity: this.entity,
+      trigger_type: this.trigger,
+      exit_conditions: this.exitConditions,
+      steps: this.steps.map((step) => ({
+        step_type: step.step_type,
+        delay_days: Number(step.delay_days) || 0,
+        subject: step.step_type === 'wait' ? null : step.subject || null,
+        body: step.step_type === 'email' ? step.body || null : null,
+      })),
+      ...(editing || this.segmentId ? { segment_id: this.segmentId } : {}),
+      ...(editing || !this.isActive ? { is_active: this.isActive } : {}),
+    };
+    const request = editing ? this.api.updateAutomationSequence(editing.id, payload) : this.api.createAutomationSequence(payload);
+    request
       .subscribe({
         next: () => {
           this.saving.set(false);

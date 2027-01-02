@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { icons } from '../../icons-provider';
-import { CrmExtensionApiService, CrmQuoteConfiguration, I18nService, PermissionsService, TranslateService } from '@core';
+import { CrmApiService, CrmExtensionApiService, CrmQuoteConfiguration, I18nService, PermissionsService, TranslateService } from '@core';
 import { AutomationComponent } from './automation/automation.component';
 import { CpqComponent } from './cpq/cpq.component';
 import { PartnersComponent } from './partners/partners.component';
@@ -39,6 +39,10 @@ function configure(api: Record<string, unknown>): void {
     providers: [
       provideRouter([]),
       { provide: CrmExtensionApiService, useValue: api },
+      {
+        provide: CrmApiService,
+        useValue: { getSegments: () => of({ data: [] }), getOpportunities: () => of({ data: [] }), getLeads: () => of({ data: [] }), getContacts: () => of({ data: [] }) },
+      },
       { provide: NzMessageService, useValue: messageSpy },
       { provide: I18nService, useValue: i18nSpy },
       { provide: TranslateService, useValue: i18nSpy },
@@ -99,6 +103,11 @@ describe('CpqComponent', () => {
     deletePricingRule: vi.fn(),
     createDiscountThreshold: vi.fn(),
     deleteDiscountThreshold: vi.fn(),
+    getPartnerTiers: vi.fn(),
+    getPartners: vi.fn(),
+    updateQuoteConfiguration: vi.fn(),
+    updatePricingRule: vi.fn(),
+    updateDiscountThreshold: vi.fn(),
   };
 
   beforeEach(() => {
@@ -106,6 +115,10 @@ describe('CpqComponent', () => {
     api.getQuoteConfigurations.mockReturnValue(of({ data: [quote] }));
     api.getPricingRules.mockReturnValue(of({ data: [] }));
     api.getDiscountThresholds.mockReturnValue(of({ data: [] }));
+    api.getPartnerTiers.mockReturnValue(of({ data: [] }));
+    api.getPartners.mockReturnValue(of({ data: [] }));
+    api.updateQuoteConfiguration.mockReturnValue(of({ data: quote }));
+    api.updateDiscountThreshold.mockReturnValue(of({ data: {} }));
     api.previewQuoteConfiguration.mockReturnValue(of({ data: { discount_percent: '20.00', net_total: '4800.00', required_approver_role: 'sales_manager' } }));
     api.createQuoteConfiguration.mockReturnValue(of({ data: quote }));
     api.approveQuoteConfiguration.mockReturnValue(of({ data: quote }));
@@ -142,6 +155,21 @@ describe('CpqComponent', () => {
     component['reason'] = 'Too deep';
     component['reject']();
     expect(api.rejectQuoteConfiguration).toHaveBeenCalledWith('q-1', 'Too deep');
+  });
+
+  it('edits a draft quote and a threshold instead of creating new ones', () => {
+    const fixture = TestBed.createComponent(CpqComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    component['openQuoteModal']({ ...quote, status: 'draft' });
+    component['saveQuote']();
+    expect(api.updateQuoteConfiguration).toHaveBeenCalledWith('q-1', { name: 'Big order', quantity: 60, unit_price: 100, extra_discount_percent: 5 });
+    expect(api.createQuoteConfiguration).not.toHaveBeenCalled();
+
+    component['editThreshold']({ id: 't-1', from_discount_percent: '10.00', approver_role: 'owner' });
+    component['addThreshold']();
+    expect(api.updateDiscountThreshold).toHaveBeenCalledWith('t-1', { from_discount_percent: 10, approver_role: 'owner' });
   });
 
   it('adds a discount threshold with its approver role', () => {
@@ -222,6 +250,8 @@ describe('AutomationComponent', () => {
     getAutomationEnrollments: vi.fn(),
     getAutomationStepLogs: vi.fn(),
     exitAutomationEnrollment: vi.fn(),
+    enrollInAutomation: vi.fn(),
+    updateAutomationSequence: vi.fn(),
     runAutomation: vi.fn(),
   };
 
@@ -259,6 +289,20 @@ describe('AutomationComponent', () => {
         { step_type: 'wait', delay_days: 2, subject: null, body: null },
       ],
     });
+  });
+
+  it('enrols a lead in a lead sequence', () => {
+    api.enrollInAutomation.mockReturnValue(of({ data: {} }));
+    api.getAutomationEnrollments.mockReturnValue(of({ data: [] }));
+    const fixture = TestBed.createComponent(AutomationComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    component['openEnroll']({ id: 's-1', name: 'Welcome', entity: 'leads', trigger_type: 'manual', segment_id: null, exit_conditions: [], is_active: true });
+    component['subjectId'] = 'l-1';
+    component['enroll']();
+
+    expect(api.enrollInAutomation).toHaveBeenCalledWith('s-1', { lead_id: 'l-1' });
   });
 
   it('runs the due steps and reports how many enrolments were handled', () => {

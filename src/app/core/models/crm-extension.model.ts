@@ -301,6 +301,8 @@ export interface CrmAutomationEnrollment {
   sequence_id: string;
   contact_id: string | null;
   lead_id: string | null;
+  /** Name of the enrolled lead or contact. */
+  subject_name?: string | null;
   status: 'active' | 'completed' | 'exited';
   current_position: number;
   next_run_at: string | null;

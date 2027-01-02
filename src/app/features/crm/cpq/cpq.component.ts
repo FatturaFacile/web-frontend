@@ -12,13 +12,20 @@ import { NzTabsModule } from 'ng-zorro-antd/tabs';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import {
   CRM_APPROVER_ROLES,
+  CRM_PRICING_RULE_TYPES,
+  CrmApiService,
   CrmApproverRole,
   CrmDiscountThreshold,
   CrmExtensionApiService,
+  CrmPartner,
+  CrmPartnerTier,
   CrmPricingRule,
+  CrmPricingRuleType,
   CrmQuoteConfiguration,
+  CrmQuoteConfigurationRequest,
   CrmQuotePreview,
   I18nService,
+  OpportunityResource,
   PermissionsService,
 } from '@core';
 import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, TranslatePipe } from '@shared';
@@ -66,7 +73,12 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
             <tbody>
               @for (quote of quotes(); track quote.id) {
                 <tr>
-                  <td>{{ quote.name }}</td>
+                  <td>
+                    {{ quote.name }}
+                    @if (quote.status === 'rejected' && quote.decision_reason) {
+                      <div class="hint">{{ quote.decision_reason }}</div>
+                    }
+                  </td>
                   <td>{{ quote.quantity }}</td>
                   <td>
                     {{ quote.discount_percent }}%
@@ -80,6 +92,8 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
                     @if (canWrite()) {
                       @if (quote.status === 'draft' || quote.status === 'rejected') {
                         <button nz-button nzSize="small" type="button" (click)="submitQuote(quote)">{{ 'CRMEXT.CPQ.SUBMIT' | translate }}</button>
+                        <button nz-button nzType="text" nzSize="small" type="button" appIconAction="edit" (click)="openQuoteModal(quote)"></button>
+                        <button nz-button nzType="text" nzDanger nzSize="small" type="button" appIconAction="delete" nz-popconfirm [nzPopconfirmTitle]="'CRMEXT.COMMON.CONFIRM_DELETE' | translate" (nzOnConfirm)="removeQuote(quote)"></button>
                       }
                       @if (quote.status === 'pending_approval') {
                         <button nz-button nzSize="small" type="button" (click)="approveQuote(quote)">{{ 'CRMEXT.COMMON.APPROVE' | translate }}</button>
@@ -97,8 +111,24 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
           <div class="inline-form">
             <input nz-input [placeholder]="'CRMEXT.COMMON.NAME' | translate" [(ngModel)]="ruleName" />
             <input nz-input type="number" min="0" [placeholder]="'CRMEXT.CPQ.MIN_QUANTITY' | translate" [(ngModel)]="ruleMinQuantity" />
-            <input nz-input type="number" min="0" max="100" [placeholder]="'CRMEXT.CPQ.DISCOUNT' | translate" [(ngModel)]="ruleDiscount" />
-            <button nz-button nzType="primary" type="button" [disabled]="!canWrite() || ruleName.trim().length === 0" (click)="addRule()">{{ 'CRMEXT.COMMON.ADD' | translate }}</button>
+            <input nz-input type="number" min="0" max="100" [placeholder]="'CRMEXT.CPQ.DISCOUNT' | translate" [attr.aria-label]="'CRMEXT.CPQ.DISCOUNT' | translate" [(ngModel)]="ruleDiscount" />
+            <nz-select [attr.aria-label]="'CRMEXT.CPQ.RULE_TYPE' | translate" [(ngModel)]="ruleType">
+              @for (type of ruleTypes; track type) {
+                <nz-option [nzValue]="type" [nzLabel]="'CRMEXT.CPQ.TYPE_' + type | translate"></nz-option>
+              }
+            </nz-select>
+            <nz-select nzAllowClear [nzPlaceHolder]="'CRMEXT.CPQ.PARTNER_TIER' | translate" [attr.aria-label]="'CRMEXT.CPQ.PARTNER_TIER' | translate" [(ngModel)]="ruleTier">
+              @for (tier of tiers(); track tier.id) {
+                <nz-option [nzValue]="tier.code" [nzLabel]="tier.name"></nz-option>
+              }
+            </nz-select>
+            <input nz-input type="number" min="1" max="9999" [placeholder]="'CRMEXT.CPQ.PRIORITY' | translate" [attr.aria-label]="'CRMEXT.CPQ.PRIORITY' | translate" [(ngModel)]="rulePriority" />
+            <input nz-input type="date" [attr.aria-label]="'CRMEXT.CPQ.VALID_FROM' | translate" [(ngModel)]="ruleValidFrom" />
+            <input nz-input type="date" [attr.aria-label]="'CRMEXT.CPQ.VALID_TO' | translate" [(ngModel)]="ruleValidTo" />
+            <button nz-button nzType="primary" type="button" [disabled]="!canWrite() || ruleName.trim().length === 0" (click)="addRule()">{{ (ruleEditing() ? 'COMMON.SAVE' : 'CRMEXT.COMMON.ADD') | translate }}</button>
+            @if (ruleEditing()) {
+              <button nz-button type="button" appIconAction="cancel" (click)="resetRule()"></button>
+            }
           </div>
           <nz-table [nzData]="rules()" [nzFrontPagination]="false" nzSize="middle">
             <thead>
@@ -112,11 +142,24 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
             <tbody>
               @for (rule of rules(); track rule.id) {
                 <tr>
-                  <td>{{ rule.name }}</td>
+                  <td>
+                    {{ rule.name }}
+                    <div class="hint">
+                      {{ 'CRMEXT.CPQ.TYPE_' + rule.rule_type | translate }}
+                      @if (rule.partner_tier_code) {
+                        · {{ rule.partner_tier_code }}
+                      }
+                      @if (rule.valid_from || rule.valid_to) {
+                        · {{ rule.valid_from }} – {{ rule.valid_to }}
+                      }
+                    </div>
+                  </td>
                   <td>{{ rule.min_quantity }}</td>
                   <td>{{ rule.discount_percent }}%</td>
                   <td>
                     @if (canWrite()) {
+                      <button nz-button nzType="text" nzSize="small" type="button" (click)="toggleRule(rule)">{{ (rule.is_active ? 'CRMEXT.COMMON.ACTIVE' : 'CRMEXT.COMMON.INACTIVE') | translate }}</button>
+                      <button nz-button nzType="text" nzSize="small" type="button" appIconAction="edit" (click)="editRule(rule)"></button>
                       <button nz-button nzType="text" nzDanger nzSize="small" type="button" appIconAction="delete" nz-popconfirm [nzPopconfirmTitle]="'CRMEXT.COMMON.CONFIRM_DELETE' | translate" (nzOnConfirm)="removeRule(rule)"></button>
                     }
                   </td>
@@ -134,7 +177,7 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
                 <nz-option [nzValue]="role" [nzLabel]="'CRMEXT.CPQ.ROLE_' + role | translate"></nz-option>
               }
             </nz-select>
-            <button nz-button nzType="primary" type="button" [disabled]="!canWrite() || thresholdFrom === null" (click)="addThreshold()">{{ 'CRMEXT.COMMON.ADD' | translate }}</button>
+            <button nz-button nzType="primary" type="button" [disabled]="!canWrite() || thresholdFrom === null" (click)="addThreshold()">{{ (thresholdEditing() ? 'COMMON.SAVE' : 'CRMEXT.COMMON.ADD') | translate }}</button>
           </div>
           <nz-table [nzData]="thresholds()" [nzFrontPagination]="false" nzSize="middle">
             <thead>
@@ -151,6 +194,7 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
                   <td>{{ 'CRMEXT.CPQ.ROLE_' + threshold.approver_role | translate }}</td>
                   <td>
                     @if (canWrite()) {
+                      <button nz-button nzType="text" nzSize="small" type="button" appIconAction="edit" (click)="editThreshold(threshold)"></button>
                       <button nz-button nzType="text" nzDanger nzSize="small" type="button" appIconAction="delete" nz-popconfirm [nzPopconfirmTitle]="'CRMEXT.COMMON.CONFIRM_DELETE' | translate" (nzOnConfirm)="removeThreshold(threshold)"></button>
                     }
                   </td>
@@ -162,7 +206,7 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
       </nz-tabs>
     </nz-card>
 
-    <nz-modal appModalActions okAction="save" [nzVisible]="quoteModalOpen()" [nzTitle]="'CRMEXT.CPQ.NEW_QUOTE' | translate" [nzOkLoading]="saving()" [nzOkDisabled]="quoteName.trim().length === 0" (nzOnCancel)="quoteModalOpen.set(false)" (nzOnOk)="saveQuote()">
+    <nz-modal appModalActions okAction="save" [nzVisible]="quoteModalOpen()" [nzTitle]="(quoteEditing() ? 'CRMEXT.CPQ.EDIT_QUOTE' : 'CRMEXT.CPQ.NEW_QUOTE') | translate" [nzOkLoading]="saving()" [nzOkDisabled]="quoteName.trim().length === 0" (nzOnCancel)="quoteModalOpen.set(false)" (nzOnOk)="saveQuote()">
       <ng-container *nzModalContent>
         <label for="quote-name">{{ 'CRMEXT.COMMON.NAME' | translate }}</label>
         <input nz-input id="quote-name" maxlength="200" [(ngModel)]="quoteName" (ngModelChange)="preview()" />
@@ -172,6 +216,20 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
         <input nz-input id="quote-price" type="number" min="0" [(ngModel)]="quoteUnitPrice" (ngModelChange)="preview()" />
         <label for="quote-extra">{{ 'CRMEXT.CPQ.EXTRA_DISCOUNT' | translate }}</label>
         <input nz-input id="quote-extra" type="number" min="0" max="100" [(ngModel)]="quoteExtraDiscount" (ngModelChange)="preview()" />
+        <label for="quote-currency">{{ 'CRMEXT.CPQ.CURRENCY' | translate }}</label>
+        <input nz-input id="quote-currency" maxlength="3" [(ngModel)]="quoteCurrency" />
+        <label for="quote-opportunity">{{ 'CRMEXT.CPQ.OPPORTUNITY' | translate }}</label>
+        <nz-select nzId="quote-opportunity" nzShowSearch nzAllowClear [(ngModel)]="quoteOpportunityId">
+          @for (opportunity of opportunities(); track opportunity.id) {
+            <nz-option [nzValue]="opportunity.id" [nzLabel]="opportunity.name"></nz-option>
+          }
+        </nz-select>
+        <label for="quote-partner">{{ 'CRMEXT.CPQ.PARTNER' | translate }}</label>
+        <nz-select nzId="quote-partner" nzShowSearch nzAllowClear [(ngModel)]="quotePartnerId" (ngModelChange)="preview()">
+          @for (partner of partners(); track partner.id) {
+            <nz-option [nzValue]="partner.id" [nzLabel]="partner.name"></nz-option>
+          }
+        </nz-select>
         @if (quotePreview(); as p) {
           <p class="hint">
             {{ 'CRMEXT.CPQ.PREVIEW' | translate: { discount: p.discount_percent, net: p.net_total } }}
@@ -193,6 +251,7 @@ import { IconActionDirective, ModalActionsDirective, PageHeaderComponent, Transl
 })
 export class CpqComponent {
   private readonly api = inject(CrmExtensionApiService);
+  private readonly crm = inject(CrmApiService);
   private readonly message = inject(NzMessageService);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionsService);
@@ -207,6 +266,21 @@ export class CpqComponent {
   protected readonly quotePreview = signal<CrmQuotePreview | null>(null);
   protected readonly rejecting = signal<CrmQuoteConfiguration | null>(null);
   protected readonly approverRoles = CRM_APPROVER_ROLES;
+  protected readonly ruleTypes = CRM_PRICING_RULE_TYPES;
+  protected readonly quoteEditing = signal<CrmQuoteConfiguration | null>(null);
+  protected readonly ruleEditing = signal<CrmPricingRule | null>(null);
+  protected readonly thresholdEditing = signal<CrmDiscountThreshold | null>(null);
+  protected readonly tiers = signal<CrmPartnerTier[]>([]);
+  protected readonly partners = signal<CrmPartner[]>([]);
+  protected readonly opportunities = signal<OpportunityResource[]>([]);
+  protected quoteCurrency = 'EUR';
+  protected quoteOpportunityId: string | null = null;
+  protected quotePartnerId: string | null = null;
+  protected ruleType: CrmPricingRuleType = 'volume_discount';
+  protected ruleTier: string | null = null;
+  protected rulePriority = 100;
+  protected ruleValidFrom = '';
+  protected ruleValidTo = '';
   protected quoteName = '';
   protected quoteQuantity = 1;
   protected quoteUnitPrice = 0;
@@ -226,6 +300,7 @@ export class CpqComponent {
     this.loading.set(true);
     this.api.getQuoteConfigurations().subscribe({ next: (res) => this.quotes.set(res.data ?? []), error: () => this.loading.set(false) });
     this.api.getPricingRules().subscribe({ next: (res) => this.rules.set(res.data ?? []) });
+    this.api.getPartnerTiers().subscribe({ next: (res) => this.tiers.set(res.data ?? []) });
     this.api.getDiscountThresholds().subscribe({
       next: (res) => {
         this.thresholds.set(res.data ?? []);
@@ -240,21 +315,35 @@ export class CpqComponent {
     this.load();
   }
 
-  protected openQuoteModal(): void {
-    this.quoteName = '';
-    this.quoteQuantity = 1;
-    this.quoteUnitPrice = 0;
-    this.quoteExtraDiscount = 0;
+  protected openQuoteModal(quote: CrmQuoteConfiguration | null = null): void {
+    this.quoteEditing.set(quote);
+    this.quoteName = quote?.name ?? '';
+    this.quoteQuantity = Number(quote?.quantity ?? 1);
+    this.quoteUnitPrice = Number(quote?.unit_price ?? 0);
+    this.quoteExtraDiscount = Number(quote?.extra_discount_percent ?? 0);
+    this.quoteCurrency = quote?.currency ?? 'EUR';
+    this.quoteOpportunityId = quote?.opportunity_id ?? null;
+    this.quotePartnerId = quote?.partner_id ?? null;
     this.quotePreview.set(null);
     this.quoteModalOpen.set(true);
+    this.api.getPartners('active').subscribe({ next: (res) => this.partners.set(res.data ?? []) });
+    this.crm.getOpportunities({ per_page: 100 }).subscribe({ next: (res) => this.opportunities.set(res.data ?? []) });
   }
 
-  private quotePayload() {
+  protected removeQuote(quote: CrmQuoteConfiguration): void {
+    this.api.deleteQuoteConfiguration(quote.id).subscribe({ next: () => this.done('CRMEXT.COMMON.DELETED') });
+  }
+
+  private quotePayload(): CrmQuoteConfigurationRequest {
+    const currency = this.quoteCurrency.trim().toUpperCase();
     return {
       name: this.quoteName.trim() || '-',
       quantity: Number(this.quoteQuantity) || 1,
       unit_price: Number(this.quoteUnitPrice) || 0,
       extra_discount_percent: Number(this.quoteExtraDiscount) || 0,
+      ...(currency.length === 3 && currency !== (this.quoteEditing()?.currency ?? 'EUR') ? { currency } : {}),
+      ...(this.quoteOpportunityId ? { opportunity_id: this.quoteOpportunityId } : {}),
+      ...(this.quotePartnerId ? { partner_id: this.quotePartnerId } : {}),
     };
   }
 
@@ -265,7 +354,9 @@ export class CpqComponent {
 
   protected saveQuote(): void {
     this.saving.set(true);
-    this.api.createQuoteConfiguration(this.quotePayload()).subscribe({
+    const editing = this.quoteEditing();
+    const request = editing ? this.api.updateQuoteConfiguration(editing.id, this.quotePayload()) : this.api.createQuoteConfiguration(this.quotePayload());
+    request.subscribe({
       next: () => {
         this.saving.set(false);
         this.quoteModalOpen.set(false);
@@ -306,14 +397,52 @@ export class CpqComponent {
   }
 
   protected addRule(): void {
-    this.api
-      .createPricingRule({ name: this.ruleName.trim(), rule_type: 'volume_discount', min_quantity: Number(this.ruleMinQuantity) || 0, discount_percent: Number(this.ruleDiscount) || 0 })
-      .subscribe({
-        next: () => {
-          this.ruleName = '';
-          this.done('CRMEXT.COMMON.SAVED');
-        },
-      });
+    const editing = this.ruleEditing();
+    const payload = {
+      name: this.ruleName.trim(),
+      rule_type: this.ruleType,
+      min_quantity: Number(this.ruleMinQuantity) || 0,
+      discount_percent: Number(this.ruleDiscount) || 0,
+      priority: Number(this.rulePriority) || 100,
+      partner_tier_code: this.ruleTier,
+      valid_from: this.ruleValidFrom || null,
+      valid_to: this.ruleValidTo || null,
+    };
+    const request = editing ? this.api.updatePricingRule(editing.id, payload) : this.api.createPricingRule(payload);
+    request.subscribe({
+      next: () => {
+        this.resetRule();
+        this.done('CRMEXT.COMMON.SAVED');
+      },
+    });
+  }
+
+  protected editRule(rule: CrmPricingRule): void {
+    this.ruleEditing.set(rule);
+    this.ruleName = rule.name;
+    this.ruleType = rule.rule_type;
+    this.ruleMinQuantity = Number(rule.min_quantity);
+    this.ruleDiscount = Number(rule.discount_percent);
+    this.rulePriority = rule.priority;
+    this.ruleTier = rule.partner_tier_code;
+    this.ruleValidFrom = rule.valid_from ?? '';
+    this.ruleValidTo = rule.valid_to ?? '';
+  }
+
+  protected resetRule(): void {
+    this.ruleEditing.set(null);
+    this.ruleName = '';
+    this.ruleType = 'volume_discount';
+    this.ruleMinQuantity = 0;
+    this.ruleDiscount = 0;
+    this.rulePriority = 100;
+    this.ruleTier = null;
+    this.ruleValidFrom = '';
+    this.ruleValidTo = '';
+  }
+
+  protected toggleRule(rule: CrmPricingRule): void {
+    this.api.updatePricingRule(rule.id, { is_active: !rule.is_active }).subscribe({ next: () => this.done('CRMEXT.COMMON.SAVED') });
   }
 
   protected removeRule(rule: CrmPricingRule): void {
@@ -325,12 +454,22 @@ export class CpqComponent {
       return;
     }
 
-    this.api.createDiscountThreshold({ from_discount_percent: Number(this.thresholdFrom), approver_role: this.thresholdRole }).subscribe({
+    const editing = this.thresholdEditing();
+    const payload = { from_discount_percent: Number(this.thresholdFrom), approver_role: this.thresholdRole };
+    const request = editing ? this.api.updateDiscountThreshold(editing.id, payload) : this.api.createDiscountThreshold(payload);
+    request.subscribe({
       next: () => {
+        this.thresholdEditing.set(null);
         this.thresholdFrom = null;
         this.done('CRMEXT.COMMON.SAVED');
       },
     });
+  }
+
+  protected editThreshold(threshold: CrmDiscountThreshold): void {
+    this.thresholdEditing.set(threshold);
+    this.thresholdFrom = Number(threshold.from_discount_percent);
+    this.thresholdRole = threshold.approver_role;
   }
 
   protected removeThreshold(threshold: CrmDiscountThreshold): void {
