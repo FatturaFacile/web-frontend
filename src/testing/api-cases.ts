@@ -17,7 +17,11 @@ export interface ApiCase<S> {
 }
 
 /** Table-driven check of an API service: one request per case (method, URL, params, body, response). */
-export function describeApiCases<S>(title: string, serviceType: Type<S>, cases: ApiCase<S>[]): void {
+export function describeApiCases<S>(
+  title: string,
+  serviceType: Type<S>,
+  cases: ApiCase<S>[],
+): void {
   describe(title, () => {
     let service: S;
     let httpTesting: HttpTestingController;
@@ -49,4 +53,24 @@ export function describeApiCases<S>(title: string, serviceType: Type<S>, cases: 
       expect(result).toEqual(response);
     });
   });
+}
+
+/** Short forms of {@link ApiCase} for the endpoints of one service; `prefix` is the route of the service. */
+export function apiCaseBuilders<S>(prefix: string) {
+  const build = (
+    method: ApiCase<S>['method'],
+    call: ApiCase<S>['call'],
+    path: string,
+    extra: Pick<ApiCase<S>, 'body' | 'params'> = {},
+  ): ApiCase<S> => ({ name: String(call), call, method, path: `${prefix}${path}`, ...extra });
+
+  return {
+    get: (call: ApiCase<S>['call'], path: string, params?: ApiCase<S>['params']) =>
+      build('GET', call, path, { params }),
+    post: (call: ApiCase<S>['call'], path: string, body?: unknown) =>
+      build('POST', call, path, { body }),
+    put: (call: ApiCase<S>['call'], path: string, body?: unknown) =>
+      build('PUT', call, path, { body }),
+    remove: (call: ApiCase<S>['call'], path: string) => build('DELETE', call, path),
+  };
 }

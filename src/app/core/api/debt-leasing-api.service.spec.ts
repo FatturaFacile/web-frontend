@@ -1,0 +1,68 @@
+import { apiCaseBuilders, describeApiCases } from '../../../testing/api-cases';
+import { DebtLeasingApiService } from './debt-leasing-api.service';
+
+const { get, post, put, remove } = apiCaseBuilders<DebtLeasingApiService>('/debt-leasing');
+
+describeApiCases('DebtLeasingApiService', DebtLeasingApiService, [
+  get((s) => s.getDictionary(), '/dictionary'),
+  get((s) => s.getPfn(), '/pfn'),
+  get((s) => s.getNotaIntegrativa(), '/nota-integrativa'),
+  post((s) => s.computeRolDeductibility({} as never), '/rol-deductibility', {}),
+  get((s) => s.listReferenceRates(), '/reference-rates'),
+  post((s) => s.saveReferenceRates([]), '/reference-rates', { rates: [] }),
+  remove((s) => s.deleteReferenceRate('r1'), '/reference-rates/r1'),
+  get((s) => s.listLoans(), '/loans'),
+  get((s) => s.getLoan('l1'), '/loans/l1'),
+  post((s) => s.createLoan({} as never), '/loans'),
+  put((s) => s.updateLoan('l1', {}), '/loans/l1', {}),
+  remove((s) => s.deleteLoan('l1'), '/loans/l1'),
+  post((s) => s.activateLoan('l1'), '/loans/l1/activate', {}),
+  get((s) => s.getLoanSchedule('l1'), '/loans/l1/schedule'),
+  post((s) => s.generateLoanSchedule('l1'), '/loans/l1/schedule/generate', {}),
+  post((s) => s.postLoanInstallment('l1'), '/loans/l1/installments/post', {}),
+  post((s) => s.payLoanInstallment('l1', 2), '/loans/l1/installments/2/pay', {}),
+  post((s) => s.payLoanInstallment('l1', 2, '2026-01-31'), '/loans/l1/installments/2/pay', {
+    paid_at: '2026-01-31',
+  }),
+  post((s) => s.simulateLoan('l1', {} as never), '/loans/l1/simulate'),
+  post((s) => s.settleLoanEarly('l1', {} as never), '/loans/l1/early-settlement'),
+  post((s) => s.renegotiateLoan('l1', {} as never), '/loans/l1/renegotiate'),
+  get((s) => s.getLoanCompliance('l1'), '/loans/l1/compliance'),
+  get((s) => s.listLeasing(), '/leasing'),
+  get((s) => s.getLeasing('k1'), '/leasing/k1'),
+  post((s) => s.createLeasing({} as never), '/leasing'),
+  put((s) => s.updateLeasing('k1', {}), '/leasing/k1', {}),
+  remove((s) => s.deleteLeasing('k1'), '/leasing/k1'),
+  post((s) => s.closeLeasing('k1', 'redeemed' as never), '/leasing/k1/close', {
+    status: 'redeemed',
+  }),
+  get((s) => s.getLeasingSchedule('k1'), '/leasing/k1/schedule'),
+  post((s) => s.generateLeasingSchedule('k1'), '/leasing/k1/schedule/generate', {}),
+  post((s) => s.postLeasingInstallment('k1'), '/leasing/k1/installments/post', {}),
+  post((s) => s.payLeasingInstallment('k1', 3), '/leasing/k1/installments/3/pay', {}),
+  post((s) => s.payLeasingInstallment('k1', 3, '2026-02-28'), '/leasing/k1/installments/3/pay', {
+    paid_at: '2026-02-28',
+  }),
+  get((s) => s.getLeasingMaxicanone('k1'), '/leasing/k1/maxicanone'),
+  get((s) => s.getLeasingNotaIntegrativa('k1'), '/leasing/k1/nota-integrativa'),
+  get((s) => s.listGuarantees(), '/guarantees'),
+  get((s) => s.getGuarantee('g1'), '/guarantees/g1'),
+  post((s) => s.createGuarantee({} as never), '/guarantees'),
+  put((s) => s.updateGuarantee('g1', {}), '/guarantees/g1', {}),
+  get((s) => s.getGuaranteeCommissions('g1'), '/guarantees/g1/commissions'),
+  post((s) => s.releaseGuarantee('g1'), '/guarantees/g1/release', {}),
+  post((s) => s.callGuarantee('g1'), '/guarantees/g1/call', {}),
+  get((s) => s.getCommissionForecast('2026-01-01'), '/guarantee-commissions/forecast', {
+    from: '2026-01-01',
+  }),
+  post((s) => s.postCommission('c1'), '/guarantee-commissions/c1/post', {}),
+  post((s) => s.postCommission('c1', '2026-03-01'), '/guarantee-commissions/c1/post', {
+    event_date: '2026-03-01',
+  }),
+  get((s) => s.listFacilities(), '/guarantee-facilities'),
+  post((s) => s.createFacility({} as never), '/guarantee-facilities'),
+  put((s) => s.updateFacility('f1', {}), '/guarantee-facilities/f1', {}),
+  get((s) => s.listAlerts('open'), '/guarantee-alerts', { status: 'open' }),
+  post((s) => s.checkAlerts(), '/guarantee-alerts/check', {}),
+  post((s) => s.acknowledgeAlert('a1'), '/guarantee-alerts/a1/acknowledge', {}),
+]);
