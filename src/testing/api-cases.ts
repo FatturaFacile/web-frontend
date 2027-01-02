@@ -74,3 +74,30 @@ export function apiCaseBuilders<S>(prefix: string) {
     remove: (call: ApiCase<S>['call'], path: string) => build('DELETE', call, path),
   };
 }
+
+/** One file download per case: the path after `environment.apiBaseUrl`, the blob answer and nothing else pending. */
+export function describeBlobCases<S>(
+  title: string,
+  serviceType: Type<S>,
+  cases: [path: string, call: (service: S) => Observable<Blob>][],
+): void {
+  describe(`${title} downloads`, () => {
+    it.each(cases)('downloads %s as a file', (path, call) => {
+      TestBed.configureTestingModule({
+        providers: [serviceType, provideHttpClient(), provideHttpClientTesting()],
+      });
+      const httpTesting = TestBed.inject(HttpTestingController);
+      const blob = new Blob(['x']);
+      let result: Blob | undefined;
+
+      call(TestBed.inject(serviceType)).subscribe((value) => (result = value));
+      const request = httpTesting.expectOne((r) => r.url === `${environment.apiBaseUrl}${path}`);
+      request.flush(blob);
+
+      expect(request.request.method).toBe('GET');
+      expect(request.request.responseType).toBe('blob');
+      expect(result).toBe(blob);
+      httpTesting.verify();
+    });
+  });
+}
