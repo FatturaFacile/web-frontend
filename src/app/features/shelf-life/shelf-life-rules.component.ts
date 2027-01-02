@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, OnInit, signal, untracked } from '@angular/core';
 import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   I18nService,
@@ -424,7 +424,9 @@ export class ShelfLifeRulesComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      void this.store.setCustomer(this.customerId());
+      const customerId = this.customerId();
+      // The store reads its filters and replaces them: tracked, the effect would run itself again without end.
+      untracked(() => void this.store.setCustomer(customerId));
     });
   }
 
