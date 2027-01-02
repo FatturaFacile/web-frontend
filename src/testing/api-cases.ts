@@ -9,11 +9,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 export interface ApiCase<S> {
   name: string;
   call: (service: S) => Observable<unknown>;
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Path after `environment.apiBaseUrl`, starting with a slash. */
   path: string;
   body?: unknown;
   params?: Record<string, string>;
+  /** What the server answers with; the envelope below by default. */
+  reply?: string | object;
+  /** What the call emits; the answer itself by default. */
+  expected?: unknown;
 }
 
 /** Table-driven check of an API service: one request per case (method, URL, params, body, response). */
@@ -36,22 +40,25 @@ export function describeApiCases<S>(
 
     afterEach(() => httpTesting.verify());
 
-    it.each(cases)('$name calls $method $path', ({ call, method, path, body, params }) => {
-      let result: unknown;
-      call(service).subscribe((res) => (result = res));
+    it.each(cases)(
+      '$name calls $method $path',
+      ({ call, method, path, body, params, reply, expected }) => {
+        let result: unknown;
+        call(service).subscribe((res) => (result = res));
 
-      const req = httpTesting.expectOne((r) => r.url === `${environment.apiBaseUrl}${path}`);
-      expect(req.request.method).toBe(method);
-      for (const [key, value] of Object.entries(params ?? {})) {
-        expect(req.request.params.get(key)).toBe(value);
-      }
-      if (body !== undefined) {
-        expect(req.request.body).toEqual(body);
-      }
-      const response = { success: true, message: 'ok', data: { id: 'x' } };
-      req.flush(response);
-      expect(result).toEqual(response);
-    });
+        const req = httpTesting.expectOne((r) => r.url === `${environment.apiBaseUrl}${path}`);
+        expect(req.request.method).toBe(method);
+        for (const [key, value] of Object.entries(params ?? {})) {
+          expect(req.request.params.get(key)).toBe(value);
+        }
+        if (body !== undefined) {
+          expect(req.request.body).toEqual(body);
+        }
+        const response = { success: true, message: 'ok', data: { id: 'x' } };
+        req.flush(reply ?? response);
+        expect(result).toEqual(expected ?? reply ?? response);
+      },
+    );
   });
 }
 
@@ -71,6 +78,8 @@ export function apiCaseBuilders<S>(prefix: string) {
       build('POST', call, path, { body }),
     put: (call: ApiCase<S>['call'], path: string, body?: unknown) =>
       build('PUT', call, path, { body }),
+    patch: (call: ApiCase<S>['call'], path: string, body?: unknown) =>
+      build('PATCH', call, path, { body }),
     remove: (call: ApiCase<S>['call'], path: string) => build('DELETE', call, path),
   };
 }
