@@ -142,6 +142,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'crm',
           },
           {
+            key: 'NAV.CRMX_CONSENTS',
+            route: '/crm/engagement/consents',
+            icon: 'fa-solid fa-user-shield',
+            module: 'crm',
+          },
+          {
             key: 'NAV.CRMX_SCORING',
             route: '/crm/engagement/scoring',
             icon: 'fa-solid fa-star-half-stroke',

@@ -27,6 +27,7 @@ import {
   CrmCampaignMemberPayload,
   CrmCampaignPayload,
   CrmCampaignRoi,
+  CrmCampaignSendResult,
   CrmDuplicateMatch,
   CrmForecast,
   CrmForecastFilterParams,
@@ -217,9 +218,8 @@ export class CrmApiService {
     });
   }
 
-  /** Bare `{ data, meta }` body (no success envelope). */
-  getContactMerges(params?: QueryFilterParams): Observable<{ data: ContactMergeRecord[]; meta: { current_page: number; total: number } }> {
-    return this.http.get<{ data: ContactMergeRecord[]; meta: { current_page: number; total: number } }>(`${this.base}/contact-merges`, {
+  getContactMerges(params?: QueryFilterParams): Observable<PaginatedResponse<ContactMergeRecord>> {
+    return this.http.get<PaginatedResponse<ContactMergeRecord>>(`${this.base}/contact-merges`, {
       params: params ? toHttpParams(params) : undefined,
     });
   }
@@ -388,8 +388,8 @@ export class CrmApiService {
     return this.http.delete<ApiResponse<unknown>>(`${this.base}/campaigns/${id}/members/${memberId}`);
   }
 
-  sendCampaign(id: string, payload: { subject: string; body: string }): Observable<ApiResponse<unknown>> {
-    return this.http.post<ApiResponse<unknown>>(`${this.base}/campaigns/${id}/send`, payload);
+  sendCampaign(id: string, payload: { subject: string; body: string }): Observable<ApiResponse<CrmCampaignSendResult>> {
+    return this.http.post<ApiResponse<CrmCampaignSendResult>>(`${this.base}/campaigns/${id}/send`, payload);
   }
 
   // --- Reports and forecasts ---

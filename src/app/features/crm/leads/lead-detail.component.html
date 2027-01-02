@@ -159,6 +159,55 @@
     </div>
 
     <div nz-col [nzXs]="24" [nzLg]="10">
+      <nz-card class="block" [nzTitle]="'CRM.LEADS.BEHAVIOR.TITLE' | translate">
+        @for (event of behaviorEvents; track event) {
+          <button
+            nz-button
+            type="button"
+            [nzLoading]="busy() === 'behavior'"
+            [disabled]="!!busy()"
+            (click)="recordBehavior(event)"
+          >
+            {{ 'CRM.LEADS.BEHAVIOR.' + event.toUpperCase() | translate }}
+          </button>
+        }
+      </nz-card>
+
+      @if (!isConverted() && !l.merged_into_lead_id) {
+        <nz-card class="block" [nzTitle]="'CRM.LEADS.MERGE.TITLE' | translate">
+          <p class="sub-text">{{ 'CRM.LEADS.MERGE.HINT' | translate }}</p>
+          <nz-select
+            class="merge-select"
+            nzShowSearch
+            nzServerSearch
+            nzAllowClear
+            [nzPlaceHolder]="'CRM.LEADS.MERGE.CHOOSE' | translate"
+            [attr.aria-label]="'CRM.LEADS.MERGE.CHOOSE' | translate"
+            [ngModel]="duplicateId()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="duplicateId.set($event)"
+            (nzOpenChange)="$event && searchDuplicates('')"
+            (nzOnSearch)="searchDuplicates($event)"
+          >
+            @for (option of candidates(); track option.id) {
+              <nz-option [nzValue]="option.id" [nzLabel]="option.label"></nz-option>
+            }
+          </nz-select>
+          <button
+            nz-button
+            nzDanger
+            type="button"
+            nz-popconfirm
+            [nzPopconfirmTitle]="'CRM.LEADS.MERGE.CONFIRM' | translate"
+            (nzOnConfirm)="mergeDuplicate()"
+            [nzLoading]="busy() === 'merge'"
+            [disabled]="!duplicateId() || !!busy()"
+          >
+            <nz-icon nzType="merge-cells" /> {{ 'CRM.LEADS.MERGE.SUBMIT' | translate }}
+          </button>
+        </nz-card>
+      }
+
       <nz-card [nzTitle]="'CRM.LEADS.EVENTS.ADD' | translate">
         @if (eventError()) {
           <nz-alert class="block" nzType="error" nzShowIcon [nzMessage]="eventError()!" />

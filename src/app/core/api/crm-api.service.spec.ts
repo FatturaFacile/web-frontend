@@ -63,7 +63,7 @@ describe('CrmApiService', () => {
         product_line: null,
         company_size: null,
         estimated_revenue: null,
-        estimated_budget: '50000',
+        estimated_budget: 50000,
         email_opens: 0,
         catalog_downloads: 0,
         site_visits: 0,

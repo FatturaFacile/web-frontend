@@ -59,11 +59,11 @@ export interface LeadResource {
   region?: string | null;
   product_line?: string | null;
   company_size?: string | null;
-  estimated_revenue?: string | null;
+  estimated_revenue?: number | null;
   email_opens?: number;
   catalog_downloads?: number;
   site_visits?: number;
-  estimated_budget: string | null;
+  estimated_budget: number | null;
   lead_source: {
     id: string;
     code: string;
@@ -180,6 +180,8 @@ export interface CrmDuplicateMatch {
 export interface ContactMergeRecord {
   id: string;
   survivor_contact_id: string;
+  /** Name of the surviving contact, filled in lists. */
+  survivor_name?: string | null;
   merged_contact_id: string;
   repointed: Record<string, number>;
   retained: Record<string, number>;
