@@ -42,8 +42,10 @@ export function presetCoordinates(preset: TimeTravelPreset, today: Date = new Da
       return { validAt: endOfLastFiscalYear(today), knownAt: today, comparisonKnownAt: null };
     case 'AUDIT_VS_TODAY': {
       const validAt = endOfLastFiscalYear(today);
-      const knownAt = new Date(validAt.getTime());
-      knownAt.setDate(knownAt.getDate() + CLOSE_KNOWN_AFTER_DAYS);
+      const closeKnownAt = new Date(validAt.getTime());
+      closeKnownAt.setDate(closeKnownAt.getDate() + CLOSE_KNOWN_AFTER_DAYS);
+      // Until the close is known, the books as known at the year end are compared with today: a future date would invert the range.
+      const knownAt = closeKnownAt.getTime() <= today.getTime() ? closeKnownAt : validAt;
       return { validAt, knownAt, comparisonKnownAt: today };
     }
   }
