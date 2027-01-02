@@ -370,29 +370,8 @@
 >
   <ng-container *nzModalContent>
     <p>{{ 'treasury.modal.description' | translate }}</p>
-    <div class="format-options">
-      <label>
-        <input
-          type="radio"
-          name="format"
-          value="camt"
-          [checked]="importFormat === 'camt'"
-          (change)="importFormat = 'camt'"
-        />
-        {{ 'treasury.modalFormats.camt' | translate }}
-      </label>
-      <label>
-        <input
-          type="radio"
-          name="format"
-          value="cbi"
-          [checked]="importFormat === 'cbi'"
-          (change)="importFormat = 'cbi'"
-        />
-        {{ 'treasury.modalFormats.cbi' | translate }}
-      </label>
-    </div>
-    <input type="file" (change)="onFileSelected($event)" accept=".xml,.cbi,.txt,.csv" />
+    <p>{{ 'treasury.modalFormats.camt' | translate }}</p>
+    <input type="file" (change)="onFileSelected($event)" accept=".xml" />
   </ng-container>
 </nz-modal>
 
