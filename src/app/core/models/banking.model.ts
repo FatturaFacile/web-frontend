@@ -82,18 +82,18 @@ export interface CreateBankAccountPayload {
   reconciliation_max_fee?: number | null;
 }
 
+/** A bank movement of the treasury overview: a line of an imported statement. */
 export interface BankTransactionResource {
   id: string;
-  bank_account_id: string;
   booking_date: string;
-  value_date?: string;
+  value_date: string;
+  /** Signed: a debit is negative. */
   amount: number;
   currency: string;
-  description: string;
-  reference?: string | null;
-  matched_invoice_id?: string | null;
+  description: string | null;
+  reference: string | null;
+  counterpart_name: string | null;
   status: BankTransactionStatus;
-  bank_account?: { id: string; bank_name: string; iban: string } | null;
 }
 
 export interface ManualMatchPayload {

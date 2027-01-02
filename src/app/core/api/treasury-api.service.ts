@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { environment } from '@env';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import {
   ApiResponse,
   BankAccountResource,
@@ -13,7 +13,29 @@ import {
   PaymentBatchResource,
   QueryFilterParams,
 } from '../models';
+import { ReconciliationTransaction } from '../models/iso20022.model';
 import { toHttpParams } from '../http/http-params.utils';
+
+export interface AutoMatchResult {
+  processed_transactions: number;
+  matched_invoices: number;
+}
+
+/** Amounts arrive as fixed-scale strings and unsigned, with the direction aside. */
+function toBankTransaction(line: ReconciliationTransaction): BankTransactionResource {
+  const amount = Math.abs(Number(line.amount));
+  return {
+    id: line.id,
+    booking_date: line.booking_date,
+    value_date: line.value_date,
+    amount: line.direction === 'debit' ? -amount : amount,
+    currency: line.currency,
+    description: line.description,
+    reference: line.reference ?? line.qr_reference,
+    counterpart_name: line.counterpart_name,
+    status: line.reconciled ? 'matched' : 'unmatched',
+  };
+}
 
 @Service()
 export class TreasuryApiService {
@@ -48,17 +70,18 @@ export class TreasuryApiService {
   // --- Transactions & Auto-reconcile ---
 
   getBankTransactions(params?: QueryFilterParams): Observable<PaginatedResponse<BankTransactionResource>> {
-    return this.http.get<PaginatedResponse<BankTransactionResource>>(`${this.base}/transactions`, {
-      params: params ? toHttpParams(params) : undefined,
-    });
+    const { page, per_page, search, status } = (params ?? {}) as QueryFilterParams & { status?: string };
+    return this.http
+      .get<PaginatedResponse<ReconciliationTransaction>>(
+        `${environment.apiBaseUrl}/banking/reconciliation/transactions`,
+        { params: toHttpParams({ status: status ?? 'all', page, per_page, search }) },
+      )
+      .pipe(map((res) => ({ ...res, data: res.data.map(toBankTransaction) })));
   }
 
-  reconcileTransactionsAutoMatch(): Observable<ApiResponse<{ matched_count: number }>> {
-    return this.http.post<ApiResponse<{ matched_count: number }>>(`${this.base}/reconciliation/auto-match`, {});
-  }
-
-  importCbiFile(formData: FormData): Observable<ApiResponse<{ imported_count: number }>> {
-    return this.http.post<ApiResponse<{ imported_count: number }>>(`${this.base}/import-cbi`, formData);
+  /** Reconciles the open lines of every imported statement. */
+  reconcileTransactionsAutoMatch(): Observable<ApiResponse<AutoMatchResult>> {
+    return this.http.post<ApiResponse<AutoMatchResult>>(`${this.base}/reconciliation/auto-match`, {});
   }
 
   // --- Payment Batches (SEPA / pain.001 / RiBa) ---

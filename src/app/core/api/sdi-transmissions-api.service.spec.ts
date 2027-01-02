@@ -46,7 +46,7 @@ describe('SdiTransmissionsApiService', () => {
   it('fetches the SDI notifications of an invoice', () => {
     let outbound = 0;
     service.notifications('inv-1').subscribe((res) => (outbound = res.data.outbound.length));
-    const req = httpMock.expectOne(`${base}/invoices/inv-1/notifications`);
+    const req = httpMock.expectOne(`${environment.apiBaseUrl}/sales/invoices/inv-1/sdi-logs`);
     expect(req.request.method).toBe('GET');
     req.flush({ success: true, message: '', data: { outbound: [{ id: 'o1' }], inbound: [] } });
     expect(outbound).toBe(1);
