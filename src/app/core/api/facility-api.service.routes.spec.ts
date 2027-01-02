@@ -1,0 +1,56 @@
+import { apiCaseBuilders, describeApiCases } from '../../../testing/api-cases';
+import { FacilityApiService } from './facility-api.service';
+
+const { get, post, put, remove } = apiCaseBuilders<FacilityApiService>('/facility');
+
+const body = {} as never;
+
+describeApiCases('FacilityApiService routes', FacilityApiService, [
+  get((s) => s.getOverview(), '/overview'),
+  get((s) => s.getBuildings({ active: true, q: '' }), '/buildings', { active: '1' }),
+  post((s) => s.createBuilding(body), '/buildings'),
+  put((s) => s.updateBuilding('b1', body), '/buildings/b1'),
+  remove((s) => s.deleteBuilding('b1'), '/buildings/b1'),
+  get((s) => s.getSpaceTree('b1'), '/buildings/b1/tree'),
+  get((s) => s.getSpaces({ bookable: false }), '/spaces', { bookable: '0' }),
+  get((s) => s.getAvailableSpaces({ starts_at: 'a', ends_at: 'b' }), '/spaces/available', {
+    starts_at: 'a',
+    ends_at: 'b',
+  }),
+  post((s) => s.createSpace(body), '/spaces'),
+  put((s) => s.updateSpace('s1', body), '/spaces/s1'),
+  remove((s) => s.deleteSpace('s1'), '/spaces/s1'),
+  get((s) => s.getBookingRules(), '/booking-rules'),
+  put((s) => s.saveBookingRule('room' as never, body), '/booking-rules/room'),
+  get((s) => s.getBookings(), '/bookings'),
+  post((s) => s.checkBooking(body), '/bookings/check'),
+  post((s) => s.createBooking(body), '/bookings'),
+  post((s) => s.checkInBooking('k1'), '/bookings/k1/check-in', {}),
+  post((s) => s.cancelBooking('k1'), '/bookings/k1/cancel', { reason: null }),
+  post((s) => s.createBookingSeries(body), '/booking-series'),
+  post((s) => s.cancelBookingSeries('e1', 'why'), '/booking-series/e1/cancel', { reason: 'why' }),
+  get((s) => s.getServiceRequests(), '/service-requests'),
+  get((s) => s.getServiceRequestBoard(), '/service-requests/board'),
+  post((s) => s.createServiceRequest(body), '/service-requests'),
+  put((s) => s.updateServiceRequest('r1', {}), '/service-requests/r1', {}),
+  post((s) => s.actOnServiceRequest('r1', 'start'), '/service-requests/r1/start', {}),
+  get((s) => s.getRequestComments('r1'), '/service-requests/r1/comments'),
+  post((s) => s.addRequestComment('r1', body), '/service-requests/r1/comments'),
+  get((s) => s.getInspectionTemplates(), '/inspection-templates'),
+  post((s) => s.createInspectionTemplate(body), '/inspection-templates'),
+  put((s) => s.updateInspectionTemplate('t1', body), '/inspection-templates/t1'),
+  remove((s) => s.deleteInspectionTemplate('t1'), '/inspection-templates/t1'),
+  post((s) => s.generateInspections(), '/inspection-templates/generate', {}),
+  get((s) => s.getInspections(), '/inspections'),
+  post((s) => s.startInspection('i1'), '/inspections/i1/start', {}),
+  post((s) => s.completeInspection('i1', body), '/inspections/i1/complete'),
+  post((s) => s.cancelInspection('i1', 'why'), '/inspections/i1/cancel', { reason: 'why' }),
+  get((s) => s.getMeters(), '/meters'),
+  post((s) => s.createMeter(body), '/meters'),
+  put((s) => s.updateMeter('m1', body), '/meters/m1'),
+  remove((s) => s.deleteMeter('m1'), '/meters/m1'),
+  get((s) => s.getMeterReadings('m1'), '/meters/m1/readings'),
+  post((s) => s.recordMeterReading('m1', body), '/meters/m1/readings'),
+  remove((s) => s.deleteMeterReading('m1', 'r1'), '/meters/m1/readings/r1'),
+  get((s) => s.getMeterSummary({ year: 2026 }), '/meters/summary', { year: '2026' }),
+]);
