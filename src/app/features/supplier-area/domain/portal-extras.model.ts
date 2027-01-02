@@ -260,6 +260,27 @@ export interface PortalRfqRow {
 export interface PortalRfqDetail extends PortalRfqRow {
   notes: string | null;
   lines: { id: string; line_number: number; description: string; quantity: string; uom: string; required_by_date: string | null }[];
+  /** The bid already saved or sent by the supplier, if any. */
+  quote?: PortalRfqQuote | null;
+}
+
+export interface PortalRfqQuote {
+  quote_reference: string | null;
+  valid_until: string | null;
+  payment_terms_days: number;
+  incoterms: string | null;
+  general_notes: string | null;
+  attachment_name: string | null;
+  status: string;
+  lines: {
+    rfq_line_id: string;
+    is_no_bid: boolean;
+    quantity: string;
+    unit_price: string;
+    lead_time_days: number | null;
+    minimum_order_quantity: string | null;
+    supplier_notes: string | null;
+  }[];
 }
 
 export interface RfqAttachment {

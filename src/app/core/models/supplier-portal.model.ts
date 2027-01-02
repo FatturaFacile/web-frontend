@@ -269,7 +269,7 @@ export interface SupplierRfqSummary {
   id: string;
   rfq_number: string;
   title: string;
-  status: 'issued' | 'awarded' | 'cancelled';
+  status: 'issued' | 'published' | 'bidding_open' | 'under_evaluation' | 'awarded' | 'cancelled' | 'expired';
   response_deadline: string;
   is_open: boolean;
   currency: string;

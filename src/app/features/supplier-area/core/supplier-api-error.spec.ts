@@ -29,6 +29,14 @@ describe('parseApiError', () => {
     expect(parsed.fieldErrors['lines.0.quantity']).toEqual(['Too big']);
   });
 
+  it('shows the translated detail instead of the field message of a supplier portal rule', () => {
+    const parsed = parseApiError(
+      httpError(422, { code: 'supplier_portal.errors.proposal_already_open', detail: 'Tradotto', errors: { status: ['English'] } }),
+    );
+
+    expect(parsed.fieldErrors).toEqual({ status: ['Tradotto'] });
+  });
+
   it('treats anything else as a network failure', () => {
     expect(parseApiError(new Error('boom')).status).toBe(0);
   });

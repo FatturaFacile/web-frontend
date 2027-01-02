@@ -157,6 +157,7 @@ export class SupplierRfqDetailPageComponent implements OnInit {
         this.rfq.set(rfq);
         this.lines.clear();
         rfq.lines.forEach(() => this.lines.push(this.lineGroup()));
+        this.fill(rfq);
         this.loading.set(false);
       },
       error: (cause: unknown) => {
@@ -165,6 +166,34 @@ export class SupplierRfqDetailPageComponent implements OnInit {
       },
     });
     this.repository.rfqAttachments(id).subscribe({ next: (list) => this.attachments.set(list), error: () => undefined });
+  }
+
+  /** Puts the saved bid back into the form, so that revising it does not mean typing it again. */
+  private fill(rfq: PortalRfqDetail): void {
+    const quote = rfq.quote;
+    if (!quote) {
+      return;
+    }
+    this.form.patchValue({
+      supplier_quote_reference: quote.quote_reference ?? '',
+      valid_until: quote.valid_until ?? '',
+      payment_terms_days: quote.payment_terms_days,
+      incoterms: quote.incoterms ?? '',
+      general_notes: quote.general_notes ?? '',
+    });
+    rfq.lines.forEach((line, index) => {
+      const saved = quote.lines.find((candidate) => candidate.rfq_line_id === line.id);
+      if (saved) {
+        this.lines.at(index).patchValue({
+          is_no_bid: saved.is_no_bid,
+          unit_price: saved.is_no_bid ? '' : saved.unit_price,
+          quoted_quantity: saved.is_no_bid ? '' : saved.quantity,
+          lead_time_days: saved.lead_time_days,
+          minimum_order_quantity: saved.minimum_order_quantity ?? '',
+          supplier_notes: saved.supplier_notes ?? '',
+        });
+      }
+    });
   }
 
   protected pick(event: Event): void {

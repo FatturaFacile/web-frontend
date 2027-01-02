@@ -2319,6 +2319,12 @@ export const MENU_SECTIONS: readonly MenuSection[] = [
             module: 'supplier_portal',
           },
           {
+            key: 'SUPPLIER_ORDERS.NAV.ATTACHMENTS',
+            route: '/supplier-portal/order-collaboration/attachments',
+            icon: 'fa-solid fa-paperclip',
+            module: 'supplier_portal',
+          },
+          {
             key: 'SUPPLIER_ORDERS.NAV.ASNS',
             route: '/supplier-portal/order-collaboration/asns',
             icon: 'fa-solid fa-truck-ramp-box',

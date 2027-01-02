@@ -68,6 +68,11 @@ export const SUPPLIER_PORTAL_ROUTES: Routes = [
     loadComponent: () => import('./order-collaboration/proposal-detail.page').then((m) => m.ProposalDetailPageComponent),
   },
   {
+    path: 'order-collaboration/attachments',
+    data: { breadcrumb: 'SUPPLIER_ORDERS.ATTACHMENTS.TITLE', title: 'SUPPLIER_ORDERS.ATTACHMENTS.TITLE' },
+    loadComponent: () => import('./order-collaboration/order-attachments.page').then((m) => m.OrderAttachmentsPageComponent),
+  },
+  {
     path: 'order-collaboration/asns',
     data: { breadcrumb: 'SUPPLIER_ORDERS.PAGE_TITLE.ASNS', title: 'SUPPLIER_ORDERS.PAGE_TITLE.ASNS' },
     loadComponent: () => import('./order-collaboration/asn-list.page').then((m) => m.AsnListPageComponent),
