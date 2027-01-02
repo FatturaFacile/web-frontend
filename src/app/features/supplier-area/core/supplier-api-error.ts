@@ -50,12 +50,16 @@ export function parseApiError(error: unknown): SupplierApiError {
   const code = asText(issue?.['code']) ?? asText(body?.['code']);
   const params = issue ? toParams(issue['params']) : toParams(body?.['params']);
 
+  // A supplier portal rule answers its text in the language of the request as the detail; its field messages are not
+  // translated, so the detail stands in for them.
+  const translated = code?.startsWith('supplier_portal.errors.') ? asText(body?.['detail']) : null;
+
   const fieldErrors: Record<string, string[]> = {};
   const errors = asRecord(body?.['errors']);
   if (errors) {
     for (const [field, messages] of Object.entries(errors)) {
       if (Array.isArray(messages)) {
-        fieldErrors[field] = messages.filter((message): message is string => typeof message === 'string');
+        fieldErrors[field] = translated ? [translated] : messages.filter((message): message is string => typeof message === 'string');
       }
     }
   }
