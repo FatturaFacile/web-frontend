@@ -89,6 +89,15 @@ import {
   ThunderboltOutline,
   RollbackOutline,
   ShopOutline,
+  BookOutline,
+  FileProtectOutline,
+  ShoppingOutline,
+  PaperClipOutline,
+  LoadingOutline,
+  CloudSyncOutline,
+  DisconnectOutline,
+  ExclamationCircleOutline,
+  UndoOutline,
 } from '@ant-design/icons-angular/icons';
 
 export const icons = [
@@ -182,4 +191,13 @@ export const icons = [
   ThunderboltOutline,
   RollbackOutline,
   ShopOutline,
+  BookOutline,
+  FileProtectOutline,
+  ShoppingOutline,
+  PaperClipOutline,
+  LoadingOutline,
+  CloudSyncOutline,
+  DisconnectOutline,
+  ExclamationCircleOutline,
+  UndoOutline,
 ];

@@ -97,10 +97,25 @@ describe('YardCardComponent', () => {
   ] as const)('offers the %s step with the %s button', async (status, button) => {
     await render({ status }, 'dock');
 
-    expect(el(`[data-test="${button}"]`)).not.toBeNull();
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('.card-actions button'),
-    ).toHaveLength(1);
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll('.card-actions button');
+    // A truck in the yard can also be claimed as force majeure, next to the single step of its status.
+    expect(Array.from(buttons, (item) => item.getAttribute('data-test'))).toEqual([
+      button,
+      'force-majeure',
+    ]);
+  });
+
+  it('offers the force majeure claim only while the grace time counts', async () => {
+    const claims: string[] = [];
+    fixture.componentInstance.forceMajeure.subscribe((value) => claims.push(value.appointment_id));
+
+    await render({ status: 'confirmed' }, 'expected');
+    expect(el('[data-test="force-majeure"]')).toBeNull();
+
+    await render({}, 'waiting');
+    (el('[data-test="force-majeure"]') as HTMLButtonElement).click();
+
+    expect(claims).toEqual(['a1']);
   });
 
   it('emits the card when a button is pressed', async () => {

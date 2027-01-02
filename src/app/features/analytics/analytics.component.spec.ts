@@ -205,7 +205,7 @@ describe('AnalyticsComponent', () => {
   it('should switch dimension and load breakdown', () => {
     component.onDimensionChange('region');
     expect(component.selectedDimension()).toBe('region');
-    expect(analyticsApiSpy.getBreakdown).toHaveBeenCalledWith('region', 2026);
+    expect(analyticsApiSpy.getBreakdown).toHaveBeenCalledWith('region', new Date().getFullYear());
   });
 
   it('should handle custom report modal open, create, and edit', () => {
