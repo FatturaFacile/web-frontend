@@ -20,6 +20,7 @@ import {
   BankAccountResource,
   BankStatement,
   BankTransactionResource,
+  QueryFilterParams,
   BankingApiService,
   BillingApiService,
   CashForecastResource,
@@ -87,7 +88,6 @@ export class TreasuryComponent implements OnInit {
   protected isImportModalVisible = signal(false);
   protected isUploading = signal(false);
   protected isReconciling = signal(false);
-  protected importFormat: 'camt' | 'cbi' = 'camt';
   protected readonly selectedFile = signal<File | null>(null);
 
   /** Server-driven grids: paging, sorting, column filters and grouping run on the API. */
@@ -164,44 +164,44 @@ export class TreasuryComponent implements OnInit {
   private readonly forecastRiskTpl = viewChild<TemplateRef<unknown>>('forecastRiskTpl');
 
   readonly txColumns = computed<TableColumnDef<BankTransactionResource>[]>(() => [
-    {
-      key: 'booking_date',
-      header: 'treasury.columns.valueDate',
-      width: '120px',
-      customCellTemplate: this.dateTpl(),
-    },
-    {
-      key: 'description',
-      header: 'treasury.columns.description',
-      width: '320px',
-    },
-    {
-      key: 'reference',
-      header: 'treasury.columns.reference',
-      width: '200px',
-    },
-    {
-      key: 'bank_account',
-      serverKey: 'bankAccount.bank_name',
-      valueGetter: (row) => row.bank_account?.bank_name,
-      header: 'treasury.columns.bankAccount',
-      width: '200px',
-    },
-    {
-      key: 'amount',
-      header: 'treasury.columns.amount',
-      width: '140px',
-      align: 'right',
-      customCellTemplate: this.currencyTpl(),
-    },
-    {
-      key: 'status',
-      valueGetter: (row) => this.transactionStatusLabel(row.status),
-      valueLabel: (value) => this.transactionStatusLabel(value),
-      header: 'treasury.columns.status',
-      width: '180px',
-      customCellTemplate: this.txStatusTpl(),
-    },
+    // The list of statement lines is searched on the server, but neither sorted, filtered nor grouped by column.
+    ...[
+      {
+        key: 'booking_date',
+        header: 'treasury.columns.valueDate',
+        width: '120px',
+        customCellTemplate: this.dateTpl(),
+      },
+      {
+        key: 'description',
+        header: 'treasury.columns.description',
+        width: '320px',
+      },
+      {
+        key: 'reference',
+        header: 'treasury.columns.reference',
+        width: '200px',
+      },
+      {
+        key: 'counterpart_name',
+        header: 'treasury.columns.counterparty',
+        width: '200px',
+      },
+      {
+        key: 'amount',
+        header: 'treasury.columns.amount',
+        width: '140px',
+        align: 'right' as const,
+        customCellTemplate: this.currencyTpl(),
+      },
+      {
+        key: 'status',
+        valueGetter: (row: BankTransactionResource) => this.transactionStatusLabel(row.status),
+        header: 'treasury.columns.status',
+        width: '180px',
+        customCellTemplate: this.txStatusTpl(),
+      },
+    ].map((column) => ({ ...column, sortable: false, filterable: false, groupable: false })),
   ]);
 
   readonly accountColumns = computed<TableColumnDef<BankAccountResource>[]>(() => [
@@ -394,8 +394,9 @@ export class TreasuryComponent implements OnInit {
 
   /** Counts the transactions still to reconcile over the whole dataset, not only the loaded page. */
   private refreshUnreconciledCount(): void {
-    this.txGrid.loadValues('status').subscribe((values) => {
-      this.unreconciledCount.set(values.find((v) => v.value === 'unmatched')?.count ?? 0);
+    this.treasuryApi.getBankTransactions({ status: 'unmatched', per_page: 5 } as QueryFilterParams).subscribe({
+      next: (res) => this.unreconciledCount.set(res.meta?.total ?? res.data.length),
+      error: () => this.unreconciledCount.set(0),
     });
   }
 
@@ -404,7 +405,7 @@ export class TreasuryComponent implements OnInit {
     this.treasuryApi.reconcileTransactionsAutoMatch().subscribe({
       next: (res) => {
         this.isReconciling.set(false);
-        this.message.success(this.translate.instant('treasury.msgConciliazioneCompletataMovimentiRiconciliati', { value: res.data?.matched_count || 0 }));
+        this.message.success(this.translate.instant('treasury.msgConciliazioneCompletataMovimentiRiconciliati', { value: res.data?.matched_invoices || 0 }));
         this.loadTransactions();
       },
       error: () => {
@@ -442,38 +443,20 @@ export class TreasuryComponent implements OnInit {
     }
 
     this.isUploading.set(true);
-    const fd = new FormData();
-    if (this.importFormat === 'camt') {
-      // CAMT goes through the payment import (`/sales/payment-imports`); it auto-matches credits to open invoices.
-      this.billingApi.uploadPaymentImport(file).subscribe({
-        next: (res) => {
-          this.isUploading.set(false);
-          this.isImportModalVisible.set(false);
-          this.message.success(this.translate.instant('treasury.msgImportatiMovimentiCamt', { value: res.data?.lines?.length ?? 0 }));
-          this.loadTransactions();
-          this.loadStatements();
-        },
-        error: () => {
-          this.isUploading.set(false);
-          this.message.error(this.translate.instant('treasury.msgErroreDuranteLImportazioneCamt'));
-        },
-      });
-    } else {
-      fd.append('file', file);
-      this.treasuryApi.importCbiFile(fd).subscribe({
-        next: (res) => {
-          this.isUploading.set(false);
-          this.isImportModalVisible.set(false);
-          this.message.success(this.translate.instant('treasury.msgImportatiMovimentiCbi', { value: res.data?.imported_count || 0 }));
-          this.loadTransactions();
-          this.loadStatements();
-        },
-        error: () => {
-          this.isUploading.set(false);
-          this.message.error(this.translate.instant('treasury.msgErroreDuranteLImportazioneCbi'));
-        },
-      });
-    }
+    // CAMT goes through the payment import (`/sales/payment-imports`); it auto-matches credits to open invoices.
+    this.billingApi.uploadPaymentImport(file).subscribe({
+      next: (res) => {
+        this.isUploading.set(false);
+        this.isImportModalVisible.set(false);
+        this.message.success(this.translate.instant('treasury.msgImportatiMovimentiCamt', { value: res.data?.lines?.length ?? 0 }));
+        this.loadTransactions();
+        this.loadStatements();
+      },
+      error: () => {
+        this.isUploading.set(false);
+        this.message.error(this.translate.instant('treasury.msgErroreDuranteLImportazioneCamt'));
+      },
+    });
   }
 
   // --- Payment Batches ---

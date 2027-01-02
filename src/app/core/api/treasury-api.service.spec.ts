@@ -52,30 +52,32 @@ describe('TreasuryApiService', () => {
 
   it('handles bank transactions and auto-matching', () => {
     service.getBankTransactions({ page: 1, per_page: 20 }).subscribe((res) => {
-      expect(res.data).toHaveLength(2);
+      expect(res.data.map((tx) => [tx.amount, tx.reference, tx.status])).toEqual([
+        [-12.5, 'QR1', 'matched'],
+        [3, 'R2', 'unmatched'],
+      ]);
     });
-    const reqTx = httpTesting.expectOne((r) => r.url === `${baseUrl}/transactions` && r.params.get('page') === '1');
+    const reqTx = httpTesting.expectOne(
+      (r) => r.url === `${environment.apiBaseUrl}/banking/reconciliation/transactions` && r.params.get('page') === '1',
+    );
     expect(reqTx.request.method).toBe('GET');
-    reqTx.flush({ success: true, message: 'OK', data: [{ id: 'tx-1' }, { id: 'tx-2' }], meta: { total: 2 } });
+    expect(reqTx.request.params.get('status')).toBe('all');
+    reqTx.flush({
+      success: true,
+      message: 'OK',
+      data: [
+        { id: 'tx-1', direction: 'debit', amount: '12.50', reference: null, qr_reference: 'QR1', reconciled: true },
+        { id: 'tx-2', direction: 'credit', amount: '3.00', reference: 'R2', reconciled: false },
+      ],
+      meta: { total: 2 },
+    });
 
     service.reconcileTransactionsAutoMatch().subscribe((res) => {
-      expect(res.data.matched_count).toBe(5);
+      expect(res.data.matched_invoices).toBe(5);
     });
     const reqMatch = httpTesting.expectOne(`${baseUrl}/reconciliation/auto-match`);
     expect(reqMatch.request.method).toBe('POST');
-    reqMatch.flush({ success: true, message: 'Matched', data: { matched_count: 5 } });
-  });
-
-  it('handles CBI file imports', () => {
-    const formData = new FormData();
-    formData.append('file', new Blob(['camt']), 'camt053.xml');
-
-    service.importCbiFile(formData).subscribe((res) => {
-      expect(res.data.imported_count).toBe(8);
-    });
-    const reqCbi = httpTesting.expectOne(`${baseUrl}/import-cbi`);
-    expect(reqCbi.request.method).toBe('POST');
-    reqCbi.flush({ success: true, message: 'Imported', data: { imported_count: 8 } });
+    reqMatch.flush({ success: true, message: 'Matched', data: { processed_transactions: 7, matched_invoices: 5 } });
   });
 
   it('manages payment batches (create, submit, approve, export, downloadXml)', () => {

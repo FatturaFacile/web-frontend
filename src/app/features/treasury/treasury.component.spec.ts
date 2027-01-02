@@ -91,15 +91,8 @@ describe('TreasuryComponent', () => {
       getBankAccounts: vi.fn().mockReturnValue(of({ data: [mockAccount] })),
       createBankAccount: vi.fn().mockReturnValue(of({ data: mockAccount })),
       deleteBankAccount: vi.fn().mockReturnValue(of(void 0)),
-      getBankTransactions: vi.fn().mockImplementation((query?: { grid_values?: string }) =>
-        of(
-          query?.grid_values
-            ? { data: [{ value: 'unmatched', count: 1 }] }
-            : { data: [mockTx], meta: { total: 1 } },
-        ),
-      ),
-      reconcileTransactionsAutoMatch: vi.fn().mockReturnValue(of({ data: { matched_count: 3 } })),
-      importCbiFile: vi.fn().mockReturnValue(of({ data: { imported_count: 4 } })),
+      getBankTransactions: vi.fn().mockReturnValue(of({ data: [mockTx], meta: { total: 1 } })),
+      reconcileTransactionsAutoMatch: vi.fn().mockReturnValue(of({ data: { processed_transactions: 4, matched_invoices: 3 } })),
       getPaymentBatches: vi.fn().mockReturnValue(of({ data: [mockBatch], meta: { total: 1 } })),
       createPaymentBatch: vi.fn().mockReturnValue(of({ data: mockBatch })),
       submitPaymentBatchApproval: vi.fn().mockReturnValue(of({ data: { ...mockBatch, status: 'pending_approval' } })),
@@ -253,7 +246,6 @@ describe('TreasuryComponent', () => {
   it('imports a CAMT file through the payment import, not the deprecated treasury endpoint', () => {
     const file = new File(['<xml/>'], 'camt053.xml', { type: 'text/xml' });
     (component as unknown as { selectedFile: WritableSignal<File | null> }).selectedFile.set(file);
-    (component as unknown as { importFormat: string }).importFormat = 'camt';
     component.submitImport();
     expect(billingApiMock.uploadPaymentImport).toHaveBeenCalledWith(file);
     expect(messageMock.success).toHaveBeenCalledWith('treasury.msgImportatiMovimentiCamt');
