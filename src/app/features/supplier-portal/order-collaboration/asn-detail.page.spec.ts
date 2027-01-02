@@ -37,7 +37,7 @@ const receiving = {
 };
 
 describe('AsnDetailPageComponent', () => {
-  const api = { asn: vi.fn(), receiving: vi.fn(), startReceiving: vi.fn(), linkReceipt: vi.fn() };
+  const api = { asn: vi.fn(), receiving: vi.fn(), startReceiving: vi.fn(), linkReceipt: vi.fn(), asnDocument: vi.fn() };
   const message = messageSpy();
 
   async function open(url = '/asn/a-1'): Promise<{ root: HTMLElement; component: AsnDetailPageComponent }> {
@@ -115,5 +115,24 @@ describe('AsnDetailPageComponent', () => {
     expect(api.linkReceipt).toHaveBeenCalledWith('a-1', 'rec-1');
     expect(message.success).toHaveBeenCalledTimes(1);
     expect(component.linkForm.getRawValue().receiptId).toBe('');
+  });
+
+  it('downloads the packing list and the labels, and reports a failure', async () => {
+    const create = vi.fn(() => 'blob:asn');
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    URL.createObjectURL = create;
+    URL.revokeObjectURL = vi.fn();
+    api.asnDocument.mockReturnValue(of(new Blob(['pdf'])));
+    const { root } = await open();
+
+    (root.querySelector('[data-testid="packing-list"]') as HTMLButtonElement).click();
+    expect(api.asnDocument).toHaveBeenCalledWith('a-1', 'packing-list');
+    expect(create).toHaveBeenCalledTimes(1);
+
+    api.asnDocument.mockReturnValue(throwError(() => problemError(404, {})));
+    (root.querySelector('[data-testid="sscc-labels"]') as HTMLButtonElement).click();
+    expect(api.asnDocument).toHaveBeenCalledWith('a-1', 'sscc-labels');
+    expect(message.error).toHaveBeenCalledTimes(1);
+    click.mockRestore();
   });
 });
