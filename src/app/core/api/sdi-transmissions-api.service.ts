@@ -33,7 +33,7 @@ export interface SdiPassiveImportResult {
   invoices?: { duplicate: boolean; invoice: Record<string, unknown> }[];
 }
 
-/** One outbound exchange with the SDI provider (`GET /sdi/invoices/{id}/notifications`, `outbound`). */
+/** One outbound exchange with the SDI provider (`GET /sales/invoices/{id}/sdi-logs`, `outbound`). */
 export interface SdiOutboundLog {
   id: string;
   provider: string | null;
@@ -87,7 +87,7 @@ export class SdiTransmissionsApiService {
 
   /** The status history of an invoice: what was sent to SDI and the notifications received back. */
   notifications(invoiceId: string): Observable<ApiResponse<SdiNotificationLogs>> {
-    return this.http.get<ApiResponse<SdiNotificationLogs>>(`${environment.apiBaseUrl}/sdi/invoices/${invoiceId}/notifications`);
+    return this.http.get<ApiResponse<SdiNotificationLogs>>(`${environment.apiBaseUrl}/sales/invoices/${invoiceId}/sdi-logs`);
   }
 
   /** Reads a supplier FatturaPA (.xml or CAdES .xml.p7m); with `previewOnly` nothing is saved. */
