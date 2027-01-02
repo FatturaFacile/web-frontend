@@ -9,6 +9,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzCollapseModule } from 'ng-zorro-antd/collapse';
@@ -328,7 +329,9 @@ export class DynamicCustomFieldsComponent {
 
   constructor() {
     effect(() => {
-      void this.store.load(this.entity());
+      const entity = this.entity();
+      // The store reads and writes its loading state: tracked, a form that fails to load is asked for again without end.
+      untracked(() => void this.store.load(entity));
     });
     effect(() => {
       this.validChange.emit(this.isValid());

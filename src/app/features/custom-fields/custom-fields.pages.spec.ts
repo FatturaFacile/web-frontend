@@ -4,8 +4,9 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
-import { describe, expect, it } from 'vitest';
-import { CfDefinition, CfForm } from '@core';
+import { throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { CfDefinition, CfForm, CustomFieldsApiService } from '@core';
 import { renderPageWithEmptyBackend } from '../../../testing/component-smoke';
 import { CustomFieldsBuilderComponent } from './form-builder.component';
 import { DynamicCustomFieldsComponent } from './dynamic-custom-fields.component';
@@ -135,5 +136,27 @@ describe('custom fields pages', () => {
     expect(text).not.toContain('Label of swiss_uid');
     // The required account manager is empty, so the form is not valid.
     expect(valid.at(-1)).toBe(false);
+  });
+
+  it('asks once for a form that cannot be loaded', async () => {
+    const getForm = vi.fn(() => throwError(() => new Error('offline')));
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [DynamicCustomFieldsComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideNzDateFnsAdapter(),
+        { provide: CustomFieldsApiService, useValue: { getForm } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DynamicCustomFieldsComponent);
+    fixture.componentRef.setInput('entity', 'customer');
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(getForm).toHaveBeenCalledTimes(1);
   });
 });
