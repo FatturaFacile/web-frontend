@@ -341,7 +341,7 @@ export class CpqComponent {
       quantity: Number(this.quoteQuantity) || 1,
       unit_price: Number(this.quoteUnitPrice) || 0,
       extra_discount_percent: Number(this.quoteExtraDiscount) || 0,
-      ...(currency.length === 3 && currency !== 'EUR' ? { currency } : {}),
+      ...(currency.length === 3 && currency !== (this.quoteEditing()?.currency ?? 'EUR') ? { currency } : {}),
       ...(this.quoteOpportunityId ? { opportunity_id: this.quoteOpportunityId } : {}),
       ...(this.quotePartnerId ? { partner_id: this.quotePartnerId } : {}),
     };
