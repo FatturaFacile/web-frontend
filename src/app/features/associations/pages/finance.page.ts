@@ -175,7 +175,7 @@ const REIMBURSEMENTS_PANEL: ResourcePanelConfig = {
   list: {
     path: '/associations/reimbursements',
     filters: YEAR_FILTER,
-    columns: [tagCol('kind'), col('incurred_on', 'date'), ...cols('description'), col('amount', 'decimal'), tagCol('status')],
+    columns: [tagCol('kind'), col('incurred_on', 'date'), ...cols('description'), col('amount', 'decimal'), tagCol('status'), col('attachments.0.id', 'text', 'RES.F.attachment_id')],
   },
   toolbar: [
     act('GET', 'RES.A.download_attachment', '/associations/reimbursement-attachments/{attachment_id}/download', {
@@ -198,19 +198,19 @@ export const ASSOC_FUNDRAISING_PAGE: ResourcePageConfig = {
 
 const SETTINGS_FIELDS = [
   rf.text('card_prefix', { maxLength: 20 }),
-  rf.integer('card_padding', { min: 0 }),
+  rf.integer('card_padding', { min: 1, max: 12 }),
   rf.text('receipt_prefix', { maxLength: 20 }),
   rf.select('default_receipt_kind', ['simple', 'full']),
   rf.json('fee_reminder_days'),
   rf.json('renewal_reminder_days'),
-  rf.integer('certificate_alert_days', { min: 0 }),
-  rf.integer('presence_max_hours', { min: 1 }),
+  rf.integer('certificate_alert_days', { min: 1, max: 365 }),
+  rf.integer('presence_max_hours', { min: 1, max: 72 }),
   rf.bool('ledger_enabled'),
   rf.uuid('default_revenue_account_id'),
-  rf.integer('max_proxies_per_holder', { min: 0 }),
+  rf.integer('max_proxies_per_holder', { min: 1, max: 100 }),
   rf.uuid('reimbursement_account_id'),
-  rf.integer('shift_alert_days', { min: 0 }),
-  rf.integer('volunteer_expiry_alert_days', { min: 0 }),
+  rf.integer('shift_alert_days', { min: 0, max: 60 }),
+  rf.integer('volunteer_expiry_alert_days', { min: 1, max: 365 }),
   rf.text('donation_receipt_prefix', { maxLength: 20 }),
   rf.uuid('donation_revenue_account_id'),
   rf.uuid('five_per_mille_revenue_account_id'),
