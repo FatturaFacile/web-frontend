@@ -296,7 +296,7 @@ describe('AccountingComponent', () => {
   });
 
   it('reloads trial balance successfully', () => {
-    component.loadTrialBalance(2026);
+    component.loadTrialBalance(currentYear);
     expect(apiMock.getTrialBalance).toHaveBeenCalledWith('fp-1');
     expect(component['trialBalance']()?.total_debit).toBe(5000);
   });
