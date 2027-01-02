@@ -63,6 +63,19 @@ describe('SupplierMagicLinkPageComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith('/supplier-area/orders/po-1', { replaceUrl: true });
   });
 
+  it('hands a link of a user with a second factor to the login page', () => {
+    repository.exchange.mockReturnValue(
+      of({ status: 'SECOND_FACTOR_REQUIRED', second_factor_token: 'pending-token', method: 'totp', purpose: 'rfq', subject_id: 'r1' }),
+    );
+    setup('c'.repeat(64));
+    expect(TestBed.inject(SupplierSessionService).token()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/supplier-area/login'], {
+      replaceUrl: true,
+      queryParams: { returnUrl: '/supplier-area/rfqs/r1' },
+      state: { secondFactor: { token: 'pending-token', method: 'totp' } },
+    });
+  });
+
   it('goes to the login page without a link', () => {
     setup(null);
     expect(repository.exchange).not.toHaveBeenCalled();

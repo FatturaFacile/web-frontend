@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -220,6 +221,7 @@ export class SupplierLoginPageComponent implements OnInit {
   private readonly errors = inject(SupplierErrorFormatter);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly i18n = inject(I18nService);
   private readonly translator = inject(SupplierTranslator);
 
@@ -254,6 +256,9 @@ export class SupplierLoginPageComponent implements OnInit {
   ngOnInit(): void {
     const query = this.route.snapshot.queryParamMap;
     this.tenantId = query.get('tenant');
+    if (this.resumeSecondFactor()) {
+      return;
+    }
     const token = query.get('token');
     if (token === null) {
       return;
@@ -271,6 +276,18 @@ export class SupplierLoginPageComponent implements OnInit {
         this.fail(error);
       },
     });
+  }
+
+  /** Continues a sign-in that a magic link started and that still needs the second factor. */
+  private resumeSecondFactor(): boolean {
+    const pending = (this.location.getState() as { secondFactor?: { token?: unknown; method?: unknown } } | null)?.secondFactor;
+    if (typeof pending?.token !== 'string') {
+      return false;
+    }
+    this.secondFactorToken = pending.token;
+    this.method.set(pending.method === 'email' ? 'email' : 'totp');
+    this.step.set('second-factor');
+    return true;
   }
 
   protected requestCode(): void {

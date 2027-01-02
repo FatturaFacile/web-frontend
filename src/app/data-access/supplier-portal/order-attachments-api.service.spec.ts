@@ -38,6 +38,14 @@ describe('OrderAttachmentsApiService', () => {
     request.flush({ data: [] });
   });
 
+  it('reclassifies a file already on the order and keeps its line', () => {
+    api.share('po-1', { id: 's-1', purchase_order_line_id: 'l-1' }, 'certificate', '  Rev C ').subscribe();
+
+    const request = http.expectOne(`${base}/purchase-orders/po-1/attachments/share`);
+    expect(request.request.body).toEqual({ attachment_id: 's-1', kind: 'certificate', title: 'Rev C', purchase_order_line_id: 'l-1' });
+    request.flush({ data: { id: 's-1' } });
+  });
+
   it('uploads the file with its kind and a trimmed title', () => {
     api.upload('po-1', new File(['x'], 'part.pdf'), 'drawing', '  Rev B ').subscribe();
 
