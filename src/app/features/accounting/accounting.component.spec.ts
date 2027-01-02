@@ -62,13 +62,16 @@ describe('AccountingComponent', () => {
     status: 'calculated',
   };
 
+  // The trial balance asks for a period of the current year, so the fixture follows the clock.
+  const currentYear = new Date().getFullYear();
+
   const mockPeriod: FiscalPeriodResource = {
     id: 'fp-1',
-    name: 'Ottobre 2026',
-    year: 2026,
+    name: `Ottobre ${currentYear}`,
+    year: currentYear,
     period_number: 10,
-    start_date: '2026-10-01',
-    end_date: '2026-10-31',
+    start_date: `${currentYear}-10-01`,
+    end_date: `${currentYear}-10-31`,
     status: 'open',
   };
 

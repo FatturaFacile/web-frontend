@@ -206,4 +206,13 @@ describe('time travel presets', () => {
     expect(preset.knownAt.getDate()).toBe(15);
     expect(preset.comparisonKnownAt).toEqual(today);
   });
+
+  it('compares what was known at the year end with today while the close is not known yet', () => {
+    const today = new Date(2027, 0, 2);
+    const preset = presetCoordinates('AUDIT_VS_TODAY', today);
+
+    expect(preset.knownAt).toEqual(preset.validAt);
+    expect(preset.knownAt.getTime()).toBeLessThan(today.getTime());
+    expect(preset.comparisonKnownAt).toEqual(today);
+  });
 });
