@@ -5,6 +5,7 @@ import { map, Observable } from 'rxjs';
 import {
   Lead,
   LeadActivityEvent,
+  LeadBehaviorEvent,
   LeadActivityEventPayload,
   LeadConvertPayload,
   LeadConvertResult,
@@ -114,6 +115,20 @@ export class LeadApiService {
     return this.http
       .post<unknown>(`${this.base}/leads/${leadId}/route`, {})
       .pipe(map((r) => unwrapDataKey<Lead>(r)));
+  }
+
+  /** Merges a duplicate lead into this one; the answer is the surviving lead. */
+  merge(leadId: string, duplicateId: string): Observable<Lead> {
+    return this.http
+      .post<unknown>(`${this.base}/leads/${leadId}/merge`, { duplicate_id: duplicateId })
+      .pipe(map((r) => unwrapApiData<Lead>(r)));
+  }
+
+  /** Counts one email opening, catalog download or site visit, which rescores the lead. */
+  recordBehavior(leadId: string, event: LeadBehaviorEvent): Observable<Lead> {
+    return this.http
+      .post<unknown>(`${this.base}/leads/${leadId}/behavior`, { event, count: 1 })
+      .pipe(map((r) => unwrapApiData<Lead>(r)));
   }
 
   convert(leadId: string, payload: LeadConvertPayload): Observable<LeadConvertResult> {

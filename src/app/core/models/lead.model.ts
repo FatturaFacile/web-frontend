@@ -61,7 +61,11 @@ export interface Lead {
   updated_at?: string | null;
 }
 
+export const LEAD_BEHAVIOR_EVENTS = ['email_open', 'catalog_download', 'site_visit'] as const;
+export type LeadBehaviorEvent = (typeof LEAD_BEHAVIOR_EVENTS)[number];
+
 export interface LeadFilterParams extends QueryFilterParams {
+  search?: string;
   rating?: LeadRating;
   assigned_user_id?: string;
   source?: string;

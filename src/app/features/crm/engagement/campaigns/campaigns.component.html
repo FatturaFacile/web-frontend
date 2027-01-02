@@ -36,7 +36,7 @@
       <h4>{{ 'CRMX.CAMPAIGNS.ROI' | translate }}</h4>
       <dl class="kv">
         @for (entry of roi(); track entry[0]) {
-          <dt>{{ entry[0] }}</dt>
+          <dt>{{ 'CRMX.CAMPAIGNS.ROI_' + entry[0] | translate }}</dt>
           <dd>{{ display(entry[1]) }}</dd>
         }
       </dl>

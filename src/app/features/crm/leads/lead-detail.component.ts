@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, JsonPipe } from '@angular/common';
 import {
   AbstractControl,
+  FormsModule,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
@@ -19,6 +20,7 @@ import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzResultModule } from 'ng-zorro-antd/result';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
@@ -33,6 +35,8 @@ import {
   LeadActivityEventPayload,
   LeadActivityEventType,
   LeadApiService,
+  LEAD_BEHAVIOR_EVENTS,
+  LeadBehaviorEvent,
   leadDisplayName,
   serverErrorMessage,
 } from '@core';
@@ -63,6 +67,7 @@ function jsonObjectValidator(control: AbstractControl<string>): ValidationErrors
   imports: [
     DatePipe,
     JsonPipe,
+    FormsModule,
     ReactiveFormsModule,
     RouterLink,
     NzAlertModule,
@@ -75,6 +80,7 @@ function jsonObjectValidator(control: AbstractControl<string>): ValidationErrors
     NzGridModule,
     NzIconModule,
     NzInputModule,
+    NzPopconfirmModule,
     NzResultModule,
     NzSelectModule,
     NzSkeletonModule,
@@ -101,7 +107,10 @@ export class LeadDetailComponent {
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly loadError = signal(false);
-  readonly busy = signal<'rescore' | 'route' | 'event' | null>(null);
+  readonly busy = signal<'rescore' | 'route' | 'event' | 'behavior' | 'merge' | null>(null);
+  readonly candidates = signal<{ id: string; label: string }[]>([]);
+  readonly duplicateId = signal<string | null>(null);
+  protected readonly behaviorEvents = LEAD_BEHAVIOR_EVENTS;
   readonly eventError = signal<string | null>(null);
   readonly wizardOpen = signal(false);
 
@@ -235,10 +244,40 @@ export class LeadDetailComponent {
     this.runAction('route', () => this.api.route(this.leadId), 'CRM.LEADS.ACTIONS.ROUTED');
   }
 
+  recordBehavior(event: LeadBehaviorEvent): void {
+    this.runAction('behavior', () => this.api.recordBehavior(this.leadId, event), 'CRM.LEADS.BEHAVIOR.RECORDED');
+  }
+
+  /** Offers the other leads matching what is typed as the duplicate to merge into this one. */
+  searchDuplicates(term: string): void {
+    this.api.listLeads({ search: term || undefined, per_page: 20 }).subscribe({
+      next: (page) =>
+        this.candidates.set(
+          (page.data ?? [])
+            .filter((lead) => lead.id !== this.leadId)
+            .map((lead) => ({ id: lead.id, label: [leadDisplayName(lead), lead.email].filter(Boolean).join(' - ') })),
+        ),
+      error: () => this.candidates.set([]),
+    });
+  }
+
+  mergeDuplicate(): void {
+    const duplicate = this.duplicateId();
+    if (!duplicate) {
+      return;
+    }
+    this.runAction('merge', () => this.api.merge(this.leadId, duplicate), 'CRM.LEADS.MERGE.DONE', () => {
+      this.duplicateId.set(null);
+      this.candidates.set([]);
+      this.load();
+    });
+  }
+
   private runAction(
-    kind: 'rescore' | 'route',
+    kind: 'rescore' | 'route' | 'behavior' | 'merge',
     call: () => ReturnType<LeadApiService['rescore']>,
     key: string,
+    after?: () => void,
   ): void {
     if (this.busy()) {
       return;
@@ -253,6 +292,7 @@ export class LeadDetailComponent {
           this.load();
         }
         this.message.success(this.i18n.translate(key));
+        after?.();
       },
       error: () => this.busy.set(null),
     });

@@ -24,6 +24,11 @@ export const ENGAGEMENT_ROUTES: Routes = [
     loadComponent: () => import('./campaigns/campaigns.component').then((m) => m.CampaignsComponent),
   },
   {
+    path: 'consents',
+    data: { breadcrumb: 'NAV.CRMX_CONSENTS', title: 'NAV.CRMX_CONSENTS' },
+    loadComponent: () => import('./consents/consents.component').then((m) => m.ConsentsComponent),
+  },
+  {
     path: 'scoring',
     data: { breadcrumb: 'BREADCRUMB.REGOLE_DI_SCORING', title: 'PAGE_TITLE.REGOLE_DI_SCORING' },
     loadComponent: () => import('./scoring/scoring-rules.component').then((m) => m.ScoringRulesComponent),
